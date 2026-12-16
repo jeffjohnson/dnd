@@ -29,13 +29,13 @@ def run_tests(test_dir: Path) -> dict:
         return {"ran": False, "reason": f"no test directory at {test_dir}"}
     loader = unittest.TestLoader()
     suite = loader.discover(str(test_dir), pattern="test_*.py", top_level_dir=str(test_dir))
-    runner = unittest.TextTestRunner(stream=open("nul" if sys.platform == "win32" else "/dev/null", "w"), verbosity=0)
-    outcome = runner.run(suite)
+    outcome = unittest.TextTestRunner(stream=sys.stderr, verbosity=0).run(suite)
     return {
         "ran": True,
         "tests": outcome.testsRun,
         "failures": len(outcome.failures),
         "errors": len(outcome.errors),
+        "skipped": len(outcome.skipped),
         "passed": outcome.wasSuccessful(),
     }
 
@@ -95,6 +95,81 @@ def previous_revision(gup_dir: Path, gur_path: Path, revision: int | None) -> st
     return max(found)[1]
 
 
+def _publish_field_migration(root, out, plan, gup_id, envelope, tool, tests):
+    """Stage one CSV-backed proposal. Reviewer independently owns the Approved index."""
+    import csv
+    import io
+    import json
+    import subprocess
+    import tempfile
+    from artifact_io import Output, artifact_schemas, digest, publish
+    from shadowdark.assertions import compute_assertion_id
+    from .decision_migration import FIELD_DECISION, to_gup, validation_report
+    from .emit import _dump, _rows_csv
+
+    lineage = f"MIG-{FIELD_DECISION}"
+    revision = envelope["revision"]
+    expected = f"GUP-{lineage}-r{revision:02d}"
+    previous = f"GUP-{lineage}-r{revision - 1:02d}" if revision > 1 else None
+    out = out.resolve()
+    if (plan.blocks_approval or not tests.get("ran") or not tests.get("passed")
+            or not tests.get("tests") or len(plan.row_changes) != 11
+            or sum(len(c.changes) for c in plan.row_changes) != 24
+            or revision < 1 or gup_id != expected or envelope["lineage_id"] != lineage
+            or envelope["supersedes"] != previous or envelope["constitution_version"] != "1.8"
+            or out != root / f"books/shadowdark/sd/artifacts/gup/{expected}.yaml"
+            or (previous and not out.with_name(previous + ".yaml").is_file())):
+        raise ValueError("Invalid field migration scope, lineage or test result")
+
+    rows, updates = [], []
+    for number, change in enumerate(plan.row_changes, 1):
+        after = {**change.before, **{k: v for k, (_, v) in change.changes.items()}}
+        rows.append(after)
+        updates.append({
+            "csv_row": number, "canonical_row": change.canonical_row,
+            "ref": compute_assertion_id("shadowdark", after),
+            "changes": {k: {"canonical": old, "patch": new}
+                        for k, (old, new) in sorted(change.changes.items())},
+        })
+    csv_path = out.with_suffix(".edges.csv")
+    content = _rows_csv(rows)
+    if list(csv.DictReader(io.StringIO(content))) != rows:
+        raise ValueError("CSV serialization changed the projected rows")
+    index = {"additions": [], "pending_additions": [], "updates": updates}
+    components = {
+        "edge_csv": csv_path.relative_to(root).as_posix(),
+        "edge_csv_checksum": digest(content.encode()),
+        "edge_csv_rows": len(rows),
+        "operation_index_checksum": digest(json.dumps(index, sort_keys=True, separators=(",", ":"),
+                                                       ensure_ascii=False).encode()),
+        "operation_index_encoding": "UTF-8 JSON, sorted keys, compact separators, unescaped Unicode, no newline",
+    }
+    provenance = {k: envelope[k] for k in ("registry_source", "registry_checksum", "registry_rows_read")}
+    provenance["book_sources"] = plan.book_sources
+    report = validation_report(plan, gup_id, envelope, tool, tests)
+    report.update(components, **provenance)
+    report_data = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
+    envelope["validation_report_checksum"] = digest(report_data)
+    document = to_gup(plan, gup_id, envelope, tool, tests)
+    document.update(components, operation_index=index)
+    document["provenance"].update(provenance)
+    data = _dump(document).encode()
+    schemas = artifact_schemas(root, "gup", "shadowdark")
+    with tempfile.TemporaryDirectory() as temp:
+        staged = Path(temp) / out.name
+        staged.write_bytes(data)
+        for schema in schemas:
+            subprocess.run([sys.executable, "-B", root / "tooling/common/validate_artifact.py",
+                            staged, "--schema", schema], check=True)
+    outputs = [Output(root / envelope["validation_report"], report_data),
+               Output(csv_path, content.encode()), Output(out, data, schemas)]
+    companions = [out.with_suffix(ext) for ext in (".pending.csv", ".blocked.csv", ".nodes.csv")]
+    preflight_create_only([o.path for o in outputs] + companions, gup_id)
+    for result in publish(root, outputs, companions=companions, expected_inputs=plan.input_pins):
+        print(f"  wrote {result['path']}")
+    return 0
+
+
 def plan_decision_migration(args) -> int:
     """Propose the canonical changes an approved decision enumerates row by row."""
     import json
@@ -114,7 +189,7 @@ def plan_decision_migration(args) -> int:
     ruleset_root = root / "rulesets" / args.ruleset
     canonical_path = ruleset_root / "canonical" / "edges_master.csv"
     registry_path = ruleset_root / "registries" / "nodes.csv"
-    canonical = CanonicalEdges.load(canonical_path)
+    canonical = CanonicalEdges.load(canonical_path, args.ruleset)
     registry = NodeRegistry.load(registry_path)
 
     plan = plan_from_decisions(
@@ -122,6 +197,11 @@ def plan_decision_migration(args) -> int:
     )
     if not plan.decisions:
         print("no approved decision enumerated a canonical migration", file=sys.stderr)
+        return 2
+    if plan.field_migration and (args.skip_tests or args.operation_model or plan.blocks_approval
+                                 or args.book != "sd" or args.source_id != "sd-steward-intake"):
+        print(f"Shadowdark field migration requires the full test gate, SD scope and CSV model. "
+              f"{plan.findings}", file=sys.stderr)
         return 2
 
     test_result = (
@@ -160,6 +240,14 @@ def plan_decision_migration(args) -> int:
     tool = {"name": TOOL_NAME, "version": TOOL_VERSION}
     # Recorded before either artifact is rendered so the note appears in both.
     note_baseline_drift(plan, envelope)
+    if plan.field_migration:
+        import subprocess
+        envelope["constitution_version"] = RulesetVocabulary.load(root, args.ruleset).constitution_version
+        try:
+            return _publish_field_migration(root, args.out, plan, gup_id, envelope, tool, test_result)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            print(f"Field migration publication failed: {error}", file=sys.stderr)
+            return 2
     # The report is written first because the GUP pins it by checksum. Doing it
     # the other way round would mean hashing a file that does not exist yet.
     report = validation_report(
@@ -220,7 +308,7 @@ def plan_migration(args) -> int:
         return 2
 
     canonical_path = ruleset_root / "canonical" / "edges_master.csv"
-    canonical = CanonicalEdges.load(canonical_path)
+    canonical = CanonicalEdges.load(canonical_path, args.ruleset)
     result = plan(canonical, governance.identity_merges)
 
     test_result = (
@@ -611,9 +699,9 @@ def main(argv: list[str] | None = None, *, expected_inputs: dict[str, str] | Non
     # constructs no file and writes nothing.
     canonical_path = root / "rulesets" / args.ruleset / "canonical" / "edges_master.csv"
     canonical = (
-        CanonicalEdges.load(canonical_path)
+        CanonicalEdges.load(canonical_path, args.ruleset)
         if canonical_path.is_file()
-        else CanonicalEdges(path=canonical_path)
+        else CanonicalEdges(path=canonical_path, ruleset_id=args.ruleset)
     )
     general_rules = load_general_rules(root / "rulesets" / args.ruleset / "registries" / "general_rules.json")
     governance = Governance.load(root / "rulesets" / args.ruleset)

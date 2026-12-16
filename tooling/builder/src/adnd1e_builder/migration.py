@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from .duplicates import CanonicalEdges, assertion_key
+from .duplicates import CanonicalEdges, endpoint_type_key
 from .vocab import ASSERTION_KEY
 
 
@@ -147,19 +147,15 @@ def plan(canonical: CanonicalEdges, merges: list[dict]) -> MigrationResult:
     # -- 3. classify every resulting full-key match --------------------------
     for repoint in result.repoints:
         moved = dry_run[repoint.canonical_index]
-        moved_key = assertion_key(moved)
+        moved_key = canonical.key(moved)
         for index, other in enumerate(dry_run):
             if index == repoint.canonical_index or index in repointed_indexes:
                 continue
-            if not (
-                other["source_id"] == moved["source_id"]
-                and other["edge_type"] == moved["edge_type"]
-                and other["target_id"] == moved["target_id"]
-            ):
+            if endpoint_type_key(other) != moved_key[:3]:
                 continue
 
             # Triple match. Only the full five-field key decides duplication.
-            if assertion_key(other) == moved_key:
+            if canonical.key(other) == moved_key:
                 grade, differing = "exact_duplicate", []
             else:
                 grade = "distinct_assertion"

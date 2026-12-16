@@ -2886,7 +2886,7 @@ class Compiler:
             result.escalations.append({"kind": "carried_from_gur", **item})
 
         # -- duplicates and neighbourhood ------------------------------------
-        result.duplicate_findings.extend(intra_patch_duplicates(result.rows))
+        result.duplicate_findings.extend(intra_patch_duplicates(result.rows, self.vocabulary.ruleset_id))
         for row in result.rows:
             directive = directives.for_ref(row["ref"]) if directives is not None else None
             if directive is not None and directive.targets_canonical_row:

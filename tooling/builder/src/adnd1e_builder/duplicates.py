@@ -18,11 +18,17 @@ from __future__ import annotations
 
 import csv
 import re
+import sys
 from collections import defaultdict
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .vocab import ASSERTION_KEY, SYMMETRIC_EDGE_TYPES
+
+_COMMON = str(Path(__file__).resolve().parents[3] / "common")
+if _COMMON not in sys.path:
+    sys.path.insert(0, _COMMON)
+from shadowdark import assertions as sd_assertions
 
 
 def _normalize_text(value: str) -> str:
@@ -35,7 +41,7 @@ def _normalize_text(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
 
 
-def assertion_key(edge: dict) -> tuple:
+def assertion_key(edge: dict, ruleset_id: str | None = None) -> tuple:
     """The identity of an assertion, per constitution 1.7 section 5.1.
 
     The five fields are `vocab.ASSERTION_KEY`. IDs and edge type are compared
@@ -43,6 +49,8 @@ def assertion_key(edge: dict) -> tuple:
     through the text normalizer would fold two genuinely distinct IDs together
     wherever they differed only in a separator character.
     """
+    if sd_assertions.is_shadowdark(edge, ruleset_id):
+        return sd_assertions.assertion_key(edge)
     source = (edge.get("source_id") or "").strip()
     target = (edge.get("target_id") or "").strip()
     edge_type = (edge.get("edge_type") or "").strip()
@@ -83,14 +91,19 @@ class CanonicalEdges:
     by_endpoint_type: dict[tuple, list[int]] = field(default_factory=lambda: defaultdict(list))
     by_pair: dict[tuple, list[int]] = field(default_factory=lambda: defaultdict(list))
 
+    ruleset_id: str | None = None
+
+    def key(self, row: dict) -> tuple:
+        return assertion_key(row, self.ruleset_id)
+
     @classmethod
-    def load(cls, path: str | Path) -> "CanonicalEdges":
+    def load(cls, path: str | Path, ruleset_id: str | None = None) -> "CanonicalEdges":
         path = Path(path)
-        store = cls(path=path)
+        store = cls(path=path, ruleset_id=ruleset_id)
         with path.open(newline="", encoding="utf-8") as handle:
             for index, row in enumerate(csv.DictReader(handle)):
                 store.rows.append(row)
-                store.by_assertion[assertion_key(row)].append(index)
+                store.by_assertion[store.key(row)].append(index)
                 store.by_endpoint_type[endpoint_type_key(row)].append(index)
                 store.by_pair[endpoint_pair(row)].append(index)
         return store
@@ -115,10 +128,10 @@ class CanonicalEdges:
         }
 
     def exact_matches(self, edge: dict) -> list[dict]:
-        return [self._describe(i) for i in self.by_assertion.get(assertion_key(edge), [])]
+        return [self._describe(i) for i in self.by_assertion.get(self.key(edge), [])]
 
     def near_matches(self, edge: dict) -> list[dict]:
-        exact = set(self.by_assertion.get(assertion_key(edge), []))
+        exact = set(self.by_assertion.get(self.key(edge), []))
         return [
             self._describe(i)
             for i in self.by_endpoint_type.get(endpoint_type_key(edge), [])
@@ -147,13 +160,13 @@ class CanonicalEdges:
         ]
 
 
-def intra_patch_duplicates(edges: list[dict]) -> list[dict]:
+def intra_patch_duplicates(edges: list[dict], ruleset_id: str | None = None) -> list[dict]:
     """Exact and near duplicate pairs inside one patch."""
     findings: list[dict] = []
 
     by_assertion: dict[tuple, list[dict]] = defaultdict(list)
     for edge in edges:
-        by_assertion[assertion_key(edge)].append(edge)
+        by_assertion[assertion_key(edge, ruleset_id)].append(edge)
     for group in by_assertion.values():
         if len(group) > 1:
             refs = [e["ref"] for e in group]
@@ -176,7 +189,7 @@ def intra_patch_duplicates(edges: list[dict]) -> list[dict]:
     for group in by_endpoint.values():
         if len(group) < 2:
             continue
-        keys = {assertion_key(e) for e in group}
+        keys = {assertion_key(e, ruleset_id) for e in group}
         if len(keys) == 1:
             continue  # already reported as exact
         refs = [e["ref"] for e in group]

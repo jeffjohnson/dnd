@@ -3,7 +3,7 @@
 Resolves 148 classification gaps (26 weapons, 122 items) by linking leaf instances
 to their authoritative category hubs (item_weapon, item_armor, item_gear, item_magic_item)
 in accordance with DEC-2026-0109, SD pp. 37-41, CS2 p. 17, CS3 p. 20, and SD pp. 260-320.
-Also normalizes 23 raw-ID labels (SD-012) and populates general_rule_id on OVERRIDES edges (SD-013).
+Also normalizes 23 raw-ID labels (SD-012). Preserve existing rule references.
 """
 
 import csv
@@ -236,12 +236,6 @@ def run_batch_4a_migration():
     for node_id, new_label in RAW_ID_LABEL_NORMALIZATION.items():
         if node_id in nodes_dict:
             nodes_dict[node_id]["label"] = new_label
-
-    # Populate general_rule_id on OVERRIDES edges (SD-013)
-    for e in existing_edges:
-        if e.get("edge_type") == "OVERRIDES":
-            if not e.get("general_rule_id"):
-                e["general_rule_id"] = e["target_id"]
 
     # Ensure all category hubs exist
     for hub_id, hub_label in CATEGORY_HUBS.items():

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import collections
 import re
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -32,6 +33,11 @@ from .derive import (
     derive_polarity,
 )
 from .vocabulary import RulesetVocabulary, load_vocabulary, read_prefixes
+
+_COMMON = str(Path(__file__).resolve().parents[3] / "common")
+if _COMMON not in sys.path:
+    sys.path.insert(0, _COMMON)
+from shadowdark import assertions as sd_assertions
 
 # AD&D citation codes, kept as the fallback for callers that name no ruleset.
 # DEC-2026-0092: `check()` takes the active ruleset's codes from its own book
@@ -115,7 +121,9 @@ def edge_ref(edge: dict) -> str:
     return f"{edge['source_id']} {edge['edge_type']} {edge['target_id']}"
 
 
-def assertion_key(edge: dict) -> tuple:
+def assertion_key(edge: dict, ruleset_id: str | None = None) -> tuple:
+    if sd_assertions.is_shadowdark(edge, ruleset_id):
+        return sd_assertions.assertion_key(edge)
     source, target = edge["source_id"], edge["target_id"]
     if edge["edge_type"] == "ALTERNATIVE_TO":
         source, target = sorted((source, target))
@@ -264,7 +272,7 @@ def check(
             result.add(7, "review_flag vocabulary", f"review_flag={flag!r}", row, ref)
 
         # -- invariant 12 ----------------------------------------------------
-        key = assertion_key(edge)
+        key = assertion_key(edge, vocabulary.ruleset_id if vocabulary else None)
         if key in keys:
             result.add(12, "no duplicate assertion identity",
                        f"identical assertion key to row {keys[key]}", row, ref)

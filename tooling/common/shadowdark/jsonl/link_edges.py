@@ -20,12 +20,14 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
-sys.path.insert(0, str(REPO_ROOT / "tooling" / "common"))
+_COMMON = str(REPO_ROOT / "tooling" / "common")
+if _COMMON not in sys.path:
+    sys.path.insert(0, _COMMON)
 import validate_passages  # noqa: E402
+from shadowdark.assertions import assertion_key, compute_assertion_id, norm_assertion_field  # noqa: E402
 
 EMBEDDED_HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)(?:\s*(?:\[\])?\{#p\d+[^}]*\})?\s*$", re.M)
 SPELL_HEADER_RE = re.compile(r"^\*Tier\s+(\d+),\s*([^*\n]+)\*", re.M | re.I)
-SYMMETRIC_EDGE_TYPES = {"ALTERNATIVE_TO"}
 
 EXPECTED_SD_SCOPE = ("shadowdark", "sd", "SD", "sd-steward-intake")
 DEFAULT_SD_SOURCE_DIR = REPO_ROOT / "books" / "shadowdark" / "sd" / "packets" / "incoming"
@@ -47,28 +49,6 @@ def norm_heading(s: str) -> str:
 
 def norm_no_table(s: str) -> str:
     return re.sub(r"\btables?$", "", norm_heading(s)).strip()
-
-
-def norm_assertion_field(s: str) -> str:
-    """Normalize aspect/condition for assertion identity while preserving parenthetical qualifiers."""
-    s = s.replace("\u02bc", "'").replace("\u2019", "'").replace("\u2018", "'")
-    return re.sub(r"\s+", " ", s.lower()).strip()
-
-
-def compute_assertion_id(ruleset_id: str, row: dict[str, str]) -> str:
-    """Deterministic SHA-256 assertion ID over governed 5-field key (codec v1).
-
-    Preserves meaningful parenthetical qualifiers (e.g., 'at start (day)' != 'at start (night)').
-    """
-    src = row["source_id"].strip()
-    tgt = row["target_id"].strip()
-    etype = row["edge_type"].strip()
-    if etype in SYMMETRIC_EDGE_TYPES:
-        src, tgt = sorted((src, tgt))
-    aspect = norm_assertion_field(row.get("aspect") or "")
-    condition = norm_assertion_field(row.get("condition") or "")
-    payload = json.dumps(["v1", ruleset_id, src, etype, tgt, aspect, condition], separators=(",", ":"))
-    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 def _entity_search_names(node_id: str, label: str) -> list[str]:

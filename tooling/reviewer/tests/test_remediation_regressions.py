@@ -306,17 +306,30 @@ class TestRulesGraphRemediation(unittest.TestCase):
         raw_nodes = [n["id"] for n in self.graph["nodes"] if n["id"] == n["label"]]
         self.assertEqual(raw_nodes, [], f"Raw ID labels found: {raw_nodes}")
 
-    # 10c. SD-013: Claim-addressable overrides (general_rule_id populated)
-    def test_sd_013_overrides_have_general_rule_id(self):
-        """Verify that all OVERRIDES edges populate general_rule_id."""
-        overrides = [e for e in self.graph["edges"] if e.get("edge_type") == "OVERRIDES"]
-        self.assertTrue(len(overrides) >= 5, "Expected at least 5 OVERRIDES edges")
-        for e in overrides:
-            self.assertTrue(
-                len(e.get("general_rule_id", "")) > 0,
-                f"Missing general_rule_id on OVERRIDES edge: {e['source_id']} -> {e['target_id']}"
-            )
-            self.assertEqual(e["general_rule_id"], e["target_id"])
+    # SD-013. The target and basis describe the override. Invariants 18–19
+    # independently govern references to approved general rules.
+    def test_sd_013_overrides_resolve_targets_and_basis(self):
+        """Preserve each known override and check all endpoints and bases (§§4, 7)."""
+        expected = {
+            ("rule_beginners_luck", "sys_class", "gear restriction", "explicit_replacement"),
+            ("rule_fatality_mode", "rule_dying", "immediate death", "optional_variant"),
+            ("rule_knockout", "rule_death", "lethal outcome", "explicit_replacement"),
+            ("rule_stat_reroll", "rule_stat_generation", "generated set", "optional_variant"),
+            ("rule_the_gauntlet", "rule_dying", "immediate death", "optional_variant"),
+        }
+        nodes = {n["id"] for n in self.graph["nodes"]}
+        actual = set()
+        for edge in self.graph["edges"]:
+            if edge["edge_type"] != "OVERRIDES":
+                continue
+            source, target = edge["source_id"], edge["target_id"]
+            self.assertIn(source, nodes)
+            self.assertIn(target, nodes)
+            basis = edge["supersession_basis"]
+            self.assertIn(basis, {"later_publication", "explicit_replacement",
+                                  "conflicting_procedure", "optional_variant"})
+            actual.add((source, target, edge["aspect"], basis))
+        self.assertFalse(expected - actual, f"Missing or changed overrides: {expected - actual}")
 
     # 11. UNIV-SRC-11: Completeness gate failure on missing inventory entry
     def test_univ_src_11_completeness_gate(self):

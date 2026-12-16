@@ -6,8 +6,8 @@
 - **Goal:** Enable natural-language rules Q&A combining the mechanical relationship graph with verbatim book text (e.g., *"how does weapon specialization work in Shadowdark?"* → `abil_weapon_mastery` + `SD p. 18`).
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
-- **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & replay-validated Passage JSONL for all 4 Shadowdark books (**1,162** passages, **49/49** tests passing), and completed & cross-compared independent read-only Shadowdark graph audits from AGY ([SHADOWDARK_JSONL_GRAPH_AUDIT_AGY.md](reports/SHADOWDARK_JSONL_GRAPH_AUDIT_AGY.md)) and Codex ([codex-shadowdark-audit-2026-12-15/README.md](reports/codex-shadowdark-audit-2026-12-15/README.md)) — 100% exact agreement on all overlapping counts plus complementary unique findings.
-- **Next up:** Convert additional rulesets (`RC`, `AD&D 1e`, `5e`) when ready, or test RAG ingestion + hybrid graph retrieval on Shadowdark (`SD` + `CS1`–`CS3`).
+- **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**, completed `DEC-2026-0111` (Codex Architect) + `GUP-MIG-DEC-2026-0111-r01` (Codex Builder), and **completed independent Reviewer approval & bundle packaging** (`REV-GUP-MIG-DEC-2026-0111-r01-r01` + `APPROVED-GUP-MIG-DEC-2026-0111-r01-r01`; 20/20 Integrator preconditions passing, queued as `INTEGRATOR-APPROVED`).
+- **Next up:** Switch to Integrator, fix Shadowdark's 7-column `nodes_master.csv` writer parity in `canonical.py`/`integrate.py`, rehearse twice in isolation + test rollback, and apply `APPROVED-GUP-MIG-DEC-2026-0111-r01-r01` with atomic rebuild of `assertion_evidence.jsonl` and Core links.
 
 ---
 
@@ -256,6 +256,63 @@
 - **100% exact numerical match on all shared checks:** `223` Core citation defects (exact row/category breakdown), `2` unregistered canonical nodes (`item_weapon`, `spell_control_water`), `305` registry-only nodes, `3` shared label diffs, `5` Core spells losing tier under Core filter (`G01`), `5` p. 70 spell conflicts + `Control Weather`/`Control Water` heading bug (`S01`–`S04`), `38` `abil` node taxonomy (`6`/`24`/`6`/`1` Dark-Adapted/`1` Stat Modifier), `38` CS1 + `20` CS3 taxonomy-only spells, `1` optional edge in Core `STATS` (row `1043`), `416/416` optional supplement edges, `CS1`–`CS3` `pending_source_review` in `books.yaml`.
 - **Unique Codex finds:** Cross-book table ID collisions (`G02` `tbl_wind`, `G03` `tbl_*_stakes`), reversed/under-qualified edge semantics (`G04`–`G09`), missing passage-backed effects (`M01`–`M18`, incl. `22` CS1/CS3 Focus edges, `Power Word Kill`, `Flourish`, `Omen`/`Destined`, `Shapechange` duration split), `5` Integrator invariant-19 override failures (`D01`), `90` rows with endpoint label drift (`D02`), and constitution §2.4 scope drift (`D06`).
 - **Unique AGY finds:** `44` Builder-vs-Integrator `assertion_key()` divergences, `CS1` (`46` `WITCH SPELLS`) and `CS2` (`9` `WEAPONS`→`NEW WEAPONS TABLE`) supplement section-name mismatches, exact `46` dangling registry-reference count + `spell_control_weather` zero-edge check, `5` shared spells missing CS1-scoped tier edges, and `2` zero-edge Core magic items (`Mirror of Mischief`, `Potion of Forgetfulness`).
+
+### Entry 022 — 2026-12-15 — Reviewed Codex Cross-Audit Comparison (`shadowdark-audit-comparison-2026-12-15`)
+- **Reviewed:** [reports/shadowdark-audit-comparison-2026-12-15/README.md](reports/shadowdark-audit-comparison-2026-12-15/README.md) (`crosswalk.csv`, `evidence.json`).
+- **Endorsed unified priority order:** (1) Shared spell tiers (`G01`/`A03`) & colliding table IDs (`G02`–`G03`); (2) Round Shield (`C02`/`A05`), 5 override invariant-19 failures (`D01`), unregistered nodes (`A01`/`D03`), and steward check on Core pp. 57 & 70 (`S01`–`S04`); (3) citation cleanup, unified Builder/Integrator `assertion_key()` (`44` diffs), `kind: abil` migration (`D04`/`A06`), and missing-effect scope (`M01`–`M18`).
+- **Errata acknowledged in AGY's Markdown summary (AGY's JSON evidence was accurate):** A07 sum is `273` (`218+46+9`, not `269`); use AGY's JSON SHA-256s for `nodes.csv`/`nodes_master.csv`/`graph.json`; linked monsters = `11` all-Core (`0` CS3—`Valkyrie` matched `spell_valkyrie`); row `1043` is `OVERRIDES` (not `ALTERNATIVE_TO`); prose examples should reference `spell_turn_undead` and `rule_pit_fighting`.
+
+### Entry 023 — 2026-12-15 — Aligned Unified Shadowdark Graph Remediation Plan (`SHADOWDARK_GRAPH_REMEDIATION_PLAN.md`)
+- **Reviewed updated plan:** [reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md](reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md) — Codex incorporated all 3 AGY suggestions:
+  1. **Pre-migration gate:** Unify the 5-field `assertion_key()` across Builder (`duplicates.py`), Integrator (`invariants.py`), and Linker (`link_edges.py`) before any canonical changes.
+  2. **Multi-book evidence storage:** Keep the 18-column CSV and one tier assertion per spell (SD primary/Core); add a ruleset-level `assertion_evidence.jsonl` sidecar (leaving Core `edge_passage_links.jsonl` intact) so enabled-evidence-first lookups yield `10/10` SD-only, `10/10` CS1-only, and `10/10` combined.
+  3. **Selective Section 4 scope:** Focus on the 8 priority coverage groups (`M01`–`M04`, `M06`–`M07`, `M16`–`M17`); defer the other 10 to passage retrieval unless a test demonstrates a gap.
+- **Ready to execute first step:** Write the failing baseline regression tests (30 spell-tier lookups + 2 forbidden table paths) and unify `assertion_key()` across Builder, Integrator, and Linker.
+
+### Entry 024 — 2026-12-15 — Built Basic D&D Rules Cyclopedia (`RC`) Passage JSONL Converter & Export
+- **Scope:** All 21 completed RC packets (`books/basicdnd/rc/packets/completed/PKT-RC-001-005…` through `PKT-RC-059-061…`, pp. 2–61). Zero mutations to `rulesets/basicdnd/canonical/`.
+- **Files created/updated:**
+  - Upgraded [tooling/common/validate_passages.py](tooling/common/validate_passages.py) to auto-discover nested packet-directory sources (`PKT-*/source.md`) alongside flat `*.md` directories.
+  - Created [tooling/common/basicdnd/jsonl/converter.py](tooling/common/basicdnd/jsonl/converter.py) (plus `__init__.py`), populating `packet_id` from `packet.yaml` (with CRLF/LF `source_checksum` verification), stripping YAML frontmatter & `{#pN}` markers, handling inline `[]{#pN}` page boundaries, and preserving atomic write-validate-replace.
+  - Generated [books/basicdnd/rc/jsonl/passages.jsonl](books/basicdnd/rc/jsonl/passages.jsonl) — **352 validated passages**, byte-identical SHA-256 `f68a5ea790e8e21233ee876ea70f60d97d3347791a1f2064d475593a87bca19d`.
+  - Added [tooling/tests/test_basicdnd_jsonl.py](tooling/tests/test_basicdnd_jsonl.py) and isolated ruleset converter module imports in `test_shadowdark_jsonl.py` to prevent `sys.modules["converter"]` collisions.
+- **RC export metrics & edge check:**
+  - `unit_type` breakdown (**352** total): `spell`: **202** (`0` multi-Range merges), `rule`: **117**, `table`: **17**, `class`: **9** (`7` core + `Druid (Optional)` & `Mystic (Optional)`), `front_matter`: **4**, `subclass`: **3** (`Paladins`, `Knights`, `Avengers`).
+  - Optionality: **18 / 352** passages flagged `is_optional: true` (all under `Druid (Optional)` and `Mystic (Optional)`).
+  - Tokens: min `31`, median `237`, p95 `784`, max `3,480` (`Table of Contents`).
+  - Read-only cross-check vs. `754` RC canonical edges: **100.0%** page hit (`754/754`), **93.2%** same-page normalized match (`703/754`); spotted off-by-1 canonical citations on `Paladins` (cited p. 17, actual p. 18 after inline `[]{#p18}`) and `Magic-User Class Details`/`Special Abilities` (cited p. 20, actual p. 19 before `::: {#p20}`).
+- **Verification:** CLI `--source-dir` full replay **0 errors**; **64/64 tests passing** (`python3 -m unittest discover -s tooling/tests`).
+
+### Entry 025 — 2026-12-15 — Independently Validated Codex Round-1 Shadowdark Remediation
+- **Report:** [reports/SHADOWDARK_REMEDIATION_VALIDATION_FOR_CODEX.md](reports/SHADOWDARK_REMEDIATION_VALIDATION_FOR_CODEX.md)
+- **Verified (PASS):**
+  - Canonical & registries 100% untouched (`edges_master.csv` `b6d6781a…`, `nodes_master.csv` `8c21e68e…`, `registries/nodes.csv` `9d985e99…`).
+  - `tooling/common/shadowdark/assertions.py`: **0** mismatches across all **1,809** Shadowdark rows across Builder, Integrator, and Linker; **0** drift on AD&D 1e (`5,179` rows) and Basic D&D (`754` rows); all **1,393** published Core `assertion_id`s and `edge_passage_links.jsonl` (`0a5f2f74…`) preserved byte-for-byte.
+  - `tooling/common/shadowdark/retrieval.py` + `rulesets/shadowdark/cross-book/assertion_evidence.jsonl`: `check` passes (`41` records, `10` shared tiers, full SD+CS1 source replay); all **30** tier lookups pass with Witch isolation and `spell_shapechange` p. 70 conflict preserved; verified only those 5 tables (`24` edges) span >1 book and all 4 entry paths isolate cleanly.
+  - `preview_remediation.py` reproduces `reports/SHADOWDARK_REMEDIATION_PREVIEW.json` byte-for-byte; all 11 before/after edits preserve `assertion_id` and drop Invariant 19 from `5 → 0`; all 10 proposed split table IDs are collision-free.
+  - Tests reproduced: `tooling/tests` **67/67**, Reviewer regressions **35/35**, Integrator `invariants+vocabulary` **47/47**, Builder focused non-`jsonschema` **135/135**; confirmed Codex's 3 unrelated failures predate this work.
+- **Findings before canonical migration:**
+  1. **Blocker (`D01` vs. `test_sd_013`):** Clearing `general_rule_id` on the 5 `OVERRIDES` rows satisfies Invariant 19 (`5 → 0`) but directly contradicts `tooling/reviewer/tests/test_remediation_regressions.py:310-320` (`test_sd_013_overrides_have_general_rule_id`), which asserts every `OVERRIDES` row has `general_rule_id == target_id`. Must be reconciled before canonical apply.
+  2. **Minor (`rules_retrieval.py:16`):** Imports `shadowdark` without adding `tooling/common` to `sys.path` (relies on `adnd1e_builder/__init__.py` → `duplicates.py` side effect; fails on standalone file load).
+  3. **Minor (`retrieval.py:198`):** `lookup_tier()` should assert all `support` records agree on `observed_tier` rather than taking `support[0]["observed_tier"]`.
+  4. **Migration note:** Rebuild `assertion_evidence.jsonl` (`retrieval.py build`) and `edge_passage_links.jsonl` atomically with canonical migration; note `test_november6_audit_regressions.py` hardcodes `737` nodes if `table_split_proposal` (+5 nodes) is later approved.
+
+### Entry 026 — 2026-12-15 — Rechecked & Signed Off on Codex Round-1 Follow-Up (`SHADOWDARK_GRAPH_REMEDIATION_PLAN.md`)
+- **Verified all 4 findings resolved** (logged in [reports/SHADOWDARK_REMEDIATION_VALIDATION_FOR_CODEX.md](reports/SHADOWDARK_REMEDIATION_VALIDATION_FOR_CODEX.md)):
+  - **F1:** `test_sd_013_overrides_resolve_targets_and_basis` updated per Constitution §§5, 7 + Invariants 18–20, verified on in-memory projected rows in `test_shadowdark_remediation.py`, and `batch_4a_taxonomy_migration.py` cleaned up (not run).
+  - **F2:** Guarded `_COMMON` `sys.path` insert added to `rules_retrieval.py`, `duplicates.py`, `invariants.py`; isolated `python3 -I -B` standalone import passes.
+  - **F3:** `lookup_tier()` now rejects conflicting supporting tiers in both orders (`Conflicting supporting tiers`).
+  - **F4:** Staged multi-file release procedure and future `737 → 742` `REPLAY-01`/`EXP-01` note documented in [reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md](reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md).
+- **Rerun results:** `retrieval.py check` OK (`41` records / `10` tiers); `preview_remediation.py` diff empty; canonical & registries untouched; **70/70** `tooling/tests`, **35/35** Reviewer, **47/47** Integrator `invariants+vocabulary` passing. **Signed off for governance / staged canonical migration.**
+
+### Entry 027 — 2026-12-16 — Independent Reviewer Approval of `GUP-MIG-DEC-2026-0111-r01`
+- **Role:** Reviewer (`reviewer-1210c262`, scope `shadowdark/sd`). Canonical graph and registries untouched.
+- **Verified inputs:** `DEC-2026-0111.yaml` (`42539ace…`), `GUP-MIG-DEC-2026-0111-r01.yaml` (`d89c7d78…`), `.edges.csv` (`aabc20a5…`), `.validation.json` (`a134eeb8…`), full source replay for SD (`733`), CS1 (`162`), CS3 (`140`), independent verification of row `1043` from `004-stats-and-stat-modifiers.md` p. 15 (zero reliance on mismatched historical Stats CSV), byte-identical reconstruction of all 11 projected rows / 24 deltas and `operation_index` (`d2aefce0…`), `0` projected invariant findings, `1,809` unique v1 keys, `1,358` core / `451` optional, `30/30` tier lookups (`10` SD primaries), and `SD-013` passing.
+- **Published (staged-validated with `validate_artifact.py`, create-only):**
+  - [REV-GUP-MIG-DEC-2026-0111-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0111-r01-r01.yaml) (`sha256:981e7ba08c11cd11765a9a5ed19dd3a7cf656be1fc83dcf578e1790a6505c5a5`)
+  - [APPROVED-GUP-MIG-DEC-2026-0111-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0111-r01-r01.edges.csv) (`sha256:aabc20a58dd34d144e93d8e3dabc8c342dd612250af03af24af52656587fc523`)
+  - [APPROVED-GUP-MIG-DEC-2026-0111-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0111-r01-r01.yaml) (`sha256:bccc3fde8dac5f5821a7f2ca6f697446015736563d5cf4a8fae88c726fbe75ae`)
+- **Queue & Integrator check:** `verify_bundle()` passed **20/20** preconditions (`0` blocking, `0` advisories); `scan_agent_queues.py` transitioned `MIG-DEC-2026-0111` cleanly to `INTEGRATOR-APPROVED` (`0` diagnostics for `0111`, total `LineageErrorCount` unchanged at `37`).
 
 ---
 

@@ -379,9 +379,10 @@ def verify_source_replay(
     for lineno, rec in valid_entries:
         by_source.setdefault(rec["source_file"], []).append((lineno, rec))
 
-    inventory_paths = sorted(source_dir.glob("*.md"))
-    inventory_names = {p.name for p in inventory_paths}
-    inventory_order = {p.name: idx for idx, p in enumerate(inventory_paths)}
+    flat_md = sorted(source_dir.glob("*.md"))
+    inventory_paths = flat_md if flat_md else sorted(source_dir.glob("PKT-*/source.md"))
+    inventory_names = {str(p.relative_to(source_dir)) for p in inventory_paths}
+    inventory_order = {str(p.relative_to(source_dir)): idx for idx, p in enumerate(inventory_paths)}
 
     # Detect referenced source files absent from source_dir
     for src_name in sorted(by_source.keys() - inventory_names):
@@ -410,7 +411,7 @@ def verify_source_replay(
     active_chapter: str | None = None
 
     for src_path in inventory_paths:
-        src_name = src_path.name
+        src_name = str(src_path.relative_to(source_dir))
         heading_stack = carry_stack_fn(heading_stack)
         blocks, cur_page = block_extractor(src_path, cur_page)
         entries = by_source.get(src_name, [])

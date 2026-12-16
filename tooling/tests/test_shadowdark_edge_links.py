@@ -101,7 +101,7 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
             self.assertTrue(rec["citation_defect"])
             self.assertEqual(rec["defect_reason"], "placeholder_spells_p54")
 
-    def test_placeholder_p38_armor_scroll_gear_resolve_while_cs3_item_stays_unresolved(self):
+    def test_placeholder_p38_armor_scroll_gear_resolve(self):
         terragnis = [r for r in self.links if r["source_node_id"] == "item_armor_of_saint_terragnis" and r["cited_page"] == 38]
         self.assertEqual(len(terragnis), 2)
         for rec in terragnis:
@@ -120,7 +120,24 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
         self.assertEqual(len(backpack), 1)
         self.assertEqual(backpack[0]["passage_id"], "shadowdark:SD:characters:gear")
 
-        rs = [r for r in self.links if r["source_node_id"] == "item_round_shield"]
+    def test_round_shield_is_optional_cs3_only(self):
+        self.assertFalse(any(r["source_node_id"] == "item_round_shield" for r in self.links))
+        with EDGES_CSV.open(encoding="utf-8") as f:
+            rows = [r for r in csv.DictReader(f) if r["source_id"] == "item_round_shield"]
+        self.assertEqual(len(rows), 4)
+        self.assertTrue(all((r["book"], r["status"]) == ("CS3", "optional") for r in rows))
+        category, = [r for r in rows if r["target_id"] == "item_armor"]
+        self.assertEqual((category["page"], category["section"]), ("20", "ARMOR TABLE"))
+
+        # Recreate the former Core placeholder in isolation to retain negative coverage.
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            with (folder/"old.csv").open("w", newline="", encoding="utf-8") as f:
+                writer = csv.DictWriter(f, fieldnames=list(category))
+                writer.writeheader()
+                writer.writerow(dict(category, book="SD", status="core", page="38", section="EQUIPMENT"))
+            rs, _ = link_edges.link_sd_edges(folder/"old.csv", PASSAGES_JSONL,
+                                             folder/"links.jsonl", folder/"report.json")
         self.assertEqual(len(rs), 1)
         self.assertIsNone(rs[0]["passage_id"])
         self.assertEqual(rs[0]["match_status"], "unresolved")

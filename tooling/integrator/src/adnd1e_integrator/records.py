@@ -80,6 +80,7 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
         # no such list: its authority is carried per operation by the reviewed
         # plan, so reading only the Review left the authority unrecorded on
         # exactly the batches that exist solely to execute a Decision.
+        **({"release": batch.release} if batch.release else {}),
         "architect_decisions": sorted(
             {
                 d
@@ -87,6 +88,7 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
                 for d in ((v.bundle.review.get("input_provenance") or {})
                           .get("architect_decisions_consulted") or [])
             }
+            | set(batch.release.get("authority", []))
             | {op["authority"]
                for group in (batch.node_merges, batch.node_replacements,
                              batch.repoints, batch.removals)
@@ -143,8 +145,8 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
                 for r in batch.node_replacements
             ],
             "derived_columns_resynced": len(batch.registry_resync),
-            "preexisting_drift_corrected": batch.registry_preexisting_drift,
-            "note": (
+            "preexisting_drift_corrected": [] if batch.release else batch.registry_preexisting_drift,
+            "note": "Registry unchanged under DEC-2026-0111." if batch.release else (
                 "`degree` and `roles` in registries/nodes.csv are a derived snapshot of "
                 "canonical state. INT-20260730-001 recomputed node rows without "
                 "resyncing them; that drift is corrected here and the resync is now "

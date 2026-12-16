@@ -2815,12 +2815,8 @@ class RegisteredRulesetCase(unittest.TestCase):
     def setUpClass(cls):
         root = REPO_ROOT / "rulesets" / cls.RULESET
         cls.vocabulary = RulesetVocabulary.load(REPO_ROOT, cls.RULESET)
-        cls.registry = NodeRegistry.load(root / "registries" / "nodes.csv")
-        # DEC-2026-0080 leaves basicdnd with no canonical baseline: the first one
-        # is the Integrator's, after the first approved bundle. An empty store is
-        # therefore the correct fixture, and constructing it here rather than
-        # reading a file is the point -- there is no file, and this test must not
-        # be what creates one.
+        # Exercise DEC-2026-0080's first packet even after the live graph grows.
+        cls.registry = NodeRegistry(path=root / "registries" / "nodes.csv")
         cls.canonical = CanonicalEdges(path=root / "canonical" / "edges_master.csv")
         cls.governance = Governance.load(root)
         cls.compiler = Compiler(
@@ -2984,8 +2980,11 @@ class BasicdndCliCompileCase(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(
-                REPO_ROOT / "rulesets" / "basicdnd", root / "rulesets" / "basicdnd"
+                REPO_ROOT / "rulesets" / "basicdnd", root / "rulesets" / "basicdnd",
+                ignore=shutil.ignore_patterns("canonical"),
             )
+            registry = root / "rulesets/basicdnd/registries/nodes.csv"
+            registry.write_text(registry.read_text().splitlines()[0] + "\n", encoding="utf-8")
             shutil.copytree(REPO_ROOT / "schemas", root / "schemas")
             canonical = root / "rulesets" / "basicdnd" / "canonical"
             self.assertFalse(canonical.exists(), "the fixture must start with none")

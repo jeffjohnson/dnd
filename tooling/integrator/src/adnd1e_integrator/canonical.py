@@ -44,17 +44,17 @@ def read_csv_rows(path: Path) -> list[dict[str, str]]:
     return list(csv.DictReader(io.StringIO(text, newline="")))
 
 
-def write_csv_rows(path: Path, columns: list[str], rows: list[dict[str, str]]) -> None:
+def write_csv_rows(path: Path, columns: list[str], rows: list[dict[str, str]], *, newline=CRLF) -> None:
     buf = io.StringIO(newline="")
-    writer = csv.writer(buf, lineterminator=CRLF)
+    writer = csv.writer(buf, lineterminator=newline)
     writer.writerow(columns)
     for row in rows:
         writer.writerow([row.get(c, "") for c in columns])
     Path(path).write_bytes(buf.getvalue().encode("utf-8"))
 
 
-def write_graph_json(path: Path, payload: dict) -> None:
-    text = json.dumps(payload, indent=1, ensure_ascii=False).replace("\n", CRLF)
+def write_graph_json(path: Path, payload: dict, *, newline=CRLF) -> None:
+    text = json.dumps(payload, indent=1, ensure_ascii=False).replace("\n", newline)
     Path(path).write_bytes(text.encode("utf-8"))
 
 
@@ -220,7 +220,11 @@ class CanonicalGraph:
         """
         if allow_genesis and paths.is_genesis:
             return cls([], [])
-        return cls(read_csv_rows(paths.edges), read_csv_rows(paths.nodes))
+        nodes = read_csv_rows(paths.nodes)
+        if paths.ruleset_id == "shadowdark":
+            for node in nodes:
+                node.setdefault("roles", "")
+        return cls(read_csv_rows(paths.edges), nodes)
 
     @property
     def node_ids(self) -> set[str]:
@@ -235,9 +239,18 @@ class CanonicalGraph:
         # DEC-2026-0092's rule that the directory appears as a consequence of an
         # applied bundle and never as a prepared baseline.
         paths.canonical_dir.mkdir(parents=True, exist_ok=True)
-        write_csv_rows(paths.edges, EDGE_COLUMNS, self.edges)
-        write_csv_rows(paths.nodes, NODE_COLUMNS, self.nodes)
-        write_graph_json(paths.graph_json, self.to_graph_json())
+        columns = NODE_COLUMNS
+        if paths.ruleset_id == "shadowdark":
+            if any(n.get("roles") for n in self.nodes):
+                raise ValueError("Shadowdark seven-column export cannot discard nonempty roles")
+            columns = NODE_COLUMNS[:-1]
+        newline = "\n" if paths.ruleset_id == "shadowdark" else CRLF
+        write_csv_rows(paths.edges, EDGE_COLUMNS, self.edges, newline=newline)
+        write_csv_rows(paths.nodes, columns, self.nodes, newline=newline)
+        payload = self.to_graph_json()
+        if paths.ruleset_id == "shadowdark":
+            payload["meta"]["polarity_basis"] = dict(sorted(payload["meta"]["polarity_basis"].items()))
+        write_graph_json(paths.graph_json, payload, newline=newline)
 
     def to_graph_json(self) -> dict:
         basis: dict[str, int] = {}

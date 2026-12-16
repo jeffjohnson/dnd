@@ -2,6 +2,7 @@
 """End-to-end and adversarial regression tests for tooling/common/shadowdark/jsonl/converter.py."""
 from __future__ import annotations
 
+import importlib.util
 import json
 import re
 import subprocess
@@ -12,9 +13,18 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tooling" / "common"))
-sys.path.insert(0, str(REPO_ROOT / "tooling" / "common" / "shadowdark" / "jsonl"))
 
-import converter  # noqa: E402
+
+def _load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+converter = _load_module("shadowdark_jsonl_converter", REPO_ROOT / "tooling" / "common" / "shadowdark" / "jsonl" / "converter.py")
 import validate_passages  # noqa: E402
 
 SD_INPUT_DIR = REPO_ROOT / "books" / "shadowdark" / "sd" / "packets" / "incoming"

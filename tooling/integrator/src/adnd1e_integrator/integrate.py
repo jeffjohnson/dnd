@@ -674,6 +674,7 @@ def _apply_update(
     existing_keys: dict,
     batch: "Batch",
     integration_id: str,
+    ruleset_id: str | None = None,
 ) -> None:
     """Compare-and-swap one canonical row. Any surprise aborts the whole batch."""
     bundle_id = verification.bundle.bundle_id
@@ -726,9 +727,9 @@ def _apply_update(
             f"not declare: {drift}")
 
     before = dict(current)
-    key_before = assertion_key(current)
+    key_before = assertion_key(current, ruleset_id)
     graph.edges[update.canonical_index] = expected
-    key_after = assertion_key(expected)
+    key_after = assertion_key(expected, ruleset_id)
     if key_after != key_before:
         if key_after in existing_keys:
             raise IntegrationError(
@@ -799,6 +800,7 @@ class Batch:
     after: dict = field(default_factory=dict)
     rejected: list[dict] = field(default_factory=list)
     snapshot: dict = field(default_factory=dict)
+    release: dict = field(default_factory=dict)
 
 
 def integrate(
@@ -808,6 +810,7 @@ def integrate(
     integration_id: str | None = None,
     dry_run: bool = False,
     record_writer=None,
+    *, shadowdark_stage=False,
 ) -> Batch:
     """Apply a batch. Raises IntegrationError -- and rolls back -- on any failure."""
     paths = CanonicalPaths(root=root, ruleset_id=ruleset_id)
@@ -866,6 +869,16 @@ def integrate(
     }
     batch = Batch(integration_id=integration_id, verifications=verifications, pre_counts=pre_counts)
 
+    # DEC-2026-0111 pins the existing registry and permits no registry repairs.
+    # Only the dedicated release path stages its dependent evidence and links.
+    bounded = any(b.bundle_id == "APPROVED-GUP-MIG-DEC-2026-0111-r01-r01" for b in bundles)
+    if bounded or shadowdark_stage:
+        if not (bounded and shadowdark_stage and ruleset_id == "shadowdark"
+                and len(bundles) == 1 and record_writer and not dry_run):
+            raise IntegrationError("Use the isolated Shadowdark release_0111 runner")
+        from .release_0111 import verify_authority
+        verify_authority(root, bundles[0], graph)
+
     # -- baseline invariant state, measured before the batch -----------------
     baseline_result = check(graph.edges, graph.nodes, prefixes, general_rules, EDGE_COLUMNS,
                             vocabulary=vocabulary)
@@ -903,7 +916,11 @@ def integrate(
     # what DEC-2026-0092 means by creating canonical state only after a current
     # Approved bundle has passed its preconditions and only inside the
     # transaction boundary.
-    with Transaction(paths.writable(), snapshot_dir,
+    writes = paths.writable()
+    if bounded:
+        from .release_0111 import SIDECARS
+        writes.extend(root / p for p in SIDECARS)
+    with Transaction(writes, snapshot_dir,
                      genesis_dirs=(paths.canonical_dir,) if genesis else (),
                      discard_snapshot_on_rollback=genesis) as transaction:
         # -- step 4: node changes first --------------------------------------
@@ -997,7 +1014,7 @@ def integrate(
                 _apply_migration(graph, registry, verification, batch, integration_id, prefixes)
 
         # -- steps 5, 6: updates, then additions, with duplicate prevention ---
-        existing_keys = {assertion_key(e): i + 2 for i, e in enumerate(graph.edges)}
+        existing_keys = {assertion_key(e, ruleset_id): i + 2 for i, e in enumerate(graph.edges)}
         # Constitution 3.2: the registry is the list of approved node IDs. An
         # approved ID that currently carries no edge (race_demihuman, race_human)
         # is still a legal endpoint, so eligibility is read from the registry
@@ -1008,13 +1025,13 @@ def integrate(
         # doing them before the appends keeps every declared line number valid.
         for verification in verifications:
             for update in verification.operations.updates:
-                _apply_update(graph, verification, update, existing_keys, batch, integration_id)
+                _apply_update(graph, verification, update, existing_keys, batch, integration_id, ruleset_id)
 
         for verification in verifications:
             for csv_row in verification.operations.added_rows:
                 row = verification.rows[csv_row - 1]
                 edge = {c: row.get(c, "") for c in EDGE_COLUMNS}
-                key = assertion_key(edge)
+                key = assertion_key(edge, ruleset_id)
                 if key in existing_keys:
                     raise IntegrationError(
                         f"{verification.bundle.bundle_id}: "
@@ -1084,6 +1101,10 @@ def integrate(
         graph.nodes = rebuild_nodes(graph.edges, labels, kinds, thresholds,
                                     tier2_enabled=tier2_enabled)
 
+        if bounded:
+            # This migration changes no identities. Preserve the published order.
+            order = {key: i for i, key in enumerate(before_nodes)}
+            graph.nodes.sort(key=lambda n: order[n["id"]])
         for node in graph.nodes:
             was = before_nodes.get(node["id"])
             if was is None:
@@ -1116,7 +1137,7 @@ def integrate(
         # landed, and before any derived output is rebuilt.
         seen: dict = {}
         for index, edge in enumerate(graph.edges):
-            key = assertion_key(edge)
+            key = assertion_key(edge, ruleset_id)
             if key in seen:
                 raise IntegrationError(
                     f"post-migration duplicate assertion key: canonical rows {seen[key]} "
@@ -1167,7 +1188,7 @@ def integrate(
         # rebuilt here for every row. INT-20260730-001 recomputed ten nodes
         # without resyncing them, and that drift is corrected by this batch.
         derived = {n["id"]: n for n in graph.nodes}
-        for row in registry.rows:
+        for row in ([] if bounded else registry.rows):
             node = derived.get(row.values["id"])
             fresh = {"degree": node["degree"] if node else "0",
                      "roles": node["roles"] if node else ""}
@@ -1180,7 +1201,8 @@ def integrate(
         # -- steps 10, 12: write canonical, then recount from disk -----------
         if not dry_run:
             graph.save(paths)
-            registry.save(paths.registry)
+            if not bounded:
+                registry.save(paths.registry)
             reloaded = CanonicalGraph.load(paths)
             if len(reloaded.edges) != len(graph.edges) or len(reloaded.nodes) != len(graph.nodes):
                 raise IntegrationError("post-write reread does not match in-memory counts")
@@ -1202,7 +1224,12 @@ def integrate(
                     f"registry drift: expected {expected_registry} row(s), "
                     f"found {len(reloaded_registry.rows)}")
             missing = reloaded.node_ids - reloaded_registry.ids
-            if missing:
+            if bounded:
+                if (missing != {"item_weapon", "spell_control_water"}
+                        or reloaded.node_ids != set(pre_nodes)
+                        or pre_checksum(paths.registry) != pre_counts["registry_checksum"]):
+                    raise IntegrationError("DEC-2026-0111 registry or node identity drift")
+            elif missing:
                 raise IntegrationError(
                     f"{len(missing)} graph node(s) are absent from the registry: "
                     f"{sorted(missing)[:5]}")

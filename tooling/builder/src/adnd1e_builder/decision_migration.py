@@ -18,12 +18,13 @@ Nothing here writes canonical data. The Integrator does that after Review.
 from __future__ import annotations
 
 import hashlib
+import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
-from .duplicates import CanonicalEdges, assertion_key
+from .duplicates import CanonicalEdges
 
 #: Fields of the five-field assertion key. Changing one changes what the row
 #: asserts; changing anything else is a correction to how it is described.
@@ -32,6 +33,7 @@ _IDENTITY_FIELDS = ("source_id", "edge_type", "target_id", "aspect", "condition"
 #: Keys inside `canonical_migration` this planner acts on.
 UNDERSTOOD_MIGRATION_KEYS = frozenset(
     {
+        "edge_field_updates",
         "endpoint_repoints",
         "endpoint_label_normalizations_without_repoint",
         "node_id_replacements",
@@ -152,6 +154,9 @@ class DecisionMigration:
     #: `note_baseline_drift`.
     declared_baselines: list[dict] = field(default_factory=list)
     row_changes: list[RowChange] = field(default_factory=list)
+    field_migration: bool = False
+    input_pins: dict[str, str] = field(default_factory=dict)
+    book_sources: list[dict] = field(default_factory=list)
     removals: list[Removal] = field(default_factory=list)
     findings: list[dict] = field(default_factory=list)
     counts: dict = field(default_factory=dict)
@@ -709,13 +714,13 @@ def _audit(canonical: CanonicalEdges, plan: DecisionMigration) -> None:
     for index, row in enumerate(after):
         if index in removed_indices:
             continue
-        key = assertion_key(row)
+        key = canonical.key(row)
         first = seen.get(key)
         if first is None:
             seen[key] = index
             continue
         # A duplicate that already existed is not this migration's doing.
-        was_duplicate = assertion_key(canonical.rows[first]) == assertion_key(
+        was_duplicate = canonical.key(canonical.rows[first]) == canonical.key(
             canonical.rows[index]
         )
         plan.finding(
@@ -831,6 +836,121 @@ def note_baseline_drift(plan, envelope: dict) -> None:
             )
 
 
+FIELD_DECISION = "DEC-2026-0111"
+FIELD_AUTHORITY = "sha256:42539acedebcb2b09a29a5efcd35b9a830e410fe0a2e7ce3a8203244e758b5b1"
+
+
+def _field_changes(updates, evidence, canonical, registry):
+    """Require a bijection with the approved preview, including both full images."""
+    from shadowdark.assertions import compute_assertion_id
+    from .vocab import COLUMNS
+
+    permitted = {
+        "G01": {"book", "page", "status"},
+        "C02": {"book", "page", "section", "status"},
+        "D01": {"general_rule_id"},
+    }
+    remaining = {e["line"]: e for e in evidence}
+    if len(remaining) != 11 or len(evidence) != 11 or len(updates) != 11:
+        raise ValueError("Expected exactly eleven distinct field updates")
+    changes = []
+    for update in updates:
+        line = update["canonical_row"]
+        if type(line) is not int or line not in remaining:
+            raise ValueError(f"Duplicate or unlisted canonical row {line}")
+        expected = remaining.pop(line)
+        before = canonical.rows[line - 2]
+        after = expected["after"]
+        identity = {k: before[k] for k in _IDENTITY_FIELDS}
+        ident = compute_assertion_id("shadowdark", before)
+        if (set(before) != set(COLUMNS) or set(after) != set(before)
+                or before != expected["before"] or ident != expected["assertion_id"]
+                or compute_assertion_id("shadowdark", after) != ident
+                or canonical.by_assertion[canonical.key(before)] != [line - 2]
+                or any(before[k] not in registry.nodes for k in ("source_id", "target_id"))):
+            raise ValueError(f"Baseline or identity mismatch at row {line}")
+        delta = {k: (v, after[k]) for k, v in before.items() if v != after[k]}
+        finding = expected["finding"]
+        if set(delta) != permitted[finding] or update != {
+            "canonical_row": line, "finding": finding, "assertion_id": ident,
+            "assertion": identity,
+            "changes": {k: {"from": old, "to": new} for k, (old, new) in delta.items()},
+        }:
+            raise ValueError(f"Unauthorized field update at row {line}")
+        changes.append(RowChange(line, line - 2, "edge_field_update", delta,
+                                 FIELD_DECISION, dict(before), finding))
+    if sum(len(c.changes) for c in changes) != 24:
+        raise ValueError("Expected exactly 24 changed fields")
+    return sorted(changes, key=lambda c: c.canonical_row)
+
+
+def _plan_field_migration(plan, document, canonical, registry, root):
+    """DEC-2026-0111 grants no authority to infer additional updates."""
+    from artifact_io import verify_inputs
+    from shadowdark import preview_remediation
+    from jsonschema import Draft202012Validator
+
+    root = Path(root).resolve()
+    authority, = plan.decision_inputs
+    if (root != preview_remediation.ROOT or authority["checksum"] != FIELD_AUTHORITY
+            or authority["path"] != f"rulesets/shadowdark/escalations/decisions/{FIELD_DECISION}.yaml"
+            or canonical.ruleset_id != "shadowdark" or registry is None
+            or set(document["canonical_migration"]) != {"edge_field_updates"}):
+        raise ValueError("Expected the sole approved Shadowdark field Decision in this checkout")
+    baseline = document["baseline"]
+    pins = {p["path"]: p["checksum"] for p in [authority, *baseline.values(), *document["evidence"]]}
+    verify_inputs(root, pins)
+    for name, store, rows in (("canonical_edges", canonical, canonical.rows),
+                              ("nodes_registry", registry, registry.nodes)):
+        ref = baseline[name]
+        if store.path.resolve() != root / ref["path"] or len(rows) != ref["rows"]:
+            raise ValueError(f"Unexpected {name} baseline")
+    if len(canonical.by_assertion) != len(canonical.rows):
+        raise ValueError("Ambiguous Shadowdark identities")
+    evidence = {p["role"]: root / p["path"] for p in document["evidence"]}
+    preview = json.loads(evidence["only_the_eleven_entries_in_changes"].read_bytes())["changes"]
+    changes = _field_changes(document["canonical_migration"]["edge_field_updates"],
+                             preview, canonical, registry)
+    schema = root / "schemas/shadowdark/graph/edge.schema.json"
+    validator = Draft202012Validator(json.loads(schema.read_bytes()))
+    for entry in preview:
+        error = next(validator.iter_errors(entry["after"]), None)
+        if error:
+            raise ValueError(f"Invalid projected row {entry['line']}: {error.message}")
+
+    sources = []
+    basis = document["integrity_incident"]["independent_basis"]
+    stats = []
+    for ref in document["evidence"]:
+        if ref["role"] != "source_replay_input":
+            continue
+        path = root / ref["path"]
+        book = path.parents[1].name
+        source = f"{book}-steward-intake"
+        passages = [json.loads(line) for line in path.read_bytes().splitlines()]
+        for p in passages:
+            if (p["ruleset_id"], p["book_id"], p["source_id"]) != ("shadowdark", book, source):
+                raise ValueError(f"Wrong source for {p['passage_id']}")
+            raw = f"books/shadowdark/{book}/packets/incoming/{p['source_file']}"
+            pins[raw] = "sha256:" + p["source_sha256"]
+            if p["passage_id"] == basis["passage_id"]:
+                stats.append((raw, p))
+        sources.append(dict(ref, book_id=book, source_id=source, passages=len(passages)))
+    (raw, passage), = stats
+    row = canonical.rows[basis["line"] - 2]
+    if (raw != basis["source_path"] or basis["excerpt"] not in (root / raw).read_text(encoding="utf-8")
+            or basis["excerpt"] not in passage["text"] or passage["page_start"] != basis["page"]
+            or row["status"] != "optional" or row["supersession_basis"] != "optional_variant"
+            or json.loads(evidence["empty_rule_register"].read_bytes()) != {}):
+        raise ValueError("Current Stats reroll evidence or rule register changed")
+    # Reproduce the eleven rows from live sources. The separate table proposal
+    # is never an input to this plan. Replay also checks projected invariants.
+    if preview_remediation.preview()["changes"] != preview:
+        raise ValueError("Source replay disagrees with the pinned field updates")
+    verify_inputs(root, pins)
+    plan.input_pins, plan.book_sources, plan.row_changes = pins, sources, changes
+
+
 def plan_from_decisions(
     canonical: CanonicalEdges,
     decision_paths: list[Path],
@@ -912,6 +1032,16 @@ def plan_from_decisions(
             }
         )
         _record_declared_baseline(document, decision_id, plan)
+
+        if decision_id == FIELD_DECISION or "edge_field_updates" in (document.get("canonical_migration") or {}):
+            plan.field_migration = True
+            try:
+                if len(decision_paths) != 1 or ruleset_id != "shadowdark":
+                    raise ValueError("Field updates require a single Shadowdark Decision")
+                _plan_field_migration(plan, document, canonical, registry, repo_root)
+            except (OSError, ValueError, TypeError, KeyError, IndexError) as error:
+                plan.finding("invalid_edge_field_updates", "error", str(error))
+            continue
 
         for node in document.get("new_nodes_authorized") or []:
             node_id = str(node.get("id") or "").strip()
@@ -1025,6 +1155,9 @@ def plan_from_decisions(
         "rows_removed": len(plan.removals),
         "canonical_row_net_change": -len(plan.removals),
     }
+    if plan.field_migration:
+        plan.counts["edge_field_updates"] = len(plan.row_changes)
+        plan.counts["fields_changed"] = sum(len(c.changes) for c in plan.row_changes)
     _check_unaffected_ids(decision_paths, plan)
     return plan
 

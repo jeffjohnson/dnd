@@ -2524,6 +2524,78 @@ class LiveAbilityMergeV2Case(MigrationCase):
         self.assertEqual(document["canonical_removals"], [])
         self.assertEqual(len(node_changes["merges"]), 3)
 
+class ShadowdarkFieldUpdates(unittest.TestCase):
+    """Exercise the historical input even after the live graph is integrated."""
+
+    def setUp(self):
+        import json
+        from types import SimpleNamespace
+        from adnd1e_builder.decision_migration import _field_changes
+
+        self.plan = _field_changes
+        path = REPO_ROOT / "rulesets/shadowdark/escalations/decisions/DEC-2026-0111.yaml"
+        doc = yaml.safe_load(path.read_bytes())
+        self.updates = doc["canonical_migration"]["edge_field_updates"]
+        self.preview = json.loads((REPO_ROOT / "reports/SHADOWDARK_REMEDIATION_PREVIEW.json")
+                                  .read_bytes())["changes"]
+        self.edges = CanonicalEdges(path=path, ruleset_id="shadowdark")
+        self.edges.rows = [{} for _ in range(1809)]
+        self.registry = SimpleNamespace(nodes=set())
+        for record in self.preview:
+            index = record["line"] - 2
+            row = dict(record["before"])
+            self.edges.rows[index] = row
+            self.edges.by_assertion[self.edges.key(row)].append(index)
+            self.registry.nodes.update((row["source_id"], row["target_id"]))
+
+    def check_plan(self):
+        return self.plan(self.updates, self.preview, self.edges, self.registry)
+
+    def test_complete_scope_and_identity(self):
+        changes = self.check_plan()
+        self.assertEqual(len(changes), 11)
+        self.assertEqual(sum(len(c.changes) for c in changes), 24)
+        self.assertFalse(any(c.touches_identity for c in changes))
+        self.assertEqual([c.canonical_row for c in changes if c.note == "D01"],
+                         [729, 854, 903, 1043, 1077])
+
+    def test_incomplete_or_duplicate(self):
+        last = self.updates.pop()
+        with self.assertRaises(ValueError):
+            self.check_plan()
+        self.updates.append(self.updates[0])
+        with self.assertRaises(ValueError):
+            self.check_plan()
+        self.updates[-1] = last
+        self.updates[0]["canonical_row"] += 1
+        with self.assertRaises(ValueError):
+            self.check_plan()
+
+    def test_reject_even_untouched_column_drift(self):
+        self.edges.rows[1043 - 2]["condition"] = "different"
+        with self.assertRaises(ValueError):
+            self.check_plan()
+
+    def test_extra_field_noop_or_forged_identity(self):
+        changes = self.updates[0]["changes"]
+        changes["source_label"] = {"from": "Round Shield", "to": "Shield"}
+        with self.assertRaises(ValueError):
+            self.check_plan()
+        del changes["source_label"]
+        changes["book"]["to"] = "SD"
+        with self.assertRaises(ValueError):
+            self.check_plan()
+        changes["book"]["to"] = "CS3"
+        self.updates[0]["assertion_id"] = "0" * 64
+        with self.assertRaises(ValueError):
+            self.check_plan()
+
+    def test_ambiguous_key(self):
+        self.edges.by_assertion[self.edges.key(self.edges.rows[566])].append(1)
+        with self.assertRaises(ValueError):
+            self.check_plan()
+
+
 if __name__ == "__main__":
     unittest.main()
 

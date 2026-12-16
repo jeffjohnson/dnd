@@ -9,8 +9,15 @@ Fails closed and returns unavailable_evidence: True when no graph or required en
 """
 
 from typing import Dict, Any, List, Optional
+from pathlib import Path
 import json
 import os
+import sys
+
+_COMMON = str(Path(__file__).resolve().parents[3] / "common")
+if _COMMON not in sys.path:
+    sys.path.insert(0, _COMMON)
+from shadowdark import retrieval as sd_retrieval
 
 
 class RulesRetrievalEngine:
@@ -22,6 +29,7 @@ class RulesRetrievalEngine:
         self.edges_by_source: Dict[str, List[Dict[str, Any]]] = {}
         self.edges_by_target: Dict[str, List[Dict[str, Any]]] = {}
         self.loaded: bool = False
+        self.graph_path: Optional[Path] = None
 
         if canonical_graph_path and os.path.exists(canonical_graph_path):
             self.load_graph(canonical_graph_path)
@@ -39,6 +47,37 @@ class RulesRetrievalEngine:
             self.edges_by_source.setdefault(src, []).append(e)
             self.edges_by_target.setdefault(tgt, []).append(e)
         self.loaded = bool(self.nodes)
+        self.graph_path = Path(path).resolve()
+
+    def _shadowdark_snapshot(self, node_id: str):
+        """Bind evidence to this engine's loaded graph, including after a reload."""
+        canonical = sd_retrieval.RULESET / "canonical" / "graph.json"
+        if not self.loaded or self.graph_path != canonical.resolve() or node_id not in self.nodes:
+            raise ValueError("Load the Shadowdark canonical graph and select an existing node.")
+        edges, records = sd_retrieval.verified_snapshot()
+        if self.edges != edges:
+            raise ValueError("The Shadowdark graph changed. Reload before querying.")
+        return edges, records
+
+    def query_shadowdark_shared_tier(self, spell_id: str, books: List[str]) -> Dict[str, Any]:
+        """Return one shared spell tier with book-scoped citations and warnings."""
+        try:
+            _, records = self._shadowdark_snapshot(spell_id)
+            result = sd_retrieval.lookup_tier(records, spell_id, books)
+            if result is None:
+                raise ValueError("No shared tier supported by the selected books.")
+        except (OSError, ValueError, KeyError) as exc:
+            return {"unavailable_evidence": True, "reason": str(exc), "citations": []}
+        return {"unavailable_evidence": False, "citations": result["support"], **result}
+
+    def query_shadowdark_table_paths(self, start: str, books: List[str]) -> Dict[str, Any]:
+        """Follow an activity through a table without changing its book context."""
+        try:
+            edges, _ = self._shadowdark_snapshot(start)
+            paths = list(sd_retrieval.table_paths(edges, start, books))
+        except (OSError, ValueError, KeyError) as exc:
+            return {"unavailable_evidence": True, "reason": str(exc), "paths": []}
+        return {"unavailable_evidence": False, "paths": paths}
 
     def can_wizard_cast_sleep_in_plate_mail(self) -> Dict[str, Any]:
         """Evaluates whether a Wizard can cast Sleep while wearing plate mail (SD-SPL-04, EVID-02)."""
