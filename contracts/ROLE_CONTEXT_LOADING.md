@@ -1,6 +1,6 @@
 # Role Context Loading
 
-**Version 1.3.**
+**Version 1.4.**
 
 This contract limits repeated role-context loading without weakening the
 repository as the source of authority. It distinguishes stable governance
@@ -18,7 +18,7 @@ The Builder-owned verifier interface is:
 
 ```text
 python tooling/common/role_context.py verify \
-  --root . --role <architect|analyst|builder|reviewer|integrator> \
+  --root . --role <architect|ingestor|validator|analyst|builder|reviewer|integrator> \
   --ruleset <ruleset-id> [--book <book-id>] --session-id <opaque-session-id>
 
 python tooling/common/role_context.py record \
@@ -43,24 +43,13 @@ authority to edit data. A receipt contains only cache format version, repository
 root, role, scope, manifest and schema checksums, and the exact resolved
 path/checksum set.
 
-## Five-Role Operation
+## Seven active roles
 
-DEC-2026-0082 retires Dispatcher and cancels DEC-2026-0081's activation step.
-There is no manual Dispatcher startup and no authorized Dispatcher work.
-The live manifest deliberately selects the existing supported five-role
-schema language `1.0`; this is not a rollback of published Decisions or an
-in-place receipt upgrade. Schema language `1.1` may remain readable as historical
-compatibility, but it cannot reactivate the retired role. Receipt format stays 1.
-
-All five roles inherit `contracts/HERDR_HANDOFFS.md` through common_patterns.
-They retain ruleset/book-scoped receipts and bounded current task inputs.
-Herdr names and panes identify notification targets, not cached actor context.
-Notifications may arrive while other roles work; each receiver independently
-checks its queue and current inputs before acting. Never borrow another role's
-receipt or invent source/scope IDs for a reload. An instruction-only notification
-reads the named changed instructions and common handoff contract; it does not
-authorize a corpus scan, graph task, or scope claim.
-Before the next actual task, perform the ordinary scoped verifier startup.
+Manifest 1.2 adds Ingestor and Validator to the five graph roles. Graph Reviewer
+uses `reviewer`. All seven roles inherit the common authority set. Manifest
+versions 1.0 and 1.1 remain readable for history. DEC-2026-0082 keeps Dispatcher
+retired. Receipt format remains 1. Follow the manual handoff mode in AGENTS.md.
+Instruction-only reloads authorize no packet claim or corpus scan.
 
 ## Session Boundary
 
@@ -85,15 +74,16 @@ particular:
 
 - Architect reads the pending escalation and only its named evidence and local
   graph slice.
-- Analyst reads the complete claimed packet and its supplied slices.
+- Ingestor reads the registered source inventory, original files, format schema, adapter and any correction history.
+- Validator independently reads the source, structure, candidate, converter, checksums and previous findings.
+- Analyst reads the signed release and selected passages for new passage work, or the existing claimed raw packet and supplied slices.
 - Builder reads the active GUR or revision request, current registry and local
   neighborhood, and named Decisions.
 - Reviewer independently reads the current GUP, validation report, cited source
   evidence, and named governed records.
 - Integrator reads the Approved bundle, Review, current canonical and registry
   state, authority Decisions, and transaction inputs.
-- Every role reads the exact incoming herdr assignment and live routing evidence
-  under `contracts/HERDR_HANDOFFS.md`; message text never replaces source evidence.
+- Every role verifies the manual assignment and current artifact evidence.
 
 No role may recursively enumerate a book, an artifact store, the full graph, or
 the whole codebase merely to establish context. The queue scanner, manifest, or
@@ -108,6 +98,8 @@ The role may continue only after reading the emitted stable set and recording a
 new receipt.
 
 ## Version History
+
+- **1.4 – 2026-12-16** Added independent Ingestor and Validator startup under ADR-0002. Graph Reviewer retains the `reviewer` ID.
 
 - **1.3 - 2026-09-22:** DEC-2026-0089 made Herdr notifications best effort and
   permitted concurrent independent role work without changing receipt scope.

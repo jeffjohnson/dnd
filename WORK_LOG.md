@@ -316,6 +316,16 @@
 
 ---
 
+### Entry 028 — 2026-12-17 — Passage ingestion and RC pilot
+
+- The Architect added a [structure manifest](schemas/common/document-structure.schema.json), conversion and validation schemas, and the [manual workflow](tooling/common/ingestion/README.md). Ingestor prepares JSONL, Validator reviews it independently and Graph Reviewer retains GUP review. The Analyst can draft a passage selection after sign-off. No graph claim or integration occurred.
+- As Ingestor, Codex published [RC revision 1](books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r01/conversion.json) for `basicdnd/rc`, source `rc-steward-intake`. This partial inventory covers 21 completed packets with 352 passages on pages 2–61. The original export and source files are unchanged. All 21 historical source checksums matched after restoring CRLF. Three packets needed the unique registered default source.
+- The old export inserted blank lines within 13 grid tables. The new candidate preserves all passage IDs. Only text and estimated tokens changed in 12 records. Pandoc found 48 tables with matching column counts in order. All 13 grids match original source text. Both candidate replay and the standalone Markdown check passed.
+- The passage suite passed 90 tests and skipped one superseded review snapshot. Another 111 schema, context and publication checks passed. The graph queue returned the same 37 historical lineage errors. Shadowdark Core and CS1–CS3 reproduced byte for byte. XML testing used the included section/XSD fixtures.
+- **Next owner — independent Validator.** Review the inventory, structure, exclusions, tables, source fidelity and passage metadata against the originals. Use the [Validator instructions](tooling/common/ingestion/README.md#validator) and report checksum `sha256:8cb4cfc4320b3ffee8d36c573891b7f3584da0a13fca00205df1d5a21b450778`. No Validator disposition has been issued.
+
+---
+
 ## 4. Open Questions & Next Steps (For Next Turn or Codex Handoff)
 
 1. **Build local Shadowdark Core Graph + Passage retrieval prototype** (SQLite + FTS5/hybrid lookup) and test natural-language queries (e.g., *"how does weapon specialization work in Shadowdark?"*).

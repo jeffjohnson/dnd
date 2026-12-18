@@ -398,17 +398,15 @@ def _read_packet_id(src_path: Path) -> tuple[str | None, str | None]:
     return (str(pkt_id) if pkt_id else None), (str(chk) if chk else None)
 
 
-def convert_rc(
+def plan_passages(
     input_dir: Path,
-    output_path: Path,
     ruleset_id: str = "basicdnd",
     book_id: str = "rc",
     citation_code: str = "RC",
     source_id: str = "rc-steward-intake",
     book_title: str = "Rules Cyclopedia",
-    registries_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Convert Basic D&D Rules Cyclopedia packets into a validated Passage JSONL file."""
+    """Propose passage boundaries in memory without publishing any file."""
     flat = sorted(input_dir.glob("*.md"))
     files = flat if flat else sorted(input_dir.glob("PKT-*/source.md"))
     if not files:
@@ -572,6 +570,23 @@ def convert_rc(
         p["prev_passage_id"] = passages[idx - 1]["passage_id"] if idx > 0 else None
         p["next_passage_id"] = passages[idx + 1]["passage_id"] if idx + 1 < len(passages) else None
 
+    return passages
+
+
+def convert_rc(
+    input_dir: Path,
+    output_path: Path,
+    ruleset_id: str = "basicdnd",
+    book_id: str = "rc",
+    citation_code: str = "RC",
+    source_id: str = "rc-steward-intake",
+    book_title: str = "Rules Cyclopedia",
+    registries_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Convert Basic D&D Rules Cyclopedia packets into a validated Passage JSONL file."""
+    passages = plan_passages(
+        input_dir, ruleset_id, book_id, citation_code, source_id, book_title
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path: Path | None = None
     try:

@@ -1,5 +1,12 @@
 # Integrator Agent Instructions
 
+## JSONL-first workflow
+
+Keep exclusive ownership of canonical graph changes and graph integration records. Verify passage release provenance for passage-based graph updates. Validator owns passage release sign-off.
+
+Follow [passage ingestion](../../contracts/PASSAGE_INGESTION.md) and the manual
+handoff mode in AGENTS.md. Herdr instructions below apply only if reactivated.
+
 ## Candidate Batched Tooling
 
 In the isolated consolidation candidate, follow `tooling/common/BATCH_WORKFLOW.md`.

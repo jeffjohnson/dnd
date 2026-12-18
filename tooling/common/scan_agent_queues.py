@@ -749,7 +749,7 @@ def _correction_prerequisites(
 
 #: Roles a handoff may name, per WORK_QUEUES "Required Handoff Metadata".
 HANDOFF_ROLES = frozenset(
-    {"analyst", "builder", "reviewer", "architect", "integrator", "none"}
+    {"analyst", "builder", "reviewer", "architect", "integrator", "ingestor", "validator", "none"}
 )
 
 
@@ -1291,9 +1291,7 @@ DECISION_AUTHORING_CONTRACT_OWNERSHIP = "1.1"
 #: The roles a Decision may assign a path to. Any other value is unknown: an
 #: exact_diff path assigned to "tooling" or "architect team" names no one who can
 #: be handed the work.
-DECISION_OWNER_ROLES = frozenset(
-    {"architect", "analyst", "builder", "reviewer", "integrator"}
-)
+DECISION_OWNER_ROLES = HANDOFF_ROLES - {"none"}
 
 
 def _decision_assigned_roles(document: dict[str, Any]) -> set[str]:

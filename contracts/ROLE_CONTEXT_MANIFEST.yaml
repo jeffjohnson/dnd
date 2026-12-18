@@ -1,9 +1,9 @@
-schema_version: '1.0'
+schema_version: '1.2'
 cache_format_version: 1
 
 # The verifier hashes the manifest and its schema in addition to these patterns.
 # Overlapping patterns are errors; resolved paths are sorted by repository-relative path.
-# DEC-2026-0082 selects the supported five-role language after Dispatcher retirement.
+# ADR-0002 adds independent passage production and review.
 common_patterns:
   - AGENTS.md
   - README.md
@@ -65,4 +65,18 @@ roles:
       - rulesets/{ruleset}/profiles/*.yaml
       - schemas/{ruleset}/graph/*.json
       - schemas/{ruleset}/registries/*.json
+      - schemas/{ruleset}/books/{book}/*.json
+  ingestor:
+    stable_patterns:
+      - agents/ingestor/INSTRUCTIONS.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/books.yaml
+      - rulesets/{ruleset}/registries/sources.yaml
+      - schemas/{ruleset}/books/{book}/*.json
+  validator:
+    stable_patterns:
+      - agents/validator/INSTRUCTIONS.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/books.yaml
+      - rulesets/{ruleset}/registries/sources.yaml
       - schemas/{ruleset}/books/{book}/*.json

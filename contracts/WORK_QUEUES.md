@@ -14,7 +14,11 @@ paths and checksums are provenance and must remain valid.
 
 ## Core Rules
 
-### Direct Herdr Coordination
+### Manual handoffs and ingestion
+
+AGENTS.md selects manual transport. [Ingestion](PASSAGE_INGESTION.md) uses separate candidate and validation records. The graph queue scanner and packet commands remain graph-specific. Reviewer in this contract means Graph Reviewer. A Validator release enables passage selection and never creates a graph approval.
+
+### Direct Herdr Coordination (inactive transport)
 
 The five roles communicate directly under `contracts/HERDR_HANDOFFS.md`.
 There is no Dispatcher. Herdr notifications are best effort. For normal
@@ -305,8 +309,9 @@ handoff:
   blocking_ids: []
 ```
 
-`next_role` is one of `analyst`, `builder`, `reviewer`, `architect`,
-`integrator`, or `none`.
+`next_role` is one of `ingestor`, `validator`, `analyst`, `builder`, `reviewer`, `architect`,
+`integrator`, or `none`. Ingestion roles may receive passage work and
+Architect rulings. Graph-specific routing and approval constraints still apply.
 
 `readiness` is one of:
 

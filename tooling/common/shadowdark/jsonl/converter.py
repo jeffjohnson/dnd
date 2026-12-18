@@ -512,22 +512,16 @@ def carry_heading_stack(stack: list[tuple[int, str]]) -> list[tuple[int, str]]:
     ]
 
 
-def convert_shadowdark_book(
+def plan_passages(
     input_dir: Path,
-    output_path: Path,
     ruleset_id: str = "shadowdark",
     book_id: str = "sd",
     citation_code: str = "SD",
     source_id: str = "sd-steward-intake",
     book_title: str = "Shadowdark RPG",
     default_is_optional: bool = False,
-    registries_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Convert a Shadowdark book's incoming Markdown packets into a validated Passage JSONL file.
-
-    Writes and validates a temporary file in output_path.parent, then atomically replaces
-    output_path only on success (preserving any prior valid export on failure).
-    """
+    """Propose passage boundaries in memory without publishing any file."""
     files = sorted(input_dir.glob("*.md"))
     if not files:
         raise FileNotFoundError(f"No Markdown files found in {input_dir}")
@@ -688,6 +682,28 @@ def convert_shadowdark_book(
         p["prev_passage_id"] = passages[idx - 1]["passage_id"] if idx > 0 else None
         p["next_passage_id"] = passages[idx + 1]["passage_id"] if idx + 1 < len(passages) else None
 
+    return passages
+
+
+def convert_shadowdark_book(
+    input_dir: Path,
+    output_path: Path,
+    ruleset_id: str = "shadowdark",
+    book_id: str = "sd",
+    citation_code: str = "SD",
+    source_id: str = "sd-steward-intake",
+    book_title: str = "Shadowdark RPG",
+    default_is_optional: bool = False,
+    registries_dir: Path | None = None,
+) -> list[dict[str, Any]]:
+    """Convert a Shadowdark book's incoming Markdown packets into a validated Passage JSONL file.
+
+    Writes and validates a temporary file in output_path.parent, then atomically replaces
+    output_path only on success (preserving any prior valid export on failure).
+    """
+    passages = plan_passages(
+        input_dir, ruleset_id, book_id, citation_code, source_id, book_title, default_is_optional
+    )
     output_path.parent.mkdir(parents=True, exist_ok=True)
     tmp_path: Path | None = None
     try:

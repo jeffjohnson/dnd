@@ -2,18 +2,20 @@
 
 A repository-first, multi-agent pipeline for building mechanical relationship graphs from tabletop role-playing game literature.
 
-The five graph-processing roles are universal and stateless:
+## Roles
 
-1. **Architect** — governs ontology, registries, and durable contracts.
-2. **Analyst** — extracts mechanically load-bearing relationships from one bounded source packet.
-3. **Builder** — compiles a GUR into a deterministic, schema-valid GUP.
-4. **Reviewer** — independently verifies proposed assertions against source and constitution.
-5. **Integrator** — transactionally applies approved patches to the canonical ruleset graph.
+The Architect governs shared contracts and ruleset-specific ontology. Six other roles operate two workflows.
 
-The five roles communicate directly through herdr. There is no Dispatcher.
-`contracts/HERDR_HANDOFFS.md` defines priority-ordered next steps and direct,
-best-effort role notifications. Independent ready work may proceed concurrently.
-Repository artifacts retain their owners and approval rules.
+| Workflow | Role | Responsibility |
+|---|---|---|
+| Passage ingestion | [Ingestor](agents/ingestor/INSTRUCTIONS.md) | Map source boundaries, convert and check JSONL |
+| Passage ingestion | [Validator](agents/validator/INSTRUCTIONS.md) | Independently review source fidelity and sign off on a passage release |
+| Graph | [Analyst](agents/analyst/INSTRUCTIONS.md) | Assemble a logical analysis packet from approved passages and propose a GUR |
+| Graph | [Builder](agents/builder/INSTRUCTIONS.md) | Compile a schema-valid GUP |
+| Graph | [Graph Reviewer](agents/reviewer/INSTRUCTIONS.md) | Independently review graph assertions and approve graph bundles |
+| Graph | [Integrator](agents/integrator/INSTRUCTIONS.md) | Apply approved changes transactionally |
+
+Use [manual handoffs](contracts/PASSAGE_INGESTION.md). Graph Reviewer keeps the ID `reviewer`. Only the Validator signs off on JSONL. Approved passages can also feed retrieval independently of the graph.
 
 ## Namespace model
 
@@ -30,6 +32,8 @@ A ruleset is the graph and ontology shared by a compatible body of literature. F
 A book workspace contains source files and intermediate artifacts for one work. It does not own a separate graph. Approved work from every book is integrated into the ruleset-wide canonical graph.
 
 ## Start here
+
+The [passage ingestion runbook](tooling/common/ingestion/README.md) covers structure proposals, conversion, independent validation and packet selection.
 
 1. Read `REPOSITORY_STRUCTURE.md`.
 2. Initialize each console with one file under `agents/<role>/INSTRUCTIONS.md`.

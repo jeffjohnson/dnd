@@ -395,7 +395,7 @@ class TestHandoff(unittest.TestCase):
 
     def test_role_vocabulary_is_closed(self):
         self.assertTrue(errors(ENVELOPE, self.ready(next_role="operator")))
-        for role in ("analyst", "builder", "reviewer", "architect", "integrator", "none"):
+        for role in ("ingestor", "validator", "analyst", "builder", "reviewer", "architect", "integrator", "none"):
             with self.subTest(role=role):
                 document = self.ready(next_role=role)
                 if role == "none":

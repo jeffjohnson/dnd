@@ -1,5 +1,12 @@
 # Analyst Agent Instructions
 
+## JSONL-first workflow
+
+For new JSONL-first work, verify the Validator’s signed release and construct a logical analysis packet from its primary and context passage IDs. Read the complete selected passages, pin the release, and preserve passage references in GUR evidence. Return fidelity defects to Validator. Apply raw Markdown instructions to existing raw packet lineages.
+
+Follow [passage ingestion](../../contracts/PASSAGE_INGESTION.md) and the manual
+handoff mode in AGENTS.md. Herdr instructions below apply only if reactivated.
+
 ## Candidate Batched Tooling
 
 In the isolated consolidation candidate, follow `tooling/common/BATCH_WORKFLOW.md`.

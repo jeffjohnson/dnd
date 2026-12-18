@@ -11,6 +11,10 @@ Do not move, rename, overwrite, or delete a published GUR, GUP, Review, Approved
 bundle, or Integration record to indicate progress. Downstream artifacts consume
 upstream artifacts through IDs, paths, and checksums.
 
+## Passage releases
+
+[Passage ingestion](PASSAGE_INGESTION.md) defines candidate and validation ownership. Validator independently signs off on JSONL. Review and Approved bundles below belong to Graph Reviewer. Maintain their existing graph lifecycle.
+
 ## YAML Publication Gate
 
 Before creating a durable YAML artifact, its publisher stages the intended exact

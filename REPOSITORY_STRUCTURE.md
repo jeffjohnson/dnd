@@ -11,7 +11,7 @@ From most stable to most local:
 5. `rulesets/<ruleset-id>/` — ruleset governance, registries, canonical graph, and releases.
 6. `schemas/<ruleset-id>/books/<book-id>/` — book-specific extraction constraints.
 7. `books/<ruleset-id>/<book-id>/` — source and packet workspaces.
-8. `tooling/` — deterministic implementations owned by Builder, Reviewer, and Integrator.
+8. `tooling/` — deterministic implementations owned by the responsible roles.
 
 Artifact-kind directories are append-only stores. They are not role inboxes.
 Logical work queues are derived from artifact revision and provenance lineage
@@ -19,12 +19,10 @@ under `contracts/WORK_QUEUES.md`.
 
 ## Main layout
 
-The five graph-processing roles coordinate directly under
-`contracts/HERDR_HANDOFFS.md`; independent ready work may proceed concurrently
-across rulesets. Herdr is a best-effort notification channel. Repository
-artifacts remain authoritative for ownership, approval, and completion. No
-coordination role or additional artifact stage is inserted between workers.
-
+[Passage ingestion](contracts/PASSAGE_INGESTION.md) and graph processing share
+Architect governance. Ingestor and Validator work independently of the graph
+relay. Use manual handoffs under AGENTS.md. Graph Reviewer retains the existing
+`reviewer` paths and identifiers.
 
 ```text
 agents/                         universal agent instructions
@@ -70,6 +68,8 @@ Only Integrator mutates canonical graph state. Architect may alter governance an
 
 - `book.yaml` — stable work identity;
 - `source/<source-id>/` — exact source edition/printing assets;
+- `jsonl/candidates/` — versioned Ingestor submissions;
+- `jsonl/validations/` — independent Validator findings and release approvals;
 - `packets/` — incoming, claimed, and completed packet directories;
 - `artifacts/gur/` — immutable Analyst GUR revisions;
 - `artifacts/gup/` — immutable Builder GUP bundles and revisions;

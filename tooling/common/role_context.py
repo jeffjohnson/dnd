@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Verify that a continuing actor has already loaded the stable authority set.
 
-Implements `contracts/ROLE_CONTEXT_LOADING.md` 1.2 under DEC-2026-0040 and
+Implements `contracts/ROLE_CONTEXT_LOADING.md` 1.4 under DEC-2026-0040 and
 DEC-2026-0082.
 
-There are five active roles, each scoped to one ruleset. DEC-2026-0082 retired
+There are seven active roles, each scoped to one ruleset. DEC-2026-0082 retired
 the Dispatcher that DEC-2026-0081 had added, and this module refuses it by name
 rather than merely forgetting it: a request for a retired role must say what
 retired it, so an operator reading the error learns the governance instead of
@@ -61,9 +61,11 @@ SCHEMA_PATH = PurePosixPath("schemas/common/role-context-manifest.schema.json")
 RECEIPT_DIR = PurePosixPath(".local/role-context")
 
 #: The five graph-processing roles. Each is scoped to one ruleset and inherits
-#: the manifest's common patterns. This is the complete set of active roles.
-WORKER_ROLES = ("architect", "analyst", "builder", "reviewer", "integrator")
+#: the common patterns, as do the two ingestion roles.
+GRAPH_ROLES = ("architect", "analyst", "builder", "reviewer", "integrator")
 
+INGESTION_ROLES = ("ingestor", "validator")
+WORKER_ROLES = GRAPH_ROLES + INGESTION_ROLES
 ROLES = WORKER_ROLES
 
 #: Roles a Decision has withdrawn, mapped to the Decision that withdrew them.
@@ -73,12 +75,12 @@ ROLES = WORKER_ROLES
 #: sends the operator looking for a spelling mistake rather than for the ruling.
 RETIRED_ROLES: dict[str, str] = {"dispatcher": "DEC-2026-0082"}
 
-#: Manifest languages this verifier can parse. 1.0 is the five-role language and
-#: is the one in force. 1.1 added a sixth role that DEC-2026-0082 retired; it
+#: Manifest languages this verifier can parse. 1.2 adds the ingestion roles.
+#: 1.1 added a sixth role that DEC-2026-0082 retired. It
 #: stays parseable so a historical manifest still reads, and `resolve_paths`
 #: refuses the retired role regardless of which language declared it. An
 #: unsupported version is an error, never a guess.
-SUPPORTED_MANIFEST_SCHEMA_VERSIONS = ("1.0", "1.1")
+SUPPORTED_MANIFEST_SCHEMA_VERSIONS = ("1.0", "1.1", "1.2")
 
 #: The receipt encoding. DEC-2026-0082 keeps it at 1: the manifest language
 #: selection changed, the receipt layout did not, and a new format would
@@ -218,13 +220,14 @@ def load_manifest(root: Path) -> dict[str, Any]:
     # the roles it was written for and a Dispatcher request against it fails
     # closed rather than resolving an entry that governance never approved.
     retired = sorted(set(roles) & set(RETIRED_ROLES))
-    missing = sorted(set(WORKER_ROLES) - set(roles))
+    required = WORKER_ROLES if version == "1.2" else GRAPH_ROLES
+    missing = sorted(set(required) - set(roles))
     if missing:
         raise ContextError(
             f"{MANIFEST_PATH} at schema_version {version} omits role(s): "
             f"{', '.join(missing)}"
         )
-    unexpected = sorted(set(roles) - set(ROLES) - set(RETIRED_ROLES))
+    unexpected = sorted(set(roles) - set(required) - set(RETIRED_ROLES))
     if unexpected:
         raise ContextError(
             f"{MANIFEST_PATH} declares unknown role(s): {', '.join(unexpected)}"
@@ -233,9 +236,9 @@ def load_manifest(root: Path) -> dict[str, Any]:
     # 1.0 predates it, so finding one there is a malformed manifest rather than
     # history; version 1.1 may still carry it, inert.
     for name in retired:
-        if version == "1.0":
+        if version != "1.1":
             raise ContextError(
-                f"{MANIFEST_PATH} declares {name!r} at schema_version 1.0; that role "
+                f"{MANIFEST_PATH} declares {name!r} at schema_version {version}; that role "
                 f"was added in 1.1 and retired by {RETIRED_ROLES[name]}"
             )
 

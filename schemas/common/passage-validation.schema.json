@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Independent passage validation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["constitution_version", "schema_version", "ruleset_id", "book_id", "source_id", "revision", "producer", "validator", "conversion", "structure", "passages", "coverage", "counts", "command", "replay_errors", "review"],
+  "properties": {
+    "constitution_version": {"type": "string", "pattern": "\\S"},
+    "schema_version": {"const": "1.0"},
+    "ruleset_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "book_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "source_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "producer": {"$ref": "#/$defs/actor"},
+    "validator": {"$ref": "#/$defs/actor"},
+    "conversion": {"$ref": "#/$defs/pin"},
+    "structure": {"$ref": "#/$defs/pin"},
+    "passages": {"$ref": "#/$defs/pin"},
+    "coverage": {"enum": ["partial", "whole_book"]},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "blocks", "excluded_spans", "passages", "by_type", "page_start", "page_end", "optional"],
+      "properties": {
+        "files": {"type": "integer", "minimum": 1},
+        "blocks": {"type": "integer", "minimum": 1},
+        "excluded_spans": {"type": "integer", "minimum": 0},
+        "passages": {"type": "integer", "minimum": 1},
+        "by_type": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        },
+        "page_start": {"type": "integer", "minimum": 0},
+        "page_end": {"type": "integer", "minimum": 0},
+        "optional": {"type": "integer", "minimum": 0}
+      }
+    },
+    "command": {"type": "string", "pattern": "\\S"},
+    "replay_errors": {"type": "array", "items": {"type": "string", "pattern": "\\S"}},
+    "review": {"$ref": "#/$defs/review"}
+  },
+  "if": {"properties": {"review": {"properties": {"disposition": {"const": "approved"}}}}},
+  "then": {"properties": {"replay_errors": {"maxItems": 0}}},
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "checksum"],
+      "properties": {
+        "path": {"type": "string", "pattern": "\\S"},
+        "checksum": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "session_sha256"],
+      "properties": {
+        "actor": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "session_sha256": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["conversion_checksum", "disposition", "evidence", "checks", "findings"],
+      "properties": {
+        "conversion_checksum": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "disposition": {"enum": ["approved", "changes_requested"]},
+        "evidence": {"type": "string", "pattern": "\\S"},
+        "checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["coverage", "boundaries", "source_fidelity", "pages_and_citations", "optionality", "identities_and_links", "tables_and_lists", "prior_findings"],
+          "properties": {
+            "coverage": {"enum": ["passed", "failed"]},
+            "boundaries": {"enum": ["passed", "failed"]},
+            "source_fidelity": {"enum": ["passed", "failed"]},
+            "pages_and_citations": {"enum": ["passed", "failed"]},
+            "optionality": {"enum": ["passed", "failed"]},
+            "identities_and_links": {"enum": ["passed", "failed"]},
+            "tables_and_lists": {"enum": ["passed", "failed"]},
+            "prior_findings": {"enum": ["passed", "failed"]}
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["locator", "expected", "observed"],
+            "properties": {
+              "locator": {"type": "string", "pattern": "\\S"},
+              "expected": {"type": "string", "pattern": "\\S"},
+              "observed": {"type": "string", "pattern": "\\S"}
+            }
+          }
+        }
+      },
+      "allOf": [{"if": {"properties": {"disposition": {"const": "approved"}}}, "then": {"properties": {"checks": {"additionalProperties": {"const": "passed"}}, "findings": {"maxItems": 0}}}, "else": {"properties": {"findings": {"minItems": 1}}}}]
+    }
+  }
+}

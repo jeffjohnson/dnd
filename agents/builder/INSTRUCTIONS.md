@@ -1,5 +1,12 @@
 # Builder Agent Instructions
 
+## JSONL-first workflow
+
+For a passage-based GUR, verify the Validator release pins, packet selection and evidence references before compilation. Return discrepancies to Analyst. Ingestor owns JSONL generation.
+
+Follow [passage ingestion](../../contracts/PASSAGE_INGESTION.md) and the manual
+handoff mode in AGENTS.md. Herdr instructions below apply only if reactivated.
+
 ## Candidate Batched Tooling
 
 In the isolated consolidation candidate, follow `tooling/common/BATCH_WORKFLOW.md`.

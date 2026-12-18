@@ -2137,6 +2137,14 @@ class GurHandoffRoutingCase(QueueScannerCase):
                     label,
                 )
 
+    def test_ingestion_handoff_and_decision_owners(self):
+        for role in ("ingestor", "validator"):
+            self.assertIn(role, scanner.DECISION_OWNER_ROLES)
+            self.assertEqual(scanner._handoff_defects(
+                {"handoff": dict(self.READY_HANDOFF, next_role=role)},
+                scanner._FALLBACK_HANDOFF_SHAPE), [])
+        self.assertNotIn("none", scanner.DECISION_OWNER_ROLES)
+
     def test_each_conforming_shape_is_accepted(self):
         for label, handoff in (
             ("ready", self.READY_HANDOFF),

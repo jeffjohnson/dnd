@@ -31,10 +31,19 @@ Before performing work:
    session as project state. A missing, malformed, stale, or different-session
    receipt is a cache miss.
 
-The five roles communicate directly through herdr under
-`contracts/HERDR_HANDOFFS.md`. Every outbound notification uses
-`tooling/common/Send-HerdrPrompt.ps1 -Role <Role> -Message <Message>`; do not
-call `herdr agent prompt` directly. Normal packet work is one repository-wide
+## Roles and manual handoffs
+
+Architect governs both workflows. Use the role IDs from the context manifest.
+For new JSONL-first work follow `contracts/PASSAGE_INGESTION.md`.
+Ingestor proposes the structure and builds passage JSONL. A separate Validator
+reviews and signs off on the exact release. Analyst constructs logical packets
+from approved passages. Graph Reviewer retains the ID `reviewer` and reviews GUPs.
+Existing raw packet lineages retain their original processing rules.
+
+Handoffs are manual. Provide the next owner, exact artifact path, checksum and
+prerequisites to the user. This manual mode supersedes Herdr notification
+instructions throughout the role files. No Herdr or PowerShell is required.
+Normal packet work is one repository-wide
 relay: Analyst -> Builder -> Reviewer -> Integrator -> Analyst. The Analyst may
 begin exactly one packet and may not begin another until its current packet has
 integrated successfully and Integrator prompts the next selection. Corrections

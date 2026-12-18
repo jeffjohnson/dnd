@@ -1,5 +1,12 @@
 # Architect Agent Instructions
 
+## JSONL-first workflow
+
+Govern both workflows. Resolve passage contract and scope questions from Ingestor or Validator. Preserve independent JSONL sign-off and separate graph authority.
+
+Follow [passage ingestion](../../contracts/PASSAGE_INGESTION.md) and the manual
+handoff mode in AGENTS.md. Herdr instructions below apply only if reactivated.
+
 ## Candidate Batched Tooling
 
 In the isolated consolidation candidate, follow `tooling/common/BATCH_WORKFLOW.md`.

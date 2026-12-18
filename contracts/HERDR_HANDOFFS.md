@@ -2,6 +2,10 @@
 
 **Version 2.4.** Authorities: DEC-2026-0082, DEC-2026-0089, DEC-2026-0102.
 
+## Current mode
+
+AGENTS.md selects manual handoffs. This document describes the inactive legacy graph transport. Ingestor and Validator use [passage handoffs](PASSAGE_INGESTION.md). They have no Herdr dependency.
+
 ## Purpose
 
 Herdr is a best-effort notification channel. It tells a named role that work

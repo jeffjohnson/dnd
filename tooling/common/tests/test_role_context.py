@@ -588,6 +588,30 @@ class TestManifestVersionsAndInheritance(RoleContextCase):
             role_context.load_manifest(self.root)
         self.assertIn(fragment, str(caught.exception))
 
+    def test_ingestion_requires_both_roles_and_a_current_manifest(self):
+        current = self.manifest_with(schema_version="1.2")
+        for name in ("ingestor", "validator"):
+            current["roles"][name] = {"stable_patterns": [f"agents/{name}/INSTRUCTIONS.md"]}
+        for name in ("ingestor", "validator"):
+            incomplete = json.loads(json.dumps(current))
+            del incomplete["roles"][name]
+            self.refuses(incomplete, f"omits role(s): {name}")
+        self.refuses(dict(current, schema_version="1.0"), "unknown role(s)")
+        self.refuses(dict(current, schema_version="1.1"), "unknown role(s)")
+
+    def test_ingestion_receipts_are_separate_from_graph_review(self):
+        current = self.manifest_with(schema_version="1.2")
+        for role in ("ingestor", "validator"):
+            current["roles"][role] = {"stable_patterns": [f"agents/{role}/INSTRUCTIONS.md"]}
+        self.write_manifest(current)
+        for role in ("ingestor", "validator", "reviewer"):
+            self.assertEqual(self.verify(role=role)["status"], "reload_required")
+            self.assertEqual(self.warm(role=role)["status"], "cache_hit")
+        self.write("agents/validator/INSTRUCTIONS.md", "Revised validation duties")
+        self.assertEqual(self.verify(role="validator")["status"], "reload_required")
+        for role in ("ingestor", "reviewer"):
+            self.assertEqual(self.verify(role=role)["status"], "cache_hit")
+
     def test_a_legacy_five_role_manifest_is_still_accepted(self):
         """1.0 predates the Dispatcher and stays valid for the roles it declares."""
         self.assertEqual(self.verify()["status"], "reload_required")
@@ -611,7 +635,7 @@ class TestManifestVersionsAndInheritance(RoleContextCase):
         self.assertNotIn("unrecognized role", message)
 
     def test_an_unsupported_schema_version_fails_closed(self):
-        for version in ("1.2", "2.0", 1.0, None, ""):
+        for version in ("1.3", "2.0", 1.0, None, ""):
             with self.subTest(version=version):
                 self.refuses(
                     self.manifest_with(schema_version=version), "this verifier implements"
@@ -706,12 +730,12 @@ class TestTheRetiredRoleIsGone(unittest.TestCase):
 
     RETIRED = "dispatcher"
 
-    def test_the_live_manifest_declares_exactly_the_five_active_roles(self):
+    def test_the_live_manifest_declares_exactly_the_seven_active_roles(self):
         manifest = role_context.load_manifest(REPO_ROOT)
         self.assertEqual(sorted(manifest["roles"]), sorted(role_context.ROLES))
         self.assertEqual(sorted(role_context.ROLES), sorted(role_context.WORKER_ROLES))
         self.assertNotIn(self.RETIRED, manifest["roles"])
-        self.assertEqual(manifest["schema_version"], "1.0")
+        self.assertEqual(manifest["schema_version"], "1.2")
         self.assertEqual(manifest["cache_format_version"], 1)
 
     def test_the_retired_role_definition_files_are_absent(self):

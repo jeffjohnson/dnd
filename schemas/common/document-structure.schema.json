@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Document Structure Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["constitution_version", "schema_version", "ruleset_id", "book_id", "source_id", "revision", "producer", "predecessor", "book_title", "citation_code", "source_dir", "coverage", "format", "adapter", "adapter_version", "passage_schema_version", "schema_file", "adopt", "inputs", "files", "exclusions", "adjustments", "sections"],
+  "properties": {
+    "constitution_version": {"type": "string", "pattern": "\\S"},
+    "schema_version": {"const": "1.0"},
+    "ruleset_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "book_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "source_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "producer": {"$ref": "#/$defs/actor"},
+    "predecessor": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/pin"}]},
+    "book_title": {"type": "string", "pattern": "\\S"},
+    "citation_code": {"type": "string", "pattern": "^[A-Z0-9]+(-[A-Z0-9]+)*$"},
+    "source_dir": {"type": "string", "pattern": "\\S"},
+    "coverage": {"enum": ["partial", "whole_book"]},
+    "format": {"enum": ["markdown", "xml"]},
+    "adapter": {"type": "string", "pattern": "\\S"},
+    "adapter_version": {"type": "string", "pattern": "\\S"},
+    "passage_schema_version": {"const": "1.0"},
+    "schema_file": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/pin"}]},
+    "adopt": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/pin"}]},
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+    },
+    "files": {"type": "array", "items": {"$ref": "#/$defs/file"}, "minItems": 1},
+    "exclusions": {"type": "array", "items": {"$ref": "#/$defs/exclusion"}},
+    "adjustments": {"type": "array", "items": {"$ref": "#/$defs/adjustment"}},
+    "sections": {"type": "array", "items": {"$ref": "#/$defs/section"}, "minItems": 1}
+  },
+  "allOf": [{"if": {"properties": {"format": {"const": "xml"}}}, "then": {"properties": {"schema_file": {"$ref": "#/$defs/pin"}, "adjustments": {"maxItems": 0}, "sections": {"items": {"properties": {"element_path": {"type": "string", "pattern": "\\S"}}}}}}, "else": {"properties": {"schema_file": {"type": "null"}, "sections": {"items": {"properties": {"element_path": {"type": "null"}}}}}}}],
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "checksum"],
+      "properties": {
+        "path": {"type": "string", "pattern": "\\S"},
+        "checksum": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "session_sha256"],
+      "properties": {
+        "actor": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "session_sha256": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "passageId": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[A-Z0-9]+(?:-[A-Z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?::[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_file", "checksum", "blocks", "provenance"],
+      "properties": {
+        "source_file": {"type": "string", "pattern": "\\S"},
+        "checksum": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"},
+        "blocks": {"type": "integer", "minimum": 0},
+        "provenance": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source_file", "locator", "reason"],
+      "properties": {
+        "source_file": {"type": "string", "pattern": "\\S"},
+        "locator": {"type": "string", "pattern": "\\S"},
+        "reason": {"type": "string", "pattern": "\\S"}
+      }
+    },
+    "adjustment": {
+      "oneOf": [{"type": "object", "additionalProperties": false, "required": ["op", "passage_id", "first_block", "new_id", "reason"], "properties": {"op": {"const": "split"}, "passage_id": {"$ref": "#/$defs/passageId"}, "first_block": {"type": "string", "pattern": "^B[0-9]{4,}$"}, "new_id": {"$ref": "#/$defs/passageId"}, "reason": {"type": "string", "pattern": "\\S"}}}, {"type": "object", "additionalProperties": false, "required": ["op", "passage_id", "next_id", "reason"], "properties": {"op": {"const": "join"}, "passage_id": {"$ref": "#/$defs/passageId"}, "next_id": {"$ref": "#/$defs/passageId"}, "reason": {"type": "string", "pattern": "\\S"}}}]
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["passage_id", "source_file", "block_ids", "heading_path", "unit_type", "page_start", "page_end", "is_optional", "optionality_basis", "packet_id", "parent_passage_id", "element_path"],
+      "properties": {
+        "passage_id": {"$ref": "#/$defs/passageId"},
+        "source_file": {"type": "string", "pattern": "\\S"},
+        "block_ids": {
+          "type": "array",
+          "items": {"type": "string", "pattern": "^B[0-9]{4,}$"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "heading_path": {"type": "array", "items": {"type": "string", "pattern": "\\S"}, "minItems": 1},
+        "unit_type": {
+          "type": "string",
+          "enum": ["rule", "class", "subclass", "feature", "ancestry", "spell", "monster", "item", "table", "optional_rule", "glossary", "front_matter", "example"]
+        },
+        "page_start": {"type": "integer", "minimum": 0},
+        "page_end": {"type": "integer", "minimum": 0},
+        "is_optional": {"type": "boolean"},
+        "optionality_basis": {"type": "string", "pattern": "\\S"},
+        "packet_id": {"type": ["string", "null"], "minLength": 1},
+        "parent_passage_id": {"oneOf": [{"$ref": "#/$defs/passageId"}, {"type": "null"}]},
+        "element_path": {"type": ["string", "null"], "minLength": 1}
+      }
+    }
+  }
+}

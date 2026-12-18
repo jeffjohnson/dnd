@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Passage conversion report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["constitution_version", "schema_version", "ruleset_id", "book_id", "source_id", "revision", "producer", "structure", "passages", "coverage", "counts", "command", "adapter", "adapter_version", "source_replay", "status", "changes", "findings"],
+  "properties": {
+    "constitution_version": {"type": "string", "pattern": "\\S"},
+    "schema_version": {"const": "1.0"},
+    "ruleset_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "book_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "source_id": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+    "revision": {"type": "integer", "minimum": 1},
+    "producer": {"$ref": "#/$defs/actor"},
+    "structure": {"$ref": "#/$defs/pin"},
+    "passages": {"$ref": "#/$defs/pin"},
+    "coverage": {"enum": ["partial", "whole_book"]},
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["files", "blocks", "excluded_spans", "passages", "by_type", "page_start", "page_end", "optional"],
+      "properties": {
+        "files": {"type": "integer", "minimum": 1},
+        "blocks": {"type": "integer", "minimum": 1},
+        "excluded_spans": {"type": "integer", "minimum": 0},
+        "passages": {"type": "integer", "minimum": 1},
+        "by_type": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {"type": "integer", "minimum": 1}
+        },
+        "page_start": {"type": "integer", "minimum": 0},
+        "page_end": {"type": "integer", "minimum": 0},
+        "optional": {"type": "integer", "minimum": 0}
+      }
+    },
+    "command": {"type": "string", "pattern": "\\S"},
+    "adapter": {"type": "string", "pattern": "\\S"},
+    "adapter_version": {"type": "string", "pattern": "\\S"},
+    "source_replay": {"const": "passed"},
+    "status": {"const": "pending_validation"},
+    "changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added", "removed", "changed"],
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[A-Z0-9]+(?:-[A-Z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?::[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[A-Z0-9]+(?:-[A-Z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?::[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+          }
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*:[A-Z0-9]+(?:-[A-Z0-9]+)*:[a-z0-9]+(?:-[a-z0-9]+)*(?::[a-z0-9]+(?:-[a-z0-9]+)*)*$"
+          }
+        }
+      }
+    },
+    "findings": {"type": "array", "maxItems": 0}
+  },
+  "$defs": {
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "checksum"],
+      "properties": {
+        "path": {"type": "string", "pattern": "\\S"},
+        "checksum": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["actor", "session_sha256"],
+      "properties": {
+        "actor": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "session_sha256": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    }
+  }
+}

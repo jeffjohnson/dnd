@@ -13,7 +13,7 @@ import importlib.util
 import json
 import re
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Callable
 
@@ -67,6 +67,31 @@ class ReplayBlock:
 
 
 BlockExtractor = Callable[[Path, int | None], tuple[list[ReplayBlock], int | None]]
+
+
+def preserve_grid_tables(blocks: list[ReplayBlock], source: str) -> list[ReplayBlock]:
+    """Keep legacy block IDs while restoring the exact separators inside grid tables."""
+    result = list(blocks)
+    cursor = 0
+    for grid in re.split(r"\n[ \t]*\n", source.strip("\n")):
+        if not re.match(r"^\+[-:]+\+", grid) or "\n|" not in grid:
+            continue
+        while cursor < len(blocks) and not grid.startswith(blocks[cursor].text + "\n"):
+            cursor += 1
+        # Ignore grids outside the primary body (e.g. supporting packet context).
+        if cursor == len(blocks):
+            break
+        start = cursor
+        size = -1
+        while cursor < len(blocks) and size < len(grid):
+            size += len(blocks[cursor].text) + 1
+            cursor += 1
+        if "\n".join(b.text for b in blocks[start:cursor]) != grid:
+            raise ValueError(f"Grid table at {blocks[start].block_id} does not map to intact source blocks")
+        for index in range(start, cursor):
+            sep = "\n" if index > start else blocks[start].sep_before
+            result[index] = replace(blocks[index], kind="table", sep_before=sep)
+    return result
 
 
 def join_replay_blocks(blocks: list[ReplayBlock]) -> str:
@@ -344,6 +369,7 @@ def verify_source_replay(
     source_dir: Path,
     block_extractor: BlockExtractor | None = None,
     registries_dir: Path | None = None,
+    structured: bool = False,
 ) -> list[str]:
     """Full source replay verification:
     - Requires a block extractor (auto-resolved by ruleset_id or passed explicitly; fails closed if missing).
@@ -414,6 +440,11 @@ def verify_source_replay(
         src_name = str(src_path.relative_to(source_dir))
         heading_stack = carry_stack_fn(heading_stack)
         blocks, cur_page = block_extractor(src_path, cur_page)
+        if structured:
+            try:
+                blocks = preserve_grid_tables(blocks, src_path.read_text(encoding="utf-8-sig"))
+            except ValueError as exc:
+                return [f"Source replay: {src_name}: {exc}"]
         entries = by_source.get(src_name, [])
 
         # Compute exact expected active heading_path at every block in this source file
@@ -458,6 +489,8 @@ def verify_source_replay(
                 continue
 
             rec_blocks = [blocks_by_id[b] for b in bids]
+            if rec_blocks[0].kind == "table" and rec_blocks[0].sep_before == "\n":
+                errs.append(f"Line {lineno} ({pid}): split inside a grid table")
             for b in rec_blocks:
                 bid_to_entry[b.block_id] = (lineno, rec)
 
@@ -596,6 +629,7 @@ def validate_jsonl(
     source_dir: Path | None = None,
     block_extractor: BlockExtractor | None = None,
     registries_dir: Path | None = None,
+    structured: bool = False,
 ) -> list[str]:
     """Validate a Passage JSONL file against schema, cross-record invariants, and optional source replay."""
     errors: list[str] = []
@@ -697,7 +731,9 @@ def validate_jsonl(
             cur = entry[1]["parent_passage_id"] if entry else None
 
     if source_dir is not None:
-        errors.extend(verify_source_replay(valid_entries, source_dir, block_extractor, registries_dir))
+        # Unversioned exports keep their historical block separators.
+        structured = structured or path.with_name("structure.json").is_file()
+        errors.extend(verify_source_replay(valid_entries, source_dir, block_extractor, registries_dir, structured))
 
     return errors
 

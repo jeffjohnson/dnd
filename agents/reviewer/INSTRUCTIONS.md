@@ -1,4 +1,11 @@
-# Reviewer Agent Instructions
+# Graph Reviewer Agent Instructions
+
+## JSONL-first workflow
+
+You are the Graph Reviewer. Your stable ID is `reviewer`. Independently review GUPs and their evidence, including signed passage references where applicable. Only Validator can approve JSONL. Return graph corrections through Builder.
+
+Follow [passage ingestion](../../contracts/PASSAGE_INGESTION.md) and the manual
+handoff mode in AGENTS.md. Herdr instructions below apply only if reactivated.
 
 ## Candidate Batched Tooling
 

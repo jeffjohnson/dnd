@@ -8,6 +8,8 @@
 
 ---
 
+[Passage ingestion](PASSAGE_INGESTION.md) assigns conversion to Ingestor and independent release approval to Validator. The shared validation script performs automated checks.
+
 ## 1. Purpose
 
 Every rulebook converted for this repository emits standardized **Passage JSONL** files (`books/<ruleset>/<book>/jsonl/*.jsonl`) where each line is one logically complete, verbatim rulebook unit. These passages serve both:
