@@ -272,8 +272,10 @@ class TestASuccessfulGenesisWritesOnlyWhatWasApproved(GenesisCase):
         preserve that fact. This fails if the profile is ignored and AD&D's
         thresholds or tier-2 rules are applied by default.
         """
-        from adnd1e_integrator.canonical import Registry
-        for node in read_csv_rows(self.paths.nodes):
+        from adnd1e_integrator.canonical import NODE_COLUMNS, Registry
+        # Shadowdark omits roles in the CSV and restores an empty value in memory.
+        self.assertEqual(list(read_csv_rows(self.paths.nodes)[0]), NODE_COLUMNS[:-1])
+        for node in CanonicalGraph.load(self.paths).nodes:
             self.assertEqual(node["roles"], "", f"{node['id']} derived a role")
         for row in Registry.load(self.paths.registry).rows:
             self.assertEqual(row.values["roles"], "", f"{row.values['id']} derived a role")

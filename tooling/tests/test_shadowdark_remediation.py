@@ -133,7 +133,8 @@ class TestSharedEvidence(unittest.TestCase):
                 self.assertEqual(generated.read_bytes(), (published / generated.name).read_bytes())
 
     def test_thirty_tier_lookups_and_conflict_isolation(self):
-        self.assertEqual({r["source_node_id"] for r in self.records}, {"spell_" + name for name in SHARED})
+        tier_records = [r for r in self.records if r["edge_type"] == "CLASSIFIED_AS"]
+        self.assertEqual({r["source_node_id"] for r in tier_records}, {"spell_" + name for name in SHARED})
         for name, expected in SHARED.items():
             node = "spell_" + name
             ids = set()
@@ -149,18 +150,22 @@ class TestSharedEvidence(unittest.TestCase):
                         self.assertEqual(classes, {"class_witch"})
                     if name == "speak_with_dead" and "SD" in books:
                         self.assertTrue({"class_priest", "class_wizard"} <= classes)
-                    self.assertEqual(bool(answer["conflicts"]), name == "shapechange" and "SD" in books)
+                    self.assertEqual(answer["conflicts"], [])
                     for p in answer["support"] + answer["conflicts"]:
                         self.assertIn(p["book"], books)
                         self.assertEqual(p["is_optional"], p["book"] == "CS1")
             self.assertEqual(len(ids), 1)
-            self.assertEqual(sum(r["primary"] for r in self.records if r["source_node_id"] == node), 1)
+            self.assertEqual(sum(r["primary"] for r in tier_records if r["source_node_id"] == node), 1)
         self.assertIsNone(retrieval.lookup_tier(self.records, "spell_scrying", ["CS2"]))
         with self.assertRaises(ValueError):
             retrieval.lookup_tier(self.records, "spell_scrying", ["RC"])
 
     def test_evidence_is_order_independent_and_rejects_missing_support(self):
-        projected = retrieval.build_evidence(reversed(self.edges), self.labels, reversed(self.passages))
+        include_dur = retrieval.has_integrated_shared_duration()
+        projected = retrieval.build_evidence(
+            reversed(self.edges), self.labels, reversed(self.passages),
+            include_shared_duration=include_dur,
+        )
         self.assertEqual(projected, [{k: v for k, v in r.items() if k not in {"snapshot_sha256", "schema_version"}}
                                      for r in self.records])
         incomplete = [p for p in self.passages if p["passage_id"] != "shadowdark:CS1:magic:witch-spell-list:tier-1"]

@@ -217,6 +217,8 @@ def gup_document(result: CompileResult, test_result: dict) -> dict:
             ),
         }
 
+    if "mechanical_coverage" in envelope:
+        document["mechanical_coverage"] = envelope["mechanical_coverage"]
     return document
 
 

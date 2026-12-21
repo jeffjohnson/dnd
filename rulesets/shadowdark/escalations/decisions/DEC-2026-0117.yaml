@@ -1,0 +1,123 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: DEC-2026-0117
+status: approved
+decision_authoring_contract_version: '1.1'
+decision_date: '2026-12-20'
+escalation_id: ESC-2026-12-21T01.54.02.442Z
+question: How must future ruleset conversions detect omitted direct effects even when graph structure
+  and citations validate?
+ruling: Apply MECHANICAL_COVERAGE 1.0 to new graph packets and newly authorized migrations repository-wide.
+  Shadowdark hosts the pilot. Each ruleset retains separate sources, governance and identity. Preserve
+  all active lineages including DEC-2026-0116.
+rationale:
+- A passage may contain multiple dependencies. A single matching citation cannot establish completeness.
+  Blind extraction, controlled exclusions and removal tests provide independent checks.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-21T01.54.02.442Z.yaml
+  checksum: sha256:60abd244346463d177c8d90590019b5439a19dd2b21d91f90dff779d2dd11b90
+  role: decided_escalation
+- path: rulesets/shadowdark/manifests/INT-20261220-003.json
+  checksum: sha256:a68ccc04c2d17250db3a0a7441eed54fcc816f932d330194bb5e69dbb29de0ef
+  role: pilot_baseline
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0116.yaml
+  checksum: sha256:e4402c19fa62e9c70a5c1be243618755523da5ecadb431ce77f9f792d984a246
+  role: prior_authority
+- path: reports/shadowdark_mechanical_audit_INT-20261220-003.json
+  checksum: sha256:e394b2922a75563e3f93e7329f643738f58bd988fb91fd407680a1f1a51a492b
+  role: screen_only
+- path: books/shadowdark/cs1/packets/incoming/cs1.21-38.md
+  checksum: sha256:13d8be780ef2e6c989fd7f8a04cc13324703cd26ef488e1527e90463496d4844
+  role: example
+migration_required: false
+migration_scope: None. No graph rows or historical releases change. Extend other rulesets through their
+  own profiles and link adapters.
+constitution_version_impact: No constitution or graph schema changes.
+affected_contracts:
+- contracts/MECHANICAL_COVERAGE.md
+affected_profiles:
+- rulesets/adnd1e/profiles/mechanical_aliases.json
+- rulesets/basicdnd/profiles/mechanical_aliases.json
+- rulesets/shadowdark/profiles/mechanical_aliases.json
+affected_registries: []
+exact_diff:
+  rulesets/adnd1e/profiles/mechanical_aliases.json: Add versioned ruleset-local alias vocabulary.
+  rulesets/basicdnd/profiles/mechanical_aliases.json: Add versioned ruleset-local alias vocabulary.
+  rulesets/shadowdark/profiles/mechanical_aliases.json: Add versioned ruleset-local alias vocabulary.
+  contracts/MECHANICAL_COVERAGE.md: Publish common coverage gate.
+  tooling/common/mechanical_audit.py: Implement read-only screen and check.
+  tooling/tests/test_mechanical_audit.py: Add regression suite.
+  reports/shadowdark_mechanical_audit_INT-20261220-003.json: Record unreviewed pilot baseline.
+  rulesets/shadowdark/escalations/decided/ESC-2026-12-21T01.54.02.442Z.yaml: Record owner request.
+  rulesets/shadowdark/escalations/decisions/DEC-2026-0117.yaml: Publish Decision.
+  reports/MECHANICAL_COVERAGE_DEC_0117.diff: Record exact contract, tooling and profile additions.
+exact_diff_ownership:
+- path: rulesets/adnd1e/profiles/mechanical_aliases.json
+  owner: architect
+  sequence_step: 1
+- path: rulesets/basicdnd/profiles/mechanical_aliases.json
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/profiles/mechanical_aliases.json
+  owner: architect
+  sequence_step: 1
+- path: contracts/MECHANICAL_COVERAGE.md
+  owner: architect
+  sequence_step: 1
+- path: tooling/common/mechanical_audit.py
+  owner: architect
+  sequence_step: 1
+- path: tooling/tests/test_mechanical_audit.py
+  owner: architect
+  sequence_step: 1
+- path: reports/shadowdark_mechanical_audit_INT-20261220-003.json
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-21T01.54.02.442Z.yaml
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0117.yaml
+  owner: architect
+  sequence_step: 1
+- path: reports/MECHANICAL_COVERAGE_DEC_0117.diff
+  owner: architect
+  sequence_step: 1
+acceptance_tests:
+- Require independent inventories and removal tests under common coverage 1.0 or later.
+- Verify cross-scope rejection, candidate omissions, extra findings, broken paths, citation errors, stale
+  inputs, same actor rejection, and multi-step path traversal.
+- Reproduce the unreviewed INT-20261220-003 screen on its pinned inputs. No graph writes or new lineage
+  errors.
+acceptance_test_semantics:
+- acceptance_test_index: 1
+  kind: versioned_contract_content
+  contracts:
+  - path: contracts/MECHANICAL_COVERAGE.md
+    minimum_version: '1.0'
+    substantive_anchors:
+    - Every new graph packet and newly authorized migration requires independent effect inventories, reconciliation
+      and removal tests.
+    - Graph Reviewer must independently read the source and seal a separate inventory before inspecting
+      the GUR, GUP, graph-derived hints or Analyst inventory.
+follow_up_owners:
+- architect
+sequence:
+- step: 1
+  owner: architect
+  prerequisite: Owner approval
+  action: Publish the common contract, local profiles, checks and unreviewed pilot.
+handoff:
+  next_role: none
+  readiness: terminal
+  blocking_ids: []
+  reason: Governance published. Continue the current relay without opening another packet.
+escalation_return:
+  role: architect
+  transport: manual
+  reason: Owner-directed governance. No suspended packet.

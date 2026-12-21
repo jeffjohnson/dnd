@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Deterministic Shadowdark Core (SD) canonical edge -> Passage JSONL linker (ADR-0001).
+"""Deterministic Shadowdark canonical edge -> Passage JSONL linker (ADR-0001).
 
 Read-only with respect to rulesets/shadowdark/canonical/. Emits:
-  - books/shadowdark/sd/jsonl/edge_passage_links.jsonl (one record per SD canonical edge)
-  - books/shadowdark/sd/jsonl/edge_link_report.json (pinned digests, counts, defect audit)
+  - books/shadowdark/<book>/jsonl/edge_passage_links.jsonl (one record per book edge)
+  - books/shadowdark/<book>/jsonl/edge_link_report.json (pinned digests, counts, defect audit)
 """
 from __future__ import annotations
 
@@ -29,6 +29,7 @@ from shadowdark.assertions import assertion_key, compute_assertion_id, norm_asse
 EMBEDDED_HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)(?:\s*(?:\[\])?\{#p\d+[^}]*\})?\s*$", re.M)
 SPELL_HEADER_RE = re.compile(r"^\*Tier\s+(\d+),\s*([^*\n]+)\*", re.M | re.I)
 
+BOOK_IDS = ("sd", "cs1", "cs2", "cs3")
 EXPECTED_SD_SCOPE = ("shadowdark", "sd", "SD", "sd-steward-intake")
 DEFAULT_SD_SOURCE_DIR = REPO_ROOT / "books" / "shadowdark" / "sd" / "packets" / "incoming"
 
@@ -168,7 +169,7 @@ def _check_spell_classification_contradiction(
         return None, []
 
     tgt = row["target_id"].strip()
-    if not (tgt.startswith("rule_spell_tier_") or tgt in ("class_priest", "class_wizard")):
+    if not (tgt.startswith("rule_spell_tier_") or tgt in ("class_priest", "class_wizard", "class_witch", "class_seer")):
         return None, []
 
     def _find_corroborating() -> list[str]:
@@ -185,6 +186,13 @@ def _check_spell_classification_contradiction(
                     corroborating.append(sp["passage_id"])
         return corroborating
 
+    # A shared spell may cite its supplement list directly. Require a complete
+    # named list item under the matching class, not a substring in any list.
+    if (tgt in {"class_witch", "class_seer"} and len(passage["heading_path"]) >= 2
+            and passage["heading_path"][-2] == tgt[6:].upper() + " SPELL LIST"
+            and any(norm_heading(line[2:]) in src_names
+                    for line in passage["text"].splitlines() if line.startswith("- "))):
+        return None, []
     if passage["unit_type"] != "spell":
         return "non_spell_passage_type", _find_corroborating()
 
@@ -202,10 +210,8 @@ def _check_spell_classification_contradiction(
             contradicts = claimed_tier != text_tier
         except ValueError:
             return "unreadable_spell_header", _find_corroborating()
-    elif tgt == "class_priest":
-        contradicts = "priest" not in text_classes
-    elif tgt == "class_wizard":
-        contradicts = "wizard" not in text_classes
+    else:
+        contradicts = tgt.removeprefix("class_") not in text_classes
 
     if not contradicts:
         return None, []
@@ -310,13 +316,16 @@ def _atomic_write_text(dest: Path, content: str) -> None:
             tmp_path.unlink(missing_ok=True)
 
 
-def _validate_sd_passages_input(
+def _validate_passages_input(
+    book_id: str,
     passages_jsonl: Path,
     source_dir: Path | None = None,
     registries_dir: Path | None = None,
 ) -> list[dict[str, Any]]:
-    """Fail-closed validation of passages.jsonl: schema, sequence, registered SD scope, and full source replay."""
-    replay_source_dir = source_dir if source_dir is not None else DEFAULT_SD_SOURCE_DIR
+    """Fail-closed validation of passages.jsonl: schema, sequence, registered book scope, and full source replay."""
+    if book_id not in BOOK_IDS:
+        raise ValueError(f"No registered linking profile for {book_id}")
+    replay_source_dir = source_dir or REPO_ROOT / "books/shadowdark" / book_id / "packets/incoming"
     val_errs = validate_passages.validate_jsonl(
         passages_jsonl,
         source_dir=replay_source_dir,
@@ -333,15 +342,40 @@ def _validate_sd_passages_input(
 
     first = passages[0]
     scope = (first["ruleset_id"], first["book_id"], first["citation_code"], first["source_id"])
-    if scope != EXPECTED_SD_SCOPE:
+    expected = ("shadowdark", book_id, book_id.upper(), f"{book_id}-steward-intake")
+    if scope != expected:
+        if book_id != "sd":
+            raise ValueError(f"Expected {expected}, got {scope}")
         raise ValueError(
-            f"Core linker requires registered SD scope {EXPECTED_SD_SCOPE}, got {scope}"
+            f"Core linker requires registered book scope {EXPECTED_SD_SCOPE}, got {scope}"
         )
 
     return passages
 
 
-def link_sd_edges(
+def link_sd_edges(edges_csv, passages_jsonl, links_output, report_output, source_dir=None, registries_dir=None):
+    return link_book_edges("sd", edges_csv, passages_jsonl, links_output, report_output,
+                           source_dir, registries_dir)
+
+
+def _class_evidence(book, row, passages):
+    # A list establishes membership. Class text governs access and resolution.
+    name = {"cs1": "witch", "cs3": "seer"}.get(book)
+    if not name or (row["source_id"], row["edge_type"], row["target_id"]) not in {
+        (f"class_{name}", "GATES", f"spell_{name}_spells"),
+        (f"spell_{name}_spells", "RESOLVED_BY", "rule_spellcasting_check"),
+    }:
+        return []
+    hits = [p for p in passages if p["unit_type"] == "class"
+            and norm_heading(p["section"]).removesuffix(" class") == name
+            and "spellcasting check" in p["text"].lower()]
+    if len(hits) != 1:
+        raise ValueError(f"Missing or ambiguous {name} class evidence")
+    return [hits[0]["passage_id"]]
+
+
+def link_book_edges(
+    book_id: str,
     edges_csv: Path,
     passages_jsonl: Path,
     links_output: Path,
@@ -350,7 +384,7 @@ def link_sd_edges(
     registries_dir: Path | None = None,
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     # Validate inputs (including full source replay!) completely BEFORE touching any output file.
-    passages = _validate_sd_passages_input(passages_jsonl, source_dir=source_dir, registries_dir=registries_dir)
+    passages = _validate_passages_input(book_id, passages_jsonl, source_dir=source_dir, registries_dir=registries_dir)
     if not edges_csv.exists():
         raise FileNotFoundError(f"Edges CSV not found: {edges_csv}")
 
@@ -370,7 +404,7 @@ def link_sd_edges(
         if any(h.upper() in ("PRIEST SPELLS LIST", "WIZARD SPELL LIST") for h in p["heading_path"])
     ]
 
-    ruleset_id, book_id, citation_code, source_id = EXPECTED_SD_SCOPE
+    ruleset_id, citation_code, source_id = "shadowdark", book_id.upper(), f"{book_id}-steward-intake"
 
     links: list[dict[str, Any]] = []
     status_counts: collections.Counter[str] = collections.Counter()
@@ -394,13 +428,13 @@ def link_sd_edges(
             citation_defect = False
             defect_reason: str | None = None
 
-            is_p54_spells_placeholder = (
+            is_p54_spells_placeholder = book_id == "sd" and (
                 cited_page == 54
                 and norm_heading(cited_section) == "spells"
                 and row["edge_type"] == "CLASSIFIED_AS"
                 and row["source_id"].startswith("spell_")
             )
-            is_p38_equip_placeholder = (
+            is_p38_equip_placeholder = book_id == "sd" and (
                 cited_page == 38
                 and norm_heading(cited_section) == "equipment"
                 and row["edge_type"] == "CLASSIFIED_AS"
@@ -413,6 +447,27 @@ def link_sd_edges(
                 )
                 if how is not None:
                     matched_p, cand_ids, match_status = p, cids, how
+
+            # DEC-2026-0112 changes the steward heading before the citation migration.
+            # Preserve the defect on the old graph and require an exact, unique corrected heading.
+            if (book_id == "sd" and cited_page == 57 and cited_section == "CONTROL WEATHER"
+                    and row["target_id"] == "spell_control_water" and not matched_p and not cand_ids):
+                corrected = [p for p in by_page.get(57, []) if p["unit_type"] == "spell"
+                             and p["section"] == "CONTROL WATER"]
+                if len(corrected) == 1:
+                    matched_p, = corrected
+                    cand_ids = [matched_p["passage_id"]]
+                    match_status = "citation_heading_corrected"
+                    citation_defect = True
+                    defect_reason = "stale_source_heading"
+
+            if book_id != "sd" and not matched_p and not cand_ids:
+                # Exact-page entity match only. Never accept a lone page without a name match.
+                match = _disambiguate_single(by_page.get(cited_page, []), src_names, [])
+                if match is not None:
+                    matched_p = match
+                    cand_ids = [match["passage_id"]]
+                    match_status = "exact_page_entity_match"
 
             # Stage 2: Adjacent page (±1) exact heading match
             if (
@@ -526,6 +581,11 @@ def link_sd_edges(
                     "cited_section": cited_section,
                     "passage_id": matched_p["passage_id"] if matched_p else None,
                     "candidate_passage_ids": cand_ids,
+                    **({"supporting_passage_ids": _class_evidence(book_id, row, passages)}
+                       if book_id != "sd" else {}),
+                    **({"semantic_warning": "Sending is instant on SD p.70. Focus is unsupported."}
+                       if book_id == "sd" and row["source_id"] == "rule_focus"
+                       and row["target_id"] == "spell_sending" else {}),
                     "match_status": match_status,
                     "citation_defect": citation_defect,
                     "defect_reason": defect_reason,
@@ -552,13 +612,15 @@ def link_sd_edges(
             "passages_jsonl_sha256": passages_sha,
         },
         "summary": {
-            "total_sd_edges": len(links),
+            "total_edges": len(links),
+            **({"total_sd_edges": len(links)} if book_id == "sd" else {}),
             "uniquely_linked_edges": sum(1 for r in links if r["passage_id"] is not None),
             "multi_passage_shared_edges": sum(1 for r in links if r["match_status"] == "multi_passage_shared"),
             "unresolved_edges": len(unresolved_rows),
             "clean_citations": sum(1 for r in links if not r["citation_defect"]),
             "citation_defects": sum(1 for r in links if r["citation_defect"]),
             "source_conflicts": len(source_conflicts),
+            "semantic_warnings": sum("semantic_warning" in r for r in links),
             "by_match_status": dict(sorted(status_counts.items())),
             "by_defect_reason": dict(sorted(defect_counts.items())),
         },
@@ -575,47 +637,28 @@ def link_sd_edges(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Link Shadowdark Core (SD) canonical edges to Passage JSONL.")
+    parser = argparse.ArgumentParser(description="Link Shadowdark canonical edges to Passage JSONL.")
     parser.add_argument(
         "--edges",
         type=Path,
         default=REPO_ROOT / "rulesets" / "shadowdark" / "canonical" / "edges_master.csv",
     )
-    parser.add_argument(
-        "--passages",
-        type=Path,
-        default=REPO_ROOT / "books" / "shadowdark" / "sd" / "jsonl" / "passages.jsonl",
-    )
-    parser.add_argument(
-        "--source-dir",
-        type=Path,
-        default=DEFAULT_SD_SOURCE_DIR,
-        help="Registered SD Core Markdown source directory for pre-link replay verification",
-    )
-    parser.add_argument(
-        "--output",
-        type=Path,
-        default=REPO_ROOT / "books" / "shadowdark" / "sd" / "jsonl" / "edge_passage_links.jsonl",
-    )
-    parser.add_argument(
-        "--report",
-        type=Path,
-        default=REPO_ROOT / "books" / "shadowdark" / "sd" / "jsonl" / "edge_link_report.json",
-    )
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--book", choices=BOOK_IDS, default="sd")
+    group.add_argument("--all", action="store_true")
+    for flag in ("--passages", "--source-dir", "--output", "--report"):
+        parser.add_argument(flag, type=Path)
     args = parser.parse_args(argv)
-
-    _links, report = link_sd_edges(args.edges, args.passages, args.output, args.report, source_dir=args.source_dir)
-    s = report["summary"]
-    print(
-        f"OK   Linked {s['uniquely_linked_edges']} unique + {s['multi_passage_shared_edges']} shared / "
-        f"{s['total_sd_edges']} SD edges -> {args.output}"
-    )
-    print(
-        f"     Clean: {s['clean_citations']} | Defects: {s['citation_defects']} "
-        f"(conflicts={s['source_conflicts']}, unresolved={s['unresolved_edges']})"
-    )
-    print(f"     By status: {s['by_match_status']}")
-    print(f"     By defect: {s['by_defect_reason']}")
+    if args.all and any((args.passages, args.source_dir, args.output, args.report)):
+        parser.error("--all requires book-specific default paths")
+    for book_id in BOOK_IDS if args.all else [args.book]:
+        base = REPO_ROOT / "books/shadowdark" / book_id
+        folder = base / "jsonl"
+        _, report = link_book_edges(
+            book_id, args.edges, args.passages or folder / "passages.jsonl",
+            args.output or folder / "edge_passage_links.jsonl", args.report or folder / "edge_link_report.json",
+            args.source_dir or base / "packets/incoming")
+        print(f"OK   {book_id.upper()} {report['summary']}")
     return 0
 
 

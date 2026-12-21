@@ -1,0 +1,500 @@
+--- /dev/null
++++ b/contracts/MECHANICAL_COVERAGE.md
+@@ -0,0 +1,47 @@
++# Mechanical dependency coverage
++
++**Version 1.0.** DEC-2026-0117. Common graph workflow, all rulesets.
++
++## Applicability
++
++Every new graph packet and newly authorized migration requires independent effect inventories, reconciliation and removal tests. Apply this rule to all future rulesets. Keep each ruleset's vocabulary, assertion key, source authority, graph and exclusions separate. Existing in-flight lineages through DEC-2026-0116 retain their approved gates. This contract changes no prior approval, passage release, graph or queue ownership.
++
++For each procedure ask what else needs reconsideration if it changes or disappears. Inspect both directions, including consumers, prerequisites, modifiers, exceptions, replacements, costs, grants, losses, alternatives, triggers and termination. Include optional books and adventure-specific encounters. Keep distinct effects separate even on one line with the same endpoints. Record each direct dependency once. Reuse shared assertions with scoped evidence. Verify indirect consequences through their direct steps. Numeric parameters stay in prose where local governance excludes them. Missing vocabulary or conflicting sources require escalation.
++
++## Mandatory manual release gate
++
++1. Analyst pins the authorized packet manifest, validated sources, enabled books and baseline. Use original packet authority where legacy rules apply. Generate an exact list of passage IDs for the packet, including tables and nonmechanical content. For a bounded repair state the effect boundary explicitly. Inventory every operative effect and justify every exclusion. Send the inventory and its digest with the GUR. New dependencies without an existing node remain in scope.
++2. Builder reconciles against source, proposes each needed direct assertion or justified reuse, and supplies a projected graph, passage links, candidate report, expected removal paths and any unresolved items with the GUP. Keep local mechanical_coverage fields where required. Inspect aliases, unlinked mentions and sources without lexical hits. Resolve missing reusable aliases in the local profile through Architect.
++3. Graph Reviewer must independently read the source and seal a separate inventory before inspecting the GUR, GUP, graph-derived hints or Analyst inventory. Record actor, time and SHA-256 in the Review evidence. Compare both inventories to source, including findings unique to either reader. An omission returns to Builder. Unsupported exclusions, unproven paths, absent evidence or unresolved disagreements block approval. Maintain normal correction ownership. A Reviewer may add regression expectations and reconciliation evidence but cannot silently amend a GUP.
++4. Run the check below against the exact projected repository. Require 100% of scoped passages and identified effects accounted for, all confirmed dependencies represented, all removal cases passing, zero unresolved candidates, unsupported exclusions, broken paths and citation defects. Compare scope against the independently pinned packet list. Reject aggregate counts as sole proof. Verify source authority, semantics, book visibility, evidence freshness, actor independence and graph invariants separately. The checker verifies structural evidence only.
++5. Integrator repeats the check against staged and committed data with the same scope. Carry forward earlier removal cases, including negative tests for disabled books. Rebind the resolution to each new snapshot after rechecking the paths. Require rollback on regressions. Record the check report and hashes in integration evidence. Keep the role files with the owning artifact revision, create-only, under its existing evidence directory or a uniquely named sibling evidence directory. Reference paths and hashes from the parent artifact. Never alter a published inventory.
++6. At book release run a cumulative check against the complete registered active export set. Compare its book list with the registry and approved delivery list. Reconcile cross-book effects and every omitted source explicitly. A partial check cannot certify a book or corpus. A clean automated report cannot certify that neither reader overlooked an effect.
++
++## Tool and evidence format
++
++Use Python 3.11 or later from the repository root. Run the tool in a projected repository for a proposed graph. The commands write only stdout. The full run needs selected edge links using the repository edge-passage fields, canonical CSVs and any supporting evidence. A ruleset without equivalent verifiable links must provide an adapter before release. Never borrow another ruleset's assertion keys or use text fallback to satisfy a graph test.
++
++    python tooling/common/mechanical_audit.py shadowdark --blind --scope ids.txt
++    python tooling/common/mechanical_audit.py shadowdark --scope ids.txt
++    python tooling/common/mechanical_audit.py shadowdark --scope ids.txt --check evidence --summary
++
++Omit --scope for all exported books. Each line of ids.txt is a passage ID. The blind run reads passages only. Each reader must inspect the entire source, including unflagged lines. The full scan adds a ruleset-local label index, overlapping names, optional profiles/mechanical_aliases.json v1.0, cue lines and local citations. A missing local edge may be a legitimate indirect dependency. Check named sources in both directions and reject misleading classification, container or shared-passage shortcuts. Screens without --check remain unreviewed. Failed checks exit nonzero.
++
++The evidence directory contains three UTF-8 JSON files. Hashes are lowercase SHA-256 hex over exact bytes. The example shows one direct effect. Replace illustrative IDs and hashes. Use a separate finding for each effect or exclusion. Lines are one-based within passage text, including blank lines in numbering. Each reader accounts for all nonblank lines. IDs are unique within an inventory.
++
++    {"role":"analyst","actor":"reader-a","source_snapshot":"SOURCE_HASH",
++     "units":{"P":[{"id":"a1","lines":[1],"effect":"grant"}]}}
++
++Save as analyst.json. Supply reviewer.json with role reviewer, an independent actor and independently extracted findings. Include effects outside automated candidates. In resolution.json reference every finding exactly once, combining only equivalent findings. Justify single-reader findings explicitly.
++
++    {"snapshot":"PROJECTED_HASH","inventories":{"analyst":"HASH_A","reviewer":"HASH_B"},
++     "decisions":[{"source_ref":"P","findings":["analyst/a1","reviewer/r1"],
++     "effect":"grant","basis":"This procedure awards the resource.",
++     "disposition":"represented","remove":"resource","affected":"procedure",
++     "impact":"Replace the award.","references":["ASSERTION_ID"]}]}
++
++Ordered assertion references trace the removal path in either direction. The first step needs selected or independently verified supporting evidence from P. Test each distinct direct effect even if another path reaches P. For an exclusion supply disposition excluded, a specific basis and reason numeric, nonmechanical, mention_only or out_of_scope. The last requires an explicit scope boundary and tracked follow-up for operative findings. Exclusions have no references. Blocked or proposed findings cannot pass. Check each approved book combination independently under the ruleset's retrieval policy.
++
++## Changelog
++
++1.0 establishes the common process, independent review requirement and structural audit command. The Shadowdark pilot is a screen pending human reconciliation.
+--- /dev/null
++++ b/tooling/common/mechanical_audit.py
+@@ -0,0 +1,288 @@
++"""Read-only dependency screening and reconciliation. See contracts/MECHANICAL_COVERAGE.md."""
++import argparse
++from collections import defaultdict, Counter
++import csv
++import hashlib
++import json
++from pathlib import Path
++import re
++import sys
++
++ROOT = Path(__file__).resolve().parents[2]
++CUES = re.compile(
++    r"\b(?:if|when|whenever|while|unless|until|after|before|must|requires?|only|cannot|"
++    r"can['ʼ’]t|may|can|increases?|reduces?|doubles?|replaces?|modif(?:y|ies)|adds?|"
++    r"spends?|expends?|loses?|consumes?|sacrifices?|instead|except|immune|unaffected|"
++    r"dies?|becomes?|gains?|regains?|suffers?|triggers?|ends?|grants?|deals?|"
++    r"restores?|takes?|rerolls?|bonus|penalty|advantage|disadvantage)\b", re.I)
++WORDS = re.compile(r"\w+(?:['ʼ’]\w+)*")
++
++
++def require(condition, message):
++    if not condition:
++        raise ValueError(message)
++
++
++def words(s):
++    return WORDS.findall(s.casefold().replace("ʼ", "'").replace("’", "'"))
++
++
++def lexicon(labels, aliases):
++    # Traverse all matching prefixes, retaining shorter and ambiguous identities.
++    tree = {}
++    require(set(aliases) <= labels.keys(), "Alias references an unknown node")
++    for node, label in labels.items():
++        names = aliases.get(node, [])
++        require(isinstance(names, list), node)
++        for name in [label, *names]:
++            branch = tree
++            for word in words(name):
++                branch = branch.setdefault(word, {})
++            branch.setdefault(None, set()).add(node)
++    return tree
++
++
++def mentions(tree, line):
++    tokens = words(line)
++    for start in range(len(tokens)):
++        branch = tree
++        for i in range(start, len(tokens)):
++            branch = branch.get(tokens[i])
++            if branch is None:
++                break
++            yield from branch.get(None, ())
++
++
++def sha(path):
++    with path.open("rb") as f:
++        return hashlib.file_digest(f, "sha256").hexdigest()
++
++
++def records(path):
++    with path.open(encoding="utf-8") as f:
++        for line in f:
++            yield json.loads(line)
++
++
++def scan(root, ruleset, only=None, blind=False):
++    require(re.fullmatch(r"[a-z0-9_-]+", ruleset), "Invalid ruleset")
++    base = root / "rulesets" / ruleset
++    pins = {}
++
++    def pin(path):
++        pins[str(path.relative_to(root))] = sha(path)
++        return path
++
++    def csv_rows(name):
++        with pin(base / "canonical" / name).open(encoding="utf-8-sig", newline="") as f:
++            return list(csv.DictReader(f))
++
++    labels, names, edges = {}, {}, []
++    if not blind:
++        for node in csv_rows("nodes_master.csv"):
++            require(node["id"] not in labels, "Duplicate node")
++            labels[node["id"]] = node["label"]
++        edges = csv_rows("edges_master.csv")
++        aliases = base / "profiles/mechanical_aliases.json"
++        if aliases.exists():
++            profile = json.loads(pin(aliases).read_bytes())
++            require(profile["ruleset_id"] == ruleset and profile["version"] == "1.0", "Alias scope")
++            names = profile["aliases"]
++    tree = lexicon(labels, names)
++    folders = sorted((root / "books" / ruleset).glob("*/jsonl/passages.jsonl"))
++    passages, units, books = {}, {}, Counter()
++    for path in folders:
++        book = path.parents[1].name
++        for p in records(pin(path)):
++            pid = p["passage_id"]
++            code = p["citation_code"]
++            require(p["ruleset_id"] == ruleset and p["book_id"] == book and pid not in passages, pid)
++            passages[pid] = (book, code, p["source_id"], p["source_sha256"])
++            books[code] += 1
++            if only is not None and pid not in only:
++                continue
++            hits, numbered = {}, []
++            for n, line in enumerate(p["text"].splitlines(), 1):
++                if line.strip():
++                    numbered.append(n)
++                names = sorted(set(mentions(tree, line)))
++                cues = sorted({m[0].casefold() for m in CUES.finditer(line)})
++                if names or cues:
++                    hits[str(n)] = dict(nodes=names, cues=cues)
++            units[pid] = dict(page=p["page_start"], book=code, lines=hits, source_lines=numbered)
++    require(units and (only is None or set(units) == only), "Empty or unknown passage scope")
++    sources = {str(p.relative_to(root)): pins[str(p.relative_to(root))] for p in folders}
++    identity = [ruleset, sources, sorted(units)]
++    source_hash = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
++    if blind:
++        return dict(ruleset=ruleset, source_snapshot=source_hash, units=units), {}
++    links, cites, failures = {}, defaultdict(set), []
++    for path in folders:
++        sidecar = path.with_name("edge_passage_links.jsonl")
++        if not sidecar.exists():
++            continue
++        for link in records(pin(sidecar)):
++            n = link["edge_csv_line"]
++            require(2 <= n <= len(edges) + 1, f"Unknown CSV line {n}")
++            row = edges[n-2]
++            aid = link["assertion_id"]
++            require(aid and n not in links and link["ruleset_id"] == ruleset
++                    and link["book_id"] == path.parents[1].name
++                    and link["citation_code"] == row["book"], f"Invalid link {n}")
++            for field in ("source_id", "target_id", "edge_type", "aspect", "condition"):
++                key = {"source_id":"source_node_id", "target_id":"target_node_id"}.get(field, field)
++                require(link[key] == row[field], f"Stale {field} at {n}")
++            if ruleset == "shadowdark":
++                from shadowdark.assertions import compute_assertion_id
++                require(aid == compute_assertion_id(ruleset, row), f"Stale ID at {n}")
++            links[n] = aid
++            ids = link["candidate_passage_ids"]
++            for pid in ids:
++                require(passages[pid][:3] == (link["book_id"], row["book"], link["source_id"]), pid)
++            if (link.get("citation_defect") or link.get("semantic_warning") or not ids
++                    or str(link["cited_page"]) != row["page"] or link["cited_section"] != row["section"]
++                    or link["edge_status"] != row["status"]):
++                failures.append(n)
++            elif len(ids) == 1 and ids[0] == link["passage_id"]:
++                cites[ids[0]].add(aid)
++            elif link["match_status"] != "multi_passage_shared" or link["passage_id"] is not None:
++                failures.append(n)
++    graph = {}
++    for n, row in enumerate(edges, 2):
++        src, dst = row["source_id"], row["target_id"]
++        require(src in labels and dst in labels, f"Unknown endpoint at {n}")
++        if n not in links:
++            failures.append(n)
++            continue
++        aid = links[n]
++        require(aid not in graph, f"Duplicate assertion {aid}")
++        graph[aid] = (src, row["edge_type"], dst)
++    evidence = base / "cross-book/assertion_evidence.jsonl"
++    if evidence.exists():
++        for ev in records(pin(evidence)):
++            pid, aid = ev["passage_id"], ev["assertion_id"]
++            require(ev["ruleset_id"] == ruleset and passages[pid][1:] ==
++                    (ev["book"], ev["source_id"], ev["source_sha256"]) and
++                    graph[aid] == (ev["source_node_id"], ev["edge_type"], ev["target_node_id"]), pid)
++            if ev["role"] == "support":
++                cites[pid].add(aid)
++    for pid, unit in units.items():
++        unit["selected"] = sorted(cites[pid])
++        local = {node for aid in cites[pid] for node in graph[aid][::2]}
++        matched = {node for line in unit["lines"].values() for node in line["nodes"]}
++        unit["unlinked_mentions"] = sorted(matched - local)
++    require(all(sha(root / k) == h for k, h in pins.items()), "Inputs changed during scan")
++    metrics = defaultdict(Counter)
++    for unit in units.values():
++        for node in {n for hit in unit["lines"].values() for n in hit["nodes"]}:
++            metrics[node]["mentions"] += 1
++            if node in unit["unlinked_mentions"]:
++                metrics[node]["without_local_link"] += 1
++    scope = dict(ruleset=ruleset, inputs=pins, passages=sorted(units), tool=sha(Path(__file__)))
++    snapshot = hashlib.sha256(json.dumps(scope, sort_keys=True).encode()).hexdigest()
++    return dict(version=1, source_snapshot=source_hash, ruleset=ruleset, snapshot=snapshot, inputs=pins, corpus=books,
++                passages=len(units), candidate_lines=sum(len(u["lines"]) for u in units.values()),
++                nonblank_lines=sum(len(u["source_lines"]) for u in units.values()),
++                zero_hit_passages=sum(not u["lines"] for u in units.values()),
++                node_screen=metrics, assertions=len(edges), citation_failures=failures, units=units), graph
++
++
++def nonblank(value):
++    return isinstance(value, str) and bool(value.strip())
++
++
++def reconcile(report, graph, inventories, resolution):
++    """Match two separately captured source inventories by explicit adjudication."""
++    units = report["units"]
++    require(not report["citation_failures"], "Missing or defective citation links")
++    require(resolution["snapshot"] == report["snapshot"], "Stale resolution")
++    require(set(inventories) == {"analyst", "reviewer"}, "Two inventories required")
++    actors, effects = set(), {}
++    for role, inv in inventories.items():
++        require(inv["role"] == role and nonblank(inv["actor"]), role)
++        actors.add(inv["actor"].strip().casefold())
++        require(inv["source_snapshot"] == report["source_snapshot"] and set(inv["units"]) == set(units),
++                f"Stale or incomplete {role} inventory")
++        for pid, unit in units.items():
++            lines = set()
++            entries = inv["units"][pid]
++            require(isinstance(entries, list) and entries, f"Unexamined {pid}")
++            for row in entries:
++                require(nonblank(row["effect"]) and nonblank(row["id"]), pid)
++                ref = role + "/" + row["id"]
++                require(ref not in effects, ref)
++                effects[ref] = pid
++                require(isinstance(row["lines"], list) and all(type(n) is int for n in row["lines"]), ref)
++                require(row["lines"] or not unit["source_lines"], ref)
++                lines.update(row["lines"])
++            require(set(unit["source_lines"]) == lines, f"Unexamined candidates in {pid}")
++    require(len(actors) == 2, "Independent actors required")
++    dispositions = Counter()
++    reconciled = set()
++    tests = set()
++    for row in resolution["decisions"]:
++        pid = row["source_ref"]
++        require(nonblank(row["basis"]) and nonblank(row["effect"]) and row["findings"], pid)
++        for ref in row["findings"]:
++            require(ref not in reconciled and effects[ref] == pid, ref)
++            reconciled.add(ref)
++        kind = row["disposition"]
++        dispositions[kind] += 1
++        if kind == "excluded":
++            require(not row.get("references") and row["reason"] in
++                    {"nonmechanical", "numeric", "out_of_scope", "mention_only"}, pid)
++            continue
++        require(kind == "represented" and nonblank(row["impact"]), f"Unresolved {pid}")
++        refs = row["references"]
++        require(isinstance(refs, list) and refs and len(set(refs)) == len(refs), pid)
++        node = row["remove"]
++        require(refs[0] in units[pid]["selected"], f"No direct support at {pid}")
++        visited = {node}
++        for aid in refs:
++            src, rel, dst = graph[aid]
++            require(rel != "CROSS_REFERENCES" and node in (src, dst), f"Broken path {aid}")
++            node = dst if node == src else src
++            require(node not in visited, f"Cyclic path {aid}")
++            visited.add(node)
++        require(node == row["affected"] and node != row["remove"], f"Wrong impact at {pid}")
++        key = (pid, row["remove"], tuple(refs))
++        require(key not in tests, f"Duplicate removal test at {pid}")
++        tests.add(key)
++    require(reconciled == effects.keys(), "Unreconciled independent findings")
++    return dict(accounted_passages=len(units), reconciled_findings=len(reconciled),
++                dispositions=dispositions, removal_tests=len(tests))
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("ruleset")
++    parser.add_argument("--scope", type=Path, help="One in-scope passage ID per line")
++    parser.add_argument("--blind", action="store_true", help="Source inventory without graph access")
++    parser.add_argument("--check", type=Path, help="Directory with independent inventories and resolution")
++    parser.add_argument("--summary", action="store_true")
++    args = parser.parse_args()
++    only = set(args.scope.read_text().splitlines()) if args.scope else None
++    require(not (args.blind and args.check), "Choose blind extraction or reconciliation")
++    report, graph = scan(ROOT, args.ruleset, only, args.blind)
++    report["status"] = "unreviewed"
++    if args.check:
++        paths = {name: args.check / (name + ".json") for name in ("analyst", "reviewer", "resolution")}
++        files = {name: path.read_bytes() for name, path in paths.items()}
++        docs = {name: json.loads(raw) for name, raw in files.items()}
++        resolution = docs.pop("resolution")
++        hashes = {name: hashlib.sha256(raw).hexdigest() for name, raw in files.items()}
++        require(resolution["inventories"] == {name: hashes[name] for name in docs}, "Inventory drift")
++        report["review_files"] = hashes
++        report["review"] = reconcile(report, graph, docs, resolution)
++        report["status"] = "structural_checks_passed"
++    if args.summary:
++        del report["units"]
++        report.pop("node_screen", None)
++    print(json.dumps(report, ensure_ascii=False, sort_keys=True, indent=2))
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (ValueError, KeyError, TypeError, OSError, AttributeError, csv.Error) as error:
++        sys.exit(f"Mechanical audit blocked: {error}")
+--- /dev/null
++++ b/tooling/tests/test_mechanical_audit.py
+@@ -0,0 +1,99 @@
++from pathlib import Path
++import sys
++import unittest
++
++sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
++import mechanical_audit as audit
++
++
++class Gate(unittest.TestCase):
++    def setUp(self):
++        self.report = dict(snapshot="graph", source_snapshot="source", citation_failures=[],
++                           units={"a": dict(source_lines=[1, 2], selected=["first"])})
++        self.graph = {"first": ("spell", "GATES", "action"), "next": ("action", "MODIFIES", "damage")}
++        self.inputs = {role: dict(role=role, actor=role, source_snapshot="source",
++                                  units={"a": [dict(id="1", lines=[1, 2], effect="pin action")]})
++                       for role in ["analyst", "reviewer"]}
++        self.row = dict(source_ref="a", basis="condition", effect="pin action",
++                        findings=["analyst/1", "reviewer/1"], disposition="represented",
++                        references=["first", "next"], remove="spell", affected="damage", impact="lost action")
++        self.resolution = dict(snapshot="graph", decisions=[self.row])
++
++    def check(self):
++        return audit.reconcile(self.report, self.graph, self.inputs, self.resolution)
++
++    def test_removal(self):
++        self.assertEqual(self.check()["removal_tests"], 1)
++
++    def test_unresolved(self):
++        for patch in [dict(references=["next"]), dict(references=["first"]),
++                      dict(disposition="blocked"), dict(basis=""), dict(findings=["analyst/1"])]:
++            with self.subTest(patch=patch), self.assertRaises(ValueError):
++                audit.reconcile(self.report, self.graph, self.inputs,
++                                dict(self.resolution, decisions=[dict(self.row, **patch)]))
++
++    def test_extra_finding(self):
++        self.inputs["reviewer"]["units"]["a"].append(dict(id="2", lines=[2], effect="dice"))
++        with self.assertRaises(ValueError):
++            self.check()
++        self.resolution["decisions"].append(dict(source_ref="a", basis="quantity", effect="dice",
++                                                  findings=["reviewer/2"], disposition="excluded", reason="numeric"))
++        self.assertEqual(self.check()["dispositions"]["excluded"], 1)
++
++    def test_independence_and_pins(self):
++        for patch in [dict(actor="Analyst"), dict(units={}), dict(source_snapshot="old")]:
++            with self.assertRaises(ValueError):
++                audit.reconcile(self.report, self.graph,
++                                dict(self.inputs, reviewer=dict(self.inputs["reviewer"], **patch)), self.resolution)
++        self.resolution["snapshot"] = "old"
++        with self.assertRaises(ValueError):
++            self.check()
++
++    def test_candidate_omission(self):
++        self.inputs["analyst"]["units"]["a"][0]["lines"] = [1]
++        with self.assertRaises(ValueError):
++            self.check()
++
++    def test_cross_reference(self):
++        self.graph["first"] = ("spell", "CROSS_REFERENCES", "action")
++        with self.assertRaises(ValueError):
++            self.check()
++
++    def test_citations(self):
++        self.report["citation_failures"].append(9)
++        with self.assertRaises(ValueError):
++            self.check()
++
++    def test_names(self):
++        tree = audit.lexicon({"a": "Luck", "b": "Luck Token"}, {"b": ["Luck Tokens"]})
++        self.assertEqual(set(audit.mentions(tree, "**LUCK TOKENS**")), {"a", "b"})
++        self.assertEqual(list(audit.mentions(tree, "unlucky")), [])
++        with self.assertRaises(ValueError):
++            audit.lexicon({}, {"a": ["Luck"]})
++
++
++class Corpus(unittest.TestCase):
++    def test_shadowdark(self):
++        report, graph = audit.scan(audit.ROOT, "shadowdark")
++        blind, hidden = audit.scan(audit.ROOT, "shadowdark", blind=True)
++        self.assertFalse(hidden)
++        self.assertEqual(report["source_snapshot"], blind["source_snapshot"])
++        self.assertFalse(report["citation_failures"])
++        pid = "shadowdark:CS1:magic:spells:pin-doll"
++        self.assertNotIn("selected", blind["units"][pid])
++        self.assertGreaterEqual(sum("rule_focus" in hit["nodes"]
++                                    for hit in report["units"][pid]["lines"].values()), 2)
++        units = report["units"]
++        pit = 0
++        for key, unit in units.items():
++            if "pit-fighting" in key and any("rule_carousing" in h["nodes"] for h in unit["lines"].values()):
++                pit += 1
++                self.assertTrue(any("rule_carousing" in graph[a][::2] for a in unit["selected"]))
++
++        self.assertEqual(pit, 4)
++        luck = {k for k, u in units.items() if any("rule_luck_token" in graph[a][::2] for a in u["selected"])}
++        self.assertGreaterEqual(len(luck), 20)
++
++    def test_cross_ruleset_scope(self):
++        with self.assertRaises(ValueError):
++            audit.scan(audit.ROOT, "basicdnd", {"shadowdark:CS1:magic:spells:pin-doll"}, blind=True)
+--- /dev/null
++++ b/rulesets/adnd1e/profiles/mechanical_aliases.json
+@@ -0,0 +1,13 @@
++{
++  "version": "1.0",
++  "ruleset_id": "adnd1e",
++  "aliases": {
++    "rule_hit_points": [
++      "HP",
++      "hit point"
++    ],
++    "cbt_armor_class": [
++      "AC"
++    ]
++  }
++}
+--- /dev/null
++++ b/rulesets/basicdnd/profiles/mechanical_aliases.json
+@@ -0,0 +1,13 @@
++{
++  "version": "1.0",
++  "ruleset_id": "basicdnd",
++  "aliases": {
++    "cbt_hit_points": [
++      "HP",
++      "hit point"
++    ],
++    "cbt_armor_class": [
++      "AC"
++    ]
++  }
++}
+--- /dev/null
++++ b/rulesets/shadowdark/profiles/mechanical_aliases.json
+@@ -0,0 +1,22 @@
++{
++  "version": "1.0",
++  "ruleset_id": "shadowdark",
++  "aliases": {
++    "rule_focus": [
++      "focusing",
++      "focused"
++    ],
++    "rule_luck_token": [
++      "luck tokens"
++    ],
++    "rule_carousing": [
++      "carouse",
++      "carouses",
++      "caroused"
++    ],
++    "rule_hit_points": [
++      "HP",
++      "hit point"
++    ]
++  }
++}

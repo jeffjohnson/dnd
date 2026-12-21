@@ -100,7 +100,7 @@ class Registry:
         for line in lines[1:]:
             content, terminator = split(line)
             values = next(csv.reader(io.StringIO(content, newline="")))
-            rows.append(RegistryRow(values=dict(zip(REGISTRY_COLUMNS, values)),
+            rows.append(RegistryRow(values=dict(zip(header.split(","), values, strict=True)),
                                     terminator=terminator))
         return cls(header=header, rows=rows, header_terminator=header_terminator)
 
@@ -110,7 +110,7 @@ class Registry:
 
     def add(self, values: dict[str, str]) -> None:
         """Insert a new approved ID in sorted position."""
-        row = RegistryRow(values={c: values.get(c, "") for c in REGISTRY_COLUMNS})
+        row = RegistryRow(values={c: values.get(c, "") for c in self.header.split(",")})
         position = len(self.rows)
         for index, existing in enumerate(self.rows):
             if existing.values["id"] > row.values["id"]:
@@ -138,7 +138,7 @@ class Registry:
         for row in self.rows:
             buf = io.StringIO(newline="")
             csv.writer(buf, lineterminator="").writerow(
-                [row.values.get(c, "") for c in REGISTRY_COLUMNS])
+                [row.values.get(c, "") for c in self.header.split(",")])
             out.write(buf.getvalue() + row.terminator)
         Path(path).write_bytes(out.getvalue().encode("utf-8"))
 
@@ -222,6 +222,11 @@ class CanonicalGraph:
             return cls([], [])
         nodes = read_csv_rows(paths.nodes)
         if paths.ruleset_id == "shadowdark":
+            if nodes and "subtype" in nodes[0]:
+                from shadowdark.taxonomy import validate_nodes
+                if list(nodes[0]) != NODE_COLUMNS[:-1] + ["subtype"]:
+                    raise ValueError("Wrong Shadowdark 1.3 node header")
+                validate_nodes(nodes)
             for node in nodes:
                 node.setdefault("roles", "")
         return cls(read_csv_rows(paths.edges), nodes)
@@ -244,6 +249,12 @@ class CanonicalGraph:
             if any(n.get("roles") for n in self.nodes):
                 raise ValueError("Shadowdark seven-column export cannot discard nonempty roles")
             columns = NODE_COLUMNS[:-1]
+            if any("subtype" in n for n in self.nodes):
+                if not all("subtype" in n for n in self.nodes):
+                    raise ValueError("Mixed Shadowdark node schemas")
+                from shadowdark.taxonomy import validate_nodes
+                validate_nodes(self.nodes)
+                columns = columns + ["subtype"]
         newline = "\n" if paths.ruleset_id == "shadowdark" else CRLF
         write_csv_rows(paths.edges, EDGE_COLUMNS, self.edges, newline=newline)
         write_csv_rows(paths.nodes, columns, self.nodes, newline=newline)
@@ -259,7 +270,7 @@ class CanonicalGraph:
             basis[key] = basis.get(key, 0) + 1
         return {
             "meta": {
-                "schema_version": GRAPH_SCHEMA_VERSION,
+                "schema_version": "1.3" if any("subtype" in n for n in self.nodes) else GRAPH_SCHEMA_VERSION,
                 "edges": len(self.edges),
                 "nodes": len(self.nodes),
                 "polarity_basis": basis,
@@ -269,6 +280,7 @@ class CanonicalGraph:
                     "id": n["id"],
                     "label": n["label"],
                     "kind": n["kind"],
+                    **({"subtype": n["subtype"]} if "subtype" in n else {}),
                     "degree": int(n["degree"]),
                     "core_degree": int(n["core_degree"]),
                     "in_degree": int(n["in_degree"]),

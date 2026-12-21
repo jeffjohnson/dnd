@@ -33,6 +33,18 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
         cls.passage_ids = {p["passage_id"] for p in cls.passages}
         cls.links = [json.loads(l) for l in LINKS_JSONL.read_text(encoding="utf-8").splitlines() if l.strip()]
         cls.report = json.loads(REPORT_JSON.read_text(encoding="utf-8"))
+        # Retain the old locator cases after the production citations are repaired.
+        import yaml
+        decision = yaml.safe_load((REPO_ROOT/"rulesets/shadowdark/escalations/decisions/DEC-2026-0112.yaml").read_bytes())
+        rows = [op["before"] for op in decision["canonical_migration"]["citation_updates"]]
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            with (folder/"old.csv").open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+                writer.writeheader()
+                writer.writerows(rows)
+            cls.old_links, _ = link_edges.link_sd_edges(folder/"old.csv", PASSAGES_JSONL,
+                                                        folder/"links", folder/"report")
 
     def test_total_links_match_sd_canonical_edges_and_pinned_digests(self):
         with EDGES_CSV.open(encoding="utf-8") as f:
@@ -63,35 +75,24 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
             self.assertFalse(rec["citation_defect"])
             self.assertIn(rec["match_status"], ("exact_page_section", "exact_page_embedded"))
 
-    def test_p70_spell_metadata_contradictions_flagged_and_both_citations_retained(self):
-        conflicts = [r for r in self.links if r["match_status"] == "citation_source_conflict"]
-        self.assertEqual(len(conflicts), 5)
-        keys = {(r["source_node_id"], r["target_node_id"]) for r in conflicts}
-        self.assertEqual(
-            keys,
-            {
-                ("spell_sending", "rule_spell_tier_3"),
-                ("spell_shapechange", "class_wizard"),
-                ("spell_shapechange", "rule_spell_tier_5"),
-                ("spell_shield_of_faith", "class_priest"),
-                ("spell_shield_of_faith", "rule_spell_tier_1"),
-            },
-        )
-        for rec in conflicts:
-            self.assertTrue(rec["citation_defect"])
-            self.assertEqual(rec["defect_reason"], "source_text_contradiction")
-            self.assertGreaterEqual(len(rec["candidate_passage_ids"]), 2)
-            self.assertIn(rec["passage_id"], rec["candidate_passage_ids"])
+    def test_p70_corrected_headers_match_class_and_tier(self):
+        self.assertFalse([r for r in self.links if r["match_status"] == "citation_source_conflict"])
+        for spell, tier, cls in (("sending", 3, "wizard"), ("shapechange", 5, "wizard"),
+                                 ("shield_of_faith", 1, "priest")):
+            for target in (f"rule_spell_tier_{tier}", "class_" + cls):
+                rec, = [r for r in self.links if r["source_node_id"] == "spell_" + spell
+                        and r["target_node_id"] == target]
+                self.assertTrue(rec["passage_id"].endswith(":" + spell.replace("_", "-")))
 
     def test_placeholder_p54_spells_do_not_mislink_to_acid_arrow(self):
-        for rec in self.links:
+        for rec in self.old_links:
             if rec["passage_id"] == "shadowdark:SD:magic:spells:acid-arrow":
                 self.assertTrue(
                     rec["source_node_id"] == "spell_acid_arrow" or rec["target_node_id"] == "spell_acid_arrow",
                     f"Unrelated edge mislinked to acid-arrow: {rec}",
                 )
         fb = [
-            r for r in self.links
+            r for r in self.old_links
             if r["source_node_id"] == "spell_fireball" and r["edge_type"] == "CLASSIFIED_AS" and r["cited_page"] == 54
         ]
         self.assertTrue(fb)
@@ -102,21 +103,21 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
             self.assertEqual(rec["defect_reason"], "placeholder_spells_p54")
 
     def test_placeholder_p38_armor_scroll_gear_resolve(self):
-        terragnis = [r for r in self.links if r["source_node_id"] == "item_armor_of_saint_terragnis" and r["cited_page"] == 38]
+        terragnis = [r for r in self.old_links if r["source_node_id"] == "item_armor_of_saint_terragnis" and r["cited_page"] == 38]
         self.assertEqual(len(terragnis), 2)
         for rec in terragnis:
             self.assertEqual(rec["passage_id"], "shadowdark:SD:treasure:magic-items:armor-of-saint-terragnis")
             self.assertTrue(rec["citation_defect"])
 
-        scroll = [r for r in self.links if r["source_node_id"] == "item_spell_scroll" and r["cited_page"] == 38]
+        scroll = [r for r in self.old_links if r["source_node_id"] == "item_spell_scroll" and r["cited_page"] == 38]
         self.assertEqual(len(scroll), 1)
         self.assertEqual(scroll[0]["passage_id"], "shadowdark:SD:magic:scrolls-and-wands:scrolls")
 
-        wand = [r for r in self.links if r["source_node_id"] == "item_wand" and r["cited_page"] == 38]
+        wand = [r for r in self.old_links if r["source_node_id"] == "item_wand" and r["cited_page"] == 38]
         self.assertEqual(len(wand), 1)
         self.assertEqual(wand[0]["passage_id"], "shadowdark:SD:magic:scrolls-and-wands:wands")
 
-        backpack = [r for r in self.links if r["source_node_id"] == "item_backpack" and r["cited_page"] == 38]
+        backpack = [r for r in self.old_links if r["source_node_id"] == "item_backpack" and r["cited_page"] == 38]
         self.assertEqual(len(backpack), 1)
         self.assertEqual(backpack[0]["passage_id"], "shadowdark:SD:characters:gear")
 
@@ -144,7 +145,7 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
         self.assertTrue(rs[0]["citation_defect"])
 
     def test_off_by_one_spell_citations_are_linked_and_flagged(self):
-        off1 = [r for r in self.links if r["match_status"] == "citation_page_off_by_one"]
+        off1 = [r for r in self.old_links if r["match_status"] == "citation_page_off_by_one"]
         self.assertEqual(len(off1), 6)
         for rec in off1:
             self.assertTrue(rec["citation_defect"])

@@ -12,7 +12,8 @@ change.
 from __future__ import annotations
 
 import shutil
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from collections import Counter
 from pathlib import Path
 
 from .checksums import checksum_file
@@ -24,6 +25,8 @@ class Snapshot:
     files: dict[Path, str]  # original path -> checksum at snapshot time
     absent: tuple[Path, ...] = ()  # paths that did not exist when the snapshot was taken
     created_dirs: tuple[Path, ...] = ()  # directories the transaction may create
+
+    backups: dict[Path, str] = field(default_factory=dict)
 
     @classmethod
     def take(
@@ -43,20 +46,25 @@ class Snapshot:
         directory.mkdir(parents=True, exist_ok=True)
         files = {}
         absent = []
-        for path in paths:
+        counts = Counter(p.name for p in paths)
+        backups = {}
+        for index, path in enumerate(paths):
+            if counts[path.name] > 1:
+                backups[path] = f"shared/{index:02d}/{path.name}"
+                (directory / backups[path]).parent.mkdir(parents=True, exist_ok=True)
             if not path.exists():
                 absent.append(path)
                 continue
-            shutil.copy2(path, directory / path.name)
+            shutil.copy2(path, directory / backups.get(path, path.name))
             files[path] = checksum_file(path)
-        return cls(directory=directory, files=files, absent=tuple(absent),
+        return cls(directory=directory, backups=backups, files=files, absent=tuple(absent),
                    created_dirs=tuple(d for d in genesis_dirs if not d.exists()))
 
     def restore(self) -> list[Path]:
         """Put every snapshotted file back, and remove what was never there."""
         restored = []
         for path in self.files:
-            backup = self.directory / path.name
+            backup = self.directory / self.backups.get(path, path.name)
             if backup.exists():
                 shutil.copy2(backup, path)
                 restored.append(path)
@@ -81,6 +89,8 @@ class Snapshot:
         return {
             "path": self.directory.relative_to(root).as_posix()
             if self.directory.is_relative_to(root) else str(self.directory),
+            **({"backups": {p.relative_to(root).as_posix(): name for p, name in self.backups.items()}}
+               if self.backups else {}),
             "files": {p.relative_to(root).as_posix(): digest for p, digest in self.files.items()},
         }
 

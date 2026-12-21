@@ -871,8 +871,20 @@ def integrate(
 
     # DEC-2026-0111 pins the existing registry and permits no registry repairs.
     # Only the dedicated release path stages its dependent evidence and links.
+    joint = any(b.bundle_id.startswith(("APPROVED-GUP-MIG-DEC-2026-0112-",
+                                   "APPROVED-GUP-MIG-DEC-2026-0113-"))
+           or (b.manifest or {}).get("operation_model") == "decision_migration_v4"
+           for b in bundles)
+    focus = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0114-") for b in bundles)
+    luck = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0115-") for b in bundles)
+    if joint or focus or luck:
+        from . import release_cleanup
+        if not (shadowdark_stage and ruleset_id == "shadowdark" and not dry_run
+                and root.parent.name.startswith("sd-joint-") and record_writer is release_cleanup.finish):
+            raise IntegrationError("Shadowdark cleanup requires the isolated joint release runner")
+        release_cleanup.verify(root, verifications, "luck" if luck else "focus" if focus else "joint")
     bounded = any(b.bundle_id == "APPROVED-GUP-MIG-DEC-2026-0111-r01-r01" for b in bundles)
-    if bounded or shadowdark_stage:
+    if bounded or (shadowdark_stage and not joint and not focus and not luck):
         if not (bounded and shadowdark_stage and ruleset_id == "shadowdark"
                 and len(bundles) == 1 and record_writer and not dry_run):
             raise IntegrationError("Use the isolated Shadowdark release_0111 runner")
@@ -920,6 +932,8 @@ def integrate(
     if bounded:
         from .release_0111 import SIDECARS
         writes.extend(root / p for p in SIDECARS)
+    if joint or focus or luck:
+        writes.extend(root / p for p in release_cleanup.SIDECARS)
     with Transaction(writes, snapshot_dir,
                      genesis_dirs=(paths.canonical_dir,) if genesis else (),
                      discard_snapshot_on_rollback=genesis) as transaction:
@@ -1011,7 +1025,10 @@ def integrate(
         # -- decision_migration_v1, in the order DEC-2026-0035 fixes ----------
         for verification in verifications:
             if verification.plan is not None:
-                _apply_migration(graph, registry, verification, batch, integration_id, prefixes)
+                if joint:
+                    release_cleanup.apply_nodes(graph, registry, verification, batch)
+                else:
+                    _apply_migration(graph, registry, verification, batch, integration_id, prefixes)
 
         # -- steps 5, 6: updates, then additions, with duplicate prevention ---
         existing_keys = {assertion_key(e, ruleset_id): i + 2 for i, e in enumerate(graph.edges)}
@@ -1098,10 +1115,27 @@ def integrate(
         for merge in batch.node_merges:
             labels[merge["canonical_id"]] = merge["canonical_label"]
             kinds[merge["canonical_id"]] = merge["kind"]
+        subtypes = {n["id"]: n["subtype"] for n in graph.nodes if "subtype" in n}
+        if luck:
+            activations = bundles[0].review["registered_activations_verified"]
+            for entry in activations:
+                nid = entry["id"]
+                current = next(r.values for r in registry.rows if r.values["id"] == nid)
+                if (nid in labels or current["label"] != entry["label"] or current["kind"] != entry["kind"]
+                        or current["degree"] != "0" or entry["baseline_registry_degree"] != 0):
+                    raise IntegrationError(f"Unapproved activation: {nid}")
+                labels[nid], kinds[nid], subtypes[nid] = current["label"], current["kind"], current["subtype"]
         graph.nodes = rebuild_nodes(graph.edges, labels, kinds, thresholds,
                                     tier2_enabled=tier2_enabled)
 
-        if bounded:
+        if subtypes:
+            for node in graph.nodes:
+                node["subtype"] = subtypes.get(node["id"], "")
+        if luck:
+            expected_nodes = set(before_nodes) | set(registered) | {r["id"] for r in activations}
+            order = {nid:i for i,nid in enumerate([*before_nodes, *sorted(expected_nodes-before_nodes.keys())])}
+            graph.nodes.sort(key=lambda n: order[n["id"]])
+        elif bounded or joint or focus:
             # This migration changes no identities. Preserve the published order.
             order = {key: i for i, key in enumerate(before_nodes)}
             graph.nodes.sort(key=lambda n: order[n["id"]])
@@ -1188,7 +1222,13 @@ def integrate(
         # rebuilt here for every row. INT-20260730-001 recomputed ten nodes
         # without resyncing them, and that drift is corrected by this batch.
         derived = {n["id"]: n for n in graph.nodes}
-        for row in ([] if bounded else registry.rows):
+        if luck:
+            affected = {e[k] for e in verifications[0].rows for k in ("source_id", "target_id")}
+        for row in ([] if bounded or joint else registry.rows):
+            if luck and row.values["id"] not in affected:
+                continue
+            if focus and row.values["id"] not in {"spell_sending", "spell_shapechange"}:
+                continue
             node = derived.get(row.values["id"])
             fresh = {"degree": node["degree"] if node else "0",
                      "roles": node["roles"] if node else ""}
@@ -1224,11 +1264,11 @@ def integrate(
                     f"registry drift: expected {expected_registry} row(s), "
                     f"found {len(reloaded_registry.rows)}")
             missing = reloaded.node_ids - reloaded_registry.ids
-            if bounded:
+            if bounded or joint or focus or luck:
                 if (missing != {"item_weapon", "spell_control_water"}
-                        or reloaded.node_ids != set(pre_nodes)
-                        or pre_checksum(paths.registry) != pre_counts["registry_checksum"]):
-                    raise IntegrationError("DEC-2026-0111 registry or node identity drift")
+                        or reloaded.node_ids != (expected_nodes if luck else set(pre_nodes))
+                        or (bounded and pre_checksum(paths.registry) != pre_counts["registry_checksum"])):
+                    raise IntegrationError("Shadowdark registry or node identity drift")
             elif missing:
                 raise IntegrationError(
                     f"{len(missing)} graph node(s) are absent from the registry: "

@@ -1,6 +1,6 @@
 # Graph Constitution - Shadowdark Mechanical Relationship Graph
 
-**Version 1.8.** Authorities: DEC-2026-0083, DEC-2026-0087, DEC-2026-0089, DEC-2026-0093, DEC-2026-0098, DEC-2026-0100, DEC-2026-0103, DEC-2026-0104, DEC-2026-0105. Applies only to `shadowdark`.
+**Version 1.9.** Authorities: DEC-2026-0083, DEC-2026-0087, DEC-2026-0089, DEC-2026-0093, DEC-2026-0098, DEC-2026-0100, DEC-2026-0103, DEC-2026-0104, DEC-2026-0105, DEC-2026-0115. Applies only to `shadowdark`.
 This bootstrap defines representation, not facts about an unread source book.
 No AD&D or Basic D&D identities, mechanics, Decisions, or graph rows are inherited.
 
@@ -10,6 +10,45 @@ Record mechanical dependencies for impact analysis: if one mechanic changes,
 which other mechanics need review? Capture a relationship, not its numeric
 value, dice expression, formula, threshold, or copied rulebook prose.
 Source layout and document metadata are not graph mechanics.
+
+### 1.1 Mandatory mechanical dependency coverage
+
+If changing or removing a mechanic would require reconsidering another
+rule, ability, spell, item, monster, table or other game procedure, the graph
+MUST represent that source-supported dependency. Apply this test in both
+directions. Inspect each source unit for effects even when no node exists,
+then trace each affected mechanic to its providers, consumers, modifiers,
+exceptions, rewards, penalties and alternatives across active books.
+
+Represent each direct dependency at its own grain. Reuse an equivalent
+assertion with supporting evidence. For indirect effects verify the path of
+direct assertions instead of materializing transitive shortcuts. A mere
+mention, a CROSS_REFERENCES link, shared passage, container, classification
+or searchable prose cannot substitute for an operative dependency. Record
+distinct effects separately even if they share endpoints. Preserve book,
+applicability and optionality. Do not invent relations from keyword matches.
+Numeric values and descriptive stat blocks remain under section 2.5. A
+creature ability affecting another mechanic is in scope.
+
+### 1.2 Evidence and release gates
+
+New GURs and GUPs must include mechanical_coverage for their declared scope.
+Index each source passage or legacy packet locus, including exclusions and
+units with no mechanical yield. Identify the effect under review and link to
+the existing or proposed assertion, or document the specific basis for
+exclusion. Reference each step of a claimed dependency path. Explicitly
+scope a bounded migration to the effects it repairs. It cannot certify a
+whole passage or corpus by implication.
+
+Analyst checks both directions. Builder verifies cited source, identity,
+direction, impact and projected reachability. Graph Reviewer independently
+checks completeness against the source and tests what removal would affect.
+An omitted effect, unresolved identity, unsupported exclusion or missing
+source evidence blocks approval of that scope. Escalate unrepresentable
+mechanics to Architect. Integrator verifies the approved coverage against
+the projected and committed graph, rebuilds dependent evidence and links,
+and rejects regressions. Automated candidate scans alone cannot establish
+completeness. Earlier scope deferrals must be reassessed under this rule.
 
 ## 2. Node Identity
 
@@ -321,8 +360,8 @@ constitution does not import system-specific rulings from another ruleset.
 Historical Shadowdark GURs declaring a version listed in
 `rulesets/shadowdark/ruleset.yaml` under
 `historical_gur_constitution_versions` remain admissible only with full
-revalidation under the current Constitution. That list is 1.0 through 1.7 at
-this amendment. New GURs and GUPs declare the current version (1.8 at this
+revalidation under the current Constitution. That list is 1.0 through 1.8 at
+this amendment. New GURs and GUPs declare the current version (1.9 at this
 amendment); historical acceptance does not authorize new output at an earlier
 version. Unknown or future versions fail.
 Do not rewrite immutable GURs or packet manifests merely for this additive bump.
@@ -330,6 +369,10 @@ Ancestry GUP publication requires the independent implementation approval named
 in DEC-2026-0087; no canonical initialization or registration is authorized here.
 
 ## Version History
+
+- **1.9 - 2026-12-20:** DEC-2026-0115 makes mechanical dependency
+  coverage mandatory, with source-level evidence and independent review.
+  Existing assertions retain their identities pending reviewed remediation.
 
 - **1.8 - 2026-09-30:** DEC-2026-0105 added `mstat_` for shared
   creature-statistic mechanics and excluded individual creature stat-block

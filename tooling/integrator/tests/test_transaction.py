@@ -438,6 +438,21 @@ def applicable_batch(root: Path) -> list:
 
 
 class TestSnapshot(unittest.TestCase):
+    def test_distinct_backups_for_repeated_sidecar_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            paths = [root / book / "links.jsonl" for book in ("sd", "cs1", "cs2", "cs3")]
+            for path in paths:
+                path.parent.mkdir()
+                path.write_text(path.parent.name)
+            with self.assertRaises(RuntimeError):
+                with Transaction(paths, root / "snapshot") as txn:
+                    self.assertEqual(len(set(txn.snapshot.backups.values())), 4)
+                    for path in paths:
+                        path.write_text("changed")
+                    raise RuntimeError("rollback")
+            self.assertEqual([p.read_text() for p in paths], ["sd", "cs1", "cs2", "cs3"])
+
     def test_restore_returns_exact_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)

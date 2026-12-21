@@ -27,7 +27,7 @@ from .checksums import checksum_file
 #: Operation models whose Approved bundle is a manifest plus a GUP plan, with no
 #: edge CSV. WORK_QUEUES rule 31 names both.
 DIRECT_MIGRATION_MODELS = ("decision_migration_v1", "decision_migration_v2",
-                           "decision_migration_v3")
+                           "decision_migration_v3", "decision_migration_v4")
 
 
 def load_yaml(path: Path) -> dict:

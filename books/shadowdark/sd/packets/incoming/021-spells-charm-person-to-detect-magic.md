@@ -64,7 +64,7 @@ If you cast this spell more than once in 24 hours, treat a failed spellcasting c
 
 You mesmerize one creature you can see in range. The target canʼt take actions, and it moves in a random direction on its turn. If the target is LV 9+, it may make a WIS check vs. your last spellcasting check at the start of its turn to end the spell.
 
-### CONTROL WEATHER
+### CONTROL WATER
 
 *Tier 4, priest, wizard*  
 **Duration:** Focus  

@@ -71,7 +71,7 @@ if __name__ == "__main__":
 
 
 class ShadowdarkSerialization(unittest.TestCase):
-    def test_seven_column_round_trip(self):
+    def test_shadowdark_round_trip(self):
         import tempfile
         from pathlib import Path
         original = CanonicalPaths(REPO_ROOT, "shadowdark")
@@ -81,7 +81,10 @@ class ShadowdarkSerialization(unittest.TestCase):
             graph.save(target)
             for field in ("edges", "nodes", "graph_json"):
                 self.assertEqual(getattr(target, field).read_bytes(), getattr(original, field).read_bytes())
-            self.assertEqual(list(read_csv_rows(target.nodes)[0]), NODE_COLUMNS[:-1])
+            version = graph.to_graph_json()["meta"]["schema_version"]
+            self.assertIn(version, ("1.2", "1.3"))
+            columns = NODE_COLUMNS[:-1] + (["subtype"] if version == "1.3" else [])
+            self.assertEqual(list(read_csv_rows(target.nodes)[0]), columns)
             graph.nodes[0]["roles"] = "unexpected"
             with self.assertRaises(ValueError):
                 graph.save(target)

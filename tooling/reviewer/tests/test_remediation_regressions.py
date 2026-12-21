@@ -23,6 +23,7 @@ Cases tested:
 """
 
 import json
+import tempfile
 from pathlib import Path
 import sys
 import unittest
@@ -265,40 +266,42 @@ class TestRulesGraphRemediation(unittest.TestCase):
     # 10. SD-QUAL-10: SD p70 reprocessing idempotency
     def test_sd_qual_10_p70_idempotency(self):
         """Verify reprocessing SD p70 packet produces stable IDs and empty diff."""
-        p70_spells = ["spell_sending", "spell_shapechange", "spell_shield_of_faith", "spell_scrying"]
-        # Extract current canonical state for p70 spells and incident edges
-        canonical_p70_nodes = {sid: self.node_map[sid] for sid in p70_spells}
-        canonical_p70_edges = [
-            (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("page", ""))
-            for e in self.graph["edges"]
-            if e.get("source_id") in p70_spells or e.get("target_id") in p70_spells
-        ]
+        from adnd1e_integrator.canonical import CanonicalGraph, CanonicalPaths, Registry
+        from adnd1e_integrator.derive import rebuild_nodes
+        from shadowdark.jsonl.converter import convert_sd_core
+        from shadowdark.jsonl.link_edges import link_sd_edges
 
-        # Simulate re-running extraction/normalization pass on p70
-        simulated_nodes = {}
-        for sid in p70_spells:
-            n = self.node_map[sid]
-            simulated_nodes[sid] = {
-                "id": n["id"],
-                "label": n["label"],
-                "kind": n["kind"],
-                "degree": n["degree"],
-                "core_degree": n["core_degree"],
-                "in_degree": n["in_degree"],
-                "out_degree": n["out_degree"],
-            }
-
-        simulated_edges = [
-            (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("page", ""))
-            for e in self.graph["edges"]
-            if e.get("source_id") in p70_spells or e.get("target_id") in p70_spells
-        ]
-
-        # Assert zero diff between runs
-        node_diff = [k for k in p70_spells if canonical_p70_nodes[k] != simulated_nodes[k]]
-        edge_diff = set(canonical_p70_edges).symmetric_difference(set(simulated_edges))
-        self.assertEqual(node_diff, [], f"Non-idempotent node diff detected on p70: {node_diff}")
-        self.assertEqual(len(edge_diff), 0, f"Non-idempotent edge diff detected on p70: {edge_diff}")
+        book = ROOT / "books/shadowdark/sd"
+        paths = CanonicalPaths(ROOT, "shadowdark")
+        graph = CanonicalGraph.load(paths)
+        registry = {r.values["id"]: r.values for r in Registry.load(paths.registry).rows}
+        spells = {"spell_sending", "spell_shapechange", "spell_shield_of_faith", "spell_scrying"}
+        rebuilt = rebuild_nodes(graph.edges, graph.node_labels(),
+                                {n["id"]: n["kind"] for n in graph.nodes}, {}, tier2_enabled=False)
+        for node in rebuilt:
+            original = registry.get(node["id"])
+            node["subtype"] = original["subtype"] if original else ""
+            if node["id"] in spells:
+                self.assertEqual(node["label"], original["label"])
+                self.assertEqual(node["kind"], original["kind"])
+        with tempfile.TemporaryDirectory() as folder:
+            tmp = Path(folder)
+            staged = CanonicalPaths(tmp, "shadowdark")
+            CanonicalGraph(graph.edges, rebuilt).save(staged)
+            export = json.loads(staged.graph_json.read_bytes())
+            self.assertEqual({n["id"]: n for n in export["nodes"] if n["id"] in spells},
+                             {sid: self.node_map[sid] for sid in spells})
+            self.assertEqual(export["edges"], self.graph["edges"])
+            passages = convert_sd_core(book/"packets/incoming", tmp/"passages.jsonl")
+            self.assertEqual({p["section"] for p in passages if p["unit_type"] == "spell"
+                              and p["page_start"] == 70},
+                             {"SENDING", "SHAPECHANGE", "SHIELD OF FAITH", "SCRYING"})
+            links, _ = link_sd_edges(staged.edges, tmp/"passages.jsonl", tmp/"links", tmp/"report",
+                                     source_dir=book/"packets/incoming")
+            def incident(rows):
+                return [r for r in rows if {r["source_node_id"], r["target_node_id"]} & spells]
+            published = (book/"jsonl/edge_passage_links.jsonl").read_text().splitlines()
+            self.assertEqual(incident(links), incident(map(json.loads, published)))
 
     # 10b. SD-012: Label Normalization (no raw node IDs used as labels)
     def test_sd_012_label_normalization(self):

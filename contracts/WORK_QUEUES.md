@@ -1,6 +1,6 @@
 # Agent Work Queue Contract
 
-**Version 1.36.**
+**Version 1.37.**
 
 ## Purpose
 
@@ -1300,3 +1300,13 @@ Queue tooling must prove that:
 - **1.0 - 2026-07-30:** Established append-only artifact stores,
   lineage-derived logical queues, bundle grouping, role readiness rules, and
   legacy inference.
+
+## 1.37 — Shadowdark node reclassification
+
+`decision_migration_v4` is restricted to DEC-2026-0113 under
+[Shadowdark node taxonomy](SHADOWDARK_TAXONOMY.md). Compare all 38 ordered
+`node_changes.reclassifications` and both before-images to the Decision and
+pinned baseline. Reject any other node operations, CSV patch, edge edits,
+removals or identity changes. Direct approval must pin the reviewed plan.
+The separate DEC-2026-0112 edge CSV follows the established update protocol.
+Hold both approvals together for the joint release described in that contract.

@@ -140,6 +140,7 @@ class MigrationPlan:
     repoints: list[EndpointRepoint] = field(default_factory=list)
     normalizations: list[LabelNormalization] = field(default_factory=list)
     removals: list[RowRemoval] = field(default_factory=list)
+    reclassifications: list[dict] = field(default_factory=list)
     canonical_source: str = ""
     canonical_checksum: str = ""
     canonical_rows_read: int = 0
@@ -152,7 +153,8 @@ class MigrationPlan:
         """Operations the Reviewer counts. Retired identities are not operations:
         one merge consolidating six IDs is three operations, not nine."""
         return (len(self.additions) + len(self.replacements) + len(self.merges)
-                + len(self.repoints) + len(self.normalizations) + len(self.removals))
+                + len(self.repoints) + len(self.normalizations) + len(self.removals)
+                + len(self.reclassifications))
 
     def summary(self) -> dict:
         summary = {
@@ -168,6 +170,8 @@ class MigrationPlan:
             summary["label_normalizations"] = len(self.normalizations)
             summary["normalized_label_fields"] = sum(
                 len(n.changes) for n in self.normalizations)
+        if self.model == MODEL_V4:
+            summary["node_reclassifications"] = len(self.reclassifications)
         return summary
 
 
@@ -181,7 +185,8 @@ LABEL_ENDPOINTS = {"source_label": "source_id", "target_label": "target_id"}
 MODEL_V1 = "decision_migration_v1"
 MODEL_V2 = "decision_migration_v2"
 MODEL_V3 = "decision_migration_v3"
-MODELS = (MODEL_V1, MODEL_V2, MODEL_V3)
+MODEL_V4 = "decision_migration_v4"
+MODELS = (MODEL_V1, MODEL_V2, MODEL_V3, MODEL_V4)
 
 
 def _before_image(raw: dict, where: str) -> dict[str, str]:
@@ -240,6 +245,13 @@ def read_plan(gup: dict) -> MigrationPlan:
                 f"{where}: authority {value!r} is not listed by the plan {list(authority)}")
         return value
 
+    if model == MODEL_V4:
+        from shadowdark.taxonomy import validate_plan
+        try:
+            plan.reclassifications = validate_plan(gup)
+        except (ValueError, OSError) as exc:
+            raise MigrationError(str(exc)) from exc
+        return plan
     node_changes = gup.get("node_changes") or {}
 
     # DEC-2026-0035 authorizes four operations and says so exhaustively. An

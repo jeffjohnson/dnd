@@ -55,7 +55,7 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
         "tool": {"name": TOOL_NAME, "version": __version__},
         "schema_versions": {
             "artifact": "1.0",
-            "graph_json": GRAPH_SCHEMA_VERSION,
+            "graph_json": batch.release.get("graph_version", GRAPH_SCHEMA_VERSION),
             "edge_columns": 18,
         },
         "approved_bundles": [
@@ -68,7 +68,8 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
                 "gur_id": v.bundle.gur_id,
                 "constitution_version": v.bundle.constitution_version,
                 "rows_applied": len(v.rows),
-                "operations": v.operations.summary(),
+                "operations": (v.plan.summary() if v.plan and v.plan.reclassifications
+                               else v.operations.summary()),
                 "components": v.bundle.component_records(root),
                 "review_checksum": checksum_file(v.bundle.review_path),
                 "legacy_inferences": v.bundle.legacy_inferences,
@@ -145,8 +146,11 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
                 for r in batch.node_replacements
             ],
             "derived_columns_resynced": len(batch.registry_resync),
-            "preexisting_drift_corrected": [] if batch.release else batch.registry_preexisting_drift,
-            "note": "Registry unchanged under DEC-2026-0111." if batch.release else (
+            "preexisting_drift_corrected": [
+                d for d in batch.registry_preexisting_drift
+                if not batch.release or d["id"] in {r["id"] for r in batch.registry_resync}
+            ],
+            "note": batch.release.get("registry_note", "Registry unchanged under DEC-2026-0111.") if batch.release else (
                 "`degree` and `roles` in registries/nodes.csv are a derived snapshot of "
                 "canonical state. INT-20260730-001 recomputed node rows without "
                 "resyncing them; that drift is corrected here and the resync is now "
@@ -154,6 +158,9 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
             ),
         },
         "migration": {
+            **({"node_reclassifications": batch.node_deltas} if "DEC-2026-0113" in batch.release.get("authority", []) else {}),
+            **({"assertion_replacements": batch.release["assertion_replacements"]}
+               if "assertion_replacements" in batch.release else {}),
             "node_merges": batch.node_merges,
             "node_replacements": batch.node_replacements,
             "endpoint_repoints": batch.repoints,
@@ -268,7 +275,7 @@ def render_diff(batch: Batch, ruleset_id: str) -> str:
         o = v.operations
         add(f"| `{v.bundle.bundle_id}` | `{v.bundle.packet_id}` | "
             f"`{v.bundle.review_id}` | {len(o.additions)} | {len(o.pending_additions)} | "
-            f"{len(o.updates)} | {len(o.registrations)} |")
+            f"{len(o.updates)} | {len(o.registrations) + (len(v.plan.reclassifications) if v.plan else 0)} |")
     add("")
 
     add("## Counts")
@@ -435,9 +442,19 @@ def render_diff(batch: Batch, ruleset_id: str) -> str:
                 f"{c['to']['polarity']}/{c['to']['polarity_basis']}")
         add("")
 
+    for op in batch.release.get("assertion_replacements", []):
+        add(f"Line {op['canonical_row']} retired `{op['retired_assertion_id']}` "
+            f"and introduced `{op['successor_assertion_id']}` for `{op['source_passage_id']}`.")
+        add("")
     add("## Nodes recomputed")
     add("")
-    if batch.node_deltas:
+    if "DEC-2026-0113" in batch.release.get("authority", []):
+        add("| Node | Prior kind | Kind | Subtype | Source passage |")
+        add("|---|---|---|---|---|")
+        for d in batch.node_deltas:
+            add(f"| `{d['id']}` | {d['from']['kind']} | {d['to']['kind']} | "
+                f"{d['to']['subtype']} | `{d['passage_id']}` |")
+    elif batch.node_deltas:
         add("| Node | degree | core | in | out | roles |")
         add("|---|---|---|---|---|---|")
         for d in batch.node_deltas:
@@ -454,7 +471,15 @@ def render_diff(batch: Batch, ruleset_id: str) -> str:
         add("No node degree or role changed.")
     add("")
 
-    if batch.registry_resync:
+    if batch.release.get("assertion_replacements") or batch.release.get("registered_activations"):
+        add("## Registry derived columns")
+        add("")
+        add(batch.release["registry_note"])
+        add("")
+        for row in batch.registry_resync:
+            add(f"- `{row['id']}` degree {row['degree']['from']} → {row['degree']['to']}")
+        add("")
+    elif batch.registry_resync:
         add("## Registry derived columns")
         add("")
         add(f"`degree` and `roles` were resynced for {len(batch.registry_resync):,} "

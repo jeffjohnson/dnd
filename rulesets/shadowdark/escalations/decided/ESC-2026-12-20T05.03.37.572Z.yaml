@@ -1,0 +1,111 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.8'
+revision: 1
+supersedes: null
+id: ESC-2026-12-20T05.03.37.572Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-20T05:03:37.572Z'
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: How should the 38 ambiguous abil identities be typed without changing their keys or any edges?
+  blocking_ids: []
+question: How should the 38 ambiguous abil identities be typed without changing their keys or any edges?
+authority:
+- Shadowdark constitution 1.8 sections 2, 4 and 5
+- Owner direction and printed book verification in Entry 032
+originating_artifacts:
+  origin: AGY cleanup audit. No packet GUR or prior GUP for this migration.
+  proposal: reports/SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md
+  integration: INT-20261216-001
+source_scope: SD, CS1, CS2, CS3
+smallest_relevant_source_excerpt: All non-humanoid monsters are dark-adapted.
+local_graph_neighborhood:
+  id: abil_ambitious
+  before:
+    id: abil_ambitious
+    label: Ambitious
+    kind: abil
+    degree: '2'
+    core_degree: '2'
+    in_degree: '1'
+    out_degree: '1'
+  registry_before:
+    id: abil_ambitious
+    label: Ambitious
+    kind: abil
+    degree: '2'
+    roles: ''
+  kind: feature
+  subtype: ancestry_trait
+  passage_id: shadowdark:SD:characters:human
+  page: 17
+  source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+  authority: DEC-2026-0113
+affected_canonical_ids:
+- abil_ambitious
+- abil_assassinate
+- abil_backstab
+- abil_black_lotus
+- abil_charge
+- abil_charisma
+- abil_constitution
+- abil_dark_adapted
+- abil_demonic_possession
+- abil_destined
+- abil_dexterity
+- abil_familiar
+- abil_farsight
+- abil_flourish
+- abil_grit
+- abil_hauler
+- abil_implacable
+- abil_intelligence
+- abil_keen_senses
+- abil_last_stand
+- abil_learning_spells
+- abil_mighty
+- abil_mount
+- abil_old_gods
+- abil_omen
+- abil_patron
+- abil_patron_boon
+- abil_relentless
+- abil_seafarer
+- abil_shield_wall
+- abil_smoke_step
+- abil_stat_modifier
+- abil_stealthy
+- abil_stout
+- abil_strength
+- abil_thievery
+- abil_weapon_mastery
+- abil_wisdom
+options_considered:
+- Keep the overloaded kind
+- Reclassify without changing IDs
+- Replace IDs and repoint edges
+recommended_resolution: Adopt Shadowdark graph export 1.3 for the 38 enumerated nodes upon integration.
+  Keep IDs and labels. Append subtype to the seven-column canonical nodes and five-column registry. Include
+  subtype in graph JSON. Leave it empty on unaffected nodes. Distinguish monster_trait from class_feature
+  and ancestry_trait.
+expected_migration_impact: 38 paired kind and subtype changes, no changes to edges or degrees. No taxonomy
+  migration in another ruleset.
+excluded_scope: No new identities, registry ID replacements, automatic approvals or unrelated graph changes.
+release_conditions:
+- Verify TAX-01 through TAX-09 from the source-backed taxonomy audit. Require 6 primary attributes, 1
+  modifier, 6 ancestry traits, 24 class features and 1 monster trait.
+- Verify 737 canonical nodes and 1040 registered nodes. Reject stale, partial or duplicate before images.
+  Round-trip all exports and preserve unrelated rulesets.
+evidence:
+- path: reports/SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md
+  checksum: sha256:2cdf26844f4dd3184e1ab6d8b81fdf2bf5c1bc3fc8b17fed0a35dbb6c420385e
+  role: owner_verified_review
+- path: rulesets/shadowdark/manifests/INT-20261216-001.json
+  checksum: sha256:ccb82702d0fd1ab7136dc4b90c4b885c136412aecc9f36981b38dd5c33279866
+  role: prior_release

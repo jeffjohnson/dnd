@@ -23,6 +23,7 @@ class Node:
     kind: str
     degree: int
     roles: tuple[str, ...]
+    subtype: str = ""
 
 
 @dataclass(frozen=True)
@@ -147,7 +148,15 @@ class NodeRegistry:
             manifests_dir = path.parent.parent / "manifests"
         registry = cls(path=path, retirements=load_applied_retirements(manifests_dir))
         with path.open(newline="", encoding="utf-8") as handle:
-            for row in csv.DictReader(handle):
+            reader = csv.DictReader(handle)
+            if "subtype" in (reader.fieldnames or []) and "shadowdark" in Path(path).parts:
+                from shadowdark.taxonomy import validate_nodes
+                if reader.fieldnames != ["id", "label", "kind", "degree", "roles", "subtype"]:
+                    raise ValueError("Wrong Shadowdark 1.3 registry header")
+                validate_nodes(reader)
+                handle.seek(0)
+                reader = csv.DictReader(handle)
+            for row in reader:
                 roles = tuple(r for r in (row.get("roles") or "").split("|") if r)
                 node = Node(
                     id=row["id"].strip(),
@@ -155,6 +164,7 @@ class NodeRegistry:
                     kind=(row.get("kind") or "").strip(),
                     degree=int(row["degree"]) if (row.get("degree") or "").strip() else 0,
                     roles=roles,
+                    subtype=(row.get("subtype") or "").strip(),
                 )
                 if node.id in registry.nodes:
                     raise ValueError(f"duplicate node id in registry: {node.id}")

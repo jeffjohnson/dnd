@@ -1,0 +1,103 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.8'
+revision: 1
+supersedes: null
+id: ESC-2026-12-20T14.19.00.388Z
+status: pending
+raised_by: integrator
+raised_utc: '2026-12-20T14:19:00.388Z'
+question: May the incorrect sustained-duration assertion on SD CSV line 876 be retired and replaced while
+  retaining both spell identities?
+originating_artifacts:
+  origin: Builder finding in the cleanup handoff, raised for separate resolution by Integrator at owner
+    direction.
+  integration_id: INT-20261220-001
+  packet_id: cross-packet
+  gur: No GUR for this Decision migration.
+  prior_gups:
+  - GUP-MIG-DEC-2026-0112-r01
+  - GUP-MIG-DEC-2026-0113-r01
+  review_ids:
+  - REV-GUP-MIG-DEC-2026-0112-r01-r01
+  - REV-GUP-MIG-DEC-2026-0113-r01-r01
+smallest_relevant_source_excerpt: 'SD p. 70. Sending — Duration: Instant. Shapechange — Duration: Focus.'
+local_graph_neighborhood:
+  line: 876
+  before:
+    source_id: rule_focus
+    source_label: Focus
+    edge_type: FEEDS_INTO
+    target_id: spell_sending
+    target_label: Sending
+    aspect: sustained duration
+    condition: ''
+    polarity: neutral
+    polarity_basis: derived
+    book: SD
+    page: '70'
+    section: SENDING
+    evidence: explicit_rule
+    pass: '1'
+    status: core
+    supersession_basis: ''
+    general_rule_id: ''
+    review_flag: ''
+  related_lines:
+  - 244
+  - 563
+  - 622
+  - 1412
+  - 1413
+  - 1416
+  - 1417
+  - 1418
+  - 1419
+affected_canonical_ids:
+- rule_focus
+- spell_sending
+- spell_shapechange
+options_considered:
+- Leave the warning and an incorrect graph result.
+- Delete the unsupported edge and leave Shapechange without its duration dependency.
+- Replace the one assertion and preserve its lineage.
+recommended_resolution: Yes. Replace the single Focus to Sending assertion on SD p. 70 with Focus to Shapechange.
+  Change target_id, target_label and section together. Record one retired assertion ID and one successor.
+  Keep both spell nodes and every other assertion intact.
+expected_migration_impact: One assertion identity changes. Total edges remain 1809. No node ID, constitution,
+  vocabulary, profile, or source changes. Refresh only the two affected registry degree values from the
+  recomputed graph.
+evidence:
+- path: rulesets/shadowdark/manifests/INT-20261220-001.json
+  checksum: sha256:a42e4415abc0c52f7f70dfd30a2e39cddccb1c95f65684ebbd19be5d5da5f0b1
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:3f853d50bd6f386b357a5056dbfb23f1c5ecbe8ea4fe2fd5c94f12d3744dbc94
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:4f235c92244c7b458f3edc4a87063e20c47627e7acb35c5af44fbc07e06bb5bd
+  role: graph_baseline
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: validator_approval
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_replay_input
+- path: books/shadowdark/sd/packets/incoming/026-spells-prophecy-to-shapechange.md
+  checksum: sha256:8e46fb358c565ed954cb8562f686f17bde5927c2ef0568a0b652b2d8e110e8ea
+  role: source_page_70
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:37935349e5e383ea56a502075dd98709db89c80f6756373ff585923ce28ac942
+  role: warning_on_876
+- path: reports/SHADOWDARK_CLEANUP_HANDOFF_FOR_AGY.md
+  checksum: sha256:47c87112a5796354f2ba6f60b89865c049b487f3c01f4fddeb8b2714d5007b62
+  role: originating_finding
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: May the incorrect sustained-duration assertion on SD CSV line 876 be retired and replaced while
+    retaining both spell identities?

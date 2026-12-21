@@ -16,7 +16,7 @@ Cases tested:
 8.  EVID-02: Authentic citations (Wizard armor/weapon p.24, Focus p.50, Fatality p.111)
 9.  GATE-01: Bidirectional manifest gate (rejection of missing, extra, and empty manifest)
 10. REPLAY-01: Migration replay idempotency with zero semantic diff
-11. EXP-01:  Canonical meta block retention (schema_version 1.2, nodes 737, edges 1809)
+11. EXP-01:  Canonical meta block retention (schema_version 1.3, baseline plus approved additions)
 12. CSV-01:  Parity between graph.json, nodes_master.csv, and edges_master.csv
 13. ID-01:   Redirect resolution for spell_judgment and spell_control_weather
 14. DND-01:  Cross-edition isolation fails closed on empty graph
@@ -57,6 +57,9 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
         cls.nodes_map = {n["id"]: n for n in cls.graph["nodes"]}
         cls.edges = cls.graph["edges"]
+        cls.expected_counts = (737, 1809)
+        if "rule_luck_token_transfer" in cls.nodes_map:
+            cls.expected_counts = (744, 1825)
         cls.resolver = IdentityRedirectResolver(str(cls.redirects_path))
         cls.live_engine = RulesRetrievalEngine(str(cls.graph_path))
         cls.empty_engine = RulesRetrievalEngine()
@@ -217,8 +220,11 @@ class TestNovember6AuditRegressions(unittest.TestCase):
     # 10. REPLAY-01: Migration replay idempotency and CLAIM-01 assertion addressability
     def test_replay_01_migration_replay_idempotency(self):
         """Assert running migration twice produces identical state with zero diff and zero duplicate claims."""
-        self.assertEqual(len(self.graph["nodes"]), 737)
-        self.assertEqual(len(self.graph["edges"]), 1809)
+        self.assertEqual((len(self.graph["nodes"]), len(self.graph["edges"])), self.expected_counts)
+        if self.expected_counts == (744, 1825):
+            approved = ROOT / "books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0115-r01-r01.edges.csv"
+            with approved.open(encoding="utf-8", newline="") as stream:
+                self.assertEqual(self.edges[1809:], list(csv.DictReader(stream)))
 
         # Verify no duplicate claims exist under full assertion identity (source, type, target, aspect, condition, book, page)
         edge_tuples = [
@@ -237,17 +243,17 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     # 11. EXP-01: Canonical meta block retention
     def test_exp_01_canonical_meta_block_retention(self):
-        """Assert meta block has schema_version 1.2, 737 nodes, 1809 edges, and polarity_basis breakdown."""
+        """Assert meta block has schema_version 1.3, the expected counts, and polarity_basis breakdown."""
         self.assertIn("meta", self.graph, "Canonical graph.json missing 'meta' block")
         meta = self.graph["meta"]
-        self.assertEqual(meta.get("schema_version"), "1.2")
-        self.assertEqual(meta.get("nodes"), 737)
-        self.assertEqual(meta.get("edges"), 1809)
+        self.assertEqual(meta.get("schema_version"), "1.3")
+        self.assertEqual(sum(bool(n["subtype"]) for n in self.graph["nodes"]), 38)
+        self.assertEqual((meta.get("nodes"), meta.get("edges")), self.expected_counts)
         self.assertIn("polarity_basis", meta)
         basis = meta["polarity_basis"]
         self.assertIn("derived", basis)
         self.assertIn("read", basis)
-        self.assertEqual(basis["derived"] + basis["read"], 1809)
+        self.assertEqual(basis["derived"] + basis["read"], self.expected_counts[1])
 
     # 12. CSV-01: Parity between graph.json, nodes_master.csv, and edges_master.csv
     def test_csv_01_json_csv_parity(self):

@@ -1033,6 +1033,10 @@ def plan_from_decisions(
         )
         _record_declared_baseline(document, decision_id, plan)
 
+        if decision_id in {"DEC-2026-0112", "DEC-2026-0113"}:
+            plan.finding("joint_shadowdark_cleanup", "error",
+                         "Use adnd1e_builder.shadowdark_cleanup for the paired baseline projection.")
+            continue
         if decision_id == FIELD_DECISION or "edge_field_updates" in (document.get("canonical_migration") or {}):
             plan.field_migration = True
             try:

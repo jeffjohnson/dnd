@@ -86,6 +86,21 @@
       "then": {
         "$ref": "#/$defs/directDecisionMigrationV3"
       }
+    },
+    {
+      "if": {
+        "required": [
+          "operation_model"
+        ],
+        "properties": {
+          "operation_model": {
+            "const": "decision_migration_v4"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/directDecisionMigrationV4"
+      }
     }
   ],
   "type": "object",
@@ -106,7 +121,8 @@
       "enum": [
         "decision_migration_v1",
         "decision_migration_v2",
-        "decision_migration_v3"
+        "decision_migration_v3",
+        "decision_migration_v4"
       ]
     }
   },
@@ -916,6 +932,137 @@
         "before": {
           "$ref": "#/$defs/edgeRecord"
         }
+      }
+    },
+    "directDecisionMigrationV4": {
+      "type": "object",
+      "required": [
+        "ruleset_id",
+        "book_id",
+        "authority",
+        "artifact_kind",
+        "provenance",
+        "node_changes",
+        "canonical_changes",
+        "canonical_removals"
+      ],
+      "properties": {
+        "ruleset_id": {
+          "const": "shadowdark"
+        },
+        "book_id": {
+          "const": "sd"
+        },
+        "authority": {
+          "const": [
+            "DEC-2026-0113"
+          ]
+        },
+        "artifact_kind": {
+          "const": "decision_migration"
+        },
+        "provenance": {
+          "$ref": "#/$defs/directDecisionMigrationV1/properties/provenance"
+        },
+        "node_changes": {
+          "type": "object",
+          "required": [
+            "reclassifications"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "reclassifications": {
+              "type": "array",
+              "minItems": 38,
+              "maxItems": 38,
+              "uniqueItems": true,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "before",
+                  "registry_before",
+                  "kind",
+                  "subtype",
+                  "authority",
+                  "passage_id",
+                  "page",
+                  "source_sha256"
+                ],
+                "properties": {
+                  "id": {
+                    "pattern": "^abil_[a-z0-9_]+$",
+                    "type": "string"
+                  },
+                  "before": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label",
+                      "kind",
+                      "degree",
+                      "core_degree",
+                      "in_degree",
+                      "out_degree"
+                    ]
+                  },
+                  "registry_before": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "label",
+                      "kind",
+                      "degree",
+                      "roles"
+                    ]
+                  },
+                  "kind": {
+                    "enum": [
+                      "stat",
+                      "derived_stat",
+                      "feature"
+                    ]
+                  },
+                  "subtype": {
+                    "enum": [
+                      "primary_attribute",
+                      "modifier",
+                      "class_feature",
+                      "ancestry_trait",
+                      "monster_trait"
+                    ]
+                  },
+                  "authority": {
+                    "const": "DEC-2026-0113"
+                  },
+                  "passage_id": {
+                    "type": "string",
+                    "pattern": "^shadowdark:(SD|CS[123]):"
+                  },
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "source_sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "canonical_changes": {
+          "const": []
+        },
+        "canonical_removals": {
+          "const": []
+        },
+        "edge_csv": false,
+        "operation_index": false,
+        "edge_csv_checksum": false,
+        "edge_csv_rows": false
       }
     }
   }

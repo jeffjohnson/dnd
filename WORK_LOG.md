@@ -6,8 +6,8 @@
 - **Goal:** Enable natural-language rules Q&A combining the mechanical relationship graph with verbatim book text (e.g., *"how does weapon specialization work in Shadowdark?"* → `abil_weapon_mastery` + `SD p. 18`).
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
-- **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**, completed `DEC-2026-0111` (Codex Architect) + `GUP-MIG-DEC-2026-0111-r01` (Codex Builder), and **completed independent Reviewer approval & bundle packaging** (`REV-GUP-MIG-DEC-2026-0111-r01-r01` + `APPROVED-GUP-MIG-DEC-2026-0111-r01-r01`; 20/20 Integrator preconditions passing, queued as `INTEGRATOR-APPROVED`).
-- **Next up:** Switch to Integrator, fix Shadowdark's 7-column `nodes_master.csv` writer parity in `canonical.py`/`integrate.py`, rehearse twice in isolation + test rollback, and apply `APPROVED-GUP-MIG-DEC-2026-0111-r01-r01` with atomic rebuild of `assertion_evidence.jsonl` and Core links.
+- **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
+- **Shadowdark** — Graph 1.3 includes the [Focus correction](rulesets/shadowdark/manifests/INT-20261220-002.json) independently verified by AGY in Entry 046 and the [Luck Token integration](rulesets/shadowdark/manifests/INT-20261220-003.json) (1,825 assertions, 744 nodes, 1,045 registry rows; Entry 047). [DEC-2026-0116](rulesets/shadowdark/escalations/decisions/DEC-2026-0116.yaml) authorizes Builder to propose the supplement Focus migration (Entry 049). Rules Cyclopedia r02 awaits complete XML (Entry 031).
 
 ---
 
@@ -326,11 +326,246 @@
 
 ---
 
-## 4. Open Questions & Next Steps (For Next Turn or Codex Handoff)
+### Entry 029 — 2026-12-19 — Verified Shadowdark integration INT-20261216-001
 
-1. **Build local Shadowdark Core Graph + Passage retrieval prototype** (SQLite + FTS5/hybrid lookup) and test natural-language queries (e.g., *"how does weapon specialization work in Shadowdark?"*).
-2. **Shadowdark graph prerequisites / upstream fixes:**
-   - Execute Nov 9 `kind: abil` taxonomy audit (`audit.11.09.2026/2026-11-09-shadowdark-node-taxonomy-audit.md`).
-   - Route the **223** flagged `SD` citation defects (including the 5 p. 70 spell metadata conflicts, `item_round_shield` mis-tagged `SD`, and missing `Control Water` spell entry in packet 021) through normal Integrator/steward governance if desired.
-   - Reconcile `source_authority` for `CS1`–`CS3` in `rulesets/shadowdark/registries/books.yaml` and unify `assertion_key()` across Builder and Integrator into `tooling/common/`.
-3. **Extend JSONL converter & linker** to `CS1`–`CS3`, `basicdnd/rc`, and `dnd5e` when ready.
+- **Integration confirmed.** The [terminal record](books/shadowdark/sd/artifacts/integrated/INT-20261216-001-APPROVED-GUP-MIG-DEC-2026-0111-r01-r01.json) records consumption of `APPROVED-GUP-MIG-DEC-2026-0111-r01-r01` on December 16 at 12:00:54 UTC per the [integration manifest](rulesets/shadowdark/manifests/INT-20261216-001.json) (`sha256:ccb82702d0fd1ab7136dc4b90c4b885c136412aecc9f36981b38dd5c33279866`). Git places the integration in `c6168eb`, an ancestor of local `main` and the locally tracked `origin/main`. This was a read-only verification of the existing integration.
+- **Provenance and changes.** Verified the Decision, Review, both approved components, all seven rollback snapshot checksums and all six release checksums. Current release files match the committed bytes. Comparing the snapshot to the canonical CSV by assertion ID yielded exactly the approved 11 rows and 24 changed fields. All 1,809 assertion IDs survived. The graph JSON edges match the CSV, and the node CSV retains seven columns and 737 nodes.
+- **Current graph.** 1,358 core and 451 optional edges. Primary citations comprise 1,397 SD, 142 CS1, 149 CS2 and 121 CS3. All 41 cross-book evidence records resolve to existing assertions and passages. The [Core link report](books/shadowdark/sd/jsonl/edge_link_report.json) covers 1,397 assertions, with 1,392 unique matches, two shared matches and three unresolved. The 222 citation flags remain follow-up work.
+- **Validation.** The [original validation report](rulesets/shadowdark/reports/INT-20261216-001.validation.json) and manifest record zero post-batch findings. The terminal record passed its schema check today. The Shadowdark test suite passed 51 tests and skipped one superseded review snapshot. No further integration action is pending for this bundle.
+
+---
+
+### Entry 030 — 2026-12-19 — Independent Validator Review of RC Candidate r01 (`changes_requested`)
+
+- **Role & scope:** AGY (`actor: agy`, session `validator-1210c262`) independently audited `basicdnd/rc` candidate [r01 conversion.json](books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r01/conversion.json) (`sha256:8cb4cfc4320b3ffee8d36c573891b7f3584da0a13fca00205df1d5a21b450778`) produced by Codex against all 21 source Markdown files in `books/basicdnd/rc/packets/completed/` (`PKT-RC-001-005` through `PKT-RC-059-061`, pp. 2–61).
+- **Published validation record:** [r01.json](books/basicdnd/rc/jsonl/validations/rc-steward-intake/r01.json) (`sha256:a50686b6ee4686c8176903a3b429c9c2ed08b339f51957350440b458e207289d`), disposition **`changes_requested`**.
+- **Check outcomes (6 passed, 2 failed):**
+  - Passed: `coverage`, `source_fidelity`, `pages_and_citations`, `optionality`, `tables_and_lists`, `prior_findings` (`ingest.py check` exit 0, `replay_errors: []`, `validate_passages.py` OK 352 passages, all 101 exclusions and 12 grid tables verified intact).
+  - Failed: `boundaries` and `identities_and_links` (**8 concrete findings**):
+    1. `Prismatic Wall` split from `Prismatic Wall Effects` (`PKT-RC-059-061 B0053..B0063`) and the table misclassified as `unit_type: "spell"`.
+    2. Clerical `Learning Spells` (`PKT-RC-032-034 B0084..B0088`) trapped inside `Druidic Spells Lists`.
+    3. Chapter 3 `Clerical Spells` (`PKT-RC-032-034 B0078..B0101`) nested under `Introduction to Spellcasting` (producing `reversible-spells-2` collision) and magical `Reversible Spells` (`PKT-RC-043-046 B0031..B0034`) orphaned at chapter root instead of `Magical Spells`.
+    4. Floating class Experience/Saving Throws tables merged into or nested beneath unrelated ability/level subsections (`Fighter`, `Dwarf`, `Halfling`, `Druid`, `Thief`).
+    5. Floating tables absorbing unrelated trailing prose into table passages (`Thief` `Move Silently`/`Hide in Shadows`/`Pick Pockets`/`Hear Noise`, `Cleric Saving Throws` + `Turning Undead Table`, `Magic-User Saving Throws Table`, `Mystic Special Abilities` + `Unarmed Attack Equivalents`/`Special Abilities` tables, `Abilities and Adjustments Table` `Strength` example; plus mid-section `Dwarf`/`Halfling` Saving Throws tables).
+    6. `Understanding the Tables` (`PKT-RC-013-016 B0012..B0017`) misclassified as `unit_type: "table"` despite `has_table: false`.
+    7. Missing `parent_passage_id` on `Druid Spells` (`PKT-RC-028-029 B0026..B0028`) and 8 cross-file Chapter 2 class intros (`fighter`..`mystic-optional`).
+    8. Raw Markdown italics leaked into `section`/`heading_path`/`context_header` for `"The *Player Character's* Spell Book"` (`PKT-RC-043-046 B0029`).
+- **Next owner — Ingestor (Codex):** Resolve the 8 findings in [r01.json](books/basicdnd/rc/jsonl/validations/rc-steward-intake/r01.json) and publish candidate `r02` referencing `r01` as predecessor (do not release `r01` to Analyst/retrieval).
+
+---
+
+### Entry 031 — 2026-12-19 — Rules Cyclopedia intake switches to full XML
+
+The owner will provide the complete Rules Cyclopedia XML. Pause the Markdown r02 handoff in Entry 030. No r02 candidate was published. The [r01 validation](books/basicdnd/rc/jsonl/validations/rc-steward-intake/r01.json) remains `changes_requested`.
+
+Once the XML arrives, the Ingestor will check its schema and source registration, then generate the structure manifest and passage JSONL directly from the full XML, without an intermediate Markdown conversion. Retain the old packets for provenance. Use AGY’s eight findings as regression checks, including the “Learning Spells” boundary on page 33. Hand the resulting candidate to AGY for independent validation.
+
+---
+
+### Entry 032 — 2026-12-19 — Shadowdark Follow-Up Cleanup Proposal for Codex
+
+- **Artifact published:** [SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md](reports/SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md) (read-only audit & change specification; zero canonical, source, registry, or tooling files modified).
+- **Scope (4 workstreams bundled for Codex review & governed implementation):**
+  1. **WS-1 (`SD` source errata + 222 citation repairs):** Root-caused all 3 unresolved `Control Water` edges to a source heading typo (`### CONTROL WEATHER` on `SD p. 57` in `021-spells-charm-person-to-detect-magic.md`) and all 5 source conflicts (`Sending`, `Shapechange`, `Shield of Faith`) to cyclically shifted statblock headers on `SD p. 70` (`026`/`027`) — confirming the canonical graph's class/tier edges are already right. **Owner verified both directly against the printed Shadowdark RPG book on 2026-12-19 (`CONTROL WATER` on p. 57; un-shifted `SENDING`/`SHAPECHANGE`/`SHIELD OF FAITH` statblocks on p. 70).** Specified exact deterministic repairs for all 222 defective `SD` citations (`3` Control Water, `5` p. 70 spells, `6` off-by-one pages, `142` equipment placeholders, `66` spell placeholders), preserving all 1,809 assertion IDs.
+  2. **WS-2 (`kind: abil` semantic taxonomy migration):** Complete source-backed classification table for all **38** `kind: abil` nodes (`0` isolated extras in `nodes.csv`): `6` `stat`/`primary_attribute`, `1` `derived_stat`/`modifier` (`abil_stat_modifier`), `6` `feature`/`ancestry_trait`, `24` `feature`/`class_feature`, and `1` `feature`/`special_ability` (`abil_dark_adapted`), preserving legacy `abil_*` IDs plus `TAX-01`–`TAX-09` regression tests.
+  3. **WS-3 (`CS1`–`CS3` registry reconciliation):** Advance `cs1`–`cs3` in `rulesets/shadowdark/registries/books.yaml` from `pending_source_review` to `optional_supplement`/`optional_rules` (and confirm `sources.yaml` intake status).
+  4. **WS-4 (Generalize `link_edges.py` & link `CS1`–`CS3`):** Dry-run verified **412 / 412 (100.0%, 0 unresolved)** edge-to-passage linkage across `CS1` (`140` unique + `2` shared), `CS2` (`149` unique), and `CS3` (`119` unique + `2` shared).
+- **Next owner — Codex (Architect / Steward / Builder):** Review open decisions in [SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md](reports/SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md), issue Architect Decision(s), implement WS-3/WS-4/WS-1/WS-2, and hand back canonical GUP(s) to AGY for independent Reviewer sign-off.
+
+---
+
+### Entry 033 — 2026-12-20 — Shadowdark cleanup submitted for independent review
+
+**Next owner is AGY as Validator.** [Review instructions, exact paths and SHA-256 pins](reports/SHADOWDARK_CLEANUP_HANDOFF_FOR_AGY.md) cover both stages. Review [Core r01](books/shadowdark/sd/jsonl/candidates/sd-steward-intake/r01/conversion.json) first. Its SHA-256 is `0b32c3332f314e18c4fbe76682b31d52965b839dca4ebc575c5404de330323f5`. No Validator sign-off, graph approval, canonical update or LadybugDB import occurred.
+
+- **Source and ingestion.** Corrected Control Water on p. 57 and the three rotated spell headers on p. 70 following the owner’s printed-book verification. Regenerated the working export and published the matching 733-passage candidate. Full replay passed across 144 files. Rebuilt 41 shared evidence records with zero tier conflicts.
+- **Book authority and retrieval.** Registered CS1–CS3 as optional supplements and marked the four processed sources active. Generated link sets and reports for all 1,809 assertions across 1,162 passages. The current graph has 1,803 single matches, six shared matches, no unresolved locators and 218 flagged citations. Witch and Seer list matches also point to class prose. The importer verifies all four sidecars, preserves node subtype and withholds the selected citation for an unsupported Focus assertion. Only synthetic LadybugDB tests ran.
+- **Citations.** [DEC-2026-0112](rulesets/shadowdark/escalations/decisions/DEC-2026-0112.yaml) and [GUP 0112](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0112-r01.yaml) propose 434 page and section edits across 223 rows. The extra row is CSV line 863, still citing CONTROL WEATHER. Five of the original flags cleared after correcting the spell headers but still need specific section names. The projected graph has zero citation defects.
+- **Taxonomy.** [DEC-2026-0113](rulesets/shadowdark/escalations/decisions/DEC-2026-0113.yaml) and [GUP 0113](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0113-r01.yaml) propose 38 paired node and registry reclassifications for graph 1.3. [The contract](contracts/SHADOWDARK_TAXONOMY.md) preserves all IDs and distinguishes six stats, one modifier and 31 features. The live graph remains at 1.2.
+- **Validation.** Both packages reproduced exactly, including the CSV, operation index and validation reports. The temporary projection passed graph invariants, export parity, degree checks and all 30 shared spell tier lookups. Builder ran 972 tests with 39 skips and zero failures after putting the bundled Pandoc on PATH. The passage and graph suite ran 102 with one skip. Reviewer ran 69 with 20 skips. The focused Integrator run passed 78, common schema and publication checks passed 218, and the importer passed six. Verified the 14 handoff pins against disk. Broader Integrator checks reproduced existing serialization and historical bundle failures on clean `c4c4b23`. Updated the obsolete genesis test to check the actual seven-column Shadowdark export and the blank in-memory roles.
+- **Queue.** Both GUPs appear as ready in `REVIEWER-DECISION-MIGRATION`. Ready items increased from 180 to 182. All 102 diagnostic identities and all 37 lineage errors persisted. Some messages reflect newer checksums or contract versions.
+- **Separate finding.** CSV line 876 assigns Focus to Sending, whose corrected duration is instant. The proposed Shapechange retarget changes one assertion ID and is outside both Decisions. The link carries a semantic warning pending a separate ruling.
+
+---
+
+### Entry 034 — 2026-12-20 — Independent Validator Sign-Off (`SD r01`) & Graph Reviewer Approval (`DEC-2026-0112`, `DEC-2026-0113`)
+
+- **Stage 1 — Validator (`validator-1210c262`, `shadowdark/sd`):**
+  - Independently audited [Core r01 conversion.json](books/shadowdark/sd/jsonl/candidates/sd-steward-intake/r01/conversion.json) (`sha256:0b32c3332f314e18c4fbe76682b31d52965b839dca4ebc575c5404de330323f5`) across all 144 files / 733 passages (`ingest.py check` exit 0, `replay_errors: []`, `validate_passages.py` OK 733 passages, candidate byte-identical to working `passages.jsonl`).
+  - Verified against `c4c4b23` that only incoming files `021`, `026`, `027` changed, matching the owner's printed-book checks (`CONTROL WATER` on p. 57 with adjacent pointers `confusion`/`create-undead`; un-shifted `SENDING`/`SHAPECHANGE`/`SHIELD OF FAITH` statblocks on p. 70 with two-space hard breaks; untouched 703 passages across 141 files byte-identical).
+  - **Published Validator approval:** [r01.json](books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json) (`sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760`), verified via `ingest.py verify-release`.
+- **Stage 2 — Graph Reviewer (`reviewer-1210c262`, `shadowdark/sd`):**
+  - Independently verified all 14 handoff SHA-256 pins, reproduced both proposals and joint projection (`shadowdark_cleanup --check` + 63/63 `test_shadowdark*.py` tests passing, 1 skipped), confirmed all 41 cross-book evidence records, Witch/Seer shared matches (lines 211, 1481, 194, 1411), and CSV line 876 (`Focus -> Sending`) untouched with `semantic_warning`.
+  - **`GUP-MIG-DEC-2026-0112-r01` (223 rows, 434 fields):** Verified all 18 columns across all 223 rows against baseline `edges_master.csv`, `DEC-2026-0112`, `.edges.csv`, `operation_index`, and corrected `SD r01` passages (`142` equipment placeholders, `69` spell placeholders including `Control Water`, `6` off-by-one pages, `5` p. 70 spells, `1` `CONTROL WEATHER` -> `CONTROL WATER` on line 863; `1,809/1,809` assertion IDs unchanged).
+  - **`GUP-MIG-DEC-2026-0113-r01` (38 nodes, `decision_migration_v4`):** Verified all 38 ordered reclassifications against `DEC-2026-0113`, `nodes_master.csv`, `graph.json`, `registries/nodes.csv`, and all 38 source `passage_id`/`page`/`source_sha256` pins (`6` `stat/primary_attribute`, `1` `derived_stat/modifier`, `6` `feature/ancestry_trait`, `24` `feature/class_feature`, `1` `feature/monster_trait`); validated all 737 projected Graph 1.3 nodes against `node-1.3.schema.json` (`0` errors).
+  - **Published (staged-validated with `validate_artifact.py`, create-only):**
+    - [REV-GUP-MIG-DEC-2026-0112-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0112-r01-r01.yaml) (`sha256:764570f130916ad03eba1f56f45a2698ca212046d803d8e7ea892d9825c19f18`)
+    - [APPROVED-GUP-MIG-DEC-2026-0112-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0112-r01-r01.edges.csv) (`sha256:51c70cb6cf75dc57994b18a6b93650f426a72bd6d818aabcdf6707f6745f52a3`)
+    - [APPROVED-GUP-MIG-DEC-2026-0112-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0112-r01-r01.yaml) (`sha256:bccb6a9278671e4512175076c030c4ec539e14060f9b120ba9dd0feec6969201`)
+    - [REV-GUP-MIG-DEC-2026-0113-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0113-r01-r01.yaml) (`sha256:2cefe839ef3ff0d12a17c652d0537019439b5991de9c2b404556100d785b33d3`)
+    - [APPROVED-GUP-MIG-DEC-2026-0113-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0113-r01-r01.yaml) (`sha256:6cd2beb5dbc271f17e43898e92e7b44b82f2ee8fb0b475ceff01cbb1e84a2863`)
+  - **Bundle verification & queue scan:** `verify_bundle()` passed **18/18** checks on `0112` (`0` blocking, `0` advisory) and **26/26** checks on `0113` (`0` blocking, `0` advisory); `scan_agent_queues.py` confirmed `ReadyCount: 182`, `DiagnosticCount: 102`, `LineageErrorCount: 37` (0 new diagnostics or lineage errors); Shadowdark cleanup/remediation/edge-link tests (40 passed, 1 skipped) and Reviewer suite (69 passed, 20 skipped) all passed. Canonical graph and node registry remain untouched.
+- **Next owner — Integrator:** Hold both approved bundles together for the joint release runner (rehearse twice in isolation, prove rollback, apply both from the pinned baseline in one transaction, rebuild all four link sets/reports and `assertion_evidence.jsonl`). Keep CSV line 876 (`Focus -> Sending`) for separate Architect adjudication and LadybugDB import on hold.
+
+---
+
+### Entry 035 — 2026-12-20 — Integrator applied both Shadowdark approvals
+
+[Integration manifest](rulesets/shadowdark/manifests/INT-20261220-001.json) · [Validation](rulesets/shadowdark/reports/INT-20261220-001.validation.json) · [Diff](rulesets/shadowdark/reports/INT-20261220-001.diff.md) · [Rollback snapshot](build/snapshots/INT-20261220-001/)
+
+- **Authority.** Replayed the approved Core r01, reproduced both GUPs, checked every Reviewer disposition against the Decisions and approved components, and verified all 18 checks for 0112 and 26 checks for 0113. Both bundles were ready on the same baseline.
+- **Rehearsals.** The [joint runner](tooling/integrator/src/adnd1e_integrator/release_cleanup.py) produced byte-identical data for all 13 files in two independent workspaces. Each run passed 62 tests with one historical skip. A third run injected a failure after rebuilding evidence. Every input was restored. Backup paths for repeated sidecar names are distinct and recorded in the manifest.
+- **Applied.** One transaction published graph 1.3, the node registry, all four link sets and reports, and cross-book evidence. Both bundle consumptions were recorded. The graph retains 1,809 assertion IDs and 737 node IDs. The registry retains 1,040 IDs. Exactly 223 citations changed across 434 fields, and 38 paired node classifications changed. The pre-existing registry gaps for `item_weapon` and `spell_control_water` were preserved.
+- **Post-release.** Verified the live release hashes and 13 backup hashes, both consumption records, all four regenerated link sets and reports, 41 supporting records and 30 shared tier lookups. The post-release passage and graph suite ran 102 tests with one skip and zero failures. All 81 focused Integrator tests passed. No new graph invariant findings, unresolved links or citation defects. One semantic warning remains on line 876.
+- Manifest SHA-256 `a42e4415abc0c52f7f70dfd30a2e39cddccb1c95f65684ebbd19be5d5da5f0b1`. No LadybugDB import occurred.
+
+---
+
+### Entry 036 — 2026-12-20 — Architect ruling on Focus and Sending
+
+[Integrator escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-20T14.19.00.388Z.yaml) · [DEC-2026-0114](rulesets/shadowdark/escalations/decisions/DEC-2026-0114.yaml) · Decision SHA-256 `f0cab6369908477fe9697b804b3ff01814facf874b50111662908a3d167e233b`
+
+- **Ruling.** SD p. 50 defines Focus as a duration. Page 70 lists Sending as instant and Shapechange as Focus. Replace line 876 with `rule_focus FEEDS_INTO spell_shapechange`, changing only `target_id`, `target_label` and `section`. Both spell nodes remain distinct. Changing the target changes the assertion key under constitution 1.8 section 4.
+- **Isolated projection.** All 24 Core Focus spell descriptions match the projected 24 sustained-duration dependencies. The new edge selects the Shapechange passage. No duplicate, citation defect or semantic warning remains in projection. It retires one assertion ID, creates one successor and preserves 1,808 others. The Decision pins both IDs, the full before and after rows and derived degree expectations. Shapechange's existing registry degree is 5 while its canonical degree is 6. Recompute the affected rows from the projected graph, yielding 7 for Shapechange and 3 for Sending.
+- **Manual handoff to Builder.** Recheck the pinned integration baseline and Validator release, then add bounded support for the combined identity and citation change and propose one CSV-backed migration under `MIG-DEC-2026-0114`. The existing repoint path would omit the section change. Graph Reviewer approval is required before Integrator application. The live graph retains the original flagged assertion until then.
+- **Queue verification.** The scanner marks both prior approvals consumed and DEC-2026-0114 ready for Builder. The same 37 repository-wide lineage errors remain, with no new diagnostic identities.
+
+---
+
+### Entry 037 — 2026-12-20 — Builder Proposal for DEC-2026-0114 (`GUP-MIG-DEC-2026-0114-r01`)
+
+- **Role & scope:** Builder (`builder-1210c262`, `shadowdark/sd`). Verified all 12 pinned inputs in [DEC-2026-0114](rulesets/shadowdark/escalations/decisions/DEC-2026-0114.yaml) (`sha256:f0cab6369908477fe9697b804b3ff01814facf874b50111662908a3d167e233b`), the integrated `INT-20261220-001` baseline, and the approved SD Validator release (`r01.json`, `sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760`). Canonical graph and node registry remain untouched.
+- **Bounded Builder tooling & regression tests added:**
+  - [shadowdark_0114.py](tooling/builder/src/adnd1e_builder/shadowdark_0114.py) — fail-closed planner/projector/publisher (`--check` and `--publish`) enforcing full 18-column before-image match, exact 3-field delta (`target_id`, `target_label`, `section`), retired/successor assertion ID binding (`618f8238…` → `2d6a3289…`), zero successor collision, 24/24 Core Focus spell parity (SD p. 50 & p. 70), exact derived degree updates (`spell_sending` `4→3`, `spell_shapechange` canonical `6→7` / registry `5→7`), Graph 1.3 `node-1.3.schema.json` + `subtype` + node-order preservation, 0 invariant findings, SD-013, all 4 rebuilt link sets (`0` semantic warnings / `0` defects / `0` unresolved), 41 cross-book evidence records, and 30 shared tier lookups.
+  - [test_shadowdark_0114.py](tooling/tests/test_shadowdark_0114.py) — 6 tests covering full projection, reproduction, before-image drift rejection, extra-field rejection, existing-successor collision rejection, and mismatched assertion-ID pin rejection.
+- **Published artifacts (staged-validated against common + shadowdark GUP schemas, create-only):**
+  - [GUP-MIG-DEC-2026-0114-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0114-r01.yaml) (`sha256:a60212be7a4fc5f1b5638180ba9bab4e11aa983bd3a04768594ec4000b151482`)
+  - [GUP-MIG-DEC-2026-0114-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0114-r01.edges.csv) (`sha256:4a32394d6f143c90ed6425bb6cb6ce5773c456bcbaf99cea4c387ba06f7fc4cd`)
+  - [GUP-MIG-DEC-2026-0114-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0114-r01.validation.json) (`sha256:993f05e56205714b3abce133b665747573b1fd2ac4f5d4f885bbe47e4c99b0b1`)
+- **Verification:** Full Builder suite passed (`972` tests, `39` skipped, `0` failures); `shadowdark_0114 --check` reproduced all 3 artifacts byte-for-byte; `validate_artifact.py` passed both common & Shadowdark GUP schemas; `test_shadowdark*.py` passed (`69` tests, `1` skipped, `0` failures).
+- **Next owner — Graph Reviewer (Codex):** Independently verify all 3 changed fields (`target_id`, `target_label`, `section`), both assertion IDs (`618f8238…` → `2d6a3289…`), and derived degree deltas on `GUP-MIG-DEC-2026-0114-r01` before packaging an Approved bundle for Integrator rehearsal.
+
+---
+
+### Entry 038 — 2026-12-20 — Graph Reviewer approved AGY’s Focus replacement
+
+**Approved as submitted.** [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0114-r01-r01.yaml) · [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0114-r01-r01.yaml) · [Replacement CSV](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0114-r01-r01.edges.csv)
+
+- **Independent checks.** Replayed the signed SD release, checked SD pp. 50 and 70, reproduced the three Builder artifacts and compared all 18 fields against [DEC-2026-0114](rulesets/shadowdark/escalations/decisions/DEC-2026-0114.yaml). Recomputed both assertion IDs and the operation index. The sole replacement changes `target_id`, `target_label` and `section` together. The CSV is byte-identical to the Builder row.
+- **Isolated application.** The Integrator compare-and-swap produced 1,808 unchanged assertions, one retirement and one successor. Verified recomputed degrees, all 24 Core Focus targets and source passages, five overrides, 41 supporting records and 30 shared tier queries. Rebuilt links across four books with zero unresolved citations, defects or semantic warnings in projection.
+- **Regression findings resolved.** Two Reviewer tests assumed graph 1.2. Updated the schema assertion and replaced a page 70 self-comparison with an isolated source conversion, node rebuild and link replay. The migration tests previously failed after applying the correction because they loaded the new graph as the old baseline. They now use the checksummed rollback snapshot for historical replay and check the current assertion separately. No Builder proposal or Builder code changed.
+- **Tests.** The live shared suite ran 109 tests with one skip. The isolated replacement ran 70 Shadowdark tests with one skip. Both live and projected Reviewer runs completed 69 tests with 20 skips. Zero failures in the final runs.
+- **Manual handoff to Integrator.** Approved manifest SHA-256 `33fcf09d6aef7d7a3ccc21eea6a7a6f2331e50891cdd5c0068b59c96d37427fe`. The published bundle passed 18/18 preconditions, with no advisories. The queue shows one ready Integrator job for this migration and the same 37 pre-existing lineage errors. Recheck all pins, explicitly bind both IDs, preserve unrelated registry rows and retain the pre-change snapshot. Rehearse twice and prove rollback before transactional application and regeneration of all dependent evidence. The live graph still carries the flagged Sending assertion.
+
+---
+
+### Entry 039 — 2026-12-20 — Integrator applied DEC-2026-0114
+
+[Manifest](rulesets/shadowdark/manifests/INT-20261220-002.json) · [Validation](rulesets/shadowdark/reports/INT-20261220-002.validation.json) · [Diff](rulesets/shadowdark/reports/INT-20261220-002.diff.md) · [Rollback snapshot](build/snapshots/INT-20261220-002/)
+
+- **Scope.** Reproduced AGY’s GUP, verified the signed Core release and passed 18/18 preconditions for the [approved replacement](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0114-r01-r01.yaml). Extended the Integrator to record both assertion IDs and restrict registry refresh to the two affected spells.
+- **Safety.** The input guard stopped an initial run after an edit to the registry report wording. Two fresh isolated rehearsals matched across all 13 data files. An injected failure after rebuilding evidence and links restored every tracked input. Published the verified result transactionally and verified all live and backup checksums.
+- **Result.** Row 876 now links Focus to Shapechange on SD p. 70. Only `target_id`, `target_label` and `section` changed. The graph retains 1,809 unique assertions (1,808 unchanged and one successor), 737 nodes and 1,040 registry IDs. Sending and Shapechange degrees changed to 3 and 7. The two existing registry gaps remain.
+- **Verification.** All 24 Core Focus links match the source. Replayed all four link sets and reports with zero unresolved links, citation defects or semantic warnings. No graph invariant findings. SD-013, 41 supporting records and 30 tier lookups passed. The shared suite ran 109 tests (one skip), Reviewer ran 69 (20 skips) and all 81 focused Integrator tests passed. The queue records consumption of the approval. The same 37 repository lineage errors remain.
+- **Manual handoff.** Manifest SHA-256 `35093a05c8e48fc39aa4a3e8600b22e78d75eee524ff578b9c4c0325289efbb4`. Analyst may use this baseline when the owner authorizes another Shadowdark packet. No new packet started. LadybugDB import remains on hold.
+
+### Entry 040 — 2026-12-20 — LadybugDB importer ready for local Shadowdark testing
+
+- Updated the [importer](local-rag/build_database.py) and [usage guide](local-rag/README.md). Preflight checks the latest integration manifest, all 13 release files and the approved Core passage export. It replays links and reports for all four books without opening a database.
+- Preflight on `INT-20261220-002` found 737 entities, 1,809 assertions, 1,162 passages and 41 evidence records. There are 1,803 selected citations and six assertions with shared candidates. No citation defects or semantic warnings.
+- Six importer tests and the LadybugDB 0.24.0 smoke test passed. A temporary synthetic graph matching the entity, assertion and passage counts passed write, reopen and full parity checks.
+- The owner retains the import decision. No repository content was loaded into LadybugDB. Importer SHA-256 `62705d12858cb0b079259304d9581fc230ad1308b1c04bf68f3bd68ff4dd6512`.
+
+### Entry 041 — 2026-12-20 — Imported and verified Shadowdark in LadybugDB
+
+- The owner authorized all three commands. Preflight, build and independent read-only verification passed for `INT-20261220-002`. All projected properties and relationships matched across four books, 737 entities, 1,809 assertions and 1,162 passages. No citation defects or semantic warnings.
+- A read-only Cypher query returned 24 distinct Core sustained-duration Focus spells. All 24 selected passages specify Focus. Shapechange resolved to SD p. 70 and Sending was absent.
+- Local Git-ignored database `local-rag/databases/shadowdark.lbug` has SHA-256 `dafcca2b8c416bb3d68d7cfcde7663fc0bee24a0ec777d62cc09682062e2f2b3`.
+
+### Entry 042 — 2026-12-20 — Shadowdark Core retrieval benchmark
+
+- [Report](reports/SHADOWDARK_RETRIEVAL_BENCHMARK.md) · [Results](reports/shadowdark_retrieval_benchmark.json) · [Runner](local-rag/benchmark.py)
+- Ran 100 measured rounds per backend in separate processes. Median retrieval for seven fixed questions took 12.145 ms in LadybugDB, 71.720 ms scanning Markdown files and 5.176 ms with cached Markdown. All methods returned identical targeted excerpts and references. Two isolated readers agreed on all seven answers.
+- Targeted context used 1,107 tokens versus 4,674 for matched sections. The Giants answer came from family passage relationships. All seven giant types have multiple melee attacks. Database checksum unchanged.
+
+### Entry 043 — 2026-12-20 — Luck Token impact benchmark and passage audit
+
+- [Report](reports/SHADOWDARK_LUCK_BENCHMARK.md) · [Results](reports/shadowdark_luck_benchmark.json). All 1,162 stored passage records matched the four JSONL exports field for field. The database and canonical data were read-only.
+- Added the eighth question and ran 100 rounds. Direct traversal found 10 of 12 relevant Core passages in 0.829 ms. The combined lookup recovered both Bless effects in 4.594 ms total. Three isolated answer checks confirmed the omission in the direct-only answer. Transfers are covered in prose. Supplement effects are documented separately.
+
+### Entry 044 — 2026-12-20 — Architect adopted mandatory mechanical dependency coverage
+
+- [Decision DEC-2026-0115](rulesets/shadowdark/escalations/decisions/DEC-2026-0115.yaml) · [Constitution 1.9](rulesets/shadowdark/governance/constitution.md) · [Exact amendment](reports/SHADOWDARK_DEC_0115.diff). Owner-directed, cross-packet Shadowdark change. New GURs and GUPs require scoped coverage. Omitted dependencies block approval. Preserve historical artifacts for revalidation.
+- Screened all 737 nodes and 1,162 passages. Eight targeted patterns flagged 240 pairs across 185 passages. These are candidates. [Focus follow-up](reports/shadowdark_focus_candidates.csv) identifies 22 missing paths and two shared identities needing secondary evidence review.
+
+### Entry 045 — 2026-12-20 — Builder proposed Luck Token remediation
+
+- [Review handoff](reports/SHADOWDARK_DEPENDENCY_REMEDIATION.md) · [GUP](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0115-r01.yaml) · [CSV](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0115-r01.edges.csv) · [Validation](build/reports/GUP-MIG-DEC-2026-0115-r01.validation.json).
+- The proposed 16 additions preserve 1,809 assertions and project 1,825 assertions, 744 graph nodes and 1,045 registry entries. Reproduced all three components and rebuilt all four link sets in isolation. Temporary LadybugDB traversal reached all 20 known substantive token passages. Canonical files and the live local database remain unchanged.
+- Builder ran 972 tests with 39 skips, shared tooling ran 112 with one skip, and Reviewer ran 69 with 20 skips. Zero failures. The same 37 queue lineage errors remain. One new informational notice records the amendment after the historical DEC-2026-0105 review.
+- **Next owner — AGY as Graph Reviewer.** Verify the pinned INT-20261220-002 baseline, sources, proposed registrations, activations, retained paths and effect-level coverage independently. Manifest SHA-256 `455fd74c6318df8811c1c01f1f71f05b57031083d7361941ca1ffbd4f63c06e1`. Queue confirmed ready for review.
+
+---
+
+### Entry 046 — 2026-12-20 — Independent Verification of `INT-20261220-002` & Graph Reviewer Approval of `DEC-2026-0115`
+
+- **Part 1 — Independent verification of `INT-20261220-002`:**
+  - Verified [INT-20261220-002.json](rulesets/shadowdark/manifests/INT-20261220-002.json) (`sha256:35093a05c8e48fc39aa4a3e8600b22e78d75eee524ff578b9c4c0325289efbb4`, valid against `integration-record.schema.json`), its terminal consumption record, all **13/13** live release checksums, and all **13/13** rollback snapshot checksums in `build/snapshots/INT-20261220-002/`.
+  - Confirmed exact before/after diff: only row 876 changed (`spell_sending`/`Sending`/`SENDING` → `spell_shapechange`/`Shapechange`/`SHAPECHANGE`, retiring `618f8238…` and creating `2d6a3289…`), only `spell_sending` (`4→3`) and `spell_shapechange` (`6→7` canonical, `5→7` registry) changed across 737 nodes / 1,040 registry rows, zero post-batch findings, and all four live link reports (`SD`, `CS1`, `CS2`, `CS3`) show **0** unresolved links, **0** citation defects, **0** source conflicts, and **0** semantic warnings.
+- **Part 2 — Independent Graph Reviewer approval of `GUP-MIG-DEC-2026-0115-r01` (`reviewer-1210c262`, `shadowdark/sd`, Constitution 1.9):**
+  - Independently scanned all 1,162 passages across `SD`, `CS1`, `CS2`, `CS3` for `luck` (25 mentions: 5 confirmed non-operative excluded; 20 operative passages = 12 `SD`, 3 `CS1`, 0 `CS2`, 5 `CS3`).
+  - Verified all 16 proposed CSV rows field-by-field against verbatim passage text and raw incoming Markdown `{#pN}` page markers (including Seer `Destined` & `Omen` on `CS3 p. 12` before `{#p13}`), polarity, grain, optionality, voluntary-transfer vs creation separation, and general-reroll vs retained Check coexistence.
+  - Verified all 29 `mechanical_coverage` entries (`13` represented == existing canonical `rule_luck_token` assertions; `16` proposed == new CSV rows; `0` blocked), 5 proposed `rule_*` registrations (zero collisions), and 2 registered activations (`monster_angel_seraph`, `monster_oracle` at baseline `degree: 0`).
+  - Reproduced `GUP-MIG-DEC-2026-0115-r01` (`sha256:455fd74c…`), passed common + Shadowdark GUP schemas, `test_shadowdark_0115.py` (3/3), `local-rag/check_luck_projection.py` (all 20 passages reached in one hop), and Reviewer test suite (69 ran, 20 skipped, 0 failures).
+  - **Published (staged-validated with `validate_artifact.py`, create-only):**
+    - [REV-GUP-MIG-DEC-2026-0115-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0115-r01-r01.yaml) (`sha256:e160abe94f51c025277a9214e491c569de9527e79457b4a766fd51ea48a74269`)
+    - [APPROVED-GUP-MIG-DEC-2026-0115-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0115-r01-r01.edges.csv) (`sha256:9518cd19ad716469b934b4d82ab74ffec623a8607e80fb812e06ed93edb5b39f`)
+    - [APPROVED-GUP-MIG-DEC-2026-0115-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0115-r01-r01.yaml) (`sha256:935755cc0a6e4fb6766e0f836954b13ec81e82f98aae12e9580a02f37810726a`)
+  - **Bundle verification:** `verify_bundle()` passed **18/18** preconditions (`0` blocking, `0` advisory). Canonical graph, node registry, and local LadybugDB database remain untouched.
+- **Next owner — Integrator (Codex):** Verify all pins against `INT-20261220-002`, support the 16 additions + 5 approved registrations + 2 activations preserving Graph 1.3 `subtype` and registry formats, rehearse twice, prove rollback, apply transactionally, and rebuild all four link sets/reports and `assertion_evidence.jsonl`.
+
+### Entry 047 — 2026-12-20 — Integrator published the Luck Token migration
+
+- [Manifest](rulesets/shadowdark/manifests/INT-20261220-003.json) `sha256:a68ccc04c2d17250db3a0a7441eed54fcc816f932d330194bb5e69dbb29de0ef` · [Diff](rulesets/shadowdark/reports/INT-20261220-003.diff.md) · [Validation](rulesets/shadowdark/reports/INT-20261220-003.validation.json) · [Rollback snapshot](build/snapshots/INT-20261220-003/).
+- Verified AGY’s approval from Entry 046 against `INT-20261220-002`. All 18 preconditions passed. The initial rehearsal stopped before publication because Core’s signed intake pins Constitution 1.8. Replayed it in isolation using the checksum-verified historical ruleset manifest and checked the live Core passage bytes against the signed release. Governance stays at 1.9.
+- Two isolated rehearsals produced identical checksums for all 13 data files. An injected failure after rebuilding restored every input. Applied transactionally and verified all live and backup hashes. Rebuilt assertion evidence and all four link sets and reports, then reproduced the links and reports byte for byte.
+- Preserved all 1,809 assertions and IDs. Added 16 assertions, registered five rules and activated the existing Seraph and Oracle entries. Graph 1.3 now has 1,825 assertions, 744 nodes and 1,045 registry entries. No citation defects or semantic warnings. Verified 24 Core Focus links, 41 evidence records, 30 tier lookups and SD-013.
+- Built and verified `local-rag/databases/shadowdark-INT-20261220-003.lbug` with all 1,162 passages. Direct traversal reached the same 20 substantive Luck Token passages as text search across 29 effects (SD 12, CS1 3, CS2 0, CS3 5). The default `shadowdark.lbug` retains the prior benchmark baseline.
+- Tests across Integrator, shared tooling and Reviewer suites yielded 239 passes, 22 skips and zero failures.
+- The queue marks the approval as `INTEGRATOR-CONSUMED`. All 103 diagnostics match the pre-integration scan exactly, including the 37 existing lineage errors (exit 2).
+
+### Entry 048 — 2026-12-20 — Analyst Supplement Focus Audit & Escalation (`INT-20261220-003`)
+
+- **Role & scope:** Analyst (`analyst-1210c262`, `shadowdark/sd`, Constitution `1.9`), owner-authorized supplement Focus dependency scope (`CS1` & `CS3`) against [INT-20261220-003](rulesets/shadowdark/manifests/INT-20261220-003.json) (`sha256:a68ccc04c2d17250db3a0a7441eed54fcc816f932d330194bb5e69dbb29de0ef`).
+- **Why escalated to Architect:** All 164 legacy incoming packets are already claimed and integrated, `DEC-2026-0115` authorized only Luck Token, and the Focus scope spans multiple previously integrated packets (`PKT-CS1-021-038-diabolical-mishaps-and-witch-spells`, `PKT-CS3-029-036-magic-and-seer-spells`, `PKT-CS3-043-048-monsters`) plus secondary cross-book evidence in `assertion_evidence.jsonl`.
+- **Bidirectional Focus audit across all 1,162 passages (`SD`, `CS1`, `CS2`, `CS3`) & raw incoming Markdown:**
+  - Verified all 24 rows of [shadowdark_focus_candidates.csv](reports/shadowdark_focus_candidates.csv) (`sha256:bd242676…`): **22** missing `sustained duration` edges (**15 `CS1`** Witch spells, **7 `CS3`** Seer spells; `CS2` has **0** Focus passages) and **2** shared Core/`CS1` spells (**`Scrying`** p. 35 → Core `L875` `909ffe3a…`, **`Shapechange`** p. 36 → Core `L876` `2d6a3289…`) needing secondary cross-book evidence without duplicating Core assertion keys. All 24 spell IDs are already registered and active in `INT-20261220-003`.
+  - **2 additional operative supplement Focus findings (Constitution 1.9 §§1.1–1.2):**
+    1. `CS1 p. 33` **`spell_nightmare`**: *"If you successfully focus on this spell for 3 rounds in a row, the creature dies of fright."* Proposed second edge `rule_focus -[GATES]-> spell_nightmare` (`aspect: lethal fright`, `condition: when focus is sustained without interruption`, `enables/derived`, `optional`), mirroring Core `L881` `Pillar of Salt`.
+    2. `CS3 p. 46` **`monster_oracle`** (already active at `degree: 2` in `INT-20261220-003`): `Berserk (WIS Spell). DC 13. Focus.` Proposed edge `rule_focus -[FEEDS_INTO]-> monster_oracle` (`aspect: sustained duration`, `condition: Berserk spell`, `neutral/derived`, `optional`), achieving **25/25 (100%)** one-hop supplement Focus passage coverage.
+  - **Deferred Core (`SD`) non-spell Focus items (out of supplement scope):** `SD p. 313` `item_robe_of_the_druid` (6 existing edges, none to `rule_focus`) and 6 Core monster Focus abilities (`Apprentice`, `Archmage`, `Mage`, `Naga`, `Priest`, `Viperian Wizard`).
+- **Published & verified:** [ESC-2026-12-21T01.18.24.116Z.yaml](rulesets/shadowdark/escalations/decided/ESC-2026-12-21T01.18.24.116Z.yaml) (`sha256:95feabee414574053c221aae865c15aaeaeca20df70727106bc4f3693bd25238`), staged-validated against `schemas/common/artifact-envelope.schema.json` and published create-only. `scan_agent_queues.py --json` confirmed `ARCHITECT-ESC` `ready` (`Architect Ready: 1`), `0` diagnostics on the escalation, and unchanged repo baseline (`103` diagnostics, `37` pre-existing lineage errors). Canonical graph and node registry untouched.
+- **Next owner — Architect (Codex):** Review [ESC-2026-12-21T01.18.24.116Z.yaml](rulesets/shadowdark/escalations/decided/ESC-2026-12-21T01.18.24.116Z.yaml) and issue Decision authority (`DEC-2026-0116`) for the bounded additive supplement Focus migration against `INT-20261220-003`, confirming Option B (24 edges vs 22), secondary `FEEDS_INTO` evidence handling in `assertion_evidence.jsonl` for `Scrying`/`Shapechange`, and `INT-20261220-003`-pinned `CS1`/`CS3` source sufficiency.
+
+### Entry 049 — 2026-12-20 — Architect decided supplement Focus scope
+
+- [DEC-2026-0116](rulesets/shadowdark/escalations/decisions/DEC-2026-0116.yaml) `sha256:e4402c19fa62e9c70a5c1be243618755523da5ecadb431ce77f9f792d984a246` resolves the [Analyst escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-21T01.18.24.116Z.yaml). The original escalation bytes are unchanged. Analyst has no new packet to claim during this migration.
+- Authorized 25 optional additions against `INT-20261220-003`. The 22 new spell durations, Nightmare’s lethal effect and Oracle’s Berserk account for the proposed 24. CS1 p. 34 also makes a repeatable Pin Doll action conditional on maintaining Focus during the caster’s turn. Both Nightmare and Pin Doll need distinct effect checks even when a duration edge already retrieves the passage.
+- Keep the Core Scrying and Shapechange assertion IDs. Require one SD primary and one CS1 secondary description for each in the evidence sidecar. Project 1,850 assertions, 744 nodes, 1,045 registry rows and 45 evidence records including 41 existing tier supports. The canonical graph and live sidecars remain unchanged.
+- Replayed the supplements against incoming packets and checked all 25 Focus passages, the shared identities, existing tier evidence, 13 integrated data hashes and the separately pinned source exports. This authorization applies only to these historical lineages. Both YAML artifacts passed staged schema validation.
+- Queue confirmed `BUILDER-DECISION-MIGRATION` ready and no diagnostics on the Decision. Repository totals remain 103 diagnostics including 37 existing lineage errors.
+
+### Entry 050 — 2026-12-20 — Common mechanical coverage controls
+
+- [DEC-2026-0117](rulesets/shadowdark/escalations/decisions/DEC-2026-0117.yaml) `sha256:5af017f6462d16c7a690dbc3e14fc9fafadc1f9d870d680cf7f8acff1991f561` adopted [Mechanical Coverage 1.0](contracts/MECHANICAL_COVERAGE.md) for new packets and newly authorized migrations across rulesets. [Exact changes](reports/MECHANICAL_COVERAGE_DEC_0117.diff). No existing release, graph or active Focus assignment changed.
+- [Common audit CLI](tooling/common/mechanical_audit.py) supports source-only extraction, per-ruleset names and aliases, line-level screening, inventory reconciliation and removal tests. The check is a mandatory manual release step. The queue scanner does not run it. New rulesets need compatible citation links before they can pass. Each reader must seal their inventory independently. The tool checks declared actors and file hashes. Human review verifies independence and semantics.
+- [Shadowdark pilot](reports/shadowdark_mechanical_audit_INT-20261220-003.json) screened 1,162 passages with 11,387 nonblank lines and 1,825 assertions. 5,710 lines matched at least one cue or name. Fifty passages had no lexical hits. No structural link failures. The pilot remains **unreviewed**. Candidate counts do not measure missing effects. For example, the Carousing Outcome Table is reachable through its table node. The p. 117 economic guidance and p. 295 item flaw still need separate assessment.
+- Shared suite ran 128 tests with 126 passes and two skips. A temporary synthetic CLI exercise verified the Epic Stakes removal path and rejected inventory drift. Neither inventory was retained or used as review evidence. Both governance artifacts passed schema validation.
+- All 103 queue diagnostics matched the prior scan, including 37 existing lineage errors. Builder retains DEC-2026-0116. The pilot will need independent inventories and reconciliation in a later authorized scope.
+
+## 4. Open Questions & Next Steps
+
+1. Builder should recheck all [DEC-2026-0116](rulesets/shadowdark/escalations/decisions/DEC-2026-0116.yaml) pins against `INT-20261220-003` and prepare one CSV-backed `GUP-MIG-DEC-2026-0116-r01` with projected coverage and evidence for independent review.
+2. Separate Core (`SD`) non-spell Focus follow-up (`item_robe_of_the_druid` + 6 Core monster Focus abilities) remains deferred after supplement Focus completes.
+3. A follow-up benchmark could measure end-to-end response time and token use with unseen questions and automatic routing.
+4. Wait for the complete Rules Cyclopedia XML before resuming that conversion.

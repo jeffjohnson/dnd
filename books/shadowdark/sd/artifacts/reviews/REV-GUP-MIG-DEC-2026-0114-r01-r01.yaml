@@ -1,0 +1,162 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.8'
+revision: 1
+supersedes: null
+authority:
+- DEC-2026-0114
+lineage_id: MIG-DEC-2026-0114
+id: REV-GUP-MIG-DEC-2026-0114-r01-r01
+review_contract_version: '1.3'
+status: approved
+overall_disposition: approved
+approval_ready: true
+reviewed_by: reviewer
+review_date: '2026-12-20'
+reviewed_gup:
+  id: GUP-MIG-DEC-2026-0114-r01
+  path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0114-r01.yaml
+  checksum: sha256:a60212be7a4fc5f1b5638180ba9bab4e11aa983bd3a04768594ec4000b151482
+  edge_csv_path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0114-r01.edges.csv
+  edge_csv_checksum: sha256:4a32394d6f143c90ed6425bb6cb6ce5773c456bcbaf99cea4c387ba06f7fc4cd
+  validation_report_path: build/reports/GUP-MIG-DEC-2026-0114-r01.validation.json
+  validation_report_checksum: sha256:993f05e56205714b3abce133b665747573b1fd2ac4f5d4f885bbe47e4c99b0b1
+  operation_index_checksum: sha256:b52b71a3053bd19ec2314ffdf9b96cfaa36a12661103d202eb03ae26e8ad3002
+decision_inputs:
+- id: DEC-2026-0114
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0114.yaml
+  checksum: sha256:f0cab6369908477fe9697b804b3ff01814facf874b50111662908a3d167e233b
+validator_release_verified:
+  path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  disposition: approved
+baseline_verified:
+  canonical_edges:
+    path: rulesets/shadowdark/canonical/edges_master.csv
+    checksum: sha256:92d4a6d38237a665f68e330626a5580a2c928bfad233269d4c90823ee2f9357f
+    rows: 1809
+  nodes_registry:
+    path: rulesets/shadowdark/registries/nodes.csv
+    checksum: sha256:6087f59d6d687cc3343498bb8e35fbb2a194f7d3621e031f633689e46c9f59f7
+    rows: 1040
+summary:
+  total_rows: 1
+  approved: 1
+  approved_with_revision: 0
+  rejected: 0
+  architect_escalation: 0
+  fields_changed: 3
+  node_registrations_approved: 0
+edge_decisions:
+- ref: 618f8238d8e1feb6b7e7e2265b13926e680f78d51c97a1e06a2013c8fe020fe6
+  successor_ref: 2d6a3289d2be8f3bd41a75c77ae895b85c71258da449120727fbbfa74e6d4fce
+  csv_row: 1
+  canonical_row: 876
+  disposition: approved
+  field_decisions:
+    source_id:
+      disposition: approved
+      value: rule_focus
+    source_label:
+      disposition: approved
+      value: Focus
+    edge_type:
+      disposition: approved
+      value: FEEDS_INTO
+    target_id:
+      disposition: approved
+      value: spell_shapechange
+    target_label:
+      disposition: approved
+      value: Shapechange
+    aspect:
+      disposition: approved
+      value: sustained duration
+    condition:
+      disposition: approved
+      value: ''
+    polarity:
+      disposition: approved
+      value: neutral
+    polarity_basis:
+      disposition: approved
+      value: derived
+    book:
+      disposition: approved
+      value: SD
+    page:
+      disposition: approved
+      value: '70'
+    section:
+      disposition: approved
+      value: SHAPECHANGE
+    evidence:
+      disposition: approved
+      value: explicit_rule
+    pass:
+      disposition: approved
+      value: '1'
+    status:
+      disposition: approved
+      value: core
+    supersession_basis:
+      disposition: approved
+      value: ''
+    general_rule_id:
+      disposition: approved
+      value: ''
+    review_flag:
+      disposition: approved
+      value: ''
+  fields_changed:
+  - section
+  - target_id
+  - target_label
+  source_id: rule_focus
+  edge_type: FEEDS_INTO
+  target_id: spell_shapechange
+  source_citations:
+  - SD p. 50 DURATION and FOCUS
+  - SD p. 70 SENDING and SHAPECHANGE
+  source_passage_id: shadowdark:SD:magic:spells:shapechange
+  rationale: Only Shapechange requires sustained Focus. Retire the Sending assertion and replace it in
+    the same transaction.
+architectural_escalations: []
+reviewer_checklist:
+  heuristic_or_unset_approved: false
+  source_support: true
+  identity: true
+  edge_semantics: true
+  grain: true
+  polarity: true
+  provenance_and_activation: true
+  neighborhood_effects: true
+completeness_statement: All operations reviewed. One row, three changed fields, one retired assertion
+  and one successor. No additional operations or corrections.
+independent_validation:
+  passed: true
+  checks:
+  - Both spell nodes retain their registered identities. No redirect, duplicate or other incident change.
+  - The p. 50 maintenance rule supplies the duration dependency. SD p. 70 gives Shapechange Focus and
+    Sending instant duration.
+  - The dependency is explicit, Core, unconditional, pass 1, neutral by derivation. No supersession or
+    general rule applies.
+  - Recomputed both v1 IDs independently and checked all 18 columns, the complete before-image, operation
+    index and CSV compare-and-swap.
+  - Rebuilt graph 1.3 and four link sets in isolation. All 1809 assertions resolve without citation defects
+    or semantic warnings. 1808 IDs are unchanged.
+  - All 24 Core Focus targets, pages and passages match. Verified five SD-013 overrides, 41 supporting
+    records and 30 tier queries.
+  - Verified both degree deltas, including the stale prior registry degree of 5 for Shapechange. Recomputed
+    degree is 7. Sending becomes 3.
+  - Projected Reviewer and Shadowdark suites passed, including reproduction from the checksummed pre-integration
+    snapshot.
+handoff:
+  next_role: integrator
+  readiness: ready
+  blocking_ids: []
+  reason: Apply only APPROVED-GUP-MIG-DEC-2026-0114-r01-r01 under DEC-2026-0114 after verifying bounded
+    support, two identical isolated rehearsals and rollback.

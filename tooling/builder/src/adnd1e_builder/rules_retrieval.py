@@ -49,6 +49,16 @@ class RulesRetrievalEngine:
         self.loaded = bool(self.nodes)
         self.graph_path = Path(path).resolve()
 
+    def visible_mechanics(self, node_id: str, features=()):
+        """Return incident mechanics available with the named specific features."""
+        enabled = set(features)
+        def visible(nid):
+            return self.nodes[nid]["kind"] != "feature" or nid in enabled
+
+        return [edge for edge in self.edges
+                if node_id in (edge["source_id"], edge["target_id"])
+                and visible(edge["source_id"]) and visible(edge["target_id"])]
+
     def _shadowdark_snapshot(self, node_id: str):
         """Bind evidence to this engine's loaded graph, including after a reload."""
         canonical = sd_retrieval.RULESET / "canonical" / "graph.json"

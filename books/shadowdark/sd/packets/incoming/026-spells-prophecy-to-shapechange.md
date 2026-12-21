@@ -94,16 +94,16 @@ Each round, creatures you view may make a Wisdom check vs. your last spellcastin
 
 ### SENDING
 
-*Tier 5, wizard*  
-**Duration:** Focus  
-**Range:** Self
+*Tier 3, wizard*  
+**Duration:** Instant  
+**Range:** Unlimited
 
 You send a brief, mental message to any creature with whom you are familiar who is on the same plane.
 
 ### SHAPECHANGE
 
-*Tier 1, priest*  
-**Duration:** 5 rounds  
+*Tier 5, wizard*  
+**Duration:** Focus  
 **Range:** Self
 
 You transform yourself and any gear you carry into another natural creature youʼve seen of level 10 or less. You assume the creatureʼs physical statistics, but you retain your non-physical statistics (such as INT, WIS, and CHA).

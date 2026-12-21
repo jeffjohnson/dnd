@@ -2533,6 +2533,8 @@ class Compiler:
             "constitution_version": self.vocabulary.constitution_version,
             "gur_constitution_version": str(gur.get("constitution_version") or ""),
         }
+        if gur.get("ruleset_id") == "shadowdark" and "mechanical_coverage" in gur:
+            result.envelope["mechanical_coverage"] = gur["mechanical_coverage"]
 
         self._check_envelope(gur, result)
         self._compile_node_additions(gur, result)

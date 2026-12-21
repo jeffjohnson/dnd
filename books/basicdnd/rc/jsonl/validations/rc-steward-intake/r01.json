@@ -1,0 +1,105 @@
+{
+  "schema_version": "1.0",
+  "constitution_version": "1.0",
+  "ruleset_id": "basicdnd",
+  "book_id": "rc",
+  "source_id": "rc-steward-intake",
+  "revision": 1,
+  "producer": {
+    "actor": "codex",
+    "session_sha256": "sha256:df9771dfec74ccc2f91a0014ad5dceff25a716110fe76da0e0ceab53ee044568"
+  },
+  "structure": {
+    "path": "books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r01/structure.json",
+    "checksum": "sha256:18f2ff6151b95f1e646101fd35758b977ebc2d511cc2db0f8b58cfa88eaf8964"
+  },
+  "passages": {
+    "path": "books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r01/passages.jsonl",
+    "checksum": "sha256:c2a90f6fed3b2c039f58658b88ea33bd636255e4fd42064aad7683a6955dc2d9"
+  },
+  "coverage": "partial",
+  "counts": {
+    "files": 21,
+    "blocks": 2515,
+    "excluded_spans": 101,
+    "passages": 352,
+    "by_type": {
+      "class": 9,
+      "front_matter": 4,
+      "rule": 117,
+      "spell": 202,
+      "subclass": 3,
+      "table": 17
+    },
+    "page_start": 2,
+    "page_end": 61,
+    "optional": 18
+  },
+  "conversion": {
+    "path": "books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r01/conversion.json",
+    "checksum": "sha256:8cb4cfc4320b3ffee8d36c573891b7f3584da0a13fca00205df1d5a21b450778"
+  },
+  "command": "ingest.py check books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r01/conversion.json --checksum sha256:8cb4cfc4320b3ffee8d36c573891b7f3584da0a13fca00205df1d5a21b450778",
+  "replay_errors": [],
+  "validator": {
+    "actor": "agy",
+    "session_sha256": "sha256:8cc445fc5ea0b6d5be7268eeda371bd899b137f256012604feeb2eb5a7fc06b6"
+  },
+  "review": {
+    "conversion_checksum": "sha256:8cb4cfc4320b3ffee8d36c573891b7f3584da0a13fca00205df1d5a21b450778",
+    "disposition": "changes_requested",
+    "evidence": "Independently audited all 21 source Markdown files in books/basicdnd/rc/packets/completed/ (PKT-RC-001-005 through PKT-RC-059-061, pp. 2-61 of 306), all 101 excluded spans, all 352 passages in candidates/rc-steward-intake/r01/passages.jsonl, and tooling/common/basicdnd/jsonl/converter.py. Automated replay passed (ingest.py check exit 0, replay_errors=[], validate_passages.py OK 352 passages), coverage='partial' matches completed packets (incoming/claimed/source empty), all 101 exclusions (21 frontmatter, 48 empty page markers, 31 pure container headings, 1 empty .full-page-artwork B0002) were verified lossless, all 35 multi-page inline {#pN} page spans and citations match source markers, all 18 explicit (Optional) passages (Druid/Mystic) have is_optional=true (non-blocking note: confirm with Architect/Owner whether Druid-exclusive Druidic Spells should remain false per literal headings or inherit optionality), and all 12 grid tables, pipe tables, and 55 list lines are syntactically intact. However, manual source comparison found reproducible defects in boundaries and identities_and_links: (1) Prismatic Wall is split from its own Prismatic Wall Effects table (misclassified as spell); (2) Clerical Learning Spells is trapped inside Druidic Spells Lists; (3) Chapter 3 Clerical Spells and Magical Spells sub-hierarchies are mis-nested, causing the reversible-spells-2 slug collision and orphaning magical Reversible Spells at chapter root; (4) floating class Experience/Saving Throws tables are either merged into unrelated ability/level subsections (Fighter, Dwarf, Halfling, Mystic), mis-nested under unrelated headings (Thief, Druid), or absorb unrelated trailing rule/class prose into table passages (Abilities and Adjustments Table, Cleric Saving Throws, Turning Undead Table, Magic-User Saving Throws Table, Thief Experience/Special Abilities tables, Mystic Unarmed Attack Equivalents/Special Abilities tables); (5) Understanding the Tables is misclassified as unit_type='table' with has_table=false; (6) parent_passage_id is null on Druid Spells (same-file ancestor exists) and 8 cross-file Chapter 2 class intros; and (7) raw Markdown emphasis leaks into section/heading_path/context_header for \"The *Player Character's* Spell Book\".",
+    "checks": {
+      "coverage": "passed",
+      "boundaries": "failed",
+      "source_fidelity": "passed",
+      "pages_and_citations": "passed",
+      "optionality": "passed",
+      "identities_and_links": "failed",
+      "tables_and_lists": "passed",
+      "prior_findings": "passed"
+    },
+    "findings": [
+      {
+        "locator": "PKT-RC-059-061-magical-spells-level-9/source.md B0053..B0063",
+        "expected": "Prismatic Wall and its Prismatic Wall Effects table remain a single logically complete unit_type='spell' passage (matching Pass Plant, Charm Person, Confusion, Contact Outer Plane, Teleport, Reincarnation, and Maze), rather than splitting a spell from the table its prose explicitly references.",
+        "observed": "Prismatic Wall (B0053..B0061, has_table=false) is split from Prismatic Wall Effects (B0062..B0063) at the 800-token soft combine ceiling, and Prismatic Wall Effects is emitted as a separate unit_type='spell' passage (basicdnd:RC:chapter-3-spells-and-spellcasting:ninth-level-magical-spells:prismatic-wall:prismatic-wall-effects)."
+      },
+      {
+        "locator": "PKT-RC-032-034-spells-and-spellcasting/source.md B0082..B0088",
+        "expected": "Druidic Spells Lists contains only the Druidic Spells Lists heading and table (B0082..B0083); the clerical 'Learning Spells' section (B0084..B0088: 'To learn a spell, the cleric meditates...') is separated as its own Clerical Spells rule passage.",
+        "observed": "basicdnd:RC:chapter-3-spells-and-spellcasting:introduction-to-spellcasting:druidic-spells-lists absorbs B0084..B0088, trapping the entire clerical Learning Spells rule inside the Druidic Spells Lists passage."
+      },
+      {
+        "locator": "PKT-RC-032-034-spells-and-spellcasting/source.md B0078..B0101; PKT-RC-043-046-magical-spells-level-1/source.md B0031..B0034",
+        "expected": "Clerical-specific rules in PKT-RC-032-034 (Clerical Spells, Learning Spells, Number and Types of Spells, clerical Reversible Spells, List of Clerical Spells) are structured under Clerical Spells (not Introduction to Spellcasting), eliminating the duplicate-slug collision; magical Reversible Spells in PKT-RC-043-046 (B0031..B0034) is nested under Magical Spells.",
+        "observed": "In PKT-RC-032-034, B0078..B0101 remain under Introduction to Spellcasting, producing duplicate-slug passage_id basicdnd:RC:chapter-3-spells-and-spellcasting:introduction-to-spellcasting:reversible-spells-2; in PKT-RC-043-046, magical Reversible Spells is emitted at chapter root as basicdnd:RC:chapter-3-spells-and-spellcasting:reversible-spells with parent_passage_id=null."
+      },
+      {
+        "locator": "PKT-RC-016-019-the-character-classes-fighter/source.md B0027..B0046; PKT-RC-023-025-the-character-classes-dwarf/source.md B0021..B0028; PKT-RC-026-027-the-character-classes-halfling/source.md B0031..B0039; PKT-RC-028-029-the-character-classes-druid/source.md B0032..B0095; PKT-RC-021-023-the-character-classes-thief/source.md B0030..B0044",
+        "expected": "Class-wide Experience Tables and Saving Throws Tables are standalone unit_type='table' passages nested directly under their respective class heading (not merged into or nested beneath unrelated ability or higher-level subsections).",
+        "observed": "Fighter Saving Throws Table is merged into fighter:higher-experience-levels; Dwarf Experience Table is merged into dwarf:special-abilities:fighter-combat-options; Halfling Experience Table is merged into halfling:special-abilities:special-attacks; Druid Experience/Saving Throws tables are nested under druid-optional:higher-experience-levels; Thief Experience/Saving Throws/Special Abilities tables are nested under thief:special-abilities:descriptions-of-the-special-abilities."
+      },
+      {
+        "locator": "PKT-RC-021-023-the-character-classes-thief/source.md B0034..B0035, B0041..B0044; PKT-RC-013-016-the-character-classes-cleric/source.md B0125..B0130, B0190..B0195; PKT-RC-019-021-the-character-classes-magic-user/source.md B0093..B0095; PKT-RC-029-031-the-character-classes-mystic/source.md B0024..B0039, B0079..B0083; PKT-RC-006-012-steps-in-character-creation/source.md B0146..B0148",
+        "expected": "Floating tables do not absorb unrelated trailing class/ability prose into table passages (and Mystic Special Abilities does not merge Mystic Saving Throws Table + Martial Arts into one passage while splitting Martial Arts's own Unarmed Attack Equivalents table and final paragraph). Mid-section floating tables that split prose (also Dwarf Saving Throws Table in PKT-RC-023-025 B0031..B0037 and Halfling Saving Throws Table in PKT-RC-026-027 B0046..B0054) must be separated cleanly into table vs prose passages (or escalated if source layout requires reordering).",
+        "observed": "Move Silently/Hide in Shadows (B0034..B0035) are trapped in thief-experience-table; Pick Pockets/Hear Noise (B0041..B0044) are trapped in thief-special-abilities-table-percentages; Cleric description prose (B0127..B0130) is trapped in cleric-saving-throws (which is also unit_type='rule'); Turning Undead Explanation of Results prose (B0190..B0195) is trapped in turning-undead-table-roll-2d6; Magic-User intro prose (B0095) is trapped in magic-user-saving-throws-table; Mystic Touch ability prose (B0083) is trapped in mystic-special-abilities-table; Mystic Special Abilities merges Mystic Saving Throws Table + Martial Arts (B0024..B0036) while mystic-unarmed-attack-equivalents-table absorbs Martial Arts's final paragraph (B0039); Strength stuck-door example (B0148) is trapped in abilities-and-adjustments-table."
+      },
+      {
+        "locator": "PKT-RC-013-016-the-character-classes-cleric/source.md B0012..B0017",
+        "expected": "basicdnd:RC:chapter-2-the-character-classes:understanding-the-tables has unit_type='rule' because it contains only explanatory prose (has_table=false) and no table.",
+        "observed": "Classified as unit_type='table' despite has_table=false because the converter matches the word 'Tables' in the heading."
+      },
+      {
+        "locator": "PKT-RC-028-029-the-character-classes-druid/source.md B0026..B0028; PKT-RC-016-019 through PKT-RC-029-031 class root passages",
+        "expected": "parent_passage_id links to the nearest emitted ancestor passage: druid-optional:abilities-and-restrictions:druid-spells links to basicdnd:RC:chapter-2-the-character-classes:druid-optional, and Chapter 2 class passages (fighter through mystic-optional) link consistently to basicdnd:RC:chapter-2-the-character-classes (matching cleric).",
+        "observed": "druid-spells has parent_passage_id=null because container heading 'Abilities and Restrictions' leaves sibling 'Class Details' on file_level_pids; fighter, magic-user, thief, dwarf, elf, halfling, druid-optional, and mystic-optional all have parent_passage_id=null because file_level_pids resets per packet file."
+      },
+      {
+        "locator": "PKT-RC-043-046-magical-spells-level-1/source.md B0029",
+        "expected": "User-facing section, heading_path, and context_header strip inline Markdown formatting ('The Player Character's Spell Book').",
+        "observed": "Raw Markdown italics leak into section, heading_path, and context_header: \"The *Player Character's* Spell Book\"."
+      }
+    ]
+  }
+}

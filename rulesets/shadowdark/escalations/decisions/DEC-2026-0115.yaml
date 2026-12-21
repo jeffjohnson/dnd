@@ -1,0 +1,178 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: DEC-2026-0115
+status: approved
+decision_authoring_contract_version: '1.1'
+decision_date: '2026-12-20'
+escalation_id: ESC-2026-12-20T19.20.37.384Z
+question: Must every source-supported mechanical dependency be graph-reachable when changing or removing
+  a mechanic requires review of another game element?
+ruling: Yes. Adopt sections 1.1 and 1.2 of the Shadowdark constitution. This overrides passage-only deferrals
+  for operative dependencies. No other ruleset changes.
+rationale:
+- The benchmark reached only ten of twelve Core loci via incident edges. Searchable prose can mask missing
+  mechanical dependencies.
+- Reuse the existing vocabulary and require independent examination of exclusions. Preserve the creature
+  statistic boundary.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-20T19.20.37.384Z.yaml
+  checksum: sha256:d27977db443eedfac7885cbae838923e9c8c5175ee27b8e9f5c142958e0bc7fa
+  role: decided_escalation
+- path: rulesets/shadowdark/manifests/INT-20261220-002.json
+  checksum: sha256:35093a05c8e48fc39aa4a3e8600b22e78d75eee524ff578b9c4c0325289efbb4
+  role: integrated_baseline
+- path: reports/SHADOWDARK_LUCK_BENCHMARK.md
+  checksum: sha256:d072c8feda78721f4ae8ffb839f57acade78028626fa91d1ffa2f2a9fededa47
+  role: owner_test
+- path: reports/shadowdark_luck_benchmark.json
+  checksum: sha256:d5d96d8e80433b3834227d26e6a58fd56e8964efca745ecca5384f8aa5956728
+  role: measurement
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_replay_input
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: source_replay_input
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: source_replay_input
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: source_replay_input
+migration_required: true
+migration_scope:
+  lineage_id: MIG-DEC-2026-0115
+  books:
+  - sd
+  - cs1
+  - cs3
+  scope: Only explicit Luck Token effects in the active books. Keep INT-20261220-002 intact. Other mechanics
+    require separate reviewed work.
+baseline:
+  canonical_edges:
+    path: rulesets/shadowdark/canonical/edges_master.csv
+    checksum: sha256:3b9699a73446a6eda1bbf3217e34db9498c3796f5c769742d9bb2384cc3218a9
+    rows: 1809
+  nodes_registry:
+    path: rulesets/shadowdark/registries/nodes.csv
+    checksum: sha256:31566e51e334ff3746fba159d599413183362cf8c84fec0ef1066615fac9aa9c
+    rows: 1040
+canonical_migration:
+  operation: additive CSV
+  preserve_assertion_ids: true
+  required_effects:
+  - SD 55 and 195. Both Bless grants.
+  - SD 78–79. General roll reroll and voluntary transfer, distinct from grant. Retain the Check specialization.
+  - SD 111. Pulp Mode GM reroll. Preserve existing spend options.
+  - CS1 53, 56, 63. Three distinct conditional location rewards.
+  - CS3 10. Freya choice grants and augments use.
+  - CS3 12. Omen grant and Destined augmentation. Preserve existing talent upgrade paths.
+  - CS3 31, 34, 46. Fate loss, Trance grant, Oracle gain or loss.
+  bounds:
+  - Use source-named procedures under rule_ for distinct room awards. Do not register geographic locations
+    as a new kind.
+  - Permit rule_luck_token_transfer for the transfer procedure and rule_rolling_the_dice for general roll
+    scope. Reuse the registered Seraph and Oracle. No new vocabulary.
+  - Each effect needs source ID, locus, condition and passage. Cover retained effects too. Preserve optionality.
+    Never infer a transfer from creation of a token.
+  - Preserve all existing rows. Additional mechanics and replacement or retirement of any row require
+    separate authority.
+constitution_version_impact: Shadowdark 1.8 to 1.9. Historical artifacts retain their declared version.
+  No canonical schema, ID algorithm or book authority changes.
+affected_contracts:
+- rulesets/shadowdark/governance/constitution.md
+- rulesets/shadowdark/ruleset.yaml
+- schemas/shadowdark/graph/gur.schema.json
+- schemas/shadowdark/graph/gup.schema.json
+affected_profiles: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+exact_diff:
+  rulesets/shadowdark/governance/constitution.md: Adopt the coverage rule and release gates in sections
+    1.1 and 1.2.
+  rulesets/shadowdark/ruleset.yaml: Advance to 1.9 and retain historical 1.8 revalidation.
+  schemas/shadowdark/graph/gur.schema.json: Require documented coverage on new GURs.
+  schemas/shadowdark/graph/gup.schema.json: Require documented coverage on new GUPs.
+  rulesets/shadowdark/escalations/decided/ESC-2026-12-20T19.20.37.384Z.yaml: Record the owner referral
+    in decided history.
+  rulesets/shadowdark/escalations/decisions/DEC-2026-0115.yaml: Record ruling and migration bounds.
+  reports/SHADOWDARK_DEC_0115.diff: Publish exact governance changes.
+exact_diff_ownership:
+- path: rulesets/shadowdark/governance/constitution.md
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/ruleset.yaml
+  owner: architect
+  sequence_step: 1
+- path: schemas/shadowdark/graph/gur.schema.json
+  owner: architect
+  sequence_step: 1
+- path: schemas/shadowdark/graph/gup.schema.json
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-20T19.20.37.384Z.yaml
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0115.yaml
+  owner: architect
+  sequence_step: 1
+- path: reports/SHADOWDARK_DEC_0115.diff
+  owner: architect
+  sequence_step: 1
+acceptance_tests:
+- Version 1.9 or later requires explicit dependency coverage, preserves numeric exclusions and blocks
+  incomplete approval.
+- Verify historical 1.8 compatibility, reject missing coverage or blocked entries in a ready 1.9 submission.
+- Verify all four exports in both directions. Separate candidates from confirmed gaps. Verify every scoped
+  dependency on the projected graph without text fallback.
+- Independently replay evidence and active baselines. Preserve 1809 existing IDs. Rebuild four link sets
+  and reports plus cross-book evidence. Verify rollback before live publication.
+acceptance_test_semantics:
+- acceptance_test_index: 1
+  kind: versioned_contract_content
+  contracts:
+  - path: rulesets/shadowdark/governance/constitution.md
+    minimum_version: '1.9'
+    substantive_anchors:
+    - Changing or removing a mechanic requires coverage of each direct dependency.
+    - Numeric stat blocks remain excluded.
+    - Unresolved scoped dependencies block approval.
+follow_up_owners:
+- architect
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: architect
+  prerequisite: Owner instruction and verified benchmark
+  action: Publish the governance amendment and ruling.
+- step: 2
+  owner: builder
+  prerequisite: Published amendment and pinned baseline
+  action: Prepare one CSV-backed migration for direct Luck Token dependencies across SD, CS1 and CS3.
+    Verify coverage and report remaining corpus candidates separately.
+- step: 3
+  owner: reviewer
+  prerequisite: Complete GUP and validation evidence
+  action: Independently check source completeness, scope and projected traversal before packaging approval.
+- step: 4
+  owner: integrator
+  prerequisite: Independent approval and supported transactional replay
+  action: Rehearse twice, inject a rollback failure, apply transactionally, verify and log.
+handoff:
+  next_role: builder
+  readiness: ready
+  reason: Prepare one CSV-backed migration for direct Luck Token dependencies across SD, CS1 and CS3.
+    Verify coverage and report remaining corpus candidates separately.
+  blocking_ids: []
+escalation_return:
+  role: architect
+  transport: manual
+  reason: Owner-directed governance. No packet awaiting resumption.

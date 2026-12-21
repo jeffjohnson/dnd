@@ -1,0 +1,934 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.8'
+revision: 1
+supersedes: null
+id: DEC-2026-0113
+decision_authoring_contract_version: '1.1'
+status: approved
+decision_date: '2026-12-20'
+escalation_id: ESC-2026-12-20T05.03.37.572Z
+question: How should the 38 ambiguous abil identities be typed without changing their keys or any edges?
+ruling: Adopt Shadowdark graph export 1.3 for the 38 enumerated nodes upon integration. Keep IDs and labels.
+  Append subtype to the seven-column canonical nodes and five-column registry. Include subtype in graph
+  JSON. Leave it empty on unaffected nodes. Distinguish monster_trait from class_feature and ancestry_trait.
+rationale:
+- 38 paired kind and subtype changes, no changes to edges or degrees. No taxonomy migration in another
+  ruleset.
+- The printed book and source-backed audit distinguish source fidelity, graph identity and retrieval context.
+handoff:
+  next_role: builder
+  readiness: ready
+  reason: Prepare a node-only decision_migration_v4 GUP, pin both baselines and include all reclassifications
+    from this Decision. No CSV patch.
+  blocking_ids: []
+escalation_return:
+  role: builder
+  transport: manual
+  reason: Prepare the bounded proposal for independent review.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-20T05.03.37.572Z.yaml
+  checksum: sha256:d5e3289b082c38492a14d69f14671030c493ece997a895397b7b5de511ba3237
+  role: decided_escalation
+- path: reports/SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md
+  checksum: sha256:2cdf26844f4dd3184e1ab6d8b81fdf2bf5c1bc3fc8b17fed0a35dbb6c420385e
+  role: owner_verified_review
+- path: rulesets/shadowdark/manifests/INT-20261216-001.json
+  checksum: sha256:ccb82702d0fd1ab7136dc4b90c4b885c136412aecc9f36981b38dd5c33279866
+  role: prior_release
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:e71ddfce356f12526d93c15e55d0e84619974361adce5471e60e20ecd6cbd397
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:ea5b8134354f11df5139bdfa515142d5a691ece2b1dfaac67b6d0a82b5ee106c
+  role: graph_baseline
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_replay_input
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: source_replay_input
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: source_replay_input
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: source_replay_input
+baseline:
+  canonical_edges:
+    path: rulesets/shadowdark/canonical/edges_master.csv
+    checksum: sha256:288ea658aceeab207ae08db3df3286c057b541918c0fef1d68832a46905bd2f8
+    rows: 1809
+  nodes_registry:
+    path: rulesets/shadowdark/registries/nodes.csv
+    checksum: sha256:9d985e99670a441e05c7bae7530b87bb9dc31440d7c6604b8cae70e33cd9aa71
+    rows: 1040
+migration_required: true
+migration_scope:
+  lineage_id: MIG-DEC-2026-0113
+  books:
+  - sd
+  - cs1
+  - cs2
+  - cs3
+  row_count: 38
+  identity_changes: 0
+  scope: 38 paired kind and subtype changes, no changes to edges or degrees. No taxonomy migration in
+    another ruleset.
+canonical_migration:
+  node_reclassifications:
+  - id: abil_ambitious
+    before:
+      id: abil_ambitious
+      label: Ambitious
+      kind: abil
+      degree: '2'
+      core_degree: '2'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_ambitious
+      label: Ambitious
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: ancestry_trait
+    passage_id: shadowdark:SD:characters:human
+    page: 17
+    source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+    authority: DEC-2026-0113
+  - id: abil_assassinate
+    before:
+      id: abil_assassinate
+      label: Assassinate
+      kind: abil
+      degree: '4'
+      core_degree: '0'
+      in_degree: '3'
+      out_degree: '1'
+    registry_before:
+      id: abil_assassinate
+      label: Assassinate
+      kind: abil
+      degree: '4'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:ras-godai-class
+    page: 14
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_backstab
+    before:
+      id: abil_backstab
+      label: Backstab
+      kind: abil
+      degree: '4'
+      core_degree: '4'
+      in_degree: '3'
+      out_degree: '1'
+    registry_before:
+      id: abil_backstab
+      label: Backstab
+      kind: abil
+      degree: '4'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:SD:characters:thief-class
+    page: 22
+    source_sha256: 3bd8b7dd7628f5d4e657166bcedeb26bea1cf2a6d41f8257a2a94f4fd28c885b
+    authority: DEC-2026-0113
+  - id: abil_black_lotus
+    before:
+      id: abil_black_lotus
+      label: Black Lotus
+      kind: abil
+      degree: '2'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_black_lotus
+      label: Black Lotus
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:ras-godai-class
+    page: 14
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_charge
+    before:
+      id: abil_charge
+      label: Charge
+      kind: abil
+      degree: '3'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '1'
+    registry_before:
+      id: abil_charge
+      label: Charge
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:desert-rider-class
+    page: 10
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_charisma
+    before:
+      id: abil_charisma
+      label: Charisma
+      kind: abil
+      degree: '17'
+      core_degree: '11'
+      in_degree: '10'
+      out_degree: '7'
+    registry_before:
+      id: abil_charisma
+      label: Charisma
+      kind: abil
+      degree: '17'
+      roles: ''
+    kind: stat
+    subtype: primary_attribute
+    passage_id: shadowdark:SD:characters:stats
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+  - id: abil_constitution
+    before:
+      id: abil_constitution
+      label: Constitution
+      kind: abil
+      degree: '23'
+      core_degree: '17'
+      in_degree: '12'
+      out_degree: '11'
+    registry_before:
+      id: abil_constitution
+      label: Constitution
+      kind: abil
+      degree: '23'
+      roles: ''
+    kind: stat
+    subtype: primary_attribute
+    passage_id: shadowdark:SD:characters:stats
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+  - id: abil_dark_adapted
+    before:
+      id: abil_dark_adapted
+      label: Dark-Adapted
+      kind: abil
+      degree: '1'
+      core_degree: '1'
+      in_degree: '0'
+      out_degree: '1'
+    registry_before:
+      id: abil_dark_adapted
+      label: Dark-Adapted
+      kind: abil
+      degree: '1'
+      roles: ''
+    kind: feature
+    subtype: monster_trait
+    passage_id: shadowdark:SD:monsters:monster-attributes:dark-adapted
+    page: 189
+    source_sha256: 942230e01400adad5ed80838fc7e5a39e64af9ee551494cad4f82d3e20ee0f28
+    authority: DEC-2026-0113
+  - id: abil_demonic_possession
+    before:
+      id: abil_demonic_possession
+      label: Demonic Possession
+      kind: abil
+      degree: '4'
+      core_degree: '0'
+      in_degree: '3'
+      out_degree: '1'
+    registry_before:
+      id: abil_demonic_possession
+      label: Demonic Possession
+      kind: abil
+      degree: '4'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS1:characters:knight-of-st-ydris-class
+    page: 10
+    source_sha256: 8f673c373829079151558f9e56a57c324b9a7f470ec4f02e07e5669f80f2948f
+    authority: DEC-2026-0113
+  - id: abil_destined
+    before:
+      id: abil_destined
+      label: Destined
+      kind: abil
+      degree: '2'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '0'
+    registry_before:
+      id: abil_destined
+      label: Destined
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS3:characters:seer-class
+    page: 12
+    source_sha256: 201166a6c3c8f36c0c2535ef3573a4e5cfef34ea4279bdc3637a1dab98b93914
+    authority: DEC-2026-0113
+  - id: abil_dexterity
+    before:
+      id: abil_dexterity
+      label: Dexterity
+      kind: abil
+      degree: '23'
+      core_degree: '18'
+      in_degree: '13'
+      out_degree: '10'
+    registry_before:
+      id: abil_dexterity
+      label: Dexterity
+      kind: abil
+      degree: '23'
+      roles: ''
+    kind: stat
+    subtype: primary_attribute
+    passage_id: shadowdark:SD:characters:stats
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+  - id: abil_familiar
+    before:
+      id: abil_familiar
+      label: Familiar
+      kind: abil
+      degree: '3'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '2'
+    registry_before:
+      id: abil_familiar
+      label: Familiar
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS1:characters:witch
+    page: 14
+    source_sha256: 8f673c373829079151558f9e56a57c324b9a7f470ec4f02e07e5669f80f2948f
+    authority: DEC-2026-0113
+  - id: abil_farsight
+    before:
+      id: abil_farsight
+      label: Farsight
+      kind: abil
+      degree: '3'
+      core_degree: '3'
+      in_degree: '1'
+      out_degree: '2'
+    registry_before:
+      id: abil_farsight
+      label: Farsight
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: ancestry_trait
+    passage_id: shadowdark:SD:characters:elf
+    page: 16
+    source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+    authority: DEC-2026-0113
+  - id: abil_flourish
+    before:
+      id: abil_flourish
+      label: Flourish
+      kind: abil
+      degree: '2'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '0'
+    registry_before:
+      id: abil_flourish
+      label: Flourish
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:pit-fighter-class
+    page: 12
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_grit
+    before:
+      id: abil_grit
+      label: Grit
+      kind: abil
+      degree: '2'
+      core_degree: '2'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_grit
+      label: Grit
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:SD:characters:fighter-class
+    page: 18
+    source_sha256: b0d07098048795f30920ad60af2d56b40e56f713657d8e8a3adfa3654724decb
+    authority: DEC-2026-0113
+  - id: abil_hauler
+    before:
+      id: abil_hauler
+      label: Hauler
+      kind: abil
+      degree: '3'
+      core_degree: '3'
+      in_degree: '2'
+      out_degree: '1'
+    registry_before:
+      id: abil_hauler
+      label: Hauler
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:SD:characters:fighter-class
+    page: 18
+    source_sha256: b0d07098048795f30920ad60af2d56b40e56f713657d8e8a3adfa3654724decb
+    authority: DEC-2026-0113
+  - id: abil_implacable
+    before:
+      id: abil_implacable
+      label: Implacable
+      kind: abil
+      degree: '3'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '2'
+    registry_before:
+      id: abil_implacable
+      label: Implacable
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:pit-fighter-class
+    page: 12
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_intelligence
+    before:
+      id: abil_intelligence
+      label: Intelligence
+      kind: abil
+      degree: '14'
+      core_degree: '14'
+      in_degree: '5'
+      out_degree: '9'
+    registry_before:
+      id: abil_intelligence
+      label: Intelligence
+      kind: abil
+      degree: '14'
+      roles: ''
+    kind: stat
+    subtype: primary_attribute
+    passage_id: shadowdark:SD:characters:stats
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+  - id: abil_keen_senses
+    before:
+      id: abil_keen_senses
+      label: Keen Senses
+      kind: abil
+      degree: '2'
+      core_degree: '2'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_keen_senses
+      label: Keen Senses
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: ancestry_trait
+    passage_id: shadowdark:SD:characters:goblin
+    page: 16
+    source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+    authority: DEC-2026-0113
+  - id: abil_last_stand
+    before:
+      id: abil_last_stand
+      label: Last Stand
+      kind: abil
+      degree: '2'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_last_stand
+      label: Last Stand
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:pit-fighter-class
+    page: 12
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_learning_spells
+    before:
+      id: abil_learning_spells
+      label: Learning Spells
+      kind: abil
+      degree: '4'
+      core_degree: '4'
+      in_degree: '2'
+      out_degree: '2'
+    registry_before:
+      id: abil_learning_spells
+      label: Learning Spells
+      kind: abil
+      degree: '4'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:SD:characters:wizard-class
+    page: 24
+    source_sha256: 31f9f69ed855ae45e2c1e80464149e24250e074e4839b91c6c78efaa471019c7
+    authority: DEC-2026-0113
+  - id: abil_mighty
+    before:
+      id: abil_mighty
+      label: Mighty
+      kind: abil
+      degree: '3'
+      core_degree: '3'
+      in_degree: '1'
+      out_degree: '2'
+    registry_before:
+      id: abil_mighty
+      label: Mighty
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: ancestry_trait
+    passage_id: shadowdark:SD:characters:half-orc
+    page: 16
+    source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+    authority: DEC-2026-0113
+  - id: abil_mount
+    before:
+      id: abil_mount
+      label: Mount
+      kind: abil
+      degree: '4'
+      core_degree: '0'
+      in_degree: '3'
+      out_degree: '1'
+    registry_before:
+      id: abil_mount
+      label: Mount
+      kind: abil
+      degree: '4'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:desert-rider-class
+    page: 10
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_old_gods
+    before:
+      id: abil_old_gods
+      label: Old Gods
+      kind: abil
+      degree: '5'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '3'
+    registry_before:
+      id: abil_old_gods
+      label: Old Gods
+      kind: abil
+      degree: '5'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS3:characters:sea-wolf-class
+    page: 10
+    source_sha256: 201166a6c3c8f36c0c2535ef3573a4e5cfef34ea4279bdc3637a1dab98b93914
+    authority: DEC-2026-0113
+  - id: abil_omen
+    before:
+      id: abil_omen
+      label: Omen
+      kind: abil
+      degree: '2'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '0'
+    registry_before:
+      id: abil_omen
+      label: Omen
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS3:characters:seer-class
+    page: 12
+    source_sha256: 201166a6c3c8f36c0c2535ef3573a4e5cfef34ea4279bdc3637a1dab98b93914
+    authority: DEC-2026-0113
+  - id: abil_patron
+    before:
+      id: abil_patron
+      label: Patron
+      kind: abil
+      degree: '1'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '0'
+    registry_before:
+      id: abil_patron
+      label: Patron
+      kind: abil
+      degree: '1'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS1:characters:warlock-class
+    page: 12
+    source_sha256: 8f673c373829079151558f9e56a57c324b9a7f470ec4f02e07e5669f80f2948f
+    authority: DEC-2026-0113
+  - id: abil_patron_boon
+    before:
+      id: abil_patron_boon
+      label: Patron Boon
+      kind: abil
+      degree: '7'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '6'
+    registry_before:
+      id: abil_patron_boon
+      label: Patron Boon
+      kind: abil
+      degree: '7'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS1:characters:warlock-class
+    page: 12
+    source_sha256: 8f673c373829079151558f9e56a57c324b9a7f470ec4f02e07e5669f80f2948f
+    authority: DEC-2026-0113
+  - id: abil_relentless
+    before:
+      id: abil_relentless
+      label: Relentless
+      kind: abil
+      degree: '3'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '1'
+    registry_before:
+      id: abil_relentless
+      label: Relentless
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:pit-fighter-class
+    page: 12
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_seafarer
+    before:
+      id: abil_seafarer
+      label: Seafarer
+      kind: abil
+      degree: '1'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '0'
+    registry_before:
+      id: abil_seafarer
+      label: Seafarer
+      kind: abil
+      degree: '1'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS3:characters:sea-wolf-class
+    page: 10
+    source_sha256: 201166a6c3c8f36c0c2535ef3573a4e5cfef34ea4279bdc3637a1dab98b93914
+    authority: DEC-2026-0113
+  - id: abil_shield_wall
+    before:
+      id: abil_shield_wall
+      label: Shield Wall
+      kind: abil
+      degree: '2'
+      core_degree: '0'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_shield_wall
+      label: Shield Wall
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS3:characters:sea-wolf-class
+    page: 10
+    source_sha256: 201166a6c3c8f36c0c2535ef3573a4e5cfef34ea4279bdc3637a1dab98b93914
+    authority: DEC-2026-0113
+  - id: abil_smoke_step
+    before:
+      id: abil_smoke_step
+      label: Smoke Step
+      kind: abil
+      degree: '3'
+      core_degree: '0'
+      in_degree: '2'
+      out_degree: '1'
+    registry_before:
+      id: abil_smoke_step
+      label: Smoke Step
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:CS2:characters:ras-godai-class
+    page: 14
+    source_sha256: 04aabc12753ed667d9cfb7e7a01f9ef92f5d9ee3616141ffc104d82d7db47065
+    authority: DEC-2026-0113
+  - id: abil_stat_modifier
+    before:
+      id: abil_stat_modifier
+      label: Stat Modifier
+      kind: abil
+      degree: '3'
+      core_degree: '3'
+      in_degree: '1'
+      out_degree: '2'
+    registry_before:
+      id: abil_stat_modifier
+      label: Stat Modifier
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: derived_stat
+    subtype: modifier
+    passage_id: shadowdark:SD:characters:stat-modifiers-table
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+  - id: abil_stealthy
+    before:
+      id: abil_stealthy
+      label: Stealthy
+      kind: abil
+      degree: '2'
+      core_degree: '2'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_stealthy
+      label: Stealthy
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: ancestry_trait
+    passage_id: shadowdark:SD:characters:halfling
+    page: 17
+    source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+    authority: DEC-2026-0113
+  - id: abil_stout
+    before:
+      id: abil_stout
+      label: Stout
+      kind: abil
+      degree: '3'
+      core_degree: '3'
+      in_degree: '1'
+      out_degree: '2'
+    registry_before:
+      id: abil_stout
+      label: Stout
+      kind: abil
+      degree: '3'
+      roles: ''
+    kind: feature
+    subtype: ancestry_trait
+    passage_id: shadowdark:SD:characters:dwarf
+    page: 16
+    source_sha256: fc3e191df64000bc5ebc8b7b30cbd0b2f94765f6a7bee7f39b9d7491aebad86c
+    authority: DEC-2026-0113
+  - id: abil_strength
+    before:
+      id: abil_strength
+      label: Strength
+      kind: abil
+      degree: '20'
+      core_degree: '14'
+      in_degree: '13'
+      out_degree: '7'
+    registry_before:
+      id: abil_strength
+      label: Strength
+      kind: abil
+      degree: '20'
+      roles: ''
+    kind: stat
+    subtype: primary_attribute
+    passage_id: shadowdark:SD:characters:stats
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+  - id: abil_thievery
+    before:
+      id: abil_thievery
+      label: Thievery
+      kind: abil
+      degree: '2'
+      core_degree: '2'
+      in_degree: '1'
+      out_degree: '1'
+    registry_before:
+      id: abil_thievery
+      label: Thievery
+      kind: abil
+      degree: '2'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:SD:characters:thief-class
+    page: 22
+    source_sha256: 3bd8b7dd7628f5d4e657166bcedeb26bea1cf2a6d41f8257a2a94f4fd28c885b
+    authority: DEC-2026-0113
+  - id: abil_weapon_mastery
+    before:
+      id: abil_weapon_mastery
+      label: Weapon Mastery
+      kind: abil
+      degree: '5'
+      core_degree: '5'
+      in_degree: '3'
+      out_degree: '2'
+    registry_before:
+      id: abil_weapon_mastery
+      label: Weapon Mastery
+      kind: abil
+      degree: '5'
+      roles: ''
+    kind: feature
+    subtype: class_feature
+    passage_id: shadowdark:SD:characters:fighter-class
+    page: 18
+    source_sha256: b0d07098048795f30920ad60af2d56b40e56f713657d8e8a3adfa3654724decb
+    authority: DEC-2026-0113
+  - id: abil_wisdom
+    before:
+      id: abil_wisdom
+      label: Wisdom
+      kind: abil
+      degree: '14'
+      core_degree: '12'
+      in_degree: '7'
+      out_degree: '7'
+    registry_before:
+      id: abil_wisdom
+      label: Wisdom
+      kind: abil
+      degree: '14'
+      roles: ''
+    kind: stat
+    subtype: primary_attribute
+    passage_id: shadowdark:SD:characters:stats
+    page: 15
+    source_sha256: 79a8b2748fac250d921c94ca8a336231db172324dfa5f777e99930c40b9c65c6
+    authority: DEC-2026-0113
+source_amendments: []
+constitution_version_impact: Shadowdark 1.8 remains the assertion contract. This Decision authorizes the
+  1.3 export profile only for the enumerated legacy IDs.
+affected_contracts:
+- contracts/SHADOWDARK_TAXONOMY.md
+- contracts/WORK_QUEUES.md
+- schemas/common/gup.schema.json
+- schemas/common/approved-bundle.schema.json
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+affected_profiles: []
+sequence:
+- step: 1
+  owner: builder
+  prerequisite: Verified sources and exact baselines.
+  action: Prepare a node-only decision_migration_v4 GUP, pin both baselines and include all reclassifications
+    from this Decision. No CSV patch.
+- step: 2
+  owner: reviewer
+  prerequisite: Complete GUP, Validator approval of corrected SD and passing checks.
+  action: Independently check all source evidence and operations. Package only approved bytes.
+- step: 3
+  owner: integrator
+  prerequisite: Both independently approved bundles for 0112 and 0113 on the same pinned baseline.
+  action: Rehearse twice in isolation, test rollback, apply together and rebuild graph, evidence and all
+    four link sets. Record both consumptions. Stop on unsupported operations or drift.
+implementation_bounds:
+- No automatic promotion of JSONL. Independent Validator approval is required before graph approval.
+- No new assertion, endpoint or ID changes. Preserve SD-013 and 30 shared tier lookups.
+affected_files:
+  implementation:
+  - tooling/common/shadowdark/taxonomy.py
+  - tooling/builder/src/adnd1e_builder/
+  - tooling/integrator/src/adnd1e_integrator/
+  - local-rag/build_database.py
+  builder:
+  - books/shadowdark/sd/artifacts/gup/
+  - build/reports/
+  reviewer:
+  - books/shadowdark/sd/artifacts/reviews/
+  - books/shadowdark/sd/artifacts/approved/
+  integrator:
+  - rulesets/shadowdark/canonical/
+  - rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  - books/shadowdark/*/jsonl/
+acceptance_tests:
+- Verify TAX-01 through TAX-09 from the source-backed taxonomy audit. Require 6 primary attributes, 1
+  modifier, 6 ancestry traits, 24 class features and 1 monster trait.
+- Verify 737 canonical nodes and 1040 registered nodes. Reject stale, partial or duplicate before images.
+  Round-trip all exports and preserve unrelated rulesets.

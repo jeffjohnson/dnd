@@ -1,0 +1,198 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.8'
+revision: 1
+supersedes: null
+id: DEC-2026-0114
+status: approved
+decision_authoring_contract_version: '1.1'
+decision_date: '2026-12-20'
+escalation_id: ESC-2026-12-20T14.19.00.388Z
+question: May the incorrect sustained-duration assertion on SD CSV line 876 be retired and replaced while
+  retaining both spell identities?
+ruling: Yes. Replace the single Focus to Sending assertion on SD p. 70 with Focus to Shapechange. Change
+  target_id, target_label and section together. Record one retired assertion ID and one successor. Keep
+  both spell nodes and every other assertion intact.
+rationale:
+- Core p. 70 gives Sending an instant duration and Shapechange a Focus duration. The p. 50 rules distinguish
+  these durations.
+- Constitution 1.8 section 4 includes target_id in the assertion key. Reusing the old ID would misattribute
+  the source. Neither spell is an alias of the other.
+- The two prior approvals expressly preserve every assertion identity. This replacement requires a new
+  independently reviewed migration.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-20T14.19.00.388Z.yaml
+  checksum: sha256:0b43c8e7c485b7476f24f974cbae0ca4607817a483abe31e71ff697e46ae242b
+  role: decided_escalation
+- path: rulesets/shadowdark/manifests/INT-20261220-001.json
+  checksum: sha256:a42e4415abc0c52f7f70dfd30a2e39cddccb1c95f65684ebbd19be5d5da5f0b1
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:3f853d50bd6f386b357a5056dbfb23f1c5ecbe8ea4fe2fd5c94f12d3744dbc94
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:4f235c92244c7b458f3edc4a87063e20c47627e7acb35c5af44fbc07e06bb5bd
+  role: graph_baseline
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: validator_approval
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_replay_input
+- path: books/shadowdark/sd/packets/incoming/026-spells-prophecy-to-shapechange.md
+  checksum: sha256:8e46fb358c565ed954cb8562f686f17bde5927c2ef0568a0b652b2d8e110e8ea
+  role: source_page_70
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:37935349e5e383ea56a502075dd98709db89c80f6756373ff585923ce28ac942
+  role: warning_on_876
+- path: reports/SHADOWDARK_CLEANUP_HANDOFF_FOR_AGY.md
+  checksum: sha256:47c87112a5796354f2ba6f60b89865c049b487f3c01f4fddeb8b2714d5007b62
+  role: originating_finding
+baseline:
+  canonical_edges:
+    path: rulesets/shadowdark/canonical/edges_master.csv
+    checksum: sha256:92d4a6d38237a665f68e330626a5580a2c928bfad233269d4c90823ee2f9357f
+    rows: 1809
+  nodes_registry:
+    path: rulesets/shadowdark/registries/nodes.csv
+    checksum: sha256:6087f59d6d687cc3343498bb8e35fbb2a194f7d3621e031f633689e46c9f59f7
+    rows: 1040
+migration_required: true
+migration_scope:
+  lineage_id: MIG-DEC-2026-0114
+  books:
+  - sd
+  row_count: 1
+  identity_changes: 1
+  scope: One assertion identity changes. Total edges remain 1809. No node ID, constitution, vocabulary,
+    profile, or source changes. Refresh only the two affected registry degree values from the recomputed
+    graph.
+canonical_migration:
+  assertion_replacements:
+  - canonical_row: 876
+    before:
+      source_id: rule_focus
+      source_label: Focus
+      edge_type: FEEDS_INTO
+      target_id: spell_sending
+      target_label: Sending
+      aspect: sustained duration
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '70'
+      section: SENDING
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_focus
+      source_label: Focus
+      edge_type: FEEDS_INTO
+      target_id: spell_shapechange
+      target_label: Shapechange
+      aspect: sustained duration
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '70'
+      section: SHAPECHANGE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    retired_assertion_id: 618f8238d8e1feb6b7e7e2265b13926e680f78d51c97a1e06a2013c8fe020fe6
+    successor_assertion_id: 2d6a3289d2be8f3bd41a75c77ae895b85c71258da449120727fbbfa74e6d4fce
+    source_passage_id: shadowdark:SD:magic:spells:shapechange
+derived_effects:
+  spell_sending:
+    degree:
+    - 4
+    - 3
+    core_degree:
+    - 4
+    - 3
+    in_degree:
+    - 2
+    - 1
+    registry_degree:
+    - 4
+    - 3
+  spell_shapechange:
+    degree:
+    - 6
+    - 7
+    core_degree:
+    - 5
+    - 6
+    in_degree:
+    - 2
+    - 3
+    registry_degree:
+    - 5
+    - 7
+implementation_bounds:
+- The existing citation-only and direct repoint models cannot express this combined change. Require a
+  full before-image and bind both assertion IDs in Builder, Reviewer and Integrator checks. Fail closed
+  until supported.
+- No redirect between nodes. Preserve old IDs in history and the migration record only. Keep the live
+  semantic warning until the replacement is integrated.
+constitution_version_impact: None. Shadowdark 1.8 section 4 governs identity.
+affected_contracts: []
+affected_profiles: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+acceptance_tests:
+- Pin INT-20261220-001 and the complete before image. Reject drift, any extra change, or an existing successor
+  key.
+- Require exactly 1808 unchanged IDs, one retired ID, one new ID, 1809 unique assertions, 737 graph nodes
+  and 1040 registry IDs. Preserve all spell class, tier, item and other edges.
+- Verify SD p. 50 Focus and Duration plus p. 70 Sending (Instant) and Shapechange (Focus). All 24 Core
+  sustained-duration Focus edges must match the 24 Focus spell descriptions, allowing line breaks before
+  the duration value.
+- Check the two node and registry deltas. Preserve graph version 1.3, subtype values, node order and all
+  unrelated registry rows. Verify all graph invariants and SD-013.
+- Rebuild all link sets and reports, verify the new assertion selects shadowdark:SD:magic:spells:shapechange
+  and the old ID disappears. Zero semantic warnings, citation defects or unresolved locators. Retain 41
+  supporting cross-book records and 30 tier queries.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: builder
+  prerequisite: Recheck Decision, validated release and pinned baseline.
+  action: Build one CSV-backed Decision migration GUP with an explicit old-to-new assertion mapping and
+    paired replacement row. Add bounded tooling support first. Never pass this as a citation-only update
+    or partial endpoint repoint.
+- step: 2
+  owner: reviewer
+  prerequisite: Complete successor proposal and passing tests.
+  action: Independently verify all three fields and both IDs. Package only the reviewed replacement.
+- step: 3
+  owner: integrator
+  prerequisite: Independent approval and verified implementation support.
+  action: Rehearse twice and prove rollback. Apply transactionally, rebuild all dependent outputs and
+    record the replacement lineage.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Build one CSV-backed Decision migration GUP with an explicit old-to-new assertion mapping and
+    paired replacement row. Add bounded tooling support first. Never pass this as a citation-only update
+    or partial endpoint repoint.
+escalation_return:
+  role: integrator
+  transport: manual
+  reason: Keep INT-20261220-001 intact. Resume only on independent approval of the separate replacement.
