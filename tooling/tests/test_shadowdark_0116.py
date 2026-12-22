@@ -336,5 +336,24 @@ class FocusMigrationProjection(unittest.TestCase):
                     )
 
 
+class ReleasedFocusCoverage(unittest.TestCase):
+    def test_integrated_focus_coverage(self):
+        from adnd1e_integrator.release_focus_0116 import check_coverage
+
+        paths = CanonicalPaths(ROOT, "shadowdark")
+        graph = CanonicalGraph.load(paths)
+        baseline = json.loads((ROOT / focus.BASE).read_bytes())["release"]["data"]
+        if digest(paths.edges.read_bytes()) == baseline[str(paths.edges.relative_to(ROOT))]:
+            self.assertFalse(retrieval.has_integrated_shared_duration())
+            return
+        self.assertTrue(retrieval.has_integrated_shared_duration())
+        _, evidence = retrieval.verified_snapshot()
+        self.assertEqual(len(evidence), 45)
+        self.assertGreaterEqual(len(graph.edges), 1850)
+        self.assertGreaterEqual(len(graph.nodes), 744)
+        self.assertGreaterEqual(len(Registry.load(paths.registry).rows), 1045)
+        check_coverage(ROOT, graph, evidence)
+
+
 if __name__ == "__main__":
     unittest.main()

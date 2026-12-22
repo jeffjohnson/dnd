@@ -1,0 +1,252 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: DEC-2026-0118
+status: approved
+decision_authoring_contract_version: '1.1'
+decision_date: '2026-12-20'
+escalation_id: ESC-2026-12-21T03.12.06.379Z
+question: May a bounded additive Core (SD) Focus dependency migration be authorized against INT-20261220-004
+  under Mechanical Coverage 1.0 (DEC-2026-0117)—activating the 6 already-registered Core monsters for
+  their 7 Focus spell abilities, adding item_robe_of_the_druid OVERRIDES rule_focus, and ruling on the
+  4 additional Core Focus dependencies uncovered by Analyst line-by-line audit (SD p. 58 Detect Magic
+  sustained-focus gate, SD p. 45 Critical Failure termination of Focus, SD p. 50 Focus critical failure
+  trigger and failed-check spell-loss exemption, plus SD p. 50 single-active-Focus exclusivity)?
+ruling: Adopt amended option B for Core Shadowdark. Authorize 17 additive assertions and six registered
+  activations under Mechanical Coverage 1.0. Count each effect even when a passage is already reachable.
+  Authorize scope and semantics only. Builder and independent Graph Reviewer remain responsible for individual
+  rows.
+rationale:
+- The existing duration, timing and check-resolution assertions do not encode voluntary ending, successful
+  renewal or expiry on ordinary failure. The damage assertion at baseline CSV line 788 has Damage as its
+  source and cannot cover distraction without damage.
+- Exclusivity limits a casting attempt. The graph already uses rule_spellcasting_check for casting prohibitions.
+  A Focus self-loop would hide the affected casting rule and fail the distinct-endpoint removal check.
+- Page 44 bars recasting after ordinary failure. Page 50 explicitly replaces that consequence during ordinary
+  maintenance. This changes applicability of a rule rather than the numerical value or chance of the check.
+  Critical maintenance failure still invokes page 45.
+- All 11 loci and 130 nonblank lines are present in the Analyst evidence. Several finding IDs combine
+  multiple effects. Mechanical Coverage 1.0 consumes each ID once, so a separate finding for each effect
+  is necessary before reconciliation.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-21T03.12.06.379Z.yaml
+  checksum: sha256:cb757fb61deb99d75b603f5c8940935060c103fe994c9affa06f7687421dd89a
+  role: decided_escalation
+- path: rulesets/shadowdark/manifests/INT-20261220-004.json
+  checksum: sha256:16e4ede5f3ad01c1d8d104d22af2fafaec81ccb8fa10f7aceb86af350623f67a
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:4894c824c707ea34292345d26f0031b2924ccac54c94ccd579f28cfa653d4dae
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:0422f08961858addd0fa7f9e71bd8f8610183db8793dc5aa84faafb38eaa205a
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:039a3d6d10a5bf987d19351471660d10d32b38e036e3dd40d643a0fcdc745ca1
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:31d84cb76b65934ec174741f338326a783831a3b757382bf9a968b6af976b5c6
+  role: node_registry_baseline
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:cc4ff5c78325649b26018539662ff5f1fc7aaf8c4d40e5705edf05942971fe16
+  role: cross_book_evidence_baseline
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0116.yaml
+  checksum: sha256:e4402c19fa62e9c70a5c1be243618755523da5ecadb431ce77f9f792d984a246
+  role: prior_focus_scope
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0117.yaml
+  checksum: sha256:5af017f6462d16c7a690dbc3e14fc9fafadc1f9d870d680cf7f8acff1991f561
+  role: mechanical_coverage_authority
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: core_validator_release
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_replay_input
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-21T03.12.06.379Z/scope.txt
+  checksum: sha256:87e36f4049e88867097857ccc31d01c978d47c7ac6157917752e50abe3d45adc
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-21T03.12.06.379Z/analyst.json
+  checksum: sha256:115bcdcd32085a8185d8861e09bfc7ac74fc24004f33a30d96035b439dce1490
+  role: analyst_blind_inventory
+- path: books/shadowdark/sd/packets/incoming/018-magic-rules-mishaps-scrolls-wands-and-focus.md
+  checksum: sha256:fff503a1d9e2c86af586d0a372c6fe5f4a3f48354a61732ef22deef2f48de536
+  role: raw_source_magic_rules
+- path: books/shadowdark/sd/packets/incoming/021-spells-charm-person-to-detect-magic.md
+  checksum: sha256:6cc0a35bb09edc1a818dbaf55b7ac0b440109a10d616e4112230839eadce7415
+  role: raw_source_detect_magic
+- path: books/shadowdark/sd/packets/incoming/086-monsters-animated-armor-to-bat-giant.md
+  checksum: sha256:81504b7309943b5e980ef4c75a92a0d1c16a52c2d914cc2eb99f64fc5bfe0d34
+  role: raw_source_apprentice_archmage
+- path: books/shadowdark/sd/packets/incoming/106-monsters-kraken-to-medusa.md
+  checksum: sha256:8f7c70925e69a685b1d11a5ac93030074ce3ae29e4ed9b27ac89e6e0c8b88fd6
+  role: raw_source_mage
+- path: books/shadowdark/sd/packets/incoming/107-monsters-merfolk-to-ochre-jelly.md
+  checksum: sha256:5cb1c41e196fad1c92fd64d17a3302a41124b4de475b55fb7431d448cebbf565
+  role: raw_source_naga
+- path: books/shadowdark/sd/packets/incoming/110-monsters-owlbear-to-rat-dire.md
+  checksum: sha256:a05590aadff90cb449eca9a0467852ed9ca91667bc057ae6b0bd64b31be0a9e6
+  role: raw_source_priest
+- path: books/shadowdark/sd/packets/incoming/115-monster-family-viperians.md
+  checksum: sha256:5582f4f8552eb4c4efddf2f1ad7c54683ed1111fbf547da167b28754f0d151b7
+  role: raw_source_viperian_wizard
+- path: books/shadowdark/sd/packets/incoming/141-magic-items-ring-of-ramlaat-to-sphere-of-annihilation.md
+  checksum: sha256:a2219df0d4b80300a47f1ce9a3296bfbc0f149a92ca97a53ec954f91e2a63fdd
+  role: raw_source_robe_of_the_druid
+baseline:
+  canonical_edges:
+    path: rulesets/shadowdark/canonical/edges_master.csv
+    checksum: sha256:4894c824c707ea34292345d26f0031b2924ccac54c94ccd579f28cfa653d4dae
+    rows: 1850
+  nodes_registry:
+    path: rulesets/shadowdark/registries/nodes.csv
+    checksum: sha256:31d84cb76b65934ec174741f338326a783831a3b757382bf9a968b6af976b5c6
+    rows: 1045
+migration_required: true
+migration_scope:
+  lineage_id: MIG-DEC-2026-0118
+  books:
+  - sd
+  row_count: 17
+  scope: Direct Core Focus effects only in the exact 11-passage scope. Preserve all prior rows and IDs.
+    Do not certify other mechanics in these passages or all Shadowdark by implication.
+canonical_migration:
+  operation: additive CSV
+  preserve_assertion_ids: true
+  registered_activations:
+  - monster_apprentice
+  - monster_archmage
+  - monster_mage
+  - monster_naga
+  - monster_priest
+  - monster_viperian_wizard
+  required_effects:
+  - SD pp. 196, 197, 231, 237, 243, 262. Seven rule_focus FEEDS_INTO dependencies on the six registered
+    monsters in the decided package. Use sustained duration with distinct named spell conditions. Mage
+    has both Levitate and Snare. Do not import same-named class spells or apply Focus to the entire creature.
+  - SD p. 313. Robe of the Druid OVERRIDES rule_focus only for Shapechange cast with the robe. Use explicit_replacement.
+    Retain the existing Shapechange assertion and existing robe effects. The fixed interval belongs in
+    source.
+  - SD p. 58. Focus GATES discerning general properties with Detect Magic after sustained Focus. Retain
+    its existing duration. The initial presence sense does not require the extra wait.
+  - SD p. 45. Critical Failure CONSTRAINS Focus through immediate termination of a Focus spell.
+  - SD p. 50. Focus TRIGGERS standard Critical Failure only on a critical failure of a maintenance check.
+    This and the p. 45 consequence are separate conditional dependencies. Do not infer a recursive procedure.
+  - SD p. 50. Focus OVERRIDES the ordinary failed Spellcasting Check recast restriction on noncritical
+    maintenance failure only. Use explicit_replacement. Keep the initial casting failure and standard
+    critical failure rules intact.
+  - SD p. 50. Focus CONSTRAINS Spellcasting Check for attempting to cast another Focus spell while already
+    focusing. Existing casting prohibition precedent applies. Never block ordinary spells or maintenance
+    rolls. No self-edge.
+  - SD p. 50. Focus CONSTRAINS Spell Duration through the caster’s option to end the spell at will. No
+    action cost implied.
+  - SD p. 50. Focus FEEDS_INTO Spell Duration for renewal after successful maintenance until the next
+    turn starts. Preserve the general duration assertion separately.
+  - SD p. 50. Focus CONSTRAINS Spell Duration for termination after ordinary failed maintenance. Ending
+    the active effect and retaining future casting permission are separate outcomes.
+  - SD p. 50. Focus TRIGGERS an immediate Spellcasting Check on distraction while focusing. Damage already
+    supplies a distinct maintenance dependency. Reuse its existing path through Focus to the check. Do
+    not require damage for distraction or infer a new distraction rule from the example.
+  bounds:
+  - First item covers seven additions. Each remaining item covers one. All are Core. No new registration,
+    vocabulary, profile, source, class-spell or schema changes. Use the established rule_ endpoints and
+    source-reviewed polarity. No numeric thresholds, durations, dice or DCs in aspects or conditions.
+  - Preserve critical success, ordinary duration, turn timing, maintenance check, damage and Detect Magic
+    duration. Include their existing assertion IDs and supporting passages. The DURATION pointer alone
+    is mention_only. Keep the item flaw outside this migration.
+  - Refresh only the 12 touched endpoints using graph-derived degrees. Preserve seven-column node layout,
+    subtype, historical gaps, all unrelated registry entries, 45 shared support identities and the four
+    book-specific link sets.
+mechanical_coverage:
+  original:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-21T03.12.06.379Z/scope.txt
+    scope_checksum: sha256:87e36f4049e88867097857ccc31d01c978d47c7ac6157917752e50abe3d45adc
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-21T03.12.06.379Z/analyst.json
+    analyst_inventory_checksum: sha256:115bcdcd32085a8185d8861e09bfc7ac74fc24004f33a30d96035b439dce1490
+    source_snapshot: e34b2adbabf41a1e1843580556602bf021903da23c55c0906a68f4907fd66c49
+    scoped_passages: 11
+    findings_count: 28
+  successor: books/shadowdark/sd/artifacts/evidence/DEC-2026-0118/r01/analyst.json
+  contract: contracts/MECHANICAL_COVERAGE.md
+  review_gate: Run tooling/common/mechanical_audit.py shadowdark --scope <pinned scope.txt> --check <evidence
+    directory> on the exact projected, staged and live data. Verify SHA-256 pins, distinct actors, independent
+    extraction, scoped exclusions and semantic removal tests separately. Do not infer coverage from a
+    keyword, a shared source line or passage reachability.
+constitution_version_impact: None. Shadowdark Constitution 1.9, graph 1.3 and Mechanical Coverage 1.0
+  unchanged.
+affected_contracts: []
+affected_profiles: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+acceptance_tests:
+- Verify all evidence, the 13 live release hashes, independent Core source replay and scope. Reject stale
+  hashes, missing lines, combined effects, missing dispositions or missing predecessor lineage. Review
+  11 passages, 130 nonblank lines and every identified effect.
+- Expect 1867 unique rows, all 1850 original IDs, 750 canonical nodes and 1045 registry entries. Expect
+  Focus degree 73, Critical Failure 15, Spellcasting Check 68, Spell Duration 10, Detect Magic 4, Robe
+  7, Mage 2 and the five other activations 1 each. Check 17 added incoming or outgoing Focus links and
+  exactly 12 degree changes. Reject unrelated updates.
+- Compare direct scoped evidence with the 33 operative SD Focus passages. Preserve 17 CS1, zero CS2 and
+  eight CS3 passages and all 15 nonempty book combinations. Ensure shared Scrying and Shapechange support,
+  30 tier and six duration lookups and existing Luck Token regressions still pass.
+- Remove each proposed assertion separately in isolation and require its effect test to fail even if the
+  same passage remains reachable. Test both Mage spells independently, ordinary versus critical failure,
+  initial versus maintenance checks, voluntary release, successful renewal, distraction without damage,
+  legal non-Focus casting and Shapechange with and without the robe.
+- Check SD-013 and supersession basis on both explicit replacements. Verify graph and artifact schemas,
+  duplicate keys, no unsupported polarity, regenerated evidence, links and reports, no citation or semantic
+  defects, unchanged unrelated registry bytes, deterministic rehearsals and complete rollback.
+follow_up_owners:
+- analyst
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: analyst
+  prerequisite: Decision returned to the original Analyst. Keep the same 11 passage IDs and original source
+    snapshot.
+  action: Seal an effect-by-effect successor at books/shadowdark/sd/artifacts/evidence/DEC-2026-0118/r01/analyst.json
+    with separate lineage notes recording the original path, checksum, old-to-new finding IDs, additions
+    and reasons. Preserve all original bytes. Split compound findings including duration, voluntary ending,
+    concurrent casting, timing, success, failed termination, retained casting, damage and distraction.
+    Distinguish any operative out-of-scope follow-up. Give Builder the successor hash. No new packet or
+    GUR.
+- step: 2
+  owner: builder
+  prerequisite: Recheck Decision, INT-20261220-004, all source pins, scope and Analyst successor before
+    building.
+  action: Prepare one CSV-backed GUP-MIG-DEC-2026-0118-r01. Include mechanical_coverage, the activation
+    plan, projected snapshot, candidate review, expected removal tests, validation report and pinned evidence.
+    Make a reproducible isolated projection available. Do not publish canonical outputs.
+- step: 3
+  owner: reviewer
+  prerequisite: Use an independent fresh reader with source and scope only before inspecting other inventories,
+    the proposal, this ruling or graph-derived hints.
+  action: Seal reviewer.json with time and hash before comparison. Independently audit every effect, reconcile
+    against the sealed Analyst successor and record lineage back to the original. Run the mandatory check
+    against the projection and package only after all scoped effects pass.
+- step: 4
+  owner: integrator
+  prerequisite: Independent approval with checksummed inventories, resolution and passing projected report.
+  action: Rehearse twice, prove rollback after regeneration, apply transactionally, recheck staged and
+    live scope, publish records and resume Analyst only on success.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Migration authority for Builder. Step 1 Analyst successor and checksum are required before producing
+    a GUP.
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Seal an effect-by-effect successor at books/shadowdark/sd/artifacts/evidence/DEC-2026-0118/r01/analyst.json
+    with separate lineage notes recording the original path, checksum, old-to-new finding IDs, additions
+    and reasons. Preserve all original bytes. Split compound findings including duration, voluntary ending,
+    concurrent casting, timing, success, failed termination, retained casting, damage and distraction.
+    Distinguish any operative out-of-scope follow-up. Give Builder the successor hash. No new packet or
+    GUR.

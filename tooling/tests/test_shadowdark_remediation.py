@@ -262,14 +262,16 @@ class TestSharedEvidence(unittest.TestCase):
         self.assertEqual(answer["tier"], 5)
         self.assertEqual(answer["conflicts"], [])
         self.assertEqual({c["book"] for c in answer["citations"]}, {"CS1"})
-        self.assertEqual(len(paths("rule_sea_travel", ["CS2", "CS3"])["paths"]), 6)
+        expected_sea_wind = 7 if any(e["source_id"] == "tbl_wind" and e["target_id"] == "rule_sinking" for e in self.edges) else 6
+        self.assertEqual(len(paths("rule_sea_travel", ["CS2", "CS3"])["paths"]), expected_sea_wind)
         with patch.object(retrieval, "verified_snapshot", side_effect=ValueError("stale evidence")):
             self.assertTrue(tier("spell_augury", ["SD"])["unavailable_evidence"])
         engine.edges.pop()
         self.assertTrue(paths("rule_sea_travel", ["CS3"])["unavailable_evidence"])
 
     def test_sea_and_desert_do_not_share_wind_outcomes(self):
-        for start, book, expected in (("rule_sea_travel", "CS3", 6), ("rule_travel_in_the_sands", "CS2", 4)):
+        sea_expected = 7 if any(e["source_id"] == "tbl_wind" and e["target_id"] == "rule_sinking" for e in self.edges) else 6
+        for start, book, expected in (("rule_sea_travel", "CS3", sea_expected), ("rule_travel_in_the_sands", "CS2", 4)):
             paths = [(a, b) for a, b in retrieval.table_paths(self.edges, start, retrieval.BOOKS)
                      if a["target_id"] == "tbl_wind"]
             self.assertEqual(len(paths), expected)

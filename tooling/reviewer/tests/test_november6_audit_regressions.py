@@ -60,6 +60,12 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         cls.expected_counts = (737, 1809)
         if "rule_luck_token_transfer" in cls.nodes_map:
             cls.expected_counts = (744, 1825)
+        if any(e["source_id"] == "rule_focus" and e["book"] == "CS1" for e in cls.edges):
+            cls.expected_counts = (744, 1850)
+        if "monster_apprentice" in cls.nodes_map:
+            cls.expected_counts = (750, 1867)
+        if "rule_sinking" in cls.nodes_map:
+            cls.expected_counts = (754, 1923)
         cls.resolver = IdentityRedirectResolver(str(cls.redirects_path))
         cls.live_engine = RulesRetrievalEngine(str(cls.graph_path))
         cls.empty_engine = RulesRetrievalEngine()
