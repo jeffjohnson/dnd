@@ -1,6 +1,7 @@
 """Regression tests for the December Shadowdark remediation. No canonical writes."""
 import csv
 import hashlib
+import itertools
 import json
 import subprocess
 import sys
@@ -262,30 +263,393 @@ class TestSharedEvidence(unittest.TestCase):
         self.assertEqual(answer["tier"], 5)
         self.assertEqual(answer["conflicts"], [])
         self.assertEqual({c["book"] for c in answer["citations"]}, {"CS1"})
-        expected_sea_wind = 7 if any(e["source_id"] == "tbl_wind" and e["target_id"] == "rule_sinking" for e in self.edges) else 6
+        expected_sea_wind = (
+            7
+            if any(
+                e["source_id"] in {"tbl_wind", "tbl_sea_wind"} and e["target_id"] == "rule_sinking"
+                for e in self.edges
+            )
+            else 6
+        )
         self.assertEqual(len(paths("rule_sea_travel", ["CS2", "CS3"])["paths"]), expected_sea_wind)
         with patch.object(retrieval, "verified_snapshot", side_effect=ValueError("stale evidence")):
             self.assertTrue(tier("spell_augury", ["SD"])["unavailable_evidence"])
         engine.edges.pop()
         self.assertTrue(paths("rule_sea_travel", ["CS3"])["unavailable_evidence"])
 
+    @staticmethod
+    def _plain_two_hop_table_paths(edges, start, books):
+        enabled = set(books)
+        scoped = [e for e in edges if e["book"] in enabled]
+        return [
+            (a, b)
+            for a in scoped
+            if a["source_id"] == start and a["target_id"].startswith("tbl_")
+            for b in scoped
+            if b["source_id"] == a["target_id"]
+        ]
+
+    @staticmethod
+    def _project_split_edges(edges):
+        mapping = {
+            ("tbl_wind", "CS2"): ("tbl_desert_wind", "Desert Wind Table"),
+            ("tbl_wind", "CS3"): ("tbl_sea_wind", "Sea Wind Table"),
+            ("tbl_low_stakes", "SD"): ("tbl_gambling_low_stakes", "Gambling Low Stakes Table"),
+            ("tbl_mid_stakes", "SD"): ("tbl_gambling_mid_stakes", "Gambling Mid Stakes Table"),
+            ("tbl_high_stakes", "SD"): ("tbl_gambling_high_stakes", "Gambling High Stakes Table"),
+            ("tbl_epic_stakes", "SD"): ("tbl_gambling_epic_stakes", "Gambling Epic Stakes Table"),
+            ("tbl_low_stakes", "CS2"): ("tbl_pit_fight_low_stakes", "Pit Fight Low Stakes Table"),
+            ("tbl_mid_stakes", "CS2"): ("tbl_pit_fight_mid_stakes", "Pit Fight Mid Stakes Table"),
+            ("tbl_high_stakes", "CS2"): ("tbl_pit_fight_high_stakes", "Pit Fight High Stakes Table"),
+            ("tbl_epic_stakes", "CS2"): ("tbl_pit_fight_epic_stakes", "Pit Fight Epic Stakes Table"),
+        }
+        projected = []
+        for edge in edges:
+            row = dict(edge)
+            for id_col, lbl_col in (("source_id", "source_label"), ("target_id", "target_label")):
+                key = (row[id_col], row["book"])
+                if key in mapping:
+                    row[id_col], row[lbl_col] = mapping[key]
+            projected.append(row)
+        return projected
+
     def test_sea_and_desert_do_not_share_wind_outcomes(self):
-        sea_expected = 7 if any(e["source_id"] == "tbl_wind" and e["target_id"] == "rule_sinking" for e in self.edges) else 6
-        for start, book, expected in (("rule_sea_travel", "CS3", sea_expected), ("rule_travel_in_the_sands", "CS2", 4)):
-            paths = [(a, b) for a, b in retrieval.table_paths(self.edges, start, retrieval.BOOKS)
-                     if a["target_id"] == "tbl_wind"]
-            self.assertEqual(len(paths), expected)
-            self.assertTrue(all(a["book"] == b["book"] == book for a, b in paths))
-            self.assertFalse(list(retrieval.table_paths(self.edges, start, ["SD"])))
+        post_split = "tbl_sea_wind" in self.labels
+        sea_expected = (
+            7
+            if any(
+                e["source_id"] in {"tbl_wind", "tbl_sea_wind"} and e["target_id"] == "rule_sinking"
+                for e in self.edges
+            )
+            else 6
+        )
+        if post_split:
+            self.assertTrue(retrieval.RETIRED_TABLE_IDS.isdisjoint(self.labels))
+            self.assertTrue(retrieval.SPLIT_TABLE_IDS <= set(self.labels))
+            with (ROOT / "rulesets/shadowdark/registries/nodes.csv").open() as f:
+                reg_ids = {r["id"] for r in csv.DictReader(f)}
+            self.assertTrue(retrieval.RETIRED_TABLE_IDS.isdisjoint(reg_ids))
+            self.assertTrue(retrieval.SPLIT_TABLE_IDS <= reg_ids)
+            for start, via_id, book, expected in (
+                ("rule_sea_travel", "tbl_sea_wind", "CS3", sea_expected),
+                ("rule_travel_in_the_sands", "tbl_desert_wind", "CS2", 4),
+            ):
+                plain = [(a, b) for a, b in self._plain_two_hop_table_paths(self.edges, start, retrieval.BOOKS)
+                         if a["target_id"] == via_id]
+                api = [(a, b) for a, b in retrieval.table_paths(self.edges, start, retrieval.BOOKS)
+                       if a["target_id"] == via_id]
+                self.assertEqual(plain, api)
+                self.assertEqual(len(plain), expected)
+                self.assertTrue(all(a["book"] == b["book"] == book for a, b in plain))
+                self.assertFalse(list(retrieval.table_paths(self.edges, start, ["SD"])))
+            temp = [(a, b) for a, b in self._plain_two_hop_table_paths(self.edges, "rule_travel_in_the_sands", retrieval.BOOKS)
+                    if a["target_id"] == "tbl_temperature"]
+            self.assertEqual(len(temp), 3)
+            self.assertTrue(all(a["book"] == b["book"] == "CS2" for a, b in temp))
+        else:
+            for start, book, expected in (("rule_sea_travel", "CS3", sea_expected), ("rule_travel_in_the_sands", "CS2", 4)):
+                paths = [(a, b) for a, b in retrieval.table_paths(self.edges, start, retrieval.BOOKS)
+                         if a["target_id"] == "tbl_wind"]
+                self.assertEqual(len(paths), expected)
+                self.assertTrue(all(a["book"] == b["book"] == book for a, b in paths))
+                self.assertFalse(list(retrieval.table_paths(self.edges, start, ["SD"])))
 
     def test_gambling_cannot_award_pit_fight_bonuses(self):
+        post_split = "tbl_gambling_low_stakes" in self.labels
         def carousing(start, scope):
             return {a["target_id"] for a, b in retrieval.table_paths(self.edges, start, scope)
                     if b["target_id"] == "rule_carousing"}
-        # Prove the negative case has real input edges for all four tables.
-        stakes = {"tbl_" + level + "_stakes" for level in ("low", "mid", "high", "epic")}
-        self.assertEqual({e["target_id"] for e in self.edges if e["source_id"] == "rule_wizards_and_thieves"
-                          and e["target_id"] in stakes}, stakes)
-        self.assertFalse(carousing("rule_wizards_and_thieves", retrieval.BOOKS))
-        self.assertEqual(carousing("tbl_pit_fight_stakes", retrieval.BOOKS), stakes)
-        self.assertFalse(carousing("tbl_pit_fight_stakes", ["SD"]))
+        if post_split:
+            gambling = {f"tbl_gambling_{level}_stakes" for level in ("low", "mid", "high", "epic")}
+            pit_fight = {f"tbl_pit_fight_{level}_stakes" for level in ("low", "mid", "high", "epic")}
+            self.assertEqual(
+                {e["target_id"] for e in self.edges if e["source_id"] == "rule_wizards_and_thieves"
+                 and e["target_id"] in gambling},
+                gambling,
+            )
+            self.assertFalse(carousing("rule_wizards_and_thieves", retrieval.BOOKS))
+            self.assertFalse(self._plain_two_hop_table_paths(self.edges, "rule_wizards_and_thieves", retrieval.BOOKS))
+            self.assertEqual(carousing("tbl_pit_fight_stakes", retrieval.BOOKS), pit_fight)
+            self.assertEqual(
+                {a["target_id"] for a, b in self._plain_two_hop_table_paths(self.edges, "tbl_pit_fight_stakes", retrieval.BOOKS)
+                 if b["target_id"] == "rule_carousing"},
+                pit_fight,
+            )
+            self.assertFalse(carousing("tbl_pit_fight_stakes", ["SD"]))
+        else:
+            # Prove the negative case has real input edges for all four tables.
+            stakes = {"tbl_" + level + "_stakes" for level in ("low", "mid", "high", "epic")}
+            self.assertEqual({e["target_id"] for e in self.edges if e["source_id"] == "rule_wizards_and_thieves"
+                              and e["target_id"] in stakes}, stakes)
+            self.assertFalse(carousing("rule_wizards_and_thieves", retrieval.BOOKS))
+            self.assertEqual(carousing("tbl_pit_fight_stakes", retrieval.BOOKS), stakes)
+            self.assertFalse(carousing("tbl_pit_fight_stakes", ["SD"]))
+
+    def test_post_split_table_isolation_and_fail_closed_guards(self):
+        post_edges = self.edges if "tbl_sea_wind" in self.labels else self._project_split_edges(self.edges)
+        post_endpoints = {e[k] for e in post_edges for k in ("source_id", "target_id")}
+        self.assertTrue(retrieval.RETIRED_TABLE_IDS.isdisjoint(post_endpoints))
+        self.assertTrue(retrieval.SPLIT_TABLE_IDS <= post_endpoints)
+        self.assertEqual(retrieval.validate_table_split_state(post_edges, require_post_split=True), "post_split")
+
+        # Direct unweighted 2-hop joins match retrieval.table_paths() without any homonym filter.
+        sea_plain = self._plain_two_hop_table_paths(post_edges, "rule_sea_travel", retrieval.BOOKS)
+        sea_api = list(retrieval.table_paths(post_edges, "rule_sea_travel", retrieval.BOOKS))
+        self.assertEqual(sea_plain, sea_api)
+        self.assertEqual(len([p for p in sea_plain if p[0]["target_id"] == "tbl_sea_wind"]), 7)
+        self.assertTrue(all(a["book"] == b["book"] == "CS3" for a, b in sea_plain))
+        self.assertFalse(any("sandstorm" in b["condition"].lower() for _, b in sea_plain))
+
+        desert_plain = self._plain_two_hop_table_paths(post_edges, "rule_travel_in_the_sands", retrieval.BOOKS)
+        desert_api = list(retrieval.table_paths(post_edges, "rule_travel_in_the_sands", retrieval.BOOKS))
+        self.assertEqual(desert_plain, desert_api)
+        self.assertEqual(len([p for p in desert_plain if p[0]["target_id"] == "tbl_desert_wind"]), 4)
+        self.assertEqual(len([p for p in desert_plain if p[0]["target_id"] == "tbl_temperature"]), 3)
+        self.assertTrue(all(a["book"] == b["book"] == "CS2" for a, b in desert_plain))
+        self.assertFalse(any("tempest" in b["condition"].lower() for _, b in desert_plain))
+
+        self.assertEqual(self._plain_two_hop_table_paths(post_edges, "rule_wizards_and_thieves", retrieval.BOOKS), [])
+        self.assertEqual(list(retrieval.table_paths(post_edges, "rule_wizards_and_thieves", retrieval.BOOKS)), [])
+
+        pit_plain = self._plain_two_hop_table_paths(post_edges, "tbl_pit_fight_stakes", retrieval.BOOKS)
+        pit_api = list(retrieval.table_paths(post_edges, "tbl_pit_fight_stakes", retrieval.BOOKS))
+        self.assertEqual(pit_plain, pit_api)
+        self.assertEqual(
+            {a["target_id"] for a, b in pit_plain if b["target_id"] == "rule_carousing"},
+            {f"tbl_pit_fight_{level}_stakes" for level in ("low", "mid", "high", "epic")},
+        )
+
+        # Reject unqualified retired table lookups on a post-split graph (never guess a successor).
+        for retired_id in sorted(retrieval.RETIRED_TABLE_IDS):
+            with self.assertRaisesRegex(ValueError, "Retired ambiguous table ID"):
+                retrieval.table_paths(post_edges, retired_id, retrieval.BOOKS)
+
+        # Reject isolated retired table ID even when absent from edges.
+        with self.assertRaisesRegex(ValueError, "Mixed pre-split and post-split"):
+            retrieval.validate_table_split_state(post_edges, post_endpoints | {"tbl_wind"}, require_post_split=True)
+
+        # Reject mixed state (single restored old row alongside split IDs).
+        mixed = [dict(e) for e in post_edges]
+        for row in mixed:
+            if row["source_id"] == "tbl_sea_wind" and row["target_id"] == "rule_sinking":
+                row["source_id"] = "tbl_wind"
+                row["source_label"] = "Wind Table"
+                break
+        with self.assertRaisesRegex(ValueError, "Mixed pre-split and post-split"):
+            retrieval.table_paths(mixed, "rule_sea_travel", retrieval.BOOKS)
+
+        # Reject partial split (missing one of the 10 split IDs).
+        partial = [e for e in post_edges if "tbl_desert_wind" not in (e["source_id"], e["target_id"])]
+        with self.assertRaisesRegex(ValueError, "Incomplete post-split table set"):
+            retrieval.table_paths(partial, "rule_sea_travel", retrieval.BOOKS)
+
+        # Reject wrong-book endpoint on a split table (desert wind edge in CS3, or gambling stakes edge in CS2).
+        wrong_book = [dict(e) for e in post_edges]
+        for row in wrong_book:
+            if row["target_id"] == "tbl_desert_wind":
+                row["book"] = "CS3"
+                break
+        with self.assertRaisesRegex(ValueError, "Wrong book context for split table"):
+            retrieval.table_paths(wrong_book, "rule_travel_in_the_sands", retrieval.BOOKS)
+
+        cross_activity = [dict(e) for e in post_edges]
+        for row in cross_activity:
+            if row["target_id"] == "tbl_gambling_low_stakes":
+                row["book"] = "CS2"
+                break
+        with self.assertRaisesRegex(ValueError, "Wrong book context for split table"):
+            retrieval.table_paths(cross_activity, "rule_wizards_and_thieves", retrieval.BOOKS)
+
+    @staticmethod
+    def _dec_0122_reward_rows():
+        return [
+            {
+                "source_id": "tbl_pit_fight_low_stakes",
+                "source_label": "Pit Fight Low Stakes Table",
+                "edge_type": "RESOLVED_BY",
+                "target_id": "tbl_treasure_0_3",
+                "target_label": "Treasure 0-3 Table",
+                "aspect": "treasure reward",
+                "condition": "when won",
+                "polarity": "governs",
+                "polarity_basis": "derived",
+                "book": "CS2",
+                "page": "21",
+                "section": "LOW STAKES TABLE",
+                "evidence": "explicit_rule",
+                "pass": "1",
+                "status": "optional",
+                "supersession_basis": "",
+                "general_rule_id": "",
+                "review_flag": "",
+            },
+            {
+                "source_id": "tbl_pit_fight_mid_stakes",
+                "source_label": "Pit Fight Mid Stakes Table",
+                "edge_type": "RESOLVED_BY",
+                "target_id": "tbl_treasure_4_6",
+                "target_label": "Treasure 4-6 Table",
+                "aspect": "treasure reward",
+                "condition": "when won",
+                "polarity": "governs",
+                "polarity_basis": "derived",
+                "book": "CS2",
+                "page": "21",
+                "section": "MID STAKES TABLE",
+                "evidence": "explicit_rule",
+                "pass": "1",
+                "status": "optional",
+                "supersession_basis": "",
+                "general_rule_id": "",
+                "review_flag": "",
+            },
+            {
+                "source_id": "tbl_pit_fight_high_stakes",
+                "source_label": "Pit Fight High Stakes Table",
+                "edge_type": "RESOLVED_BY",
+                "target_id": "tbl_treasure_7_9",
+                "target_label": "Treasure 7-9 Table",
+                "aspect": "treasure reward",
+                "condition": "when won",
+                "polarity": "governs",
+                "polarity_basis": "derived",
+                "book": "CS2",
+                "page": "21",
+                "section": "HIGH STAKES TABLE",
+                "evidence": "explicit_rule",
+                "pass": "1",
+                "status": "optional",
+                "supersession_basis": "",
+                "general_rule_id": "",
+                "review_flag": "",
+            },
+            {
+                "source_id": "tbl_pit_fight_epic_stakes",
+                "source_label": "Pit Fight Epic Stakes Table",
+                "edge_type": "RESOLVED_BY",
+                "target_id": "tbl_treasure_10_plus",
+                "target_label": "Treasure 10+ Table",
+                "aspect": "treasure reward",
+                "condition": "when won",
+                "polarity": "governs",
+                "polarity_basis": "derived",
+                "book": "CS2",
+                "page": "21",
+                "section": "EPIC STAKES TABLE",
+                "evidence": "explicit_rule",
+                "pass": "1",
+                "status": "optional",
+                "supersession_basis": "",
+                "general_rule_id": "",
+                "review_flag": "",
+            },
+            {
+                "source_id": "tbl_pit_fight_epic_stakes",
+                "source_label": "Pit Fight Epic Stakes Table",
+                "edge_type": "TRIGGERS",
+                "target_id": "spell_wish",
+                "target_label": "Wish",
+                "aspect": "wish reward",
+                "condition": "when won",
+                "polarity": "enables",
+                "polarity_basis": "read",
+                "book": "CS2",
+                "page": "21",
+                "section": "EPIC STAKES TABLE",
+                "evidence": "explicit_rule",
+                "pass": "1",
+                "status": "optional",
+                "supersession_basis": "",
+                "general_rule_id": "",
+                "review_flag": "",
+            },
+        ]
+
+    def test_pit_fight_reward_paths_book_isolation_and_individual_removals(self):
+        post_split_edges = self.edges if "tbl_sea_wind" in self.labels else self._project_split_edges(self.edges)
+        reward_rows = self._dec_0122_reward_rows()
+        reward_ids = {link_edges.compute_assertion_id("shadowdark", r) for r in reward_rows}
+        live_ids = {link_edges.compute_assertion_id("shadowdark", e) for e in post_split_edges}
+        has_0122 = reward_ids <= live_ids
+        if not has_0122:
+            # On live INT-20261222-001 (pre-DEC-2026-0122), none of the 5 reward additions are live yet.
+            self.assertTrue(reward_ids.isdisjoint(live_ids))
+            self.assertEqual(len(self._plain_two_hop_table_paths(post_split_edges, "tbl_pit_fight_stakes", retrieval.BOOKS)), 4)
+            post_0122_edges = [*post_split_edges, *reward_rows]
+        else:
+            post_0122_edges = list(post_split_edges)
+
+        self.assertEqual(retrieval.validate_table_split_state(post_0122_edges, require_post_split=True), "post_split")
+
+        expected_carouse = {
+            (f"tbl_pit_fight_{lvl}_stakes", "MODIFIES", "rule_carousing")
+            for lvl in ("low", "mid", "high", "epic")
+        }
+        expected_rewards = {
+            ("tbl_pit_fight_low_stakes", "RESOLVED_BY", "tbl_treasure_0_3"),
+            ("tbl_pit_fight_mid_stakes", "RESOLVED_BY", "tbl_treasure_4_6"),
+            ("tbl_pit_fight_high_stakes", "RESOLVED_BY", "tbl_treasure_7_9"),
+            ("tbl_pit_fight_epic_stakes", "RESOLVED_BY", "tbl_treasure_10_plus"),
+            ("tbl_pit_fight_epic_stakes", "TRIGGERS", "spell_wish"),
+        }
+        expected_all = expected_carouse | expected_rewards
+
+        # Verify all 15 nonempty book combinations: 9 pit-fight paths when CS2 enabled, 0 when CS2 disabled,
+        # and 0 gambling paths from rule_wizards_and_thieves across all 15 sets.
+        combo_count = 0
+        cs2_enabled_count = 0
+        cs2_disabled_count = 0
+        for size in range(1, len(retrieval.BOOKS) + 1):
+            for combo in itertools.combinations(retrieval.BOOKS, size):
+                combo_count += 1
+                self.assertEqual(
+                    self._plain_two_hop_table_paths(post_0122_edges, "rule_wizards_and_thieves", combo),
+                    [],
+                )
+                self.assertEqual(
+                    list(retrieval.table_paths(post_0122_edges, "rule_wizards_and_thieves", combo)),
+                    [],
+                )
+                plain = self._plain_two_hop_table_paths(post_0122_edges, "tbl_pit_fight_stakes", combo)
+                api = list(retrieval.table_paths(post_0122_edges, "tbl_pit_fight_stakes", combo))
+                self.assertEqual(plain, api)
+                observed = {(a["target_id"], b["edge_type"], b["target_id"]) for a, b in plain}
+                if "CS2" in combo:
+                    cs2_enabled_count += 1
+                    self.assertEqual(len(plain), 9, combo)
+                    self.assertEqual(observed, expected_all, combo)
+                    self.assertTrue(all(a["book"] == b["book"] == "CS2" for a, b in plain))
+                    self.assertTrue(all(a["status"] == b["status"] == "optional" for a, b in plain))
+                    self.assertFalse(any(b["target_id"] == "monster_djinni" for _, b in plain))
+                else:
+                    cs2_disabled_count += 1
+                    self.assertEqual(plain, [], combo)
+        self.assertEqual((combo_count, cs2_enabled_count, cs2_disabled_count), (15, 8, 7))
+
+        # Isolated removal of each of the 5 reward assertions drops ONLY its exact path while keeping all 8 siblings.
+        for row in reward_rows:
+            removed_id = link_edges.compute_assertion_id("shadowdark", row)
+            target_triple = (row["source_id"], row["edge_type"], row["target_id"])
+            reduced = [
+                e for e in post_0122_edges
+                if link_edges.compute_assertion_id("shadowdark", e) != removed_id
+            ]
+            self.assertEqual(len(reduced), len(post_0122_edges) - 1)
+            plain_reduced = self._plain_two_hop_table_paths(reduced, "tbl_pit_fight_stakes", retrieval.BOOKS)
+            api_reduced = list(retrieval.table_paths(reduced, "tbl_pit_fight_stakes", retrieval.BOOKS))
+            self.assertEqual(plain_reduced, api_reduced)
+            remaining = {(a["target_id"], b["edge_type"], b["target_id"]) for a, b in plain_reduced}
+            self.assertEqual(len(plain_reduced), 8)
+            self.assertNotIn(target_triple, remaining)
+            self.assertEqual(remaining, expected_all - {target_triple})
+
+        # Preserve explicit historical pre-split snapshot support while rejecting unmarked pre-split after cutover.
+        if "tbl_wind" in self.labels:
+            with patch.object(retrieval, "has_integrated_table_split", return_value=True):
+                with self.assertRaisesRegex(ValueError, "Retired ambiguous table IDs forbidden"):
+                    retrieval.table_paths(self.edges, "rule_sea_travel", retrieval.BOOKS)
+                hist_paths = list(
+                    retrieval.table_paths(self.edges, "rule_sea_travel", retrieval.BOOKS, historical_pre_split=True)
+                )
+                self.assertEqual(len([p for p in hist_paths if p[0]["target_id"] == "tbl_wind"]), 7)
+                self.assertTrue(all(a["book"] == b["book"] == "CS3" for a, b in hist_paths))

@@ -358,6 +358,17 @@ class ReleasedM01M15Coverage(unittest.TestCase):
         self.assertEqual(len(evidence), 45)
         nodes_map = {n["id"]: n for n in graph.nodes}
         for nid, deg in mig0119.EXPECTED_DEGREES.items():
+            if (
+                nid == "tbl_wind"
+                and "tbl_wind" not in nodes_map
+                and {"tbl_desert_wind", "tbl_sea_wind"} <= nodes_map.keys()
+            ):
+                self.assertGreaterEqual(
+                    int(nodes_map["tbl_desert_wind"]["degree"]) + int(nodes_map["tbl_sea_wind"]["degree"]),
+                    deg,
+                    "tbl_wind split (tbl_desert_wind + tbl_sea_wind)",
+                )
+                continue
             self.assertGreaterEqual(int(nodes_map[nid]["degree"]), deg, nid)
 
 

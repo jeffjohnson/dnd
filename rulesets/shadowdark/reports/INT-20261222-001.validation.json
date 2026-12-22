@@ -1,0 +1,3611 @@
+{
+  "schema_version": "1.0",
+  "integration_id": "INT-20261222-001",
+  "ruleset_id": "shadowdark",
+  "tool": {
+    "name": "adnd1e-integrator",
+    "version": "1.0.0"
+  },
+  "generated_at_utc": "2026-12-22T15:01:15.482Z",
+  "preconditions": [
+    {
+      "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+      "checks": [
+        {
+          "check": "review disposition is approved",
+          "result": "pass",
+          "blocking": true,
+          "detail": "overall_disposition='approved'"
+        },
+        {
+          "check": "review status is approved and agrees with the disposition",
+          "result": "pass",
+          "blocking": true,
+          "detail": "status='approved' overall_disposition='approved'"
+        },
+        {
+          "check": "review is approval-ready",
+          "result": "pass",
+          "blocking": true,
+          "detail": "approval_ready=True"
+        },
+        {
+          "check": "review reports no unresolved architectural escalation",
+          "result": "pass",
+          "blocking": true,
+          "detail": "0 open escalation(s)"
+        },
+        {
+          "check": "review approved no heuristic or unset polarity",
+          "result": "pass",
+          "blocking": true,
+          "detail": "invariant 16"
+        },
+        {
+          "check": "handoff routes to integrator and is ready",
+          "result": "pass",
+          "blocking": true,
+          "detail": "next_role='integrator' readiness='ready'"
+        },
+        {
+          "check": "handoff names no blocking id",
+          "result": "pass",
+          "blocking": true,
+          "detail": "blocking_ids=[]"
+        },
+        {
+          "check": "manifest declares approves.review_id and gup_id",
+          "result": "pass",
+          "blocking": true,
+          "detail": "approved-bundle.schema.json required fields"
+        },
+        {
+          "check": "declared review checksum matches the Review on disk",
+          "result": "pass",
+          "blocking": true,
+          "detail": "declared=sha256:426730f46c4ff1fd5178dba1d644408a601111a0e797c2274cb53c4bb43096f8 actual=sha256:426730f46c4ff1fd5178dba1d644408a601111a0e797c2274cb53c4bb43096f8"
+        },
+        {
+          "check": "component checksum matches: books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0121-r02-r01.edges.csv",
+          "result": "pass",
+          "blocking": true,
+          "detail": "declared=sha256:bc291ccb74c2d7117527abf3095b038fdb0d07e8f06776900eace3d94d67e6c9 actual=sha256:bc291ccb74c2d7117527abf3095b038fdb0d07e8f06776900eace3d94d67e6c9"
+        },
+        {
+          "check": "component checksum matches: build/reports/GUP-MIG-DEC-2026-0121-r02.validation.json",
+          "result": "pass",
+          "blocking": true,
+          "detail": "declared=sha256:cc1c7a93908a2c75f1acb7cb0fb1553140fd4caa2dff0dc5e7876ad2e2d311a4 actual=sha256:cc1c7a93908a2c75f1acb7cb0fb1553140fd4caa2dff0dc5e7876ad2e2d311a4"
+        },
+        {
+          "check": "component checksum matches: build/reports/GUP-MIG-DEC-2026-0121-r02.repairs.json",
+          "result": "pass",
+          "blocking": true,
+          "detail": "declared=sha256:d666a5bae49b79a553dbd28e57e4b66367484b196fb1c882ffe6fabe5ce584e7 actual=sha256:d666a5bae49b79a553dbd28e57e4b66367484b196fb1c882ffe6fabe5ce584e7"
+        },
+        {
+          "check": "review-pinned GUP YAML still matches on disk",
+          "result": "pass",
+          "blocking": true,
+          "detail": "books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0121-r02.yaml: declared=sha256:4892fded608b854d386a1fb5a0ba0b9a5a19f99f88bb9a08094c6ba34fdfa0cb actual=sha256:4892fded608b854d386a1fb5a0ba0b9a5a19f99f88bb9a08094c6ba34fdfa0cb"
+        },
+        {
+          "check": "review-pinned GUP edge CSV still matches on disk",
+          "result": "pass",
+          "blocking": true,
+          "detail": "books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0121-r02.edges.csv: declared=sha256:bc291ccb74c2d7117527abf3095b038fdb0d07e8f06776900eace3d94d67e6c9 actual=sha256:bc291ccb74c2d7117527abf3095b038fdb0d07e8f06776900eace3d94d67e6c9"
+        },
+        {
+          "check": "artifact schema_version is 1.0",
+          "result": "pass",
+          "blocking": true,
+          "detail": "schema_version='1.0'"
+        },
+        {
+          "check": "edge CSV header matches the production columns",
+          "result": "pass",
+          "blocking": true,
+          "detail": "18 columns"
+        },
+        {
+          "check": "declared row count matches the CSV",
+          "result": "pass",
+          "blocking": true,
+          "detail": "declared=25 actual=25"
+        },
+        {
+          "check": "review approved-row count matches the CSV",
+          "result": "pass",
+          "blocking": true,
+          "detail": "review approved 25 row(s), CSV carries 25"
+        },
+        {
+          "check": "reviewer did not modify canonical files",
+          "result": "pass",
+          "blocking": true,
+          "detail": "canonical_files_modified=False"
+        },
+        {
+          "check": "reviewer did not modify GUP files",
+          "result": "pass",
+          "blocking": true,
+          "detail": "gup_files_modified=False"
+        },
+        {
+          "check": "operation index classifies every CSV row exactly once",
+          "result": "pass",
+          "blocking": true,
+          "detail": "{'additions': 0, 'pending_additions': 0, 'updates': 25, 'node_registrations': 10}"
+        }
+      ],
+      "blocking_failures": 0,
+      "advisories": 0
+    }
+  ],
+  "invariants": {
+    "checked": [
+      "1 endpoints exist",
+      "2 one canonical ID per node",
+      "3 approved prefix and snake_case",
+      "6 exact production columns",
+      "7 legal edge type",
+      "9 citation present",
+      "10 one evidence class",
+      "11 no magnitude in aspect/condition",
+      "12 no duplicate assertion identity",
+      "13/14/17 derived polarity owned by build",
+      "15/16 authored polarity resolved",
+      "18/19 general_rule_id gating",
+      "20 supersession_basis gating",
+      "22 derived roles match recomputation"
+    ],
+    "not_machine_checkable": [
+      "4 labels do not determine identity (advisory; IDs are compared everywhere)",
+      "5 rule/table separation requires source judgement (Reviewer)",
+      "8 direction follows the vocabulary requires source judgement (Reviewer)",
+      "21 provenance retention is checked against the integration manifest, not the CSV",
+      "23/24/25 governance invariants; no severity column exists to violate 25",
+      "26-32 workflow invariants enforced by role tooling and queue lineage"
+    ],
+    "baseline": {
+      "findings": 0,
+      "by_invariant": {},
+      "affected_rows": 0,
+      "note": "Defects already present in canonical state before this batch. They are carried forward, not accepted. DEC-2026-0004 owns the prefix findings; the polarity_basis findings await the legacy migration recorded in canonical/BASELINE.md."
+    },
+    "after_batch": {
+      "findings": 0,
+      "by_invariant": {}
+    },
+    "introduced_by_this_batch": 0,
+    "regressions": {},
+    "result": "pass"
+  },
+  "counts": {
+    "edges_before": 1945,
+    "edges_after": 1945,
+    "edges_updated_in_place": 25,
+    "nodes_before": 757,
+    "nodes_after": 762,
+    "registry_before": 1051,
+    "registry_after": 1056,
+    "declared_vs_actual": "match"
+  },
+  "operations": {
+    "compare_and_swap_updates": [
+      {
+        "ref": "721a67d1dc36a22a45c95ff627f86e0eca5319e593bf9bfc8955aebcbf0cffe7",
+        "canonical_row": 994,
+        "csv_row": 1,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "target_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "rule_sea_travel RESOLVED_BY tbl_wind",
+        "assertion_after": "rule_sea_travel RESOLVED_BY tbl_sea_wind",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "721a67d1dc36a22a45c95ff627f86e0eca5319e593bf9bfc8955aebcbf0cffe7",
+        "successor_assertion_id": "281a5a5761838df2b08d49865551dbb9b4d743fb546fcdd493579f8c0e035b46",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table"
+      },
+      {
+        "ref": "4fe96583c2cb1ce453ade8a8c48e45ee1e6d5943e0f668da7d4e0becf9a42875",
+        "canonical_row": 1102,
+        "csv_row": 2,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_wind",
+            "to": "tbl_desert_wind"
+          },
+          "target_label": {
+            "from": "Wind Table",
+            "to": "Desert Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "rule_travel_in_the_sands RESOLVED_BY tbl_wind",
+        "assertion_after": "rule_travel_in_the_sands RESOLVED_BY tbl_desert_wind",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_desert_wind",
+        "retired_assertion_id": "4fe96583c2cb1ce453ade8a8c48e45ee1e6d5943e0f668da7d4e0becf9a42875",
+        "successor_assertion_id": "6d9a72813358694f9e2a327b2372f3786f1a4f437c34568a6df52a7bb8609647",
+        "source_passage_id": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+      },
+      {
+        "ref": "d85cc92e69df0f718e2ccdea6be6b60d8b382e08a7f72ce4b6d1a7f5a7cec9cf",
+        "canonical_row": 1125,
+        "csv_row": 3,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_epic_stakes",
+            "to": "tbl_gambling_epic_stakes"
+          },
+          "target_label": {
+            "from": "Epic Stakes Table",
+            "to": "Gambling Epic Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "rule_wizards_and_thieves RESOLVED_BY tbl_epic_stakes",
+        "assertion_after": "rule_wizards_and_thieves RESOLVED_BY tbl_gambling_epic_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_epic_stakes",
+        "new_table_id": "tbl_gambling_epic_stakes",
+        "retired_assertion_id": "d85cc92e69df0f718e2ccdea6be6b60d8b382e08a7f72ce4b6d1a7f5a7cec9cf",
+        "successor_assertion_id": "293ae4ce1d875659af241c2c4c15ef7f91715239a741a0b222ac149bea8f5961",
+        "source_passage_id": "shadowdark:SD:gameplay:wizards-and-thieves"
+      },
+      {
+        "ref": "57608bbcf995f30dd5f26b7d3f6a252c7eb65f3a0e445cadf9dafef7ce662d63",
+        "canonical_row": 1126,
+        "csv_row": 4,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_high_stakes",
+            "to": "tbl_gambling_high_stakes"
+          },
+          "target_label": {
+            "from": "High Stakes Table",
+            "to": "Gambling High Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "rule_wizards_and_thieves RESOLVED_BY tbl_high_stakes",
+        "assertion_after": "rule_wizards_and_thieves RESOLVED_BY tbl_gambling_high_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_high_stakes",
+        "new_table_id": "tbl_gambling_high_stakes",
+        "retired_assertion_id": "57608bbcf995f30dd5f26b7d3f6a252c7eb65f3a0e445cadf9dafef7ce662d63",
+        "successor_assertion_id": "d0f6147c810605fba2d2adf89dd2fe54a842493066c626abab12eceb06333459",
+        "source_passage_id": "shadowdark:SD:gameplay:wizards-and-thieves"
+      },
+      {
+        "ref": "5358ec1f0d12e0461bb57edd865a04c683aeaf12879e80323346837dce8d7288",
+        "canonical_row": 1127,
+        "csv_row": 5,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_low_stakes",
+            "to": "tbl_gambling_low_stakes"
+          },
+          "target_label": {
+            "from": "Low Stakes Table",
+            "to": "Gambling Low Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "rule_wizards_and_thieves RESOLVED_BY tbl_low_stakes",
+        "assertion_after": "rule_wizards_and_thieves RESOLVED_BY tbl_gambling_low_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_low_stakes",
+        "new_table_id": "tbl_gambling_low_stakes",
+        "retired_assertion_id": "5358ec1f0d12e0461bb57edd865a04c683aeaf12879e80323346837dce8d7288",
+        "successor_assertion_id": "77665f2560cd203071c498e2e2bd818cc5e33e05de55dce23e4bc819ffd4b8b2",
+        "source_passage_id": "shadowdark:SD:gameplay:wizards-and-thieves"
+      },
+      {
+        "ref": "8a306c8981389f61ee903cd198805bf7931d93aee3000e4d554cd726fd8544eb",
+        "canonical_row": 1128,
+        "csv_row": 6,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_mid_stakes",
+            "to": "tbl_gambling_mid_stakes"
+          },
+          "target_label": {
+            "from": "Mid Stakes Table",
+            "to": "Gambling Mid Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "rule_wizards_and_thieves RESOLVED_BY tbl_mid_stakes",
+        "assertion_after": "rule_wizards_and_thieves RESOLVED_BY tbl_gambling_mid_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_mid_stakes",
+        "new_table_id": "tbl_gambling_mid_stakes",
+        "retired_assertion_id": "8a306c8981389f61ee903cd198805bf7931d93aee3000e4d554cd726fd8544eb",
+        "successor_assertion_id": "f776011b6ef046cca1a58a3313289bd0fb4e659c9b212b34b2eaeaf8d6fb025a",
+        "source_passage_id": "shadowdark:SD:gameplay:wizards-and-thieves"
+      },
+      {
+        "ref": "2379313ed848599d7c3062e739420865dd1d8c8dc9945fb1324e193b5b99be8c",
+        "canonical_row": 1571,
+        "csv_row": 7,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_epic_stakes",
+            "to": "tbl_pit_fight_epic_stakes"
+          },
+          "source_label": {
+            "from": "Epic Stakes Table",
+            "to": "Pit Fight Epic Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_epic_stakes MODIFIES rule_carousing",
+        "assertion_after": "tbl_pit_fight_epic_stakes MODIFIES rule_carousing",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_epic_stakes",
+        "new_table_id": "tbl_pit_fight_epic_stakes",
+        "retired_assertion_id": "2379313ed848599d7c3062e739420865dd1d8c8dc9945fb1324e193b5b99be8c",
+        "successor_assertion_id": "7b9eca651ba61baefc49ee84108c50c476323c8b3a4a2e5ea56881b05347c304",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+      },
+      {
+        "ref": "e785fef72421eb6a3f216ee692c5a3061d35b37bfd33d60aa82cd6ace2a17cdc",
+        "canonical_row": 1587,
+        "csv_row": 8,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_high_stakes",
+            "to": "tbl_pit_fight_high_stakes"
+          },
+          "source_label": {
+            "from": "High Stakes Table",
+            "to": "Pit Fight High Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_high_stakes MODIFIES rule_carousing",
+        "assertion_after": "tbl_pit_fight_high_stakes MODIFIES rule_carousing",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_high_stakes",
+        "new_table_id": "tbl_pit_fight_high_stakes",
+        "retired_assertion_id": "e785fef72421eb6a3f216ee692c5a3061d35b37bfd33d60aa82cd6ace2a17cdc",
+        "successor_assertion_id": "3e6e4a9a037f1f7bdecb1348203f944fa19bd8b5c07f5218642b2734a9224f4b",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+      },
+      {
+        "ref": "2c6757646573fb86ae2dc1aa73e61a1b2e8fa8b57f1a41f459eae34221b6b676",
+        "canonical_row": 1603,
+        "csv_row": 9,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_low_stakes",
+            "to": "tbl_pit_fight_low_stakes"
+          },
+          "source_label": {
+            "from": "Low Stakes Table",
+            "to": "Pit Fight Low Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_low_stakes MODIFIES rule_carousing",
+        "assertion_after": "tbl_pit_fight_low_stakes MODIFIES rule_carousing",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_low_stakes",
+        "new_table_id": "tbl_pit_fight_low_stakes",
+        "retired_assertion_id": "2c6757646573fb86ae2dc1aa73e61a1b2e8fa8b57f1a41f459eae34221b6b676",
+        "successor_assertion_id": "c3d3061bedee16d45cf1b64fc7aa8f1e839162dced195ce9d1857378d67155e4",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting"
+      },
+      {
+        "ref": "e3c7eb6220fd94c81d168d54f0f626a7ac0926c8e2f9dd7332704ef57976a90f",
+        "canonical_row": 1614,
+        "csv_row": 10,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_mid_stakes",
+            "to": "tbl_pit_fight_mid_stakes"
+          },
+          "source_label": {
+            "from": "Mid Stakes Table",
+            "to": "Pit Fight Mid Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_mid_stakes MODIFIES rule_carousing",
+        "assertion_after": "tbl_pit_fight_mid_stakes MODIFIES rule_carousing",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_mid_stakes",
+        "new_table_id": "tbl_pit_fight_mid_stakes",
+        "retired_assertion_id": "e3c7eb6220fd94c81d168d54f0f626a7ac0926c8e2f9dd7332704ef57976a90f",
+        "successor_assertion_id": "94f211fdfbf41f9b92ff8ff0530d6bb66a388492203f95a01ee7ee1d5052a905",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+      },
+      {
+        "ref": "1f77676d1f8e792928cb58eb1c59386bf3ddc2d98a18bc69806e15430e7af719",
+        "canonical_row": 1631,
+        "csv_row": 11,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_epic_stakes",
+            "to": "tbl_pit_fight_epic_stakes"
+          },
+          "target_label": {
+            "from": "Epic Stakes Table",
+            "to": "Pit Fight Epic Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_pit_fight_stakes FEEDS_INTO tbl_epic_stakes",
+        "assertion_after": "tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_epic_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_epic_stakes",
+        "new_table_id": "tbl_pit_fight_epic_stakes",
+        "retired_assertion_id": "1f77676d1f8e792928cb58eb1c59386bf3ddc2d98a18bc69806e15430e7af719",
+        "successor_assertion_id": "6ebe734aa8f9069b0372b4d33bcb68c64d4b915285b4f3ef7e9316385fdb6c78",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+      },
+      {
+        "ref": "a51bf8758301432499726318868b79d1c320686c5596e222d0f6b0673b64fdd6",
+        "canonical_row": 1632,
+        "csv_row": 12,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_high_stakes",
+            "to": "tbl_pit_fight_high_stakes"
+          },
+          "target_label": {
+            "from": "High Stakes Table",
+            "to": "Pit Fight High Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_pit_fight_stakes FEEDS_INTO tbl_high_stakes",
+        "assertion_after": "tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_high_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_high_stakes",
+        "new_table_id": "tbl_pit_fight_high_stakes",
+        "retired_assertion_id": "a51bf8758301432499726318868b79d1c320686c5596e222d0f6b0673b64fdd6",
+        "successor_assertion_id": "86e8c3095dadd573dccd416050705d40b1c374547660fa75d2628a7add0193f0",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+      },
+      {
+        "ref": "db830b49ab6a787e2a3589b19c81ebc963f5eb2bf7162d893c794fc78fc95e2c",
+        "canonical_row": 1633,
+        "csv_row": 13,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_low_stakes",
+            "to": "tbl_pit_fight_low_stakes"
+          },
+          "target_label": {
+            "from": "Low Stakes Table",
+            "to": "Pit Fight Low Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_pit_fight_stakes FEEDS_INTO tbl_low_stakes",
+        "assertion_after": "tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_low_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_low_stakes",
+        "new_table_id": "tbl_pit_fight_low_stakes",
+        "retired_assertion_id": "db830b49ab6a787e2a3589b19c81ebc963f5eb2bf7162d893c794fc78fc95e2c",
+        "successor_assertion_id": "db77995dec397d94f2f940aba79f5eafa0fe11ba3bb79da77ffc54fad2d4d2c1",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting"
+      },
+      {
+        "ref": "a4f7425291ec8c18b660f6db1dbca729f44dfdedac118df1dfef791489dac3b3",
+        "canonical_row": 1634,
+        "csv_row": 14,
+        "changed_fields": [
+          "target_id",
+          "target_label"
+        ],
+        "changes": {
+          "target_id": {
+            "from": "tbl_mid_stakes",
+            "to": "tbl_pit_fight_mid_stakes"
+          },
+          "target_label": {
+            "from": "Mid Stakes Table",
+            "to": "Pit Fight Mid Stakes Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_pit_fight_stakes FEEDS_INTO tbl_mid_stakes",
+        "assertion_after": "tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_mid_stakes",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G03",
+        "retired_table_id": "tbl_mid_stakes",
+        "new_table_id": "tbl_pit_fight_mid_stakes",
+        "retired_assertion_id": "a4f7425291ec8c18b660f6db1dbca729f44dfdedac118df1dfef791489dac3b3",
+        "successor_assertion_id": "4fee87a650d801285786ab0349d0794fa9a5017f993726143721ca52e5243c48",
+        "source_passage_id": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+      },
+      {
+        "ref": "c7f6345ce42f35957fccd45341d81241a8baab73a91df6c3f3ed29056d938321",
+        "canonical_row": 1712,
+        "csv_row": 15,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_desert_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Desert Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind CONSTRAINS rule_distance",
+        "assertion_after": "tbl_desert_wind CONSTRAINS rule_distance",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_desert_wind",
+        "retired_assertion_id": "c7f6345ce42f35957fccd45341d81241a8baab73a91df6c3f3ed29056d938321",
+        "successor_assertion_id": "4344a89352c239cf3c31d6fbfa0c6c796e69e436ddf622623666d7d5a5cdefe9",
+        "source_passage_id": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+      },
+      {
+        "ref": "f73e5f4a63034acc0cc12cda732e2abe267bacaa13bafd1aca868f5afb5b4f09",
+        "canonical_row": 1713,
+        "csv_row": 16,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_desert_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Desert Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES ex_movement",
+        "assertion_after": "tbl_desert_wind MODIFIES ex_movement",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_desert_wind",
+        "retired_assertion_id": "f73e5f4a63034acc0cc12cda732e2abe267bacaa13bafd1aca868f5afb5b4f09",
+        "successor_assertion_id": "261c842665f4a13324cef2d85b50b66abf855354acba80a17718c6944d6d20e8",
+        "source_passage_id": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+      },
+      {
+        "ref": "7da82328976da03075e15ad431226ec4721421108b8f5686ec37ef964f26ac61",
+        "canonical_row": 1714,
+        "csv_row": 17,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_boats",
+        "assertion_after": "tbl_sea_wind MODIFIES rule_boats",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "7da82328976da03075e15ad431226ec4721421108b8f5686ec37ef964f26ac61",
+        "successor_assertion_id": "b5b36f5d5dcd551311584efc577f4be7a69ec022be35a9fde4b0fdaa15e6e823",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      },
+      {
+        "ref": "39ed29526e78eca6aa46b3909bac016447b3ae51e72be42a157c7b3192492aa6",
+        "canonical_row": 1715,
+        "csv_row": 18,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_boats",
+        "assertion_after": "tbl_sea_wind MODIFIES rule_boats",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "39ed29526e78eca6aa46b3909bac016447b3ae51e72be42a157c7b3192492aa6",
+        "successor_assertion_id": "8c6f0c98df6fdf18d1c7a0f3e557c32df95cd371e25d47b26bde209335a7b4ce",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      },
+      {
+        "ref": "c111fbfe16320d5ade6ce37d3428b636ecc107451ab9e7f6dab3767d7aec4945",
+        "canonical_row": 1716,
+        "csv_row": 19,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_boats",
+        "assertion_after": "tbl_sea_wind MODIFIES rule_boats",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "c111fbfe16320d5ade6ce37d3428b636ecc107451ab9e7f6dab3767d7aec4945",
+        "successor_assertion_id": "70ee8e14221a80f7095d5fb9f8a5601bf025563d5d7dee9eebc1ad231ccf9756",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      },
+      {
+        "ref": "b9616dfdcf7591330b7e54ae62757548841e9e3800a58559298dc4942625b80a",
+        "canonical_row": 1717,
+        "csv_row": 20,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_boats",
+        "assertion_after": "tbl_sea_wind MODIFIES rule_boats",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "b9616dfdcf7591330b7e54ae62757548841e9e3800a58559298dc4942625b80a",
+        "successor_assertion_id": "71b6a4a6bf5f148bdd97086a750e291e27b86c648bfce7fc39a20e7851764173",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      },
+      {
+        "ref": "47813f9bae113cc291e1416f932bd8be5462269e2847881fd97183ca63b726c6",
+        "canonical_row": 1718,
+        "csv_row": 21,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_boats",
+        "assertion_after": "tbl_sea_wind MODIFIES rule_boats",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "47813f9bae113cc291e1416f932bd8be5462269e2847881fd97183ca63b726c6",
+        "successor_assertion_id": "43eef2a998604fe9a2d0bc59e4219f5bbf18b853cb62cb66b906e3d93ae215bd",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      },
+      {
+        "ref": "33aed11536a8b99634200b6c46a20b459810037251c0351c0e47c7b862fb7ffd",
+        "canonical_row": 1719,
+        "csv_row": 22,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_desert_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Desert Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_navigation",
+        "assertion_after": "tbl_desert_wind MODIFIES rule_navigation",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_desert_wind",
+        "retired_assertion_id": "33aed11536a8b99634200b6c46a20b459810037251c0351c0e47c7b862fb7ffd",
+        "successor_assertion_id": "b191b296f6b10cfae3241268eab3ba8a4898bfc04133034a79f062855aaa8785",
+        "source_passage_id": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+      },
+      {
+        "ref": "2e30b763eeb62069927af5cdf9d4c0351d6b8b005acaadd53221d95f6c07fec5",
+        "canonical_row": 1720,
+        "csv_row": 23,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_navigation",
+        "assertion_after": "tbl_sea_wind MODIFIES rule_navigation",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "2e30b763eeb62069927af5cdf9d4c0351d6b8b005acaadd53221d95f6c07fec5",
+        "successor_assertion_id": "6787fb9eb3b846eabc4337d85ce815dd7d44b7cd8675a63998b45e5fbeb16674",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      },
+      {
+        "ref": "49532f4fb46b1a61e90266346fbe012847e3ad32857560642873c8137fd4123b",
+        "canonical_row": 1721,
+        "csv_row": 24,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_desert_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Desert Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind MODIFIES rule_overland_travel",
+        "assertion_after": "tbl_desert_wind MODIFIES rule_overland_travel",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_desert_wind",
+        "retired_assertion_id": "49532f4fb46b1a61e90266346fbe012847e3ad32857560642873c8137fd4123b",
+        "successor_assertion_id": "83f078534a136de7dce01b0a8bdc6c5d4eaad5ff55809da3768115e8b2afd9c4",
+        "source_passage_id": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+      },
+      {
+        "ref": "806c9df9ecaf5602f02198845ed4e2ba89f2abcf3911c1b7006a122b99b47cf2",
+        "canonical_row": 1924,
+        "csv_row": 25,
+        "changed_fields": [
+          "source_id",
+          "source_label"
+        ],
+        "changes": {
+          "source_id": {
+            "from": "tbl_wind",
+            "to": "tbl_sea_wind"
+          },
+          "source_label": {
+            "from": "Wind Table",
+            "to": "Sea Wind Table"
+          }
+        },
+        "differences_not_applied": [],
+        "assertion_before": "tbl_wind TRIGGERS rule_sinking",
+        "assertion_after": "tbl_sea_wind TRIGGERS rule_sinking",
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "packet_id": "cross-packet",
+        "gup_id": "GUP-MIG-DEC-2026-0121-r02",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001",
+        "item": "G02",
+        "retired_table_id": "tbl_wind",
+        "new_table_id": "tbl_sea_wind",
+        "retired_assertion_id": "806c9df9ecaf5602f02198845ed4e2ba89f2abcf3911c1b7006a122b99b47cf2",
+        "successor_assertion_id": "762e48255b2696644a0f7ec98c6369f3d5269d7fe8727c03a8108c67564d4f11",
+        "source_passage_id": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+      }
+    ],
+    "node_registrations": [
+      {
+        "id": "tbl_desert_wind",
+        "label": "Desert Wind Table",
+        "kind": "tbl",
+        "basis": "Disambiguates CS2 p. 32 Desert Wind table (Sandstorm/Driving/Gusty/Breeze/None) from CS3 Sea Wind table (G02), retiring homonymous tbl_wind per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (CS2 p. 32, shadowdark:CS2:the-djurum:travel-in-the-sands) with exact projected degree 5.",
+        "edges_depending_on_it": [
+          "6d9a72813358694f9e2a327b2372f3786f1a4f437c34568a6df52a7bb8609647",
+          "4344a89352c239cf3c31d6fbfa0c6c796e69e436ddf622623666d7d5a5cdefe9",
+          "261c842665f4a13324cef2d85b50b66abf855354acba80a17718c6944d6d20e8",
+          "b191b296f6b10cfae3241268eab3ba8a4898bfc04133034a79f062855aaa8785",
+          "83f078534a136de7dce01b0a8bdc6c5d4eaad5ff55809da3768115e8b2afd9c4"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_gambling_epic_stakes",
+        "label": "Gambling Epic Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates SD p. 95 Wizards and Thieves Epic Stakes wager table from CS2 Pit Fighting Epic Stakes reward table (G03), retiring homonymous tbl_epic_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (SD p. 95, shadowdark:SD:gameplay:wizards-and-thieves) with exact projected degree 1.",
+        "edges_depending_on_it": [
+          "293ae4ce1d875659af241c2c4c15ef7f91715239a741a0b222ac149bea8f5961"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_gambling_high_stakes",
+        "label": "Gambling High Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates SD p. 95 Wizards and Thieves High Stakes wager table from CS2 Pit Fighting High Stakes reward table (G03), retiring homonymous tbl_high_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (SD p. 95, shadowdark:SD:gameplay:wizards-and-thieves) with exact projected degree 1.",
+        "edges_depending_on_it": [
+          "d0f6147c810605fba2d2adf89dd2fe54a842493066c626abab12eceb06333459"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_gambling_low_stakes",
+        "label": "Gambling Low Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates SD p. 95 Wizards and Thieves Low Stakes wager table from CS2 Pit Fighting Low Stakes reward table (G03), retiring homonymous tbl_low_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (SD p. 95, shadowdark:SD:gameplay:wizards-and-thieves) with exact projected degree 1.",
+        "edges_depending_on_it": [
+          "77665f2560cd203071c498e2e2bd818cc5e33e05de55dce23e4bc819ffd4b8b2"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_gambling_mid_stakes",
+        "label": "Gambling Mid Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates SD p. 95 Wizards and Thieves Mid Stakes wager table from CS2 Pit Fighting Mid Stakes reward table (G03), retiring homonymous tbl_mid_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (SD p. 95, shadowdark:SD:gameplay:wizards-and-thieves) with exact projected degree 1.",
+        "edges_depending_on_it": [
+          "f776011b6ef046cca1a58a3313289bd0fb4e659c9b212b34b2eaeaf8d6fb025a"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_pit_fight_epic_stakes",
+        "label": "Pit Fight Epic Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates CS2 p. 21 Pit Fighting Epic Stakes reward table from SD Wizards and Thieves Epic Stakes wager table (G03), retiring homonymous tbl_epic_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (CS2 p. 21, shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table) with exact projected degree 2.",
+        "edges_depending_on_it": [
+          "7b9eca651ba61baefc49ee84108c50c476323c8b3a4a2e5ea56881b05347c304",
+          "6ebe734aa8f9069b0372b4d33bcb68c64d4b915285b4f3ef7e9316385fdb6c78"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_pit_fight_high_stakes",
+        "label": "Pit Fight High Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates CS2 p. 21 Pit Fighting High Stakes reward table from SD Wizards and Thieves High Stakes wager table (G03), retiring homonymous tbl_high_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (CS2 p. 21, shadowdark:CS2:gameplay:pit-fighting:high-stakes-table) with exact projected degree 2.",
+        "edges_depending_on_it": [
+          "3e6e4a9a037f1f7bdecb1348203f944fa19bd8b5c07f5218642b2734a9224f4b",
+          "86e8c3095dadd573dccd416050705d40b1c374547660fa75d2628a7add0193f0"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_pit_fight_low_stakes",
+        "label": "Pit Fight Low Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates CS2 p. 21 Pit Fighting Low Stakes reward table from SD Wizards and Thieves Low Stakes wager table (G03), retiring homonymous tbl_low_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (CS2 p. 21, shadowdark:CS2:gameplay:pit-fighting) with exact projected degree 2.",
+        "edges_depending_on_it": [
+          "c3d3061bedee16d45cf1b64fc7aa8f1e839162dced195ce9d1857378d67155e4",
+          "db77995dec397d94f2f940aba79f5eafa0fe11ba3bb79da77ffc54fad2d4d2c1"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_pit_fight_mid_stakes",
+        "label": "Pit Fight Mid Stakes Table",
+        "kind": "tbl",
+        "basis": "Disambiguates CS2 p. 21 Pit Fighting Mid Stakes reward table from SD Wizards and Thieves Mid Stakes wager table (G03), retiring homonymous tbl_mid_stakes per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (CS2 p. 21, shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table) with exact projected degree 2.",
+        "edges_depending_on_it": [
+          "94f211fdfbf41f9b92ff8ff0530d6bb66a388492203f95a01ee7ee1d5052a905",
+          "4fee87a650d801285786ab0349d0794fa9a5017f993726143721ca52e5243c48"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      },
+      {
+        "id": "tbl_sea_wind",
+        "label": "Sea Wind Table",
+        "kind": "tbl",
+        "basis": "Disambiguates CS3 p. 38 Sea Wind table (Tempest/Driving/Gusty/Breeze/None) from CS2 Desert Wind table (G02), retiring homonymous tbl_wind per DEC-2026-0121. Verified absent from live INT-20261221-002 canonical nodes_master.csv and registries/nodes.csv; valid Constitution 1.9 \u00a72 tbl_ prefix and kind; single-book membership (CS3 p. 38, shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table) with exact projected degree 8.",
+        "edges_depending_on_it": [
+          "281a5a5761838df2b08d49865551dbb9b4d743fb546fcdd493579f8c0e035b46",
+          "b5b36f5d5dcd551311584efc577f4be7a69ec022be35a9fde4b0fdaa15e6e823",
+          "8c6f0c98df6fdf18d1c7a0f3e557c32df95cd371e25d47b26bde209335a7b4ce",
+          "70ee8e14221a80f7095d5fb9f8a5601bf025563d5d7dee9eebc1ad231ccf9756",
+          "71b6a4a6bf5f148bdd97086a750e291e27b86c648bfce7fc39a20e7851764173",
+          "43eef2a998604fe9a2d0bc59e4219f5bbf18b853cb62cb66b906e3d93ae215bd",
+          "6787fb9eb3b846eabc4337d85ce815dd7d44b7cd8675a63998b45e5fbeb16674",
+          "762e48255b2696644a0f7ec98c6369f3d5269d7fe8727c03a8108c67564d4f11"
+        ],
+        "bundle_id": "APPROVED-GUP-MIG-DEC-2026-0121-r02-r01",
+        "review_id": "REV-GUP-MIG-DEC-2026-0121-r02-r01",
+        "integration_id": "INT-20261222-001"
+      }
+    ],
+    "registry_derived_resync": 0,
+    "registry_preexisting_drift": [
+      {
+        "id": "class_priest",
+        "degree": {
+          "registry": "27",
+          "canonical": "40"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "class_wizard",
+        "degree": {
+          "registry": "46",
+          "canonical": "74"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_aged_royal_wine",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_alabaster_destrier",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_amulet_of_secrecy",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_amulet_of_vitality",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_armor",
+        "degree": {
+          "registry": "14",
+          "canonical": "29"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_armor_of_saint_terragnis",
+        "degree": {
+          "registry": "4",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_armor_of_the_oni",
+        "degree": {
+          "registry": "5",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_backpack",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_bag_of_badgers",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_bag_of_devouring",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_bag_of_holding",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_barnacle_grog",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_bead_of_force",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_blade_of_vengeance",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_boots_of_dancing",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_boots_of_hovering",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_boots_of_the_cat",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_bracers_of_archery",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_bracers_of_defense",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_braks_book_of_misspells",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_braks_cube_of_perfection",
+        "degree": {
+          "registry": "6",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_caltrops",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_campfire",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_chainmail",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_circlet_of_wisdom",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_cloak_of_elvenkind",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_cloak_of_the_bat",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_crowbar",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_crystal_ball",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_dagger_of_the_goblin_hero",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_dwarvish_gold_ale",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_egg_of_the_cockatrice",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_elvish_brandy",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_flying_carpet",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_gauntlets_of_might",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_gear",
+        "degree": {
+          "registry": "8",
+          "canonical": "24"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_genie_lamp",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_gloves_of_agility",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_goblin_bomb",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_greataxe_of_the_horde",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_halfling_summer_wine",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_hat_of_intellect",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_hat_of_the_hound",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_helm_of_mind_reading",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_horned_helm_of_ramlaat",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_hourglass_of_the_black_sands",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_immovable_rod",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_jewel_of_barbalt",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_kytherian_cog",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_leather_armor",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_longbow_of_the_elven_kings",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_magic_ink",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_magic_item",
+        "degree": {
+          "registry": "40",
+          "canonical": "137"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_memnons_blazing_javelin",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_memnons_discordant_blade",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_memnons_entropic_armor",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_mithral",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_moonwrought_chainmail",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_necklace_of_charm",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_necrotic_mace_of_withering",
+        "degree": {
+          "registry": "5",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_nightcloak_armor",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_obsidian_witchknife",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_oil_flask",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_onyx_destrier",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_ophidian_armor",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_pearl_of_power",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_pipe_of_the_rolling_hills",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_pipes_of_the_sewers",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_plate_mail",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_portable_hole",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_extirpation",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_flying",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_giant_strength",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_healing",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_invisibility",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_legendary_deeds",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_polymorph",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_potion_of_vitality",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_rations",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_ring_of_feather_falling",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_ring_of_fireballs",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_ring_of_invisibility",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_ring_of_ramlaat",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_robe_of_the_archmage",
+        "degree": {
+          "registry": "5",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_robe_of_the_sorcerer",
+        "degree": {
+          "registry": "6",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_round_shield",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_scarab_of_protection",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_scimitar_of_the_ash_moon",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_shield_of_the_crusader",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_shield_of_the_lion",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_shield_of_the_witch_king",
+        "degree": {
+          "registry": "5",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_shortsword_of_the_thief",
+        "degree": {
+          "registry": "5",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_silver_mace_of_wrath",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_spell_scroll",
+        "degree": {
+          "registry": "5",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_sphere_of_annihilation",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_spyglass_of_true_sight",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_staff_of_healing",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_staff_of_ord",
+        "degree": {
+          "registry": "10",
+          "canonical": "11"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_staff_of_the_cobra",
+        "degree": {
+          "registry": "6",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_stale_ale",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_sword_of_the_ancients",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_the_kytherian_mechanism",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_the_malediction_infernal",
+        "degree": {
+          "registry": "5",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_thrice_blessed_sword",
+        "degree": {
+          "registry": "6",
+          "canonical": "8"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_tome_of_gehemna",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_tome_of_hadebe",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_tome_of_mordanticus",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_trident_of_the_seas",
+        "degree": {
+          "registry": "5",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_true_name",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_van_dinkle_whiskey",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_vinegary_wine",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_wand",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_wand_of_unlife",
+        "degree": {
+          "registry": "5",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_wand_of_warding",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_war_horn_of_the_angels",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_warhammer_of_the_dwarf_lords",
+        "degree": {
+          "registry": "4",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_watered_down_swill",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_well_of_many_worlds",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "item_wraith_chain",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "rule_spell_tier_1",
+        "degree": {
+          "registry": "22",
+          "canonical": "30"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "rule_spell_tier_2",
+        "degree": {
+          "registry": "23",
+          "canonical": "30"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "rule_spell_tier_3",
+        "degree": {
+          "registry": "23",
+          "canonical": "30"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "rule_spell_tier_4",
+        "degree": {
+          "registry": "22",
+          "canonical": "28"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "rule_spell_tier_5",
+        "degree": {
+          "registry": "21",
+          "canonical": "28"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_acid_arrow",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_alarm",
+        "degree": {
+          "registry": "0",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_alter_self",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_anathema",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_animate_dead",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_antimagic_shell",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_arcane_eye",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_augury",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_blind_deafen",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_bogboil",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_burning_hands",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_cauldron",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_charm_person",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_cleansing_weapon",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_cloak_of_night",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_cloudkill",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_command",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_commune",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_confusion",
+        "degree": {
+          "registry": "4",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_coven",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_create_undead",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_cure_wounds",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_curse",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_detect_thoughts",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_dimension_door",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_disintegrate",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_dispel_magic",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_divination",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_divine_vengeance",
+        "degree": {
+          "registry": "3",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_dominion",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_dreamwalk",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_enfeeble",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_evoke_rage",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_eyebite",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_fabricate",
+        "degree": {
+          "registry": "0",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_feather_fall",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_fireball",
+        "degree": {
+          "registry": "5",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_fixed_object",
+        "degree": {
+          "registry": "0",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_flame_strike",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_floating_disk",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_fly",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_freyas_omen",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_frog_rain",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_gaseous_form",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_heal",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_hold_monster",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_hold_person",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_hold_portal",
+        "degree": {
+          "registry": "1",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_holy_weapon",
+        "degree": {
+          "registry": "2",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_howl",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_invisibility",
+        "degree": {
+          "registry": "6",
+          "canonical": "7"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_lokis_trickery",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_mistletoe",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_mother_of_night",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_odins_wisdom",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_poison",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_polymorph",
+        "degree": {
+          "registry": "5",
+          "canonical": "6"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_potion",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_ragnarok",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_raven",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_read_the_runes",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_sacrifice",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_scrying",
+        "degree": {
+          "registry": "7",
+          "canonical": "8"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_shadowdance",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_soul_jar",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_speak_with_dead",
+        "degree": {
+          "registry": "4",
+          "canonical": "5"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_toadstool",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_valkyrie",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_whisper",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "spell_willowman",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_bastard_sword",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_blowgun",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_bolas",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_club",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_crossbow",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_dagger",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_greataxe",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_greatsword",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_handaxe",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_javelin",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_longbow",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_longsword",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_mace",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_morningstar",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_pike",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_razor_chain",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_scimitar",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_shortbow",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_shortsword",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_shuriken",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_sling",
+        "degree": {
+          "registry": "1",
+          "canonical": "2"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_spear",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_staff",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_stave",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_warhammer",
+        "degree": {
+          "registry": "2",
+          "canonical": "3"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      },
+      {
+        "id": "weapon_whip",
+        "degree": {
+          "registry": "3",
+          "canonical": "4"
+        },
+        "roles": {
+          "registry": "",
+          "canonical": ""
+        }
+      }
+    ]
+  },
+  "derived_artifacts": {
+    "graph_json": "rebuilt from canonical tabular data",
+    "node_degrees": "recomputed for every node",
+    "node_roles": "recomputed for every node under roles-v1",
+    "reproducible": true
+  }
+}

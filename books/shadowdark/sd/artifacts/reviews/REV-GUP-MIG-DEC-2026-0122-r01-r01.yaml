@@ -1,0 +1,299 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+lineage_id: MIG-DEC-2026-0122
+authority:
+- DEC-2026-0122
+revision: 1
+supersedes: null
+id: REV-GUP-MIG-DEC-2026-0122-r01-r01
+status: approved
+overall_disposition: approved
+approval_ready: true
+review_contract_version: '1.3'
+review_date: '2026-12-22'
+reviewed_by: reviewer
+reviewer_actor: reviewer-0122-independent
+reviewed_gup:
+  id: GUP-MIG-DEC-2026-0122-r01
+  path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0122-r01.yaml
+  checksum: sha256:8c794f08f7bbebdb7f536fa68dae84b889c507f13dadde6a5ebb68875546dd30
+  edge_csv_path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0122-r01.edges.csv
+  edge_csv_checksum: sha256:410f73d60cba26f2b63b883b83db54022839f0da9159c4888f0b69d8073b24cc
+  validation_report_path: build/reports/GUP-MIG-DEC-2026-0122-r01.validation.json
+  validation_report_checksum: sha256:7af29449f0df2be956cb98fe3a5c98de43bf48f85409456168ad5a32b1230acd
+  operation_index_checksum: sha256:9e9577456a7ec897f270d5faa20b991fe3e6c3491c0a57a97c01d6db201f8d43
+decision_inputs:
+- id: DEC-2026-0122
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0122.yaml
+  checksum: sha256:4bb95e5e8a60ed3daadbabcaff05cadf984d3a82ccbc30ed68337308796687c3
+baseline_verified:
+  integration_manifest:
+    path: rulesets/shadowdark/manifests/INT-20261222-001.json
+    checksum: sha256:69924718d9daf0ecfa97b63ba4160cc521cbce8689b4a663c4390b0aae229ace
+  canonical_edges:
+    path: rulesets/shadowdark/canonical/edges_master.csv
+    checksum: sha256:e2235b3fe0e3fd95c2f544e196a9efd502e19412e6795abaf1a81dd3fa7ed702
+    rows: 1945
+  canonical_nodes:
+    path: rulesets/shadowdark/canonical/nodes_master.csv
+    checksum: sha256:c4d1fb00555f6f4330ae63fc508475521b7a9c01ab14bedacdb9e74e9004091d
+    rows: 762
+  canonical_graph:
+    path: rulesets/shadowdark/canonical/graph.json
+    checksum: sha256:5ed1db36702587201e03a7ce573d1aa8c1e23bd1470d491d1516f63b7b6abe00
+  nodes_registry:
+    path: rulesets/shadowdark/registries/nodes.csv
+    checksum: sha256:43172f076033dbcef4445c639e3efb7fa3517304eadec349a04dd90d53e5598f
+    rows: 1056
+  identity_redirects:
+    path: rulesets/shadowdark/registries/identity_redirects.yaml
+    checksum: sha256:364db81ae2b91e1dff4abdf50da9d91a14a213fd5abdafc84095f64b66f237ff
+    unchanged: true
+node_registry_decisions: []
+node_retirements_verified: []
+affected_endpoints_verified:
+- id: tbl_pit_fight_low_stakes
+  baseline_degree: 2
+  projected_degree: 3
+  core_degree_preserved: 0
+  degree_delta: 1
+- id: tbl_pit_fight_mid_stakes
+  baseline_degree: 2
+  projected_degree: 3
+  core_degree_preserved: 0
+  degree_delta: 1
+- id: tbl_pit_fight_high_stakes
+  baseline_degree: 2
+  projected_degree: 3
+  core_degree_preserved: 0
+  degree_delta: 1
+- id: tbl_pit_fight_epic_stakes
+  baseline_degree: 2
+  projected_degree: 4
+  core_degree_preserved: 0
+  degree_delta: 2
+- id: tbl_treasure_0_3
+  baseline_degree: 1
+  projected_degree: 2
+  core_degree_preserved: 1
+  degree_delta: 1
+- id: tbl_treasure_4_6
+  baseline_degree: 1
+  projected_degree: 2
+  core_degree_preserved: 1
+  degree_delta: 1
+- id: tbl_treasure_7_9
+  baseline_degree: 1
+  projected_degree: 2
+  core_degree_preserved: 1
+  degree_delta: 1
+- id: tbl_treasure_10_plus
+  baseline_degree: 1
+  projected_degree: 2
+  core_degree_preserved: 1
+  degree_delta: 1
+- id: spell_wish
+  baseline_degree: 6
+  projected_degree: 7
+  core_degree_preserved: 6
+  degree_delta: 1
+tooling_changes_verified:
+- path: tooling/common/shadowdark/retrieval.py
+  owner: builder
+  checksum: sha256:5fa856a8547ab6123de792fd696fef28065ce95dc6042a670049ee6106b742c6
+  disposition: approved
+  verification: Confirmed unchanged from INT-20261222-001 per DEC-2026-0122 Q4; validates post-split state and matches plain 2-hop joins across all 15 nonempty book combinations on projected (762, 1950) state.
+- path: tooling/builder/src/adnd1e_builder/rules_retrieval.py
+  owner: builder
+  checksum: sha256:f3689d8510110235450dbea7a010ddf3ee358031b8a88c16ec3e3ab3dab1aea0
+  disposition: approved
+  verification: Confirmed unchanged from INT-20261222-001 per DEC-2026-0122 Q4.
+- path: tooling/tests/test_shadowdark_remediation.py
+  owner: builder
+  checksum: sha256:d250dbadec06fcfe04186dc1bad7eda8fd8c8380381b58f4fbd23ac3a5512d6f
+  disposition: approved
+  verification: Independently reviewed and executed (16 tests, 1 expected skip on superseded preview). Verifies all 5 DEC-2026-0122 reward paths, exact 15-book-combo plain vs table_paths() parity (9 Pit Fighting paths when CS2 enabled, 0 when CS2 disabled, 0 gambling paths across all 15 combos, 0 monster_djinni paths), and isolated removal of each of the 5 reward assertions dropping only its exact path while preserving all 8 siblings.
+- path: tooling/tests/test_shadowdark_0122.py
+  owner: builder
+  checksum: sha256:ad15c8351e4e1ecd35b170a7c65cbb20f6f0799a55be3b3e7a5e06c7fd18907e
+  disposition: approved
+  verification: Independently executed (7 tests passed). Verifies exact GUP byte reproduction, projection counts/degrees/links/evidence/coverage, 15-combo parity, scoped_node_evidence isolation, negative rejections, carried-forward Focus/Luck/L1924/tier/duration checks, and Integrator verify_bundle compatibility.
+- path: tooling/reviewer/tests/test_november6_audit_regressions.py
+  owner: reviewer
+  checksum: sha256:8d3f9e250779322d405b9825748e7ac114f15cedd9c68463557888e8a53a7ea7
+  disposition: approved
+  verification: Updated by Reviewer per DEC-2026-0122 tooling_changes; detects low-stakes treasure addition (tbl_pit_fight_low_stakes RESOLVED_BY tbl_treasure_0_3 aspect 'treasure reward') after tbl_sea_wind split marker, expects (762, 1950), explicitly rejects partial DEC-2026-0122 states (1/5, 4/5 with or without low-stakes, or pre-split), retains all 7 historical snapshot branches, and verified passing on BOTH live INT-20261222-001 (762, 1945) and isolated projected (762, 1950) state.
+mechanical_coverage_reconciliation:
+  contract: contracts/MECHANICAL_COVERAGE.md
+  version: '1.0'
+  blind_reviewer_actor: reviewer-blind-0122-independent
+  blind_reviewer_sealed_utc: '2026-12-22T15:51:59Z'
+  analyst_actor: analyst-cs2-pit-rewards-independent
+  source_snapshot: 56652a0e79e86432afe3008a28536cd767e4e5ee16c155c9a47d4960ec941f29
+  projected_snapshot: d41f05a7fafe99abb0a61252ecbc0834e84193f9145ebf5d65f0886e60302052
+  projected_assertion_evidence_checksum: sha256:1c858cfc3d928851de29b569e87a4b3235bc944582a41e868b3b0ad12ce564d8
+  projected_stage_note: Independently constructed isolated projected repository applying only the 5 approved optional CS2 reward additions in exact listed order (1,945 original canonical rows preserved byte-for-byte in exact order; 0 replacements, deletions, registrations, retirements, or activations; only 9 affected endpoints change degree [+2 epic, +1 each other], all Core degrees and monster_djinni degree 1 preserved; 1,056 registry rows and pre-existing gaps preserved; identity_redirects.yaml unchanged), rebuilding all 4 book link sets via link_edges.py --all (174 CS2 links, 1,950 total links, 0 citation defects, 0 semantic warnings) and rebuilding assertion_evidence.jsonl via retrieval.py build --include-shared-duration (45 records unchanged except snapshot_sha256). All 9 projected file SHA-256s and the exact mechanical_audit.py snapshot d41f05a7fafe99abb0a61252ecbc0834e84193f9145ebf5d65f0886e60302052 matched Builder's validation report byte-for-byte. Verified exact 15-book-combo plain 2-hop vs retrieval.table_paths() parity (0 gambling paths in all 15 combos; 9 Pit Fighting paths in all 8 CS2 combos, 0 in all 7 non-CS2 combos) and updated test_november6_audit_regressions.py passing on projected (762, 1950).
+  scope_file:
+    path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T15.23.37.003Z/scope.txt
+    checksum: sha256:715bc9e89c8695fe734fc8af3f7be035e3313f31f53a2e57bf81c796ace326a8
+  analyst_inventory:
+    path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T15.23.37.003Z/analyst.json
+    checksum: sha256:356e8b64e09aa594a2cd50af8b08aac311ec12ed43686c9e8e0cac2ceebe47c1
+    successor_inventory_required: false
+  blind_reviewer_inventory:
+    path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T15.23.37.003Z/reviewer.json
+    checksum: sha256:652e9bf43dd3f710d9710bdeed80a16bd7ff22d914029065e9b40030d15a8eda
+  resolution:
+    path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T15.23.37.003Z/resolution.json
+    checksum: sha256:73dc7fd09f0247e77bf11d183c59420f3fa7e9a5df1d327814d612d1367f7ccb
+  projected_audit_report:
+    path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T15.23.37.003Z/projected_audit_report.json
+    checksum: sha256:789069cec149217a9cdc1b96ef2bf22c9dce6f43363628ebc652d28af27fdf69
+  djinni_granter_exclusion_verified:
+    analyst_finding: analyst/a_pfe_djinni_granter_context
+    reviewer_finding: reviewer/r_epic_djinni_granter
+    disposition: excluded
+    reason: mention_only
+    references: []
+  deferred_to_analyst_verified:
+  - a_pf_enduring_wounds_out_of_scope
+  - a_pf_danger_low_out_of_scope
+  - a_pf_danger_mid_out_of_scope
+  - a_pf_danger_high_out_of_scope
+  - a_pf_results_xp_and_relationships_out_of_scope
+  - a_pf_twist_additional_danger_out_of_scope
+  - a_pf_twist_donor_stakes_increase_out_of_scope
+  - a_pf_twist_attendee_boon_out_of_scope
+  status: structural_checks_passed
+  accounted_passages: 4
+  reconciled_findings: 139
+  removal_tests: 18
+  dispositions:
+    excluded: 34
+    represented: 18
+summary:
+  total_rows: 5
+  approved: 5
+  approved_with_revision: 0
+  rejected: 0
+  architect_escalation: 0
+  updates_approved: 0
+  additions_approved: 5
+  pending_additions_approved: 0
+  node_registrations_approved: 0
+  node_retirements_verified: 0
+  mechanical_coverage_entries_verified: 48
+edge_decisions:
+- ref: 68575e684f792d6c0cd0d453cee061a5048926532d0764bb39668b60cb25b2b4
+  csv_row: 1
+  operation: addition
+  finding_id: a_pf_low_stakes_treasure_0_3_gap
+  source_id: tbl_pit_fight_low_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_0_3
+  aspect: treasure reward
+  condition: when won
+  polarity: governs
+  polarity_basis: derived
+  status: optional
+  supersession_basis: ''
+  disposition: approved
+  source_citations:
+  - shadowdark:CS2:gameplay:pit-fighting (CS2 p. 21, LOW STAKES TABLE, line 68; cross-book anchor p. 20 RESULTS, line 31)
+  rationale: "Independently extracted by blind reader (reviewer/r_pf_low_stakes_treasure_0_3) and reconciled against Analyst finding analyst/a_pf_low_stakes_treasure_0_3_gap; verified against verbatim CS2 p. 20-21 Markdown (::: {#p21}, '| 4 | 20-100 on Treasure 0-3 |'), Core SD Treasure 0-3 Table, Constitution 1.9, and DEC-2026-0122 Option A Q1. Numeric roll range 20-100 retained in prose; polarity governs/derived; projected exact_page_embedded link on shadowdark:CS2:gameplay:pit-fighting."
+- ref: 3d822d71ff110ac8112a5e422f5782318ec80b8dc2cc02255cccbe98edcba15f
+  csv_row: 2
+  operation: addition
+  finding_id: a_pfm_treasure_4_6_gap
+  source_id: tbl_pit_fight_mid_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_4_6
+  aspect: treasure reward
+  condition: when won
+  polarity: governs
+  polarity_basis: derived
+  status: optional
+  supersession_basis: ''
+  disposition: approved
+  source_citations:
+  - shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table (CS2 p. 21, MID STAKES TABLE, line 8; cross-book anchor p. 20 RESULTS, line 31)
+  rationale: "Independently extracted by blind reader (reviewer/r_mid_treasure_4_6) and reconciled against Analyst finding analyst/a_pfm_treasure_4_6_gap; verified against verbatim CS2 p. 20-21 Markdown (::: {#p21}, '| 4 | 50-100 on Treasure 4-6 |'), Core SD Treasure 4-6 Table, Constitution 1.9, and DEC-2026-0122 Option A Q1. Numeric roll range 50-100 retained in prose; polarity governs/derived; projected exact_page_section link on shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table."
+- ref: 1a58a99eaf7255e39b559365de3d92429a0ce40f4d405b2df589697dd510f012
+  csv_row: 3
+  operation: addition
+  finding_id: a_pfh_treasure_7_9_gap
+  source_id: tbl_pit_fight_high_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_7_9
+  aspect: treasure reward
+  condition: when won
+  polarity: governs
+  polarity_basis: derived
+  status: optional
+  supersession_basis: ''
+  disposition: approved
+  source_citations:
+  - shadowdark:CS2:gameplay:pit-fighting:high-stakes-table (CS2 p. 21, HIGH STAKES TABLE, line 8; cross-book anchor p. 20 RESULTS, line 31)
+  rationale: "Independently extracted by blind reader (reviewer/r_high_treasure_7_9) and reconciled against Analyst finding analyst/a_pfh_treasure_7_9_gap; verified against verbatim CS2 p. 20-21 Markdown (::: {#p21}, '| 4 | 70-100 on Treasure 7-9 |'), Core SD Treasure 7-9 Table, Constitution 1.9, and DEC-2026-0122 Option A Q1. Numeric roll range 70-100 retained in prose; polarity governs/derived; projected exact_page_section link on shadowdark:CS2:gameplay:pit-fighting:high-stakes-table."
+- ref: 4f50694d585f5a9588534d9742317ac2da4f31193946f28826098fc9c5ac0829
+  csv_row: 4
+  operation: addition
+  finding_id: a_pfe_treasure_10_plus_gap
+  source_id: tbl_pit_fight_epic_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_10_plus
+  aspect: treasure reward
+  condition: when won
+  polarity: governs
+  polarity_basis: derived
+  status: optional
+  supersession_basis: ''
+  disposition: approved
+  source_citations:
+  - shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table (CS2 p. 21, EPIC STAKES TABLE, line 8; cross-book anchor p. 20 RESULTS, line 31)
+  rationale: "Independently extracted by blind reader (reviewer/r_epic_treasure_10_plus) and reconciled against Analyst finding analyst/a_pfe_treasure_10_plus_gap; verified against verbatim CS2 p. 20-21 Markdown (::: {#p21}, '| 4 | 80-100 on Treasure 10+ |'), Core SD Treasure 10+ Table, Constitution 1.9, and DEC-2026-0122 Option A Q1. Numeric roll range 80-100 retained in prose; polarity governs/derived; projected exact_page_section link on shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table."
+- ref: 4b7791e28d2e3bb525e0a5a892035c519111d5f9d45a8a69ede9ccc7d751a406
+  csv_row: 5
+  operation: addition
+  finding_id: a_pfe_djinni_wish_gap
+  source_id: tbl_pit_fight_epic_stakes
+  edge_type: TRIGGERS
+  target_id: spell_wish
+  aspect: wish reward
+  condition: when won
+  polarity: enables
+  polarity_basis: read
+  status: optional
+  supersession_basis: ''
+  disposition: approved
+  source_citations:
+  - shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table (CS2 p. 21, EPIC STAKES TABLE, line 6; Core SD p. 73 WISH; Core SD p. 209 DJINNI)
+  rationale: "Independently extracted by blind reader (reviewer/r_epic_wish_grant) and reconciled against Analyst finding analyst/a_pfe_djinni_wish_gap; verified against verbatim CS2 p. 21 Markdown (::: {#p21}, '| 2 | The *wish* of a djinni |'), Core SD p. 73 Wish, Core SD p. 209 Djinni, Constitution 1.9, and DEC-2026-0122 Q2 Option A. Authored polarity enables/read verified; monster_djinni granter context preserved as excluded mention_only with no assertion references; projected exact_page_section link on shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table."
+exact_corrections: {}
+rejected_edges: []
+architect_escalations: []
+architectural_escalations: []
+reviewer_checklist:
+  canonical_files_modified: false
+  gup_files_modified: false
+  heuristic_or_unset_approved: false
+  source_and_pages: true
+  endpoints_and_labels: true
+  polarity_and_direction: true
+  optional_scope: true
+  operation_index: true
+  duplicate_and_registry_checks: true
+  independent_blind_inventory_sealed_first: true
+  mechanical_audit_check_passed: true
+  plain_two_hop_15_combo_equivalence_verified: true
+  tooling_changes_verified: true
+completeness_statement: All 4 scoped CS2 Pit Fighting passages (66 nonblank lines, 22 candidate lines) were independently read blind by reviewer-blind-0122-independent (sealed 2026-12-22T15:51:59Z, 91 findings) before inspecting DEC-2026-0122, analyst.json, or GUP-MIG-DEC-2026-0122-r01. All 139 findings (48 Analyst + 91 blind Reviewer) were reconciled exactly once via mechanical_audit.py --check in an independently constructed isolated projected repository with 18 passing removal tests (all 5 newly added optional CS2 Pit Fighting reward assertions plus all 13 untouched retained scoped assertions), 34 justified exclusions (preserving a_pfe_djinni_granter_context + reviewer/r_epic_djinni_granter as excluded mention_only with no references per Q2 Option A and individually preserving all 8 deferred_to_analyst non-stakes bout/twist findings as excluded out_of_scope with explicit tracked follow-up basis per Q3), 0 citation failures, 0 semantic warnings, 5 exact optional CS2 additions in listed order, 0 replacements/deletions/registrations/retirements/activations, 1,945 original rows preserved byte-for-byte in exact order, only 9 affected endpoints changing degree (+2 epic, +1 each other, all Core degrees and monster_djinni preserved), 1,950 projected assertions, 762 canonical nodes, 1,056 registry rows, 174 CS2 links, 45 shared evidence records (snapshot-rebound only), exact plain 2-hop vs table_paths() parity across all 15 nonempty book combinations (0 gambling paths, 9 Pit Fighting paths in CS2 sets), 0 changes to retrieval.py/rules_retrieval.py/identity_redirects.yaml, Builder test_shadowdark_remediation.py and test_shadowdark_0122.py reviewed and passing, and Reviewer test_november6_audit_regressions.py updated and verified on both live INT-20261222-001 and projected (762, 1950) state.
+handoff:
+  next_role: integrator
+  readiness: ready
+  blocking_ids: []
+  reason: Apply only APPROVED-GUP-MIG-DEC-2026-0122-r01-r01 against INT-20261222-001 after two byte-identical rehearsals, injected failure rollback after regeneration, and mechanical_audit.py --check verification on staged and committed data per DEC-2026-0122 Step 3.

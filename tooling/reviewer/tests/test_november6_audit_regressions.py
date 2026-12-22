@@ -42,6 +42,59 @@ from adnd1e_builder.redirects import IdentityRedirectResolver
 from adnd1e_builder.rules_retrieval import RulesRetrievalEngine
 from adnd1e_integrator.remediation_november6_migration import TEN_CS1_WITCH_SPells, FALSE_PRIEST_EDGES
 
+DEC_0122_LOW_STAKES_MARKER = (
+    "tbl_pit_fight_low_stakes",
+    "RESOLVED_BY",
+    "tbl_treasure_0_3",
+    "treasure reward",
+)
+
+DEC_0122_REWARD_KEYS = frozenset({
+    ("tbl_pit_fight_low_stakes", "RESOLVED_BY", "tbl_treasure_0_3", "treasure reward", "when won"),
+    ("tbl_pit_fight_mid_stakes", "RESOLVED_BY", "tbl_treasure_4_6", "treasure reward", "when won"),
+    ("tbl_pit_fight_high_stakes", "RESOLVED_BY", "tbl_treasure_7_9", "treasure reward", "when won"),
+    ("tbl_pit_fight_epic_stakes", "RESOLVED_BY", "tbl_treasure_10_plus", "treasure reward", "when won"),
+    ("tbl_pit_fight_epic_stakes", "TRIGGERS", "spell_wish", "wish reward", "when won"),
+})
+
+
+def _expected_counts_for_graph(nodes_map, edges):
+    """Derive exact expected (nodes, edges) counts and reject partial DEC-2026-0122 states."""
+    expected_counts = (737, 1809)
+    if "rule_luck_token_transfer" in nodes_map:
+        expected_counts = (744, 1825)
+    if any(e["source_id"] == "rule_focus" and e["book"] == "CS1" for e in edges):
+        expected_counts = (744, 1850)
+    if "monster_apprentice" in nodes_map:
+        expected_counts = (750, 1867)
+    if "rule_sinking" in nodes_map:
+        expected_counts = (754, 1923)
+    if "rule_whirlpool" in nodes_map:
+        expected_counts = (757, 1945)
+
+    present_0122 = {
+        (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
+        for e in edges
+    } & DEC_0122_REWARD_KEYS
+    has_low_stakes_treasure = any(
+        (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", "")) == DEC_0122_LOW_STAKES_MARKER
+        for e in edges
+    )
+
+    if "tbl_sea_wind" in nodes_map:
+        expected_counts = (762, 1945)
+        if has_low_stakes_treasure or present_0122:
+            if not (has_low_stakes_treasure and len(present_0122) == len(DEC_0122_REWARD_KEYS)):
+                raise ValueError(
+                    f"Partial DEC-2026-0122 state detected: {len(present_0122)}/5 reward additions present"
+                )
+            expected_counts = (762, 1950)
+    elif has_low_stakes_treasure or present_0122:
+        raise ValueError(
+            "Partial DEC-2026-0122 state detected: Pit Fighting reward additions require tbl_sea_wind split marker"
+        )
+    return expected_counts
+
 
 class TestNovember6AuditRegressions(unittest.TestCase):
     @classmethod
@@ -57,15 +110,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
         cls.nodes_map = {n["id"]: n for n in cls.graph["nodes"]}
         cls.edges = cls.graph["edges"]
-        cls.expected_counts = (737, 1809)
-        if "rule_luck_token_transfer" in cls.nodes_map:
-            cls.expected_counts = (744, 1825)
-        if any(e["source_id"] == "rule_focus" and e["book"] == "CS1" for e in cls.edges):
-            cls.expected_counts = (744, 1850)
-        if "monster_apprentice" in cls.nodes_map:
-            cls.expected_counts = (750, 1867)
-        if "rule_sinking" in cls.nodes_map:
-            cls.expected_counts = (754, 1923)
+        cls.expected_counts = _expected_counts_for_graph(cls.nodes_map, cls.edges)
         cls.resolver = IdentityRedirectResolver(str(cls.redirects_path))
         cls.live_engine = RulesRetrievalEngine(str(cls.graph_path))
         cls.empty_engine = RulesRetrievalEngine()
@@ -324,6 +369,66 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         # Core-defined entity
         wish_res = self.live_engine.query_reference_only_node("spell_wish")
         self.assertFalse(wish_res["is_reference_only"])
+
+    # 17. DEC-2026-0122: Pit Fighting rewards completeness and partial-state rejection
+    def test_dec_0122_pit_fighting_rewards_completeness_and_partial_rejection(self):
+        """Assert DEC-2026-0122 rewards are either absent (762, 1945) or complete (762, 1950); reject partials."""
+        present = {
+            (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
+            for e in self.edges
+        } & DEC_0122_REWARD_KEYS
+        self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
+        if len(present) == 5:
+            self.assertEqual(self.expected_counts, (762, 1950))
+            self.assertIn("tbl_sea_wind", self.nodes_map)
+            for e in self.edges:
+                key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
+                if key in DEC_0122_REWARD_KEYS:
+                    self.assertEqual((e["book"], str(e["page"]), e["status"]), ("CS2", "21", "optional"))
+                    if e["edge_type"] == "RESOLVED_BY":
+                        self.assertEqual((e["polarity"], e["polarity_basis"]), ("governs", "derived"))
+                    else:
+                        self.assertEqual((e["polarity"], e["polarity_basis"]), ("enables", "read"))
+            self.assertFalse(
+                any(
+                    e["source_id"] == "tbl_pit_fight_epic_stakes" and e["target_id"] == "monster_djinni"
+                    for e in self.edges
+                )
+            )
+        elif "tbl_sea_wind" in self.nodes_map:
+            self.assertEqual(self.expected_counts, (762, 1945))
+
+        # Historical snapshot branches remain intact.
+        self.assertEqual(_expected_counts_for_graph({}, []), (737, 1809))
+        self.assertEqual(_expected_counts_for_graph({"rule_luck_token_transfer": {}}, []), (744, 1825))
+        self.assertEqual(
+            _expected_counts_for_graph(
+                {"rule_luck_token_transfer": {}},
+                [{"source_id": "rule_focus", "edge_type": "GATES", "target_id": "rule_spellcasting", "book": "CS1"}],
+            ),
+            (744, 1850),
+        )
+        self.assertEqual(_expected_counts_for_graph({"monster_apprentice": {}}, []), (750, 1867))
+        self.assertEqual(_expected_counts_for_graph({"rule_sinking": {}}, []), (754, 1923))
+        self.assertEqual(_expected_counts_for_graph({"rule_whirlpool": {}}, []), (757, 1945))
+        self.assertEqual(_expected_counts_for_graph({"tbl_sea_wind": {}}, []), (762, 1945))
+
+        synthetic_0122 = [
+            {"source_id": s, "edge_type": t, "target_id": d, "aspect": a, "condition": c, "book": "CS2"}
+            for s, t, d, a, c in sorted(DEC_0122_REWARD_KEYS)
+        ]
+        # Complete post-split + all 5 DEC-2026-0122 additions -> (762, 1950).
+        self.assertEqual(_expected_counts_for_graph({"tbl_sea_wind": {}}, synthetic_0122), (762, 1950))
+
+        # Reject partial states: 1/5 (only low-stakes), 4/5 (missing wish), 4/5 (missing low-stakes), and pre-split.
+        low_only = [e for e in synthetic_0122 if e["source_id"] == "tbl_pit_fight_low_stakes"]
+        without_low = [e for e in synthetic_0122 if e["source_id"] != "tbl_pit_fight_low_stakes"]
+        without_wish = [e for e in synthetic_0122 if e["target_id"] != "spell_wish"]
+        for partial in (low_only, without_low, without_wish):
+            with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0122 state"):
+                _expected_counts_for_graph({"tbl_sea_wind": {}}, partial)
+        with self.assertRaisesRegex(ValueError, "require tbl_sea_wind split marker"):
+            _expected_counts_for_graph({"rule_whirlpool": {}}, synthetic_0122)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1287 @@
+{
+  "decisions": [
+    {
+      "affected": "tbl_pit_fight_stakes",
+      "basis": "Both readers independently identified Pit Fight Stakes Table (APL+1d6=2-5) routing to the CS2 Pit Fight Low Stakes Table; DEC-2026-0121 G03 compare-and-swap redirects L1633 target tbl_low_stakes -> tbl_pit_fight_low_stakes (db830b49ab6a -> db77995dec39).",
+      "disposition": "represented",
+      "effect": "bout rewards",
+      "findings": [
+        "analyst/a_pf_stakes_table_low_tier_route",
+        "reviewer/r_pf_stakes_tier_low"
+      ],
+      "impact": "Re-evaluate Pit Fight Stakes routing into CS2 Pit Fight Low Stakes Table for low-stakes bout rewards.",
+      "references": [
+        "db77995dec397d94f2f940aba79f5eafa0fe11ba3bb79da77ffc54fad2d4d2c1"
+      ],
+      "remove": "tbl_pit_fight_low_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "rule_carousing",
+      "basis": "Both readers independently identified Pit Fight Low Stakes Table roll 3 granting +2 on the winner's next Carousing roll; DEC-2026-0121 G03 compare-and-swap redirects L1603 source tbl_low_stakes -> tbl_pit_fight_low_stakes (2c6757646573 -> c3d3061bedee), isolating CS2 Pit Fighting from SD Wizards and Thieves.",
+      "disposition": "represented",
+      "effect": "carouse bonus",
+      "findings": [
+        "analyst/a_pf_low_stakes_carouse_bonus",
+        "reviewer/r_pf_low_stakes_carouse_bonus"
+      ],
+      "impact": "Re-evaluate Pit Fight Low Stakes +2 carouse bonus when won (isolated from SD Gambling Low Stakes).",
+      "references": [
+        "c3d3061bedee16d45cf1b64fc7aa8f1e839162dced195ce9d1857378d67155e4"
+      ],
+      "remove": "tbl_pit_fight_low_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "rule_pit_fighting",
+      "basis": "Both readers independently identified Pit Fighting as a Downtime activity available to PCs (retained untouched baseline L814: rule_downtime GATES rule_pit_fighting).",
+      "disposition": "represented",
+      "effect": "downtime activity",
+      "findings": [
+        "analyst/a_pf_downtime_gate",
+        "reviewer/r_pf_downtime_activity"
+      ],
+      "impact": "Re-evaluate Downtime gating PC participation in Pit Fighting.",
+      "references": [
+        "603458131ce72ec66d5c7ce8d2d9f887ca8500064b1e1b30aac835a76773139e"
+      ],
+      "remove": "rule_downtime",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "rule_pit_fighting",
+      "basis": "Both readers independently identified rolling on the Venue Table when setting up a bout (retained untouched baseline L962: rule_pit_fighting RESOLVED_BY tbl_pit_fight_venue).",
+      "disposition": "represented",
+      "effect": "venue determination",
+      "findings": [
+        "analyst/a_pf_venue_table_resolution",
+        "reviewer/r_pf_roll_venue_table"
+      ],
+      "impact": "Re-evaluate Pit Fight venue determination via the Venue Table.",
+      "references": [
+        "bdd8ee13b6d25e05278fc6015833f7d2068c9dab2e093c787d6776b2be32d6c8"
+      ],
+      "remove": "tbl_pit_fight_venue",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "rule_pit_fighting",
+      "basis": "Both readers independently identified rolling on the Stakes Table when setting up a bout (retained untouched baseline L960: rule_pit_fighting RESOLVED_BY tbl_pit_fight_stakes).",
+      "disposition": "represented",
+      "effect": "stakes determination",
+      "findings": [
+        "analyst/a_pf_stakes_table_resolution",
+        "reviewer/r_pf_roll_stakes_table"
+      ],
+      "impact": "Re-evaluate Pit Fight stakes tier determination via the Stakes Table.",
+      "references": [
+        "5e85d05e83a70e55dcb48a5ac483543e74739a13072ad07bc91007210dbea86e"
+      ],
+      "remove": "tbl_pit_fight_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "tbl_pit_fight_stakes",
+      "basis": "Both readers independently identified groups of PCs applying Average Party Level (APL) to Stakes Table rolls (retained untouched baseline L265: exp_level FEEDS_INTO tbl_pit_fight_stakes).",
+      "disposition": "represented",
+      "effect": "party level modifier",
+      "findings": [
+        "analyst/a_pf_apl_stakes_modifier",
+        "reviewer/r_pf_apl_for_stakes"
+      ],
+      "impact": "Re-evaluate Average Party Level feeding into Pit Fight Stakes rolls.",
+      "references": [
+        "5bd70d122242cd12f2dcedab0bab26e222b24f43efc6134a73997a2fd722441e"
+      ],
+      "remove": "exp_level",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "rule_pit_fighting",
+      "basis": "Both readers independently identified the GM secretly checking the Twist Table for a surprise bout twist (retained untouched baseline L961: rule_pit_fighting RESOLVED_BY tbl_pit_fight_twist).",
+      "disposition": "represented",
+      "effect": "twist check",
+      "findings": [
+        "analyst/a_pf_twist_table_resolution",
+        "reviewer/r_pf_secret_twist_check"
+      ],
+      "impact": "Re-evaluate Pit Fight surprise twist resolution via the Twist Table.",
+      "references": [
+        "6c31510b9682b26346c751cb0794a9b553b1b37bb166220d2a2c2d215a68935d"
+      ],
+      "remove": "tbl_pit_fight_twist",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers independently identified the operative direct reward dependency from CS2 Pit Fight Low Stakes Table roll 4 to Core Treasure 0-3 (tbl_treasure_0_3). Individually preserved as excluded (out_of_scope) per DEC-2026-0121 Option A / Q3-a (pure 25-redirect table-identity split with 0 additions so guarded pre-split paths serve as exact oracle for plain post-split joins) and tracked as an open follow-up backlog item.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Low Stakes Table roll 4: 20-100 on Treasure 0-3 (tbl_pit_fight_low_stakes -> tbl_treasure_0_3)",
+      "findings": [
+        "analyst/a_pf_low_stakes_treasure_0_3_gap",
+        "reviewer/r_pf_low_stakes_treasure_0_3"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers confirmed section headings, table titles, roll-die column headers, and Markdown separator bars carry no operative graph edges (blind Reviewer itemized each heading and table header individually while Analyst grouped them in a_pf_headings_and_table_headers).",
+      "disposition": "excluded",
+      "effect": "Section headings, table titles, and Markdown table headers/separators",
+      "findings": [
+        "analyst/a_pf_headings_and_table_headers",
+        "reviewer/r_pf_heading_main",
+        "reviewer/r_pf_heading_setup",
+        "reviewer/r_pf_heading_danger",
+        "reviewer/r_pf_heading_twist",
+        "reviewer/r_pf_heading_results",
+        "reviewer/r_pf_heading_venue_table",
+        "reviewer/r_pf_venue_table_header",
+        "reviewer/r_pf_heading_stakes_table",
+        "reviewer/r_pf_stakes_table_header",
+        "reviewer/r_pf_heading_twist_table",
+        "reviewer/r_pf_twist_table_header",
+        "reviewer/r_pf_heading_low_stakes_table",
+        "reviewer/r_pf_low_stakes_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified the 20 gp currency award on Pit Fight Low Stakes Table roll 1; numeric monetary payout values stay in prose under Constitution 1.9 §1.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Low Stakes Table roll 1: 20 gp currency award",
+      "findings": [
+        "analyst/a_pf_low_stakes_currency_reward",
+        "reviewer/r_pf_low_stakes_gp"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers confirmed a small favor from an NPC is a narrative/social reward without a distinct mechanical target.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Low Stakes Table roll 2: small favor from an NPC",
+      "findings": [
+        "analyst/a_pf_low_stakes_npc_favor",
+        "reviewer/r_pf_low_stakes_npc_favor"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers noted Stakes Table row 6-10 routing to Mid Stakes; the operative compare-and-swap redirect L1634 (tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_mid_stakes) is selected and tested on its defining child passage shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table, making this summary row mention_only here.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Stakes Table row 6-10 (Mid) cross-passage summary reference",
+      "findings": [
+        "analyst/a_pf_stakes_table_mid_tier_route",
+        "reviewer/r_pf_stakes_tier_mid"
+      ],
+      "reason": "mention_only",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers noted Stakes Table row 11-13 routing to High Stakes; the operative compare-and-swap redirect L1632 (tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_high_stakes) is selected and tested on its defining child passage shadowdark:CS2:gameplay:pit-fighting:high-stakes-table, making this summary row mention_only here.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Stakes Table row 11-13 (High) cross-passage summary reference",
+      "findings": [
+        "analyst/a_pf_stakes_table_high_tier_route",
+        "reviewer/r_pf_stakes_tier_high"
+      ],
+      "reason": "mention_only",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers noted Stakes Table row 14+ routing to Epic Stakes; the operative compare-and-swap redirect L1631 (tbl_pit_fight_stakes FEEDS_INTO tbl_pit_fight_epic_stakes) is selected and tested on its defining child passage shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table, making this summary row mention_only here.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Stakes Table row 14+ (Epic) cross-passage summary reference",
+      "findings": [
+        "analyst/a_pf_stakes_table_epic_tier_route",
+        "reviewer/r_pf_stakes_tier_epic"
+      ],
+      "reason": "mention_only",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified the line-3 overview of treasure, XP, and fame gains (blind Reviewer split the three outcomes); outside the bounded DEC-2026-0121 Option A five-table-split scope and tracked for Pit Fighting reward follow-up.",
+      "disposition": "excluded",
+      "effect": "Pit Fighting introductory summary of treasure, XP, and fame gains",
+      "findings": [
+        "analyst/a_pf_overview_rewards_out_of_scope",
+        "reviewer/r_pf_gain_treasure",
+        "reviewer/r_pf_gain_xp",
+        "reviewer/r_pf_gain_fame"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified bout lethality dependence on venue/stakes and public-venue humanoid-killing prohibition (blind Reviewer split line 5 into three clauses); outside the bounded DEC-2026-0121 Option A table-split scope and tracked for Pit Fighting follow-up.",
+      "disposition": "excluded",
+      "effect": "Pit Fight bout lethality scaling and public-venue humanoid-killing prohibition",
+      "findings": [
+        "analyst/a_pf_lethality_out_of_scope",
+        "reviewer/r_pf_lethality_depends_venue",
+        "reviewer/r_pf_lethality_depends_stakes",
+        "reviewer/r_pf_killing_humanoids_forbidden"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified the optional GM injury rule citing Enduring Wounds (pg. 26); outside the bounded DEC-2026-0121 Option A five-table-split scope and tracked for Pit Fighting follow-up.",
+      "disposition": "excluded",
+      "effect": "Optional GM use of the Enduring Wounds table (CS2 pg. 26) for vicious pit-fight injuries",
+      "findings": [
+        "analyst/a_pf_enduring_wounds_out_of_scope",
+        "reviewer/r_pf_enduring_wounds_table"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified GM danger-level and foe selection from venue/stakes and Pit Fight Encounters (pg. 22); outside the bounded DEC-2026-0121 Option A table-split scope (encounter tables reside on pp. 22-23).",
+      "disposition": "excluded",
+      "effect": "GM danger-level determination and foe selection from Pit Fight Encounters (CS2 pg. 22)",
+      "findings": [
+        "analyst/a_pf_danger_level_and_foe_selection_out_of_scope",
+        "reviewer/r_pf_danger_level_from_venue_stakes",
+        "reviewer/r_pf_foe_pit_fight_encounters"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified fighter bout acceptance/declining and the social consequence of breaking word; outside the bounded DEC-2026-0121 Option A table-split scope.",
+      "disposition": "excluded",
+      "effect": "Fighter bout accept/decline procedure and reputation risk for breaking word",
+      "findings": [
+        "analyst/a_pf_accept_decline_reputation_out_of_scope",
+        "reviewer/r_pf_accept_or_decline",
+        "reviewer/r_pf_break_word_penalty"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified Low danger level criteria, stoppage rules, and encounter-table routing (blind Reviewer split line 19 into three clauses); outside the bounded DEC-2026-0121 Option A table-split scope (encounter routing represented on L956-L957).",
+      "disposition": "excluded",
+      "effect": "Low danger level trigger, half-HP/knockout stoppage, and Low Stakes Pit Fight encounter tables",
+      "findings": [
+        "analyst/a_pf_danger_low_out_of_scope",
+        "reviewer/r_pf_danger_low_condition",
+        "reviewer/r_pf_danger_low_termination",
+        "reviewer/r_pf_danger_low_encounter_table"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified Mid danger level criteria, stoppage rules, and encounter-table routing (blind Reviewer split line 21 into three clauses); outside the bounded DEC-2026-0121 Option A table-split scope (encounter routing represented on L958-L959).",
+      "disposition": "excluded",
+      "effect": "Mid danger level trigger, knockout/rare-death stoppage, and Mid Stakes Pit Fight encounter tables",
+      "findings": [
+        "analyst/a_pf_danger_mid_out_of_scope",
+        "reviewer/r_pf_danger_mid_condition",
+        "reviewer/r_pf_danger_mid_termination",
+        "reviewer/r_pf_danger_mid_encounter_table"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified High danger level criteria, stoppage rules, and encounter-table routing (blind Reviewer split line 23 into three clauses); outside the bounded DEC-2026-0121 Option A table-split scope (encounter routing represented on L954-L955).",
+      "disposition": "excluded",
+      "effect": "High danger level trigger, fight-to-death stoppage, and High/Epic Stakes Pit Fight encounter tables",
+      "findings": [
+        "analyst/a_pf_danger_high_out_of_scope",
+        "reviewer/r_pf_danger_high_condition",
+        "reviewer/r_pf_danger_high_termination",
+        "reviewer/r_pf_danger_high_encounter_table"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified the Results paragraph awarding stakes, referencing core Shadowdark RPG treasure tables, granting XP, and altering NPC relationships (blind Reviewer split line 31 into four clauses); outside the bounded DEC-2026-0121 Option A five-table-split scope and tracked for Pit Fighting reward follow-up.",
+      "disposition": "excluded",
+      "effect": "Pit Fighting Results summary (stakes award, core treasure table reference, XP, and NPC relationships)",
+      "findings": [
+        "analyst/a_pf_results_rewards_out_of_scope",
+        "reviewer/r_pf_winners_get_stakes",
+        "reviewer/r_pf_core_treasure_tables",
+        "reviewer/r_pf_winners_get_xp",
+        "reviewer/r_pf_npc_relationships_change"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified the five 2d6 Venue Table rows (blind Reviewer itemized each row); tbl_pit_fight_venue is unambiguous and untouched (resolved by L962), so its descriptive entries are outside the bounded DEC-2026-0121 five-table-split scope.",
+      "disposition": "excluded",
+      "effect": "Venue Table 2d6 descriptive venue entries",
+      "findings": [
+        "analyst/a_pf_venue_table_rows_out_of_scope",
+        "reviewer/r_pf_venue_row_2_4",
+        "reviewer/r_pf_venue_row_5_7",
+        "reviewer/r_pf_venue_row_8_10",
+        "reviewer/r_pf_venue_row_11",
+        "reviewer/r_pf_venue_row_12"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "basis": "Both readers identified the Twist Table outcomes (blind Reviewer itemized all 11 sub-effects); tbl_pit_fight_twist is unambiguous and untouched (resolved by L961), so its internal sub-effects are outside the bounded DEC-2026-0121 Option A five-table-split scope and tracked for Pit Fighting follow-up.",
+      "disposition": "excluded",
+      "effect": "Twist Table 2d6 outcomes (additional danger, banned resources, none, donor stakes increase, attendee boon/item/spell)",
+      "findings": [
+        "analyst/a_pf_twist_table_rows_out_of_scope",
+        "reviewer/r_pf_twist_trap",
+        "reviewer/r_pf_twist_hazard",
+        "reviewer/r_pf_twist_unexpected_foe",
+        "reviewer/r_pf_twist_banned_armor",
+        "reviewer/r_pf_twist_banned_weapon",
+        "reviewer/r_pf_twist_banned_spell",
+        "reviewer/r_pf_twist_none",
+        "reviewer/r_pf_twist_increase_stakes",
+        "reviewer/r_pf_twist_attendee_boon",
+        "reviewer/r_pf_twist_attendee_item",
+        "reviewer/r_pf_twist_attendee_spell"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting"
+    },
+    {
+      "affected": "tbl_pit_fight_stakes",
+      "basis": "Single-reader Analyst finding on the defining Epic Stakes Table passage: blind Reviewer read this standalone table passage without the parent Stakes Table and logged line 1 as table heading r_pf_epic_heading while capturing Epic routing in the parent passage (r_pf_stakes_tier_epic). DEC-2026-0121 G03 compare-and-swap redirects L1631 target tbl_epic_stakes -> tbl_pit_fight_epic_stakes (1f77676d1f8e -> 6ebe734aa8f9).",
+      "disposition": "represented",
+      "effect": "bout rewards",
+      "findings": [
+        "analyst/a_pfe_stakes_routing_redirect"
+      ],
+      "impact": "Re-evaluate Pit Fight Stakes routing into CS2 Pit Fight Epic Stakes Table for epic-stakes bout rewards.",
+      "references": [
+        "6ebe734aa8f9069b0372b4d33bcb68c64d4b915285b4f3ef7e9316385fdb6c78"
+      ],
+      "remove": "tbl_pit_fight_epic_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+    },
+    {
+      "affected": "rule_carousing",
+      "basis": "Both readers independently identified Pit Fight Epic Stakes Table roll 3 granting +5 on the winner's next Carousing roll; DEC-2026-0121 G03 compare-and-swap redirects L1571 source tbl_epic_stakes -> tbl_pit_fight_epic_stakes (2379313ed848 -> 7b9eca651ba6), isolating CS2 Pit Fighting from SD Wizards and Thieves.",
+      "disposition": "represented",
+      "effect": "carouse bonus",
+      "findings": [
+        "analyst/a_pfe_carouse_bonus",
+        "reviewer/r_pf_epic_carouse_bonus"
+      ],
+      "impact": "Re-evaluate Pit Fight Epic Stakes +5 carouse bonus when won (isolated from SD Gambling Epic Stakes).",
+      "references": [
+        "7b9eca651ba61baefc49ee84108c50c476323c8b3a4a2e5ea56881b05347c304"
+      ],
+      "remove": "tbl_pit_fight_epic_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+    },
+    {
+      "basis": "Both readers independently identified the operative direct reward dependency from CS2 Pit Fight Epic Stakes Table roll 2 to the Wish spell granted by a Djinni (blind Reviewer split spell_wish and monster_djinni context). Individually preserved as excluded (out_of_scope) per DEC-2026-0121 Option A / Q3-a (pure 25-redirect table-identity split with 0 additions) and tracked as an open follow-up backlog item.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Epic Stakes Table roll 2: the wish of a djinni (tbl_pit_fight_epic_stakes -> spell_wish)",
+      "findings": [
+        "analyst/a_pfe_djinni_wish_gap",
+        "reviewer/r_pf_epic_wish_spell",
+        "reviewer/r_pf_epic_djinni"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+    },
+    {
+      "basis": "Both readers independently identified the operative direct reward dependency from CS2 Pit Fight Epic Stakes Table roll 4 to Core Treasure 10+ (tbl_treasure_10_plus). Individually preserved as excluded (out_of_scope) per DEC-2026-0121 Option A / Q3-a (pure 25-redirect table-identity split with 0 additions) and tracked as an open follow-up backlog item.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Epic Stakes Table roll 4: 80-100 on Treasure 10+ (tbl_pit_fight_epic_stakes -> tbl_treasure_10_plus)",
+      "findings": [
+        "analyst/a_pfe_treasure_10_plus_gap",
+        "reviewer/r_pf_epic_treasure_10_plus"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+    },
+    {
+      "basis": "Both readers confirmed the table header and separator are nonmechanical formatting; blind Reviewer also logged line 1 as table heading r_pf_epic_heading (Analyst anchored the operative L1631 routing redirect on line 1).",
+      "disposition": "excluded",
+      "effect": "Epic Stakes Table heading and Markdown header/separator",
+      "findings": [
+        "analyst/a_pfe_table_header_separator",
+        "reviewer/r_pf_epic_heading",
+        "reviewer/r_pf_epic_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+    },
+    {
+      "basis": "Both readers identified the giant diamond reward on Epic Stakes Table roll 1; descriptive treasure item without an operative mechanical rule reference.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Epic Stakes Table roll 1: a giant diamond",
+      "findings": [
+        "analyst/a_pfe_giant_diamond_reward",
+        "reviewer/r_pf_epic_diamond"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"
+    },
+    {
+      "affected": "tbl_pit_fight_stakes",
+      "basis": "Single-reader Analyst finding on the defining High Stakes Table passage: blind Reviewer read this standalone table passage without the parent Stakes Table and logged line 1 as table heading r_pf_high_heading while capturing High routing in the parent passage (r_pf_stakes_tier_high). DEC-2026-0121 G03 compare-and-swap redirects L1632 target tbl_high_stakes -> tbl_pit_fight_high_stakes (a51bf8758301 -> 86e8c3095dad).",
+      "disposition": "represented",
+      "effect": "bout rewards",
+      "findings": [
+        "analyst/a_pfh_stakes_routing_redirect"
+      ],
+      "impact": "Re-evaluate Pit Fight Stakes routing into CS2 Pit Fight High Stakes Table for high-stakes bout rewards.",
+      "references": [
+        "86e8c3095dadd573dccd416050705d40b1c374547660fa75d2628a7add0193f0"
+      ],
+      "remove": "tbl_pit_fight_high_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+    },
+    {
+      "affected": "rule_carousing",
+      "basis": "Both readers independently identified Pit Fight High Stakes Table roll 3 granting +4 on the winner's next Carousing roll; DEC-2026-0121 G03 compare-and-swap redirects L1587 source tbl_high_stakes -> tbl_pit_fight_high_stakes (e785fef72421 -> 3e6e4a9a037f), isolating CS2 Pit Fighting from SD Wizards and Thieves.",
+      "disposition": "represented",
+      "effect": "carouse bonus",
+      "findings": [
+        "analyst/a_pfh_carouse_bonus",
+        "reviewer/r_pf_high_carouse_bonus"
+      ],
+      "impact": "Re-evaluate Pit Fight High Stakes +4 carouse bonus when won (isolated from SD Gambling High Stakes).",
+      "references": [
+        "3e6e4a9a037f1f7bdecb1348203f944fa19bd8b5c07f5218642b2734a9224f4b"
+      ],
+      "remove": "tbl_pit_fight_high_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+    },
+    {
+      "basis": "Both readers independently identified the operative direct reward dependency from CS2 Pit Fight High Stakes Table roll 4 to Core Treasure 7-9 (tbl_treasure_7_9). Individually preserved as excluded (out_of_scope) per DEC-2026-0121 Option A / Q3-a (pure 25-redirect table-identity split with 0 additions) and tracked as an open follow-up backlog item.",
+      "disposition": "excluded",
+      "effect": "Pit Fight High Stakes Table roll 4: 70-100 on Treasure 7-9 (tbl_pit_fight_high_stakes -> tbl_treasure_7_9)",
+      "findings": [
+        "analyst/a_pfh_treasure_7_9_gap",
+        "reviewer/r_pf_high_treasure_7_9"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+    },
+    {
+      "basis": "Both readers confirmed the table header and separator are nonmechanical formatting; blind Reviewer also logged line 1 as table heading r_pf_high_heading (Analyst anchored the operative L1632 routing redirect on line 1).",
+      "disposition": "excluded",
+      "effect": "High Stakes Table heading and Markdown header/separator",
+      "findings": [
+        "analyst/a_pfh_table_header_separator",
+        "reviewer/r_pf_high_heading",
+        "reviewer/r_pf_high_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+    },
+    {
+      "basis": "Both readers identified the 100 gp currency award on Pit Fight High Stakes Table roll 1; numeric monetary payout values stay in prose under Constitution 1.9 §1.",
+      "disposition": "excluded",
+      "effect": "Pit Fight High Stakes Table roll 1: 100 gp currency award",
+      "findings": [
+        "analyst/a_pfh_currency_reward",
+        "reviewer/r_pf_high_gp"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+    },
+    {
+      "basis": "Both readers confirmed a favor from royalty is a narrative/social reward without a distinct mechanical target.",
+      "disposition": "excluded",
+      "effect": "Pit Fight High Stakes Table roll 2: favor from royalty",
+      "findings": [
+        "analyst/a_pfh_royalty_favor",
+        "reviewer/r_pf_high_royalty_favor"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"
+    },
+    {
+      "affected": "tbl_pit_fight_stakes",
+      "basis": "Single-reader Analyst finding on the defining Mid Stakes Table passage: blind Reviewer read this standalone table passage without the parent Stakes Table and logged line 1 as table heading r_pf_mid_heading while capturing Mid routing in the parent passage (r_pf_stakes_tier_mid). DEC-2026-0121 G03 compare-and-swap redirects L1634 target tbl_mid_stakes -> tbl_pit_fight_mid_stakes (a4f7425291ec -> 4fee87a650d8).",
+      "disposition": "represented",
+      "effect": "bout rewards",
+      "findings": [
+        "analyst/a_pfm_stakes_routing_redirect"
+      ],
+      "impact": "Re-evaluate Pit Fight Stakes routing into CS2 Pit Fight Mid Stakes Table for mid-stakes bout rewards.",
+      "references": [
+        "4fee87a650d801285786ab0349d0794fa9a5017f993726143721ca52e5243c48"
+      ],
+      "remove": "tbl_pit_fight_mid_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+    },
+    {
+      "affected": "rule_carousing",
+      "basis": "Both readers independently identified Pit Fight Mid Stakes Table roll 3 granting +3 on the winner's next Carousing roll; DEC-2026-0121 G03 compare-and-swap redirects L1614 source tbl_mid_stakes -> tbl_pit_fight_mid_stakes (e3c7eb6220fd -> 94f211fdfbf4), isolating CS2 Pit Fighting from SD Wizards and Thieves.",
+      "disposition": "represented",
+      "effect": "carouse bonus",
+      "findings": [
+        "analyst/a_pfm_carouse_bonus",
+        "reviewer/r_pf_mid_carouse_bonus"
+      ],
+      "impact": "Re-evaluate Pit Fight Mid Stakes +3 carouse bonus when won (isolated from SD Gambling Mid Stakes).",
+      "references": [
+        "94f211fdfbf41f9b92ff8ff0530d6bb66a388492203f95a01ee7ee1d5052a905"
+      ],
+      "remove": "tbl_pit_fight_mid_stakes",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+    },
+    {
+      "basis": "Both readers independently identified the operative direct reward dependency from CS2 Pit Fight Mid Stakes Table roll 4 to Core Treasure 4-6 (tbl_treasure_4_6). Individually preserved as excluded (out_of_scope) per DEC-2026-0121 Option A / Q3-a (pure 25-redirect table-identity split with 0 additions) and tracked as an open follow-up backlog item.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Mid Stakes Table roll 4: 50-100 on Treasure 4-6 (tbl_pit_fight_mid_stakes -> tbl_treasure_4_6)",
+      "findings": [
+        "analyst/a_pfm_treasure_4_6_gap",
+        "reviewer/r_pf_mid_treasure_4_6"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+    },
+    {
+      "basis": "Both readers confirmed the table header and separator are nonmechanical formatting; blind Reviewer also logged line 1 as table heading r_pf_mid_heading (Analyst anchored the operative L1634 routing redirect on line 1).",
+      "disposition": "excluded",
+      "effect": "Mid Stakes Table heading and Markdown header/separator",
+      "findings": [
+        "analyst/a_pfm_table_header_separator",
+        "reviewer/r_pf_mid_heading",
+        "reviewer/r_pf_mid_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+    },
+    {
+      "basis": "Both readers identified the 50 gp currency award on Pit Fight Mid Stakes Table roll 1; numeric monetary payout values stay in prose under Constitution 1.9 §1.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Mid Stakes Table roll 1: 50 gp currency award",
+      "findings": [
+        "analyst/a_pfm_currency_reward",
+        "reviewer/r_pf_mid_gp"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+    },
+    {
+      "basis": "Both readers confirmed a big favor from an NPC is a narrative/social reward without a distinct mechanical target.",
+      "disposition": "excluded",
+      "effect": "Pit Fight Mid Stakes Table roll 2: big favor from an NPC",
+      "findings": [
+        "analyst/a_pfm_npc_favor",
+        "reviewer/r_pf_mid_npc_favor"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"
+    },
+    {
+      "affected": "rule_travel_in_the_sands",
+      "basis": "Both readers independently identified daily wind rolls during desert travel in The Djurum; DEC-2026-0121 G02 compare-and-swap redirects L1102 target tbl_wind -> tbl_desert_wind (4fe96583c2cb -> 6d9a72813358), isolating CS2 Desert Wind from CS3 Sea Wind.",
+      "disposition": "represented",
+      "effect": "daily wind condition",
+      "findings": [
+        "analyst/a_ts_daily_wind_roll_redirect",
+        "reviewer/r_tis_daily_wind_roll"
+      ],
+      "impact": "Re-evaluate daily desert wind resolution in The Djurum using CS2 Desert Wind Table (isolated from CS3 Sea Wind).",
+      "references": [
+        "6d9a72813358694f9e2a327b2372f3786f1a4f437c34568a6df52a7bb8609647"
+      ],
+      "remove": "tbl_desert_wind",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "ex_movement",
+      "basis": "Both readers independently identified Desert Driving wind halving overland travel speed; DEC-2026-0121 G02 compare-and-swap redirects L1713 source tbl_wind -> tbl_desert_wind (f73e5f4a6303 -> 261c842665f4).",
+      "disposition": "represented",
+      "effect": "travel speed reduction",
+      "findings": [
+        "analyst/a_ts_wind_driving_speed_halved",
+        "reviewer/r_tis_wind_driving_half_speed"
+      ],
+      "impact": "Re-evaluate Desert Wind Driving travel speed halving on Movement (isolated from CS3 Sea Travel).",
+      "references": [
+        "261c842665f4a13324cef2d85b50b66abf855354acba80a17718c6944d6d20e8"
+      ],
+      "remove": "tbl_desert_wind",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_navigation",
+      "basis": "Both readers independently identified Desert Driving wind making navigation checks one step harder than normal; DEC-2026-0121 G02 compare-and-swap redirects L1719 source tbl_wind -> tbl_desert_wind (33aed11536a8 -> b191b296f6b1).",
+      "disposition": "represented",
+      "effect": "navigation check difficulty",
+      "findings": [
+        "analyst/a_ts_wind_driving_navigation_harder",
+        "reviewer/r_tis_wind_driving_navigation_dc"
+      ],
+      "impact": "Re-evaluate Desert Wind Driving navigation difficulty increase on Navigation (isolated from CS3 Sea Travel).",
+      "references": [
+        "b191b296f6b10cfae3241268eab3ba8a4898bfc04133034a79f062855aaa8785"
+      ],
+      "remove": "tbl_desert_wind",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_overland_travel",
+      "basis": "Both readers independently identified Desert Sandstorm making overland travel impossible; DEC-2026-0121 G02 compare-and-swap redirects L1721 source tbl_wind -> tbl_desert_wind (49532f4fb46b -> 83f078534a13).",
+      "disposition": "represented",
+      "effect": "travel prohibition",
+      "findings": [
+        "analyst/a_ts_wind_sandstorm_travel_impossible",
+        "reviewer/r_tis_sandstorm_no_travel"
+      ],
+      "impact": "Re-evaluate Desert Wind Sandstorm travel prohibition on Overland Travel (isolated from CS3 Sea Travel).",
+      "references": [
+        "83f078534a136de7dce01b0a8bdc6c5d4eaad5ff55809da3768115e8b2afd9c4"
+      ],
+      "remove": "tbl_desert_wind",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_distance",
+      "basis": "Both readers independently identified Desert Sandstorm reducing visibility to zero; DEC-2026-0121 G02 compare-and-swap redirects L1712 source tbl_wind -> tbl_desert_wind (c7f6345ce42f -> 4344a89352c2).",
+      "disposition": "represented",
+      "effect": "visibility reduction",
+      "findings": [
+        "analyst/a_ts_wind_sandstorm_no_visibility",
+        "reviewer/r_tis_sandstorm_no_visibility"
+      ],
+      "impact": "Re-evaluate Desert Wind Sandstorm zero-visibility constraint on Distance (isolated from CS3 Sea Travel).",
+      "references": [
+        "4344a89352c239cf3c31d6fbfa0c6c796e69e436ddf622623666d7d5a5cdefe9"
+      ],
+      "remove": "tbl_desert_wind",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_overland_travel",
+      "basis": "Single-reader Analyst finding representing the passage's overarching desert modification to Overland Travel (retained untouched baseline L1100: rule_travel_in_the_sands MODIFIES rule_overland_travel); blind Reviewer logged line 1 as passage title heading r_tis_heading_main without graph context.",
+      "disposition": "represented",
+      "effect": "desert travel conditions",
+      "findings": [
+        "analyst/a_ts_desert_overland_travel_context"
+      ],
+      "impact": "Re-evaluate Travel in the Sands modifying Overland Travel conditions in The Djurum.",
+      "references": [
+        "7134b1e89f226eeb27d0ffe40d8419cb73b27cc9ea4df777c1474c1fe0146146"
+      ],
+      "remove": "rule_travel_in_the_sands",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_travel_in_the_sands",
+      "basis": "Both readers independently identified daily rolls on the Temperature Table during desert travel (retained untouched baseline L1101: rule_travel_in_the_sands RESOLVED_BY tbl_temperature).",
+      "disposition": "represented",
+      "effect": "daily temperature condition",
+      "findings": [
+        "analyst/a_ts_daily_temperature_roll",
+        "reviewer/r_tis_daily_temperature_roll"
+      ],
+      "impact": "Re-evaluate daily desert temperature resolution via the Temperature Table.",
+      "references": [
+        "02b7d3d8fa91018cd9476e04a20cd408a12972dd96a8e9ff7687342c90b0bb17"
+      ],
+      "remove": "tbl_temperature",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_encounter",
+      "basis": "Both readers independently identified daytime desert travel as Unsafe with random encounter checks every 3 hours (blind Reviewer split danger level and check cadence; retained untouched baseline L1099: rule_travel_in_the_sands MODIFIES rule_encounter).",
+      "disposition": "represented",
+      "effect": "encounter check interval",
+      "findings": [
+        "analyst/a_ts_day_encounter_interval",
+        "reviewer/r_tis_day_danger_unsafe",
+        "reviewer/r_tis_day_random_encounters"
+      ],
+      "impact": "Re-evaluate daytime desert travel Unsafe encounter check interval.",
+      "references": [
+        "b331196e067dfdec1e38241d6f0f7fd1f3b5ae7782eb1431a1139ab684399a65"
+      ],
+      "remove": "rule_travel_in_the_sands",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_encounter",
+      "basis": "Both readers independently identified nighttime desert travel as Risky with random encounter checks every 2 hours (blind Reviewer split danger level and check cadence; retained untouched baseline L1098: rule_travel_in_the_sands MODIFIES rule_encounter).",
+      "disposition": "represented",
+      "effect": "encounter check interval",
+      "findings": [
+        "analyst/a_ts_night_encounter_interval",
+        "reviewer/r_tis_night_danger_risky",
+        "reviewer/r_tis_night_random_encounters"
+      ],
+      "impact": "Re-evaluate nighttime desert travel Risky encounter check interval.",
+      "references": [
+        "406dffe2d5c01ea2b46bd3d2d89052f222fdf5550fc2b8c9418682c37860b786"
+      ],
+      "remove": "rule_travel_in_the_sands",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_distance",
+      "basis": "Both readers independently identified nighttime desert travel reducing visibility to Near (retained untouched baseline L1097: rule_travel_in_the_sands CONSTRAINS rule_distance).",
+      "disposition": "represented",
+      "effect": "visibility reduction",
+      "findings": [
+        "analyst/a_ts_night_visibility_reduction",
+        "reviewer/r_tis_night_visibility_near"
+      ],
+      "impact": "Re-evaluate nighttime desert visibility reduction to Near.",
+      "references": [
+        "350950e5a67d4fe7d0a8751563577f3a00c0020aadad2b443ce794dbc4a4725a"
+      ],
+      "remove": "rule_travel_in_the_sands",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "item_rations",
+      "basis": "Both readers independently identified Hot or hotter desert weather requiring PCs to consume an extra ration per day (retained untouched baseline L1690: tbl_temperature MODIFIES item_rations).",
+      "disposition": "represented",
+      "effect": "daily ration consumption",
+      "findings": [
+        "analyst/a_ts_hot_pc_extra_ration",
+        "reviewer/r_tis_hot_pc_extra_ration"
+      ],
+      "impact": "Re-evaluate extra daily ration consumption for PCs in Hot or hotter desert weather.",
+      "references": [
+        "f7dbabefce29437c0d0b2678ec78e891e71b26588a58b089d1b6aee315f819dc"
+      ],
+      "remove": "tbl_temperature",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_mounts",
+      "basis": "Both readers independently identified pushed mounts requiring an extra ration in Hot or hotter desert weather (retained untouched baseline L1692: tbl_temperature MODIFIES rule_mounts).",
+      "disposition": "represented",
+      "effect": "mount ration consumption",
+      "findings": [
+        "analyst/a_ts_hot_pushed_mount_extra_ration",
+        "reviewer/r_tis_hot_pushed_mounts_ration"
+      ],
+      "impact": "Re-evaluate extra daily ration consumption for pushed mounts in Hot or hotter desert weather.",
+      "references": [
+        "b6feb10bd4f790e90369e40e573d035a36ea284a2bfddf4ead017903b2b4ed42"
+      ],
+      "remove": "tbl_temperature",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_damage",
+      "basis": "Both readers independently identified Inferno desert temperature inflicting 1d6 damage per hour on traveling creatures (retained untouched baseline L1691: tbl_temperature MODIFIES rule_damage).",
+      "disposition": "represented",
+      "effect": "hourly heat damage",
+      "findings": [
+        "analyst/a_ts_inferno_hourly_damage",
+        "reviewer/r_tis_inferno_damage"
+      ],
+      "impact": "Re-evaluate Inferno desert temperature hourly heat damage.",
+      "references": [
+        "399d1dcebfac3a060600bd14de1cb13cc3b844369000a2c521497c0c032f0430"
+      ],
+      "remove": "tbl_temperature",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "basis": "Both readers confirmed headings, roll-die headers, and Markdown separator rows carry no mechanical edges; blind Reviewer also logged line 1 as passage heading r_tis_heading_main (Analyst anchored untouched L1100 on line 1).",
+      "disposition": "excluded",
+      "effect": "Travel in the Sands headings and Markdown table headers/separators",
+      "findings": [
+        "analyst/a_ts_headings_and_table_headers",
+        "reviewer/r_tis_heading_main",
+        "reviewer/r_tis_heading_temperature",
+        "reviewer/r_tis_heading_wind",
+        "reviewer/r_tis_heading_temp_table",
+        "reviewer/r_tis_temp_table_header",
+        "reviewer/r_tis_heading_wind_table",
+        "reviewer/r_tis_wind_table_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "basis": "Both readers identified Sandstorm lasting 1d4 days without rerolling wind until complete; numeric die duration and self-referential table-reroll cadence stay in prose under Constitution 1.9 §1.",
+      "disposition": "excluded",
+      "effect": "Desert Sandstorm 1d4-day duration and wind-reroll suspension",
+      "findings": [
+        "analyst/a_ts_wind_sandstorm_duration_no_reroll",
+        "reviewer/r_tis_sandstorm_duration_no_reroll"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "basis": "Both readers identified the 2d6 Day/Night lookup cells of the Temperature Table (blind Reviewer itemized each outcome band); numeric 2d6 distribution cells stay in prose while operative Hot/Inferno effects are represented by L1101, L1690, L1691, and L1692.",
+      "disposition": "excluded",
+      "effect": "Temperature Table 2d6 Day/Night probability distribution rows",
+      "findings": [
+        "analyst/a_ts_temperature_table_rows",
+        "reviewer/r_tis_temp_row2_day_inferno",
+        "reviewer/r_tis_temp_row2_night_very_hot",
+        "reviewer/r_tis_temp_row3_7_day_very_hot",
+        "reviewer/r_tis_temp_row3_7_night_hot",
+        "reviewer/r_tis_temp_row8_9_day_hot",
+        "reviewer/r_tis_temp_row8_9_night_warm",
+        "reviewer/r_tis_temp_row10_11_benign",
+        "reviewer/r_tis_temp_row12_benign"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "basis": "Both readers identified the 2d6 Day/Night lookup cells of the Desert Wind Table (blind Reviewer itemized each outcome band); numeric 2d6 distribution cells stay in prose while operative Desert Wind resolution and Driving/Sandstorm effects are represented by redirected L1102, L1712, L1713, L1719, and L1721.",
+      "disposition": "excluded",
+      "effect": "Desert Wind Table 2d6 Day/Night probability distribution rows",
+      "findings": [
+        "analyst/a_ts_wind_table_rows",
+        "reviewer/r_tis_wind_row2_sandstorm",
+        "reviewer/r_tis_wind_row3_5_day_driving",
+        "reviewer/r_tis_wind_row3_5_night_gusty",
+        "reviewer/r_tis_wind_row6_9_benign",
+        "reviewer/r_tis_wind_row10_11_benign",
+        "reviewer/r_tis_wind_row12_benign"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS2:the-djurum:travel-in-the-sands"
+    },
+    {
+      "affected": "rule_boats",
+      "basis": "Both readers independently identified Sea Driving wind imposing difficult terrain for boats and halving speed rounded down; DEC-2026-0121 G02 compare-and-swap redirects L1716 source tbl_wind -> tbl_sea_wind (c111fbfe1632 -> 70ee8e14221a).",
+      "disposition": "represented",
+      "effect": "boat speed reduction",
+      "findings": [
+        "analyst/a_sw_driving_boat_speed_reduction",
+        "reviewer/r_cs3_wind_driving_difficult_terrain"
+      ],
+      "impact": "Re-evaluate Sea Wind Driving difficult-terrain boat speed halving on Boats (isolated from CS2 Desert Travel).",
+      "references": [
+        "70ee8e14221a80f7095d5fb9f8a5601bf025563d5d7dee9eebc1ad231ccf9756"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_navigation",
+      "basis": "Both readers independently identified Sea Driving wind making navigation checks one step harder than normal; DEC-2026-0121 G02 compare-and-swap redirects L1720 source tbl_wind -> tbl_sea_wind (2e30b763eeb6 -> 6787fb9eb3b8).",
+      "disposition": "represented",
+      "effect": "navigation check difficulty",
+      "findings": [
+        "analyst/a_sw_driving_navigation_harder",
+        "reviewer/r_cs3_wind_driving_navigation_dc"
+      ],
+      "impact": "Re-evaluate Sea Wind Driving navigation difficulty increase on Navigation (isolated from CS2 Desert Travel).",
+      "references": [
+        "6787fb9eb3b846eabc4337d85ce815dd7d44b7cd8675a63998b45e5fbeb16674"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_boats",
+      "basis": "Both readers independently identified Sea Gusty wind granting +1 hex of boat travel; DEC-2026-0121 G02 compare-and-swap redirects L1715 source tbl_wind -> tbl_sea_wind (39ed29526e78 -> 8c6f0c98df6f).",
+      "disposition": "represented",
+      "effect": "boat speed bonus",
+      "findings": [
+        "analyst/a_sw_gusty_boat_speed_bonus",
+        "reviewer/r_cs3_wind_gusty_bonus_hex"
+      ],
+      "impact": "Re-evaluate Sea Wind Gusty +1 hex boat travel speed bonus on Boats (isolated from CS2 Desert Travel).",
+      "references": [
+        "8c6f0c98df6fdf18d1c7a0f3e557c32df95cd371e25d47b26bde209335a7b4ce"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_boats",
+      "basis": "Both readers independently identified Sea None (calm) wind imposing arduous terrain for boats without oars (one 6-mile hex/day); DEC-2026-0121 G02 compare-and-swap redirects L1717 source tbl_wind -> tbl_sea_wind (b9616dfdcf75 -> 71b6a4a6bf5f).",
+      "disposition": "represented",
+      "effect": "boat travel restriction",
+      "findings": [
+        "analyst/a_sw_none_boats_without_oars_restriction",
+        "reviewer/r_cs3_wind_none_arduous_terrain"
+      ],
+      "impact": "Re-evaluate Sea Wind None calm-wind oarless boat movement restriction on Boats (isolated from CS2 Desert Travel).",
+      "references": [
+        "71b6a4a6bf5f148bdd97086a750e291e27b86c648bfce7fc39a20e7851764173"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_boats",
+      "basis": "Both readers independently identified Sea Tempest imposing a daily 1:6 chance of boats sinking; DEC-2026-0121 G02 compare-and-swap redirects L1714 source tbl_wind -> tbl_sea_wind (7da82328976d -> b5b36f5d5dcd).",
+      "disposition": "represented",
+      "effect": "boat sinking hazard",
+      "findings": [
+        "analyst/a_sw_tempest_boat_sinking_hazard",
+        "reviewer/r_cs3_wind_tempest_sinking"
+      ],
+      "impact": "Re-evaluate Sea Wind Tempest daily 1:6 boat sinking hazard on Boats (isolated from CS2 Desert Travel).",
+      "references": [
+        "b5b36f5d5dcd551311584efc577f4be7a69ec022be35a9fde4b0fdaa15e6e823"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_sinking",
+      "basis": "Single-reader Analyst decomposition carrying forward DEC-2026-0119 M12 (INT-20261221-001 L1924): blind Reviewer captured the Tempest 1:6 sinking clause once in r_cs3_wind_tempest_sinking, while the graph separately models the boat hazard modifier (L1714) and the direct trigger of the Sinking procedure (L1924). DEC-2026-0121 G02 compare-and-swap redirects L1924 source tbl_wind -> tbl_sea_wind (806c9df9ecaf -> 762e48255b26).",
+      "disposition": "represented",
+      "effect": "tempest sinking hazard",
+      "findings": [
+        "analyst/a_sw_tempest_triggers_sinking"
+      ],
+      "impact": "Carry forward DEC-2026-0119 M12 Tempest sinking dependency under new ID 762e48255b2696644a0f7ec98c6369f3d5269d7fe8727c03a8108c67564d4f11: re-evaluate Sea Wind Tempest sinking hazard triggering the Sinking procedure.",
+      "references": [
+        "762e48255b2696644a0f7ec98c6369f3d5269d7fe8727c03a8108c67564d4f11"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_boats",
+      "basis": "Both readers independently identified Sea Tempest blowing boats 1d4 hexes per day in a random direction; DEC-2026-0121 G02 compare-and-swap redirects L1718 source tbl_wind -> tbl_sea_wind (47813f9bae11 -> 43eef2a99860).",
+      "disposition": "represented",
+      "effect": "uncontrolled boat drift",
+      "findings": [
+        "analyst/a_sw_tempest_boat_drift",
+        "reviewer/r_cs3_wind_tempest_blown_off_course"
+      ],
+      "impact": "Re-evaluate Sea Wind Tempest uncontrolled daily 1d4-hex random boat drift on Boats (isolated from CS2 Desert Travel).",
+      "references": [
+        "43eef2a998604fe9a2d0bc59e4219f5bbf18b853cb62cb66b906e3d93ae215bd"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "basis": "Both readers confirmed the Wind subsection heading carries no game mechanics.",
+      "disposition": "excluded",
+      "effect": "Wind subsection heading",
+      "findings": [
+        "analyst/a_sw_heading",
+        "reviewer/r_cs3_wind_heading"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "basis": "Both readers identified Tempest lasting 1d4 days without rerolling wind until complete (blind Reviewer split storm duration and reroll suspension); numeric die duration and self-referential table-reroll cadence stay in prose under Constitution 1.9 §1.",
+      "disposition": "excluded",
+      "effect": "Sea Tempest 1d4-day duration and wind-reroll suspension",
+      "findings": [
+        "analyst/a_sw_tempest_duration_no_reroll",
+        "reviewer/r_cs3_wind_tempest_storm_duration",
+        "reviewer/r_cs3_wind_tempest_no_reroll"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind"
+    },
+    {
+      "affected": "rule_sea_travel",
+      "basis": "Single-reader Analyst finding on the defining Sea Wind Table passage: blind Reviewer read this standalone table passage without adjacent CS3 p. 38 SEA TRAVEL line 5 ('Roll once each day for wind conditions') and logged line 1 as table heading r_cs3_wt_heading. DEC-2026-0121 G02 compare-and-swap redirects L994 target tbl_wind -> tbl_sea_wind (721a67d1dc36 -> 281a5a576183).",
+      "disposition": "represented",
+      "effect": "daily wind condition",
+      "findings": [
+        "analyst/a_swt_sea_travel_wind_resolution"
+      ],
+      "impact": "Re-evaluate daily sea-travel wind resolution using CS3 Sea Wind Table (isolated from CS2 Desert Wind).",
+      "references": [
+        "281a5a5761838df2b08d49865551dbb9b4d743fb546fcdd493579f8c0e035b46"
+      ],
+      "remove": "tbl_sea_wind",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table"
+    },
+    {
+      "basis": "Both readers confirmed the table header and separator are nonmechanical formatting; blind Reviewer also logged line 1 as table heading r_cs3_wt_heading (Analyst anchored the operative L994 resolution redirect on line 1).",
+      "disposition": "excluded",
+      "effect": "Sea Wind Table heading and Markdown header/separator",
+      "findings": [
+        "analyst/a_swt_table_header_separator",
+        "reviewer/r_cs3_wt_heading",
+        "reviewer/r_cs3_wt_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table"
+    },
+    {
+      "basis": "Both readers identified the 2d6 Day/Night lookup cells of the Sea Wind Table (blind Reviewer itemized each outcome band); numeric 2d6 distribution cells stay in prose while operative Sea Wind resolution and effects are represented by redirected L994, L1714-L1718, L1720, and L1924.",
+      "disposition": "excluded",
+      "effect": "Sea Wind Table 2d6 Day/Night probability distribution rows",
+      "findings": [
+        "analyst/a_swt_wind_table_rows",
+        "reviewer/r_cs3_wt_row2_tempest",
+        "reviewer/r_cs3_wt_row3_5_day_driving",
+        "reviewer/r_cs3_wt_row3_5_night_gusty",
+        "reviewer/r_cs3_wt_row6_9_day_gusty",
+        "reviewer/r_cs3_wt_row6_9_night_breeze",
+        "reviewer/r_cs3_wt_row10_11_breeze",
+        "reviewer/r_cs3_wt_row12_none"
+      ],
+      "reason": "numeric",
+      "source_ref": "shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Single-reader Analyst finding for Core SD Gambling Low Stakes Table resolution: blind Reviewer logged line 43 as table heading r_wt_heading_low_stakes without graph context. DEC-2026-0121 G03 compare-and-swap redirects L1127 target tbl_low_stakes -> tbl_gambling_low_stakes (5358ec1f0d12 -> 77665f2560cd), isolating SD Wizards and Thieves from CS2 Pit Fighting.",
+      "disposition": "represented",
+      "effect": "stake selection",
+      "findings": [
+        "analyst/a_wt_low_stakes_table_redirect"
+      ],
+      "impact": "Re-evaluate Wizards and Thieves Low Stakes selection using SD Gambling Low Stakes Table (isolated from CS2 Pit Fight Carousing bonuses).",
+      "references": [
+        "77665f2560cd203071c498e2e2bd818cc5e33e05de55dce23e4bc819ffd4b8b2"
+      ],
+      "remove": "tbl_gambling_low_stakes",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Single-reader Analyst finding for Core SD Gambling Mid Stakes Table resolution: blind Reviewer logged line 52 as table heading r_wt_heading_mid_stakes without graph context. DEC-2026-0121 G03 compare-and-swap redirects L1128 target tbl_mid_stakes -> tbl_gambling_mid_stakes (8a306c898138 -> f776011b6ef0), isolating SD Wizards and Thieves from CS2 Pit Fighting.",
+      "disposition": "represented",
+      "effect": "stake selection",
+      "findings": [
+        "analyst/a_wt_mid_stakes_table_redirect"
+      ],
+      "impact": "Re-evaluate Wizards and Thieves Mid Stakes selection using SD Gambling Mid Stakes Table (isolated from CS2 Pit Fight Carousing bonuses).",
+      "references": [
+        "f776011b6ef046cca1a58a3313289bd0fb4e659c9b212b34b2eaeaf8d6fb025a"
+      ],
+      "remove": "tbl_gambling_mid_stakes",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Single-reader Analyst finding for Core SD Gambling High Stakes Table resolution: blind Reviewer logged line 61 as table heading r_wt_heading_high_stakes without graph context. DEC-2026-0121 G03 compare-and-swap redirects L1126 target tbl_high_stakes -> tbl_gambling_high_stakes (57608bbcf995 -> d0f6147c8106), isolating SD Wizards and Thieves from CS2 Pit Fighting.",
+      "disposition": "represented",
+      "effect": "stake selection",
+      "findings": [
+        "analyst/a_wt_high_stakes_table_redirect"
+      ],
+      "impact": "Re-evaluate Wizards and Thieves High Stakes selection using SD Gambling High Stakes Table (isolated from CS2 Pit Fight Carousing bonuses).",
+      "references": [
+        "d0f6147c810605fba2d2adf89dd2fe54a842493066c626abab12eceb06333459"
+      ],
+      "remove": "tbl_gambling_high_stakes",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Single-reader Analyst finding for Core SD Gambling Epic Stakes Table resolution: blind Reviewer logged line 70 as table heading r_wt_heading_epic_stakes without graph context. DEC-2026-0121 G03 compare-and-swap redirects L1125 target tbl_epic_stakes -> tbl_gambling_epic_stakes (d85cc92e69df -> 293ae4ce1d87), isolating SD Wizards and Thieves from CS2 Pit Fighting.",
+      "disposition": "represented",
+      "effect": "stake selection",
+      "findings": [
+        "analyst/a_wt_epic_stakes_table_redirect"
+      ],
+      "impact": "Re-evaluate Wizards and Thieves Epic Stakes selection using SD Gambling Epic Stakes Table (isolated from CS2 Pit Fight Carousing bonuses).",
+      "references": [
+        "293ae4ce1d875659af241c2c4c15ef7f91715239a741a0b222ac149bea8f5961"
+      ],
+      "remove": "tbl_gambling_epic_stakes",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Both readers independently identified Wizards and Thieves as an optional wager-resolution alternative to stat checks (retained untouched baseline L1123: rule_wizards_and_thieves ALTERNATIVE_TO rule_check).",
+      "disposition": "represented",
+      "effect": "wager resolution",
+      "findings": [
+        "analyst/a_wt_alternative_to_stat_checks",
+        "reviewer/r_wt_replaces_stat_checks"
+      ],
+      "impact": "Re-evaluate Wizards and Thieves substituting for stat checks to resolve a wager.",
+      "references": [
+        "5ca032222d39cb7e475b145aad3c893ea4f2cca4a341e68084ccd01cf978233f"
+      ],
+      "remove": "rule_check",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Both readers independently identified players bringing agreed coins and contributing 6 coins each to the pot to start Wizards and Thieves (blind Reviewer split buy-in and ante; retained untouched baseline L1124: rule_wizards_and_thieves CONSUMES item_coin).",
+      "disposition": "represented",
+      "effect": "pot contribution",
+      "findings": [
+        "analyst/a_wt_pot_coin_consumption",
+        "reviewer/r_wt_starting_buy_in",
+        "reviewer/r_wt_initial_ante_pot"
+      ],
+      "impact": "Re-evaluate coin pot contribution required to start Wizards and Thieves.",
+      "references": [
+        "5ff38fca5ef87ce94eec7c0b0627b66cea81c9c9cff24912deb929ee9e1ae0b7"
+      ],
+      "remove": "item_coin",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "affected": "rule_wizards_and_thieves",
+      "basis": "Both readers independently identified running out of coins eliminating a player from continuing Wizards and Thieves (retained untouched baseline L364: item_coin CONSTRAINS rule_wizards_and_thieves).",
+      "disposition": "represented",
+      "effect": "continued participation",
+      "findings": [
+        "analyst/a_wt_coin_elimination_constraint",
+        "reviewer/r_wt_zero_coins_elimination"
+      ],
+      "impact": "Re-evaluate zero-coin elimination constraining continued participation in Wizards and Thieves.",
+      "references": [
+        "d6273d735970458144b4c7599b03240d3058e9695aab2062e3cb268267945c73"
+      ],
+      "remove": "item_coin",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers confirmed headings, opening flavor prose, and Markdown table headers/separators carry no game mechanics; blind Reviewer also logged lines 43, 52, 61, 70 as table headings r_wt_heading_*_stakes (Analyst anchored the operative L1125-L1128 stake-selection redirects on those lines).",
+      "disposition": "excluded",
+      "effect": "Wizards and Thieves headings, flavor intro, and stakes table headers/separators",
+      "findings": [
+        "analyst/a_wt_headings_flavor_and_table_headers",
+        "reviewer/r_wt_heading_main",
+        "reviewer/r_wt_flavor_intro",
+        "reviewer/r_wt_heading_to_start",
+        "reviewer/r_wt_heading_gameplay",
+        "reviewer/r_wt_heading_game_ends",
+        "reviewer/r_wt_heading_low_stakes",
+        "reviewer/r_wt_low_stakes_header",
+        "reviewer/r_wt_heading_mid_stakes",
+        "reviewer/r_wt_mid_stakes_header",
+        "reviewer/r_wt_heading_high_stakes",
+        "reviewer/r_wt_high_stakes_header",
+        "reviewer/r_wt_heading_epic_stakes",
+        "reviewer/r_wt_epic_stakes_header"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the internal dice-game setup and cancellation procedure (blind Reviewer split lines 11 and 13 into three mechanics); self-contained minigame rules outside the bounded DEC-2026-0121 five-table-split scope.",
+      "disposition": "excluded",
+      "effect": "Wizards and Thieves setup active-player roll, clockwise turn order, and 1-to-1 die cancellation",
+      "findings": [
+        "analyst/a_wt_start_active_player_order_out_of_scope",
+        "reviewer/r_wt_determine_first_active_player",
+        "reviewer/r_wt_turn_order_clockwise",
+        "reviewer/r_wt_cancellation_rule"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the internal 3d6 gameplay loop and triple-wizard/triple-thief pot resolution (blind Reviewer itemized all 15 sub-steps; 'wizard' and 'thief' are die-face names, not class_wizard/class_thief); self-contained minigame rules outside the bounded DEC-2026-0121 five-table-split scope.",
+      "disposition": "excluded",
+      "effect": "Wizards and Thieves internal 3d6 roll declaration, pot-transfer outcomes, and triple-face endings",
+      "findings": [
+        "analyst/a_wt_gameplay_roll_outcomes_out_of_scope",
+        "reviewer/r_wt_declare_and_roll",
+        "reviewer/r_wt_thief_maj_thieves_payout",
+        "reviewer/r_wt_thief_maj_thieves_extra_turn",
+        "reviewer/r_wt_thief_maj_wizards_cost",
+        "reviewer/r_wt_thief_maj_wizards_pass",
+        "reviewer/r_wt_wizard_maj_wizards_others_pay",
+        "reviewer/r_wt_wizard_maj_wizards_extra_turn",
+        "reviewer/r_wt_wizard_maj_thieves_cost",
+        "reviewer/r_wt_wizard_maj_thieves_pass",
+        "reviewer/r_wt_no_majority_pass",
+        "reviewer/r_wt_three_wizards_payout",
+        "reviewer/r_wt_three_wizards_ends_game",
+        "reviewer/r_wt_three_thieves_split_pot",
+        "reviewer/r_wt_three_thieves_remainder",
+        "reviewer/r_wt_three_thieves_ends_game"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the internal game-end and victory conditions (blind Reviewer split lines 35, 39, and 41); self-contained minigame rules outside the bounded DEC-2026-0121 five-table-split scope.",
+      "disposition": "excluded",
+      "effect": "Wizards and Thieves pot-zero termination, last-player pot award, and most-coins victory condition",
+      "findings": [
+        "analyst/a_wt_game_ends_conditions_out_of_scope",
+        "reviewer/r_wt_pot_zero_ends_game",
+        "reviewer/r_wt_last_player_pot_award",
+        "reviewer/r_wt_victory_condition"
+      ],
+      "reason": "out_of_scope",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the four Gambling Low Stakes wager prompts (blind Reviewer itemized each row); descriptive wager categories without operative cross-rule links (table selection is represented by redirected L1127).",
+      "disposition": "excluded",
+      "effect": "Gambling Low Stakes Table d4 descriptive wager prompts (Copper, Single drinks, Bragging rights, Minor baubles)",
+      "findings": [
+        "analyst/a_wt_low_stakes_entries",
+        "reviewer/r_wt_low_stakes_copper",
+        "reviewer/r_wt_low_stakes_drinks",
+        "reviewer/r_wt_low_stakes_bragging",
+        "reviewer/r_wt_low_stakes_baubles"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the four Gambling Mid Stakes wager prompts (blind Reviewer itemized each row); descriptive wager categories without operative cross-rule links (table selection is represented by redirected L1128).",
+      "disposition": "excluded",
+      "effect": "Gambling Mid Stakes Table d4 descriptive wager prompts (Gold, Drink rounds, Sworn favor, Personal trophy)",
+      "findings": [
+        "analyst/a_wt_mid_stakes_entries",
+        "reviewer/r_wt_mid_stakes_gold",
+        "reviewer/r_wt_mid_stakes_drink_rounds",
+        "reviewer/r_wt_mid_stakes_sworn_favor",
+        "reviewer/r_wt_mid_stakes_personal_trophy"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the four Gambling High Stakes wager prompts (blind Reviewer itemized each row); descriptive wager categories without operative cross-rule links (table selection is represented by redirected L1126).",
+      "disposition": "excluded",
+      "effect": "Gambling High Stakes Table d4 descriptive wager prompts (Jewelry, Finest drink, Finger, Irreplaceable item)",
+      "findings": [
+        "analyst/a_wt_high_stakes_entries",
+        "reviewer/r_wt_high_stakes_jewelry",
+        "reviewer/r_wt_high_stakes_finest_drink",
+        "reviewer/r_wt_high_stakes_finger",
+        "reviewer/r_wt_high_stakes_irreplaceable_item"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified the first three Gambling Epic Stakes wager prompts (blind Reviewer itemized each row); descriptive wager categories without operative cross-rule links (table selection is represented by redirected L1125).",
+      "disposition": "excluded",
+      "effect": "Gambling Epic Stakes Table d4 descriptive wager prompts 1-3 (Diamonds, Rarest drink, Your life)",
+      "findings": [
+        "analyst/a_wt_epic_stakes_entries_non_magic",
+        "reviewer/r_wt_epic_stakes_diamonds",
+        "reviewer/r_wt_epic_stakes_rarest_drink",
+        "reviewer/r_wt_epic_stakes_life"
+      ],
+      "reason": "nonmechanical",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    },
+    {
+      "basis": "Both readers identified roll 4 ('A magic item') on the SD Gambling Epic Stakes Table; generic wager category mentioning a magic item without invoking a magic-item generation table or rule procedure, excluded as mention_only per DEC-2026-0121 Q3.",
+      "disposition": "excluded",
+      "effect": "Gambling Epic Stakes Table roll 4: 'A magic item' wager category",
+      "findings": [
+        "analyst/a_wt_epic_stakes_magic_item_entry",
+        "reviewer/r_wt_epic_stakes_magic_item"
+      ],
+      "reason": "mention_only",
+      "source_ref": "shadowdark:SD:gameplay:wizards-and-thieves"
+    }
+  ],
+  "inventories": {
+    "analyst": "4068f1cacb1f5c88d855bb026f89c8644c9991d44c71a3ffcdfa034f2e5d2f68",
+    "reviewer": "d67b198db2f12e0cb3506597538f98e1a52d31670baf9055be2792292facf2d9"
+  },
+  "snapshot": "fc16c5c5a12b9884a7ec8e2be82c5b03bfbf249e6bb8bcebb719ed0ba59b8472"
+}

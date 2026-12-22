@@ -144,6 +144,11 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
                  "replaced_by": r["canonical_id"], "authority": r["authority"],
                  "operation": "replacement", "bundle_id": r["bundle_id"]}
                 for r in batch.node_replacements
+            ] + [
+                {"id": r["id"], "label": r["label"],
+                 "split_into": r["split_into"], "authority": r["authority"],
+                 "operation": "split_retirement", "bundle_id": r["bundle_id"]}
+                for r in batch.node_retirements
             ],
             "derived_columns_resynced": len(batch.registry_resync),
             "preexisting_drift_corrected": [
@@ -163,6 +168,7 @@ def build_manifest(batch: Batch, root: Path, ruleset_id: str, constitution_versi
                if "assertion_replacements" in batch.release else {}),
             "node_merges": batch.node_merges,
             "node_replacements": batch.node_replacements,
+            **({"node_retirements": batch.node_retirements} if batch.node_retirements else {}),
             "endpoint_repoints": batch.repoints,
             # DEC-2026-0050 requires the label operations recorded separately
             # from the repoints. They are a different operation with a different
@@ -346,6 +352,19 @@ def render_diff(batch: Batch, ruleset_id: str) -> str:
                 f"{', '.join(str(x) for x in r['incident_rows']) or '-'} |")
         add("")
 
+    if batch.node_retirements:
+        add("## Node identity retirements")
+        add("")
+        add("Removed from active canonical nodes and registry without retaining an alias:")
+        add("")
+        add("| Retired | Split into | Authority | Incident rows |")
+        add("|---|---|---|---|")
+        for r in batch.node_retirements:
+            split_into = ", ".join(f"`{s}`" for s in r["split_into"])
+            add(f"| `{r['id']}` ({r['label']}) | {split_into} | `{r['authority']}` | "
+                f"{', '.join(str(x) for x in r['incident_canonical_rows']) or '-'} |")
+        add("")
+
     if batch.normalizations:
         add("## Endpoint label normalizations")
         add("")
@@ -460,6 +479,11 @@ def render_diff(batch: Batch, ruleset_id: str) -> str:
         for d in batch.node_deltas:
             if d["change"] == "created":
                 add(f"| `{d['id']}` | new | | | | {d['to']['roles'] or '-'} |")
+                continue
+            if d["change"] == "retired":
+                f = d["from"]
+                add(f"| `{d['id']}` | {f['degree']} -> retired | {f['core_degree']} -> - | "
+                    f"{f['in_degree']} -> - | {f['out_degree']} -> - | retired |")
                 continue
             f, t = d["from"], d["to"]
             def cell(k):

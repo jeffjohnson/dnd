@@ -29,18 +29,30 @@ EVIDENCE = RULESET / "cross-book" / "assertion_evidence.jsonl"
 BOOKS = ("SD", "CS1", "CS2", "CS3")
 SHARED_BOOKS = {"SD", "CS1"}
 SHARED_DURATION_DECISION = "DEC-2026-0116"
+SPLIT_DECISION = "DEC-2026-0121"
 FOCUS_DURATION_RE = re.compile(r"^\*\*Duration:\*\*\s*Focus\b", re.M | re.I)
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 LISTS = {
     "SD": {"PRIEST SPELLS LIST": "class_priest", "WIZARD SPELL LIST": "class_wizard"},
     "CS1": {"WITCH SPELL LIST": "class_witch"},
 }
-# Only these homonymous tables need separate traversal contexts. Other shared
-# nodes (classes, spell families, etc.) can still connect across books.
-TABLE_BOOKS = {
+# Historical pre-split homonymous tables that required a book-scoped traversal
+# guard prior to DEC-2026-0121. Retained for explicit historical snapshot checks
+# and backward compatibility with preview tooling.
+RETIRED_TABLE_BOOKS = {
     "tbl_wind": {"CS2", "CS3"},
     **{f"tbl_{level}_stakes": {"SD", "CS2"} for level in ("low", "mid", "high", "epic")},
 }
+TABLE_BOOKS = RETIRED_TABLE_BOOKS
+# Post-split single-book table identities established by DEC-2026-0121.
+SPLIT_TABLE_BOOKS = {
+    "tbl_desert_wind": {"CS2"},
+    "tbl_sea_wind": {"CS3"},
+    **{f"tbl_gambling_{level}_stakes": {"SD"} for level in ("low", "mid", "high", "epic")},
+    **{f"tbl_pit_fight_{level}_stakes": {"CS2"} for level in ("low", "mid", "high", "epic")},
+}
+RETIRED_TABLE_IDS = frozenset(RETIRED_TABLE_BOOKS)
+SPLIT_TABLE_IDS = frozenset(SPLIT_TABLE_BOOKS)
 
 
 def _source_index(passages):
@@ -221,9 +233,8 @@ def build_evidence(edges, labels, passages, *, include_shared_duration=False):
     return sorted(records, key=lambda r: (r["assertion_id"], r["passage_id"]))
 
 
-def has_integrated_shared_duration(ruleset_dir=RULESET):
-    """Return True when an integrated Shadowdark manifest includes DEC-2026-0116."""
-    manifests_dir = Path(ruleset_dir) / "manifests"
+def _has_integrated_decision(decision_id, ruleset_dir=None):
+    manifests_dir = (RULESET if ruleset_dir is None else Path(ruleset_dir)) / "manifests"
     if not manifests_dir.is_dir():
         return False
     for path in sorted(manifests_dir.glob("INT-????????-???.json")):
@@ -231,16 +242,88 @@ def has_integrated_shared_duration(ruleset_dir=RULESET):
         if doc.get("ruleset_id") != "shadowdark" or doc.get("status") != "integrated":
             continue
         authorities = set(doc.get("architect_decisions") or ()) | set((doc.get("release") or {}).get("authority") or ())
-        if SHARED_DURATION_DECISION in authorities:
+        if decision_id in authorities:
             return True
     return False
 
 
-def _snapshot(*, include_shared_duration=None):
+def has_integrated_shared_duration(ruleset_dir=None):
+    """Return True when an integrated Shadowdark manifest includes DEC-2026-0116."""
+    return _has_integrated_decision(SHARED_DURATION_DECISION, ruleset_dir=ruleset_dir)
+
+
+def has_integrated_table_split(ruleset_dir=None):
+    """Return True when an integrated Shadowdark manifest includes DEC-2026-0121."""
+    return _has_integrated_decision(SPLIT_DECISION, ruleset_dir=ruleset_dir)
+
+
+def validate_table_split_state(
+    edges,
+    node_ids=None,
+    *,
+    require_post_split=False,
+    allow_pre_split=True,
+):
+    """Validate whether a Shadowdark graph is a clean post-split or pre-split state.
+
+    Fails closed on mixed pre/post-split states, partial split sets, isolated
+    retired IDs on post-split graphs, and wrong-book endpoints for any of the
+    10 DEC-2026-0121 split tables or 5 historical pre-split homonymous tables.
+    """
+    edge_endpoints = set()
+    for row in edges:
+        book = row.get("book")
+        if book not in BOOKS:
+            raise ValueError(f"Unknown book context: {book!r}")
+        edge_endpoints.add(row["source_id"])
+        edge_endpoints.add(row["target_id"])
+
+    all_ids = edge_endpoints | (set(node_ids) if node_ids is not None else set())
+    retired_present = all_ids & RETIRED_TABLE_IDS
+    split_present = all_ids & SPLIT_TABLE_IDS
+    retired_in_edges = edge_endpoints & RETIRED_TABLE_IDS
+    split_in_edges = edge_endpoints & SPLIT_TABLE_IDS
+
+    if retired_present and split_present:
+        raise ValueError(
+            "Mixed pre-split and post-split table identities: "
+            f"retired={sorted(retired_present)}, split={sorted(split_present)}"
+        )
+
+    if require_post_split or not allow_pre_split or split_present:
+        if retired_present:
+            raise ValueError(
+                f"Retired ambiguous table IDs forbidden on post-split graph: {sorted(retired_present)}"
+            )
+        if split_present != SPLIT_TABLE_IDS or split_in_edges != SPLIT_TABLE_IDS:
+            missing = sorted(SPLIT_TABLE_IDS - split_in_edges)
+            raise ValueError(f"Incomplete post-split table set; missing={missing}")
+        for row in edges:
+            for endpoint in (row["source_id"], row["target_id"]):
+                if endpoint in SPLIT_TABLE_BOOKS and row["book"] not in SPLIT_TABLE_BOOKS[endpoint]:
+                    raise ValueError(
+                        f"Wrong book context for split table {endpoint}: "
+                        f"{row['book']} not in {sorted(SPLIT_TABLE_BOOKS[endpoint])}"
+                    )
+        return "post_split"
+
+    if retired_present != RETIRED_TABLE_IDS or retired_in_edges != RETIRED_TABLE_IDS:
+        missing = sorted(RETIRED_TABLE_IDS - retired_in_edges)
+        raise ValueError(f"Incomplete pre-split historical table set; missing={missing}")
+    for row in edges:
+        for endpoint in (row["source_id"], row["target_id"]):
+            if endpoint in RETIRED_TABLE_BOOKS and row["book"] not in RETIRED_TABLE_BOOKS[endpoint]:
+                raise ValueError(f"Unknown endpoint or book context: {endpoint} in {row['book']}")
+    return "pre_split"
+
+
+def _snapshot(*, include_shared_duration=None, require_post_split=None):
     """Validate the graph and replay both source books before accepting evidence."""
     inputs = {}
     if include_shared_duration is None:
         include_shared_duration = has_integrated_shared_duration(RULESET)
+    if require_post_split is None:
+        require_post_split = has_integrated_table_split(RULESET)
 
     def read(path):
         data = path.read_bytes()
@@ -259,8 +342,31 @@ def _snapshot(*, include_shared_duration=None):
         raise ValueError("Duplicate canonical identity")
     for e in edges:
         for endpoint in (e["source_id"], e["target_id"]):
-            if endpoint not in labels or e["book"] not in TABLE_BOOKS.get(endpoint, BOOKS):
+            if endpoint not in labels or e["book"] not in BOOKS:
                 raise ValueError(f"Unknown endpoint or book context: {endpoint} in {e['book']}")
+    split_state = validate_table_split_state(
+        edges,
+        labels.keys(),
+        require_post_split=require_post_split,
+        allow_pre_split=not require_post_split,
+    )
+    registry_path = RULESET / "registries" / "nodes.csv"
+    if registry_path.exists():
+        reg_ids = {
+            r["id"]
+            for r in csv.DictReader(io.StringIO(registry_path.read_bytes().decode("utf-8")))
+        }
+        if split_state == "post_split":
+            retired_in_reg = reg_ids & RETIRED_TABLE_IDS
+            if retired_in_reg:
+                raise ValueError(f"Retired ambiguous table IDs still in registry: {sorted(retired_in_reg)}")
+            missing_split_in_reg = SPLIT_TABLE_IDS - reg_ids
+            if missing_split_in_reg:
+                raise ValueError(f"Missing post-split table IDs in registry: {sorted(missing_split_in_reg)}")
+        else:
+            split_in_reg = reg_ids & SPLIT_TABLE_IDS
+            if split_in_reg:
+                raise ValueError(f"Mixed split table IDs in pre-split registry: {sorted(split_in_reg)}")
 
     passages = []
     for book in sorted(SHARED_BOOKS):
@@ -288,9 +394,13 @@ def _serialize(records):
     return "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in records)
 
 
-def verified_snapshot(path=EVIDENCE, *, include_shared_duration=None):
-    edges, records = _snapshot(include_shared_duration=include_shared_duration)
-    if path.read_bytes() != _serialize(records).encode():
+def verified_snapshot(path=None, *, include_shared_duration=None, require_post_split=None):
+    target = EVIDENCE if path is None else Path(path)
+    edges, records = _snapshot(
+        include_shared_duration=include_shared_duration,
+        require_post_split=require_post_split,
+    )
+    if target.read_bytes() != _serialize(records).encode():
         raise ValueError("Stale or invalid assertion evidence. Review inputs before rebuilding.")
     return edges, records
 
@@ -374,6 +484,14 @@ def scoped_node_evidence(
     enabled = set(books)
     if not enabled or not enabled <= set(BOOKS):
         raise ValueError("Select one or more registered graph books")
+    edges = list(edges)
+    if node_id in RETIRED_TABLE_IDS:
+        edge_endpoints = {e[f] for e in edges for f in ("source_id", "target_id")}
+        if has_integrated_table_split() or (edge_endpoints & SPLIT_TABLE_IDS):
+            raise ValueError(
+                f"Retired ambiguous table ID {node_id!r} cannot be queried on a post-split graph; "
+                "specify an activity-specific table ID instead."
+            )
     allowed_types = set(edge_types) if edge_types is not None else None
 
     passages_by_id = {}
@@ -525,11 +643,7 @@ def scoped_node_evidence(
     }
 
 
-def table_paths(edges, start, books):
-    """Yield two-hop paths via one table, scoped by its incoming relationship."""
-    enabled = set(books)
-    if not enabled or not enabled <= set(BOOKS):
-        raise ValueError("Select one or more registered graph books")
+def _iter_table_paths(edges, start, enabled, *, legacy_guard):
     outgoing = defaultdict(list)
     for row in edges:
         if row["book"] in enabled:
@@ -539,9 +653,44 @@ def table_paths(edges, start, books):
         if not via.startswith("tbl_"):
             continue
         for second in outgoing[via]:
-            if via in TABLE_BOOKS and second["book"] != first["book"]:
+            if legacy_guard and via in RETIRED_TABLE_BOOKS and second["book"] != first["book"]:
                 continue
             yield first, second
+
+
+def table_paths(edges, start, books, *, historical_pre_split=None):
+    """Yield two-hop paths via one table, validating post-split or historical table state.
+
+    On post-split graphs (DEC-2026-0121 and successors), validates single-book
+    membership for all 10 split tables, rejects retired ambiguous table IDs
+    (including unqualified lookups on ``start``) and mixed/partial split states,
+    and performs a plain book-scoped two-hop join without legacy homonym guards.
+    For explicitly identified historical pre-split snapshots, retains the legacy
+    book guard on the 5 homonymous tables.
+    """
+    enabled = set(books)
+    if not enabled or not enabled <= set(BOOKS):
+        raise ValueError("Select one or more registered graph books")
+    edges = list(edges)
+    if historical_pre_split is True:
+        state = validate_table_split_state(edges, require_post_split=False, allow_pre_split=True)
+        if state != "pre_split":
+            raise ValueError("historical_pre_split=True requires a pre-split historical graph")
+    elif historical_pre_split is False:
+        state = validate_table_split_state(edges, require_post_split=True, allow_pre_split=False)
+    else:
+        require_post = has_integrated_table_split()
+        state = validate_table_split_state(
+            edges,
+            require_post_split=require_post,
+            allow_pre_split=not require_post,
+        )
+    if state == "post_split" and start in RETIRED_TABLE_IDS:
+        raise ValueError(
+            f"Retired ambiguous table ID {start!r} cannot be queried on a post-split graph; "
+            "specify an activity-specific table ID instead."
+        )
+    return _iter_table_paths(edges, start, enabled, legacy_guard=(state == "pre_split"))
 
 
 def main(argv=None):

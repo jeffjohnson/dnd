@@ -1,0 +1,1966 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: ESC-2026-12-22T04.35.14.420Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-22T04:35:14.420Z'
+question: 'May a bounded cross-book Shadowdark table-identity split migration (DEC-2026-0121) be authorized
+  against live baseline INT-20261221-002 under Constitution 1.9 and Mechanical Coverage 1.0 (DEC-2026-0117)
+  closing Section 1 ''Five table identities'' (G02, G03 / table_split_proposal) across 8 scoped passages
+  (SD: 1, CS2: 5, CS3: 2): (1) retiring 5 ambiguous homonymous table IDs (tbl_wind, tbl_low_stakes, tbl_mid_stakes,
+  tbl_high_stakes, tbl_epic_stakes) and registering 10 collision-free activity-specific table IDs (tbl_desert_wind,
+  tbl_sea_wind, tbl_gambling_{low,mid,high,epic}_stakes, tbl_pit_fight_{low,mid,high,epic}_stakes) via
+  25 exact compare-and-swap endpoint ID/label redirects (the 24 rows from the Dec 15 preview PLUS live
+  post-preview row L1924 tbl_wind TRIGGERS rule_sinking added in INT-20261221-001; retiring 25 ambiguous
+  v1 assertion IDs and establishing 25 disambiguated v1 assertion IDs while preserving all 1,920 untouched
+  assertions and all 45 shared evidence records), (2) ruling on Q2 disposition of the 5 retired ambiguous
+  table IDs in registries/nodes.csv (remove 5 retired rows -> 1,056 registry rows vs retain at degree
+  0 -> 1,061 registry rows), (3) ruling on Q3 scope boundary for the 5 unrepresented direct reward dependencies
+  surfaced on the 4 CS2 Pit Fighting stakes tables (4 tbl_treasure_* links + 1 spell_wish link: pure 25-redirect
+  split Option A vs split + 5 additions Option B), (4) approving coordinated downstream updates to retrieval.py
+  and regression tests (Q4), and (5) confirming corpus-wide closure of G02/G03 with zero remaining ambiguous
+  tables across all 247 registered tbl_* identities (Q5)?'
+originating_artifacts:
+  origin: Independent, history-free Analyst audit of Section 1 'Five table identities' (G02, G03 / table_split_proposal)
+    from reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md and reports/SHADOWDARK_REMEDIATION_PREVIEW.json
+    against live baseline INT-20261221-002 under Constitution 1.9 and Mechanical Coverage 1.0 (DEC-2026-0117).
+  integration_id: INT-20261221-002
+  prior_decision_ids:
+  - DEC-2026-0111
+  - DEC-2026-0115
+  - DEC-2026-0117
+  - DEC-2026-0119
+  - DEC-2026-0120
+  packet_id: cross-packet
+  mechanical_coverage_1_0:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T04.35.14.420Z/scope.txt
+    scope_checksum: sha256:1b0a0288cf4ce2298bdd87712b7111c2c7c8190bfff4baeaf87fd5a349ae33a0
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T04.35.14.420Z/analyst.json
+    analyst_inventory_checksum: sha256:4068f1cacb1f5c88d855bb026f89c8644c9991d44c71a3ffcdfa034f2e5d2f68
+    source_snapshot: dbcd8882609dfba80fdf385c834f6ac6cfe723717a07e4d460c523f5da3c210a
+    audit_snapshot: 113f9a940f17dbbcdebbde0ab18309f00a85e74bab8b065032b5099c6d16a77e
+    scoped_passages: 8
+    nonblank_lines: 156
+    candidate_lines: 66
+    findings_count: 88
+smallest_relevant_source_excerpt: 'G02 Desert Wind (CS2 p. 32 TRAVEL IN THE SANDS / WIND / WIND TABLE):
+  ''Roll once each day for wind and temperature conditions.'' ''Driving. Travel speed is halved. Navigation
+  checks are one step harder than normal.'' ''Sandstorm. Lasts 1d4 days (don''t reroll for wind until
+  it completes). Travel is impossible. No visibility.'' 2d6 Day/Night table: 2 Sandstorm/Sandstorm, 3-5
+  Driving/Gusty, 6-9 Gusty/Breeze, 10-11 Breeze/None, 12 None/None. G02 Sea Wind (CS3 p. 38 SEA TRAVEL
+  / WIND / WIND TABLE): ''Roll once each day for wind conditions.'' ''Driving. Difficult terrain for boats
+  (speed is halved, round down). Navigation checks are one step harder than normal.'' ''Gusty. +1 hex
+  of travel.'' ''None. Arduous terrain for boats without oars (move one 6-mile hex per day).'' ''Tempest.
+  A storm hits. It lasts 1d4 days (don''t reroll for wind until it completes). - Each day, boats have
+  a 1:6 chance of sinking. - Each day, boats are blown 1d4 hexes in a random direction.'' 2d6 Day/Night
+  table: 2 Tempest/Tempest, 3-5 Driving/Gusty, 6-9 Gusty/Breeze, 10-11 Breeze/Breeze, 12 None/None. G03
+  Gambling Stakes (SD p. 95 WIZARDS AND THIEVES): Four d4 ''Played For...'' tables — LOW STAKES TABLE
+  (Copper / Single drinks / Bragging rights / Minor baubles), MID STAKES TABLE (Gold / Drink rounds /
+  A sworn favor owed / A personal trophy), HIGH STAKES TABLE (Jewelry / Finest drink in the city / A finger
+  off your hand / An irreplaceable item), EPIC STAKES TABLE (Diamonds / Rarest drink in world / Your life
+  / A magic item). G03 Pit Fighting Stakes (CS2 p. 21 PIT FIGHTING): Four d4 ''Bout Is For...'' tables
+  fed by STAKES TABLE (APL + 1d6 -> Low/Mid/High/Epic) — LOW STAKES TABLE (20 gp / Small favor from NPC
+  / +2 on next carouse roll / 20-100 on Treasure 0-3), MID STAKES TABLE (50 gp / Big favor from NPC /
+  +3 on next carouse roll / 50-100 on Treasure 4-6), HIGH STAKES TABLE (100 gp / Favor from royalty /
+  +4 on next carouse roll / 70-100 on Treasure 7-9), EPIC STAKES TABLE (A giant diamond / The *wish* of
+  a djinni / +5 on next carouse roll / 80-100 on Treasure 10+).'
+local_graph_neighborhood:
+  baseline_summary:
+    integration_id: INT-20261221-002
+    assertions: 1945
+    canonical_nodes: 757
+    registry_rows: 1051
+    shared_evidence_records: 45
+    scoped_passages_by_book:
+      SD: 1
+      CS2: 5
+      CS3: 2
+    selected_edges_on_scoped_passages: 41
+    untouched_edges_on_scoped_passages: 16
+    table_id_redirects_required: 25
+    redirects_in_dec15_preview: 24
+    redirects_added_post_preview: 1
+    post_preview_row_note: 'L1924 (CS3 p. 38 WIND: tbl_wind TRIGGERS rule_sinking, added in INT-20261221-001
+      under DEC-2026-0119 M12) was not in the Dec 15 24-row preview and MUST be included so tbl_wind drops
+      to degree 0 cleanly.'
+    retired_ids_in_assertion_evidence_jsonl: 0
+    projected_key_collisions_or_self_loops: 0
+    direct_2hop_path_equivalence_verified:
+      rule_sea_travel: 7
+      rule_travel_in_the_sands: 4
+      rule_wizards_and_thieves: 0
+      tbl_pit_fight_stakes: 4
+  corpus_wide_table_uniqueness_audit:
+    canonical_tbl_nodes_checked: 229
+    registry_degree_0_tbl_nodes_checked: 18
+    total_tbl_nodes_audited: 247
+    multi_book_tbl_nodes_found:
+    - tbl_epic_stakes
+    - tbl_high_stakes
+    - tbl_low_stakes
+    - tbl_mid_stakes
+    - tbl_wind
+    other_ambiguous_tables_found: []
+    finding: All 224 other canonical tbl_* nodes appear in exactly one book and one activity (multi-page
+      spreads such as encounter tables, class spell tables, and title tables reference the same single
+      table). Zero other ambiguous table identities exist in Shadowdark.
+  adjacent_context_passages_verified:
+  - passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:sea-travel
+    book: CS3
+    page: '38'
+    section: SEA TRAVEL
+    relevance: Line 5 states 'Roll once each day for wind conditions.' That dependency is already represented
+      by L994 (rule_sea_travel RESOLVED_BY tbl_wind -> tbl_sea_wind), whose canonical citation links to
+      shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table. The sea-travel passage itself
+      links only L992 and L993 (neither touching tbl_wind), so it is recorded as verified context outside
+      scope.txt.
+  - passage_id: shadowdark:CS2:gameplay:thraxis-arena
+    book: CS2
+    page: '24'
+    section: THRAXIS ARENA
+    relevance: Roll 4 mentions 'high stakes gamblers' as narrative crowd flavor only; zero table lookup
+      or dependency on tbl_high_stakes.
+  retired_ambiguous_tables:
+  - retired_id: tbl_epic_stakes
+    label: Epic Stakes Table
+    kind: tbl
+    canonical_degree_before: 3
+    canonical_core_degree_before: 1
+    canonical_in_degree_before: 2
+    canonical_out_degree_before: 1
+    registry_csv_row: 823
+    registry_degree_before: 3
+    canonical_degree_after: 0
+    split_into:
+    - tbl_gambling_epic_stakes
+    - tbl_pit_fight_epic_stakes
+    incident_canonical_rows:
+    - 1125
+    - 1571
+    - 1631
+  - retired_id: tbl_high_stakes
+    label: High Stakes Table
+    kind: tbl
+    canonical_degree_before: 3
+    canonical_core_degree_before: 1
+    canonical_in_degree_before: 2
+    canonical_out_degree_before: 1
+    registry_csv_row: 843
+    registry_degree_before: 3
+    canonical_degree_after: 0
+    split_into:
+    - tbl_gambling_high_stakes
+    - tbl_pit_fight_high_stakes
+    incident_canonical_rows:
+    - 1126
+    - 1587
+    - 1632
+  - retired_id: tbl_low_stakes
+    label: Low Stakes Table
+    kind: tbl
+    canonical_degree_before: 3
+    canonical_core_degree_before: 1
+    canonical_in_degree_before: 2
+    canonical_out_degree_before: 1
+    registry_csv_row: 855
+    registry_degree_before: 3
+    canonical_degree_after: 0
+    split_into:
+    - tbl_gambling_low_stakes
+    - tbl_pit_fight_low_stakes
+    incident_canonical_rows:
+    - 1127
+    - 1603
+    - 1633
+  - retired_id: tbl_mid_stakes
+    label: Mid Stakes Table
+    kind: tbl
+    canonical_degree_before: 3
+    canonical_core_degree_before: 1
+    canonical_in_degree_before: 2
+    canonical_out_degree_before: 1
+    registry_csv_row: 873
+    registry_degree_before: 3
+    canonical_degree_after: 0
+    split_into:
+    - tbl_gambling_mid_stakes
+    - tbl_pit_fight_mid_stakes
+    incident_canonical_rows:
+    - 1128
+    - 1614
+    - 1634
+  - retired_id: tbl_wind
+    label: Wind Table
+    kind: tbl
+    canonical_degree_before: 13
+    canonical_core_degree_before: 0
+    canonical_in_degree_before: 2
+    canonical_out_degree_before: 11
+    registry_csv_row: 1016
+    registry_degree_before: 13
+    canonical_degree_after: 0
+    split_into:
+    - tbl_desert_wind
+    - tbl_sea_wind
+    incident_canonical_rows:
+    - 994
+    - 1102
+    - 1712
+    - 1713
+    - 1714
+    - 1715
+    - 1716
+    - 1717
+    - 1718
+    - 1719
+    - 1720
+    - 1721
+    - 1924
+  proposed_new_table_nodes:
+  - proposed_id: tbl_desert_wind
+    proposed_label: Desert Wind Table
+    kind: tbl
+    split_from: tbl_wind
+    book: CS2
+    page: '32'
+    source_heading: WIND TABLE
+    passage_id: shadowdark:CS2:the-djurum:travel-in-the-sands
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 5
+    projected_core_degree: 0
+    projected_in_degree: 1
+    projected_out_degree: 4
+  - proposed_id: tbl_gambling_epic_stakes
+    proposed_label: Gambling Epic Stakes Table
+    kind: tbl
+    split_from: tbl_epic_stakes
+    book: SD
+    page: '95'
+    source_heading: EPIC STAKES TABLE
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 1
+    projected_core_degree: 1
+    projected_in_degree: 1
+    projected_out_degree: 0
+  - proposed_id: tbl_gambling_high_stakes
+    proposed_label: Gambling High Stakes Table
+    kind: tbl
+    split_from: tbl_high_stakes
+    book: SD
+    page: '95'
+    source_heading: HIGH STAKES TABLE
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 1
+    projected_core_degree: 1
+    projected_in_degree: 1
+    projected_out_degree: 0
+  - proposed_id: tbl_gambling_low_stakes
+    proposed_label: Gambling Low Stakes Table
+    kind: tbl
+    split_from: tbl_low_stakes
+    book: SD
+    page: '95'
+    source_heading: LOW STAKES TABLE
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 1
+    projected_core_degree: 1
+    projected_in_degree: 1
+    projected_out_degree: 0
+  - proposed_id: tbl_gambling_mid_stakes
+    proposed_label: Gambling Mid Stakes Table
+    kind: tbl
+    split_from: tbl_mid_stakes
+    book: SD
+    page: '95'
+    source_heading: MID STAKES TABLE
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 1
+    projected_core_degree: 1
+    projected_in_degree: 1
+    projected_out_degree: 0
+  - proposed_id: tbl_pit_fight_epic_stakes
+    proposed_label: Pit Fight Epic Stakes Table
+    kind: tbl
+    split_from: tbl_epic_stakes
+    book: CS2
+    page: '21'
+    source_heading: EPIC STAKES TABLE
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 2
+    projected_core_degree: 0
+    projected_in_degree: 1
+    projected_out_degree: 1
+  - proposed_id: tbl_pit_fight_high_stakes
+    proposed_label: Pit Fight High Stakes Table
+    kind: tbl
+    split_from: tbl_high_stakes
+    book: CS2
+    page: '21'
+    source_heading: HIGH STAKES TABLE
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:high-stakes-table
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 2
+    projected_core_degree: 0
+    projected_in_degree: 1
+    projected_out_degree: 1
+  - proposed_id: tbl_pit_fight_low_stakes
+    proposed_label: Pit Fight Low Stakes Table
+    kind: tbl
+    split_from: tbl_low_stakes
+    book: CS2
+    page: '21'
+    source_heading: LOW STAKES TABLE
+    passage_id: shadowdark:CS2:gameplay:pit-fighting
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 2
+    projected_core_degree: 0
+    projected_in_degree: 1
+    projected_out_degree: 1
+  - proposed_id: tbl_pit_fight_mid_stakes
+    proposed_label: Pit Fight Mid Stakes Table
+    kind: tbl
+    split_from: tbl_mid_stakes
+    book: CS2
+    page: '21'
+    source_heading: MID STAKES TABLE
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 2
+    projected_core_degree: 0
+    projected_in_degree: 1
+    projected_out_degree: 1
+  - proposed_id: tbl_sea_wind
+    proposed_label: Sea Wind Table
+    kind: tbl
+    split_from: tbl_wind
+    book: CS3
+    page: '38'
+    source_heading: WIND TABLE
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table
+    exists_in_nodes_master: false
+    exists_in_registry: false
+    projected_degree: 8
+    projected_core_degree: 0
+    projected_in_degree: 1
+    projected_out_degree: 7
+  in_place_table_id_redirects:
+  - item: G02
+    canonical_row: 994
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind-table
+    analyst_finding_id: a_swt_sea_travel_wind_resolution
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: 721a67d1dc36a22a45c95ff627f86e0eca5319e593bf9bfc8955aebcbf0cffe7
+    new_assertion_id: 281a5a5761838df2b08d49865551dbb9b4d743fb546fcdd493579f8c0e035b46
+    before:
+      source_id: rule_sea_travel
+      source_label: Sea Travel
+      edge_type: RESOLVED_BY
+      target_id: tbl_wind
+      target_label: Wind Table
+      aspect: daily wind condition
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: CS3
+      page: '38'
+      section: WIND TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_sea_travel
+      source_label: Sea Travel
+      edge_type: RESOLVED_BY
+      target_id: tbl_sea_wind
+      target_label: Sea Wind Table
+      aspect: daily wind condition
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: CS3
+      page: '38'
+      section: WIND TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1102
+    book: CS2
+    passage_id: shadowdark:CS2:the-djurum:travel-in-the-sands
+    analyst_finding_id: a_ts_daily_wind_roll_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: 4fe96583c2cb1ce453ade8a8c48e45ee1e6d5943e0f668da7d4e0becf9a42875
+    new_assertion_id: 6d9a72813358694f9e2a327b2372f3786f1a4f437c34568a6df52a7bb8609647
+    before:
+      source_id: rule_travel_in_the_sands
+      source_label: Travel in the Sands
+      edge_type: RESOLVED_BY
+      target_id: tbl_wind
+      target_label: Wind Table
+      aspect: daily wind condition
+      condition: when traveling in The Djurum
+      polarity: governs
+      polarity_basis: derived
+      book: CS2
+      page: '32'
+      section: TRAVEL IN THE SANDS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_travel_in_the_sands
+      source_label: Travel in the Sands
+      edge_type: RESOLVED_BY
+      target_id: tbl_desert_wind
+      target_label: Desert Wind Table
+      aspect: daily wind condition
+      condition: when traveling in The Djurum
+      polarity: governs
+      polarity_basis: derived
+      book: CS2
+      page: '32'
+      section: TRAVEL IN THE SANDS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1125
+    book: SD
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    analyst_finding_id: a_wt_epic_stakes_table_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: d85cc92e69df0f718e2ccdea6be6b60d8b382e08a7f72ce4b6d1a7f5a7cec9cf
+    new_assertion_id: 293ae4ce1d875659af241c2c4c15ef7f91715239a741a0b222ac149bea8f5961
+    before:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_epic_stakes
+      target_label: Epic Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: EPIC STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_gambling_epic_stakes
+      target_label: Gambling Epic Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: EPIC STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1126
+    book: SD
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    analyst_finding_id: a_wt_high_stakes_table_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: 57608bbcf995f30dd5f26b7d3f6a252c7eb65f3a0e445cadf9dafef7ce662d63
+    new_assertion_id: d0f6147c810605fba2d2adf89dd2fe54a842493066c626abab12eceb06333459
+    before:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_high_stakes
+      target_label: High Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: HIGH STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_gambling_high_stakes
+      target_label: Gambling High Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: HIGH STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1127
+    book: SD
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    analyst_finding_id: a_wt_low_stakes_table_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: 5358ec1f0d12e0461bb57edd865a04c683aeaf12879e80323346837dce8d7288
+    new_assertion_id: 77665f2560cd203071c498e2e2bd818cc5e33e05de55dce23e4bc819ffd4b8b2
+    before:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_low_stakes
+      target_label: Low Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: LOW STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_gambling_low_stakes
+      target_label: Gambling Low Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: LOW STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1128
+    book: SD
+    passage_id: shadowdark:SD:gameplay:wizards-and-thieves
+    analyst_finding_id: a_wt_mid_stakes_table_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: 8a306c8981389f61ee903cd198805bf7931d93aee3000e4d554cd726fd8544eb
+    new_assertion_id: f776011b6ef046cca1a58a3313289bd0fb4e659c9b212b34b2eaeaf8d6fb025a
+    before:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_mid_stakes
+      target_label: Mid Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: MID STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: rule_wizards_and_thieves
+      source_label: Wizards and Thieves
+      edge_type: RESOLVED_BY
+      target_id: tbl_gambling_mid_stakes
+      target_label: Gambling Mid Stakes Table
+      aspect: stake selection
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: SD
+      page: '95'
+      section: MID STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1571
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table
+    analyst_finding_id: a_pfe_carouse_bonus
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 2379313ed848599d7c3062e739420865dd1d8c8dc9945fb1324e193b5b99be8c
+    new_assertion_id: 7b9eca651ba61baefc49ee84108c50c476323c8b3a4a2e5ea56881b05347c304
+    before:
+      source_id: tbl_epic_stakes
+      source_label: Epic Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: EPIC STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_epic_stakes
+      source_label: Pit Fight Epic Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: EPIC STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1587
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:high-stakes-table
+    analyst_finding_id: a_pfh_carouse_bonus
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: e785fef72421eb6a3f216ee692c5a3061d35b37bfd33d60aa82cd6ace2a17cdc
+    new_assertion_id: 3e6e4a9a037f1f7bdecb1348203f944fa19bd8b5c07f5218642b2734a9224f4b
+    before:
+      source_id: tbl_high_stakes
+      source_label: High Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: HIGH STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_high_stakes
+      source_label: Pit Fight High Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: HIGH STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1603
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting
+    analyst_finding_id: a_pf_low_stakes_carouse_bonus
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 2c6757646573fb86ae2dc1aa73e61a1b2e8fa8b57f1a41f459eae34221b6b676
+    new_assertion_id: c3d3061bedee16d45cf1b64fc7aa8f1e839162dced195ce9d1857378d67155e4
+    before:
+      source_id: tbl_low_stakes
+      source_label: Low Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: LOW STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_low_stakes
+      source_label: Pit Fight Low Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: LOW STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1614
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table
+    analyst_finding_id: a_pfm_carouse_bonus
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: e3c7eb6220fd94c81d168d54f0f626a7ac0926c8e2f9dd7332704ef57976a90f
+    new_assertion_id: 94f211fdfbf41f9b92ff8ff0530d6bb66a388492203f95a01ee7ee1d5052a905
+    before:
+      source_id: tbl_mid_stakes
+      source_label: Mid Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: MID STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_mid_stakes
+      source_label: Pit Fight Mid Stakes Table
+      edge_type: MODIFIES
+      target_id: rule_carousing
+      target_label: Carousing
+      aspect: carouse bonus
+      condition: when won
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '21'
+      section: MID STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1631
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table
+    analyst_finding_id: a_pfe_stakes_routing_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: 1f77676d1f8e792928cb58eb1c59386bf3ddc2d98a18bc69806e15430e7af719
+    new_assertion_id: 6ebe734aa8f9069b0372b4d33bcb68c64d4b915285b4f3ef7e9316385fdb6c78
+    before:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_epic_stakes
+      target_label: Epic Stakes Table
+      aspect: bout rewards
+      condition: when epic stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: EPIC STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_pit_fight_epic_stakes
+      target_label: Pit Fight Epic Stakes Table
+      aspect: bout rewards
+      condition: when epic stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: EPIC STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1632
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:high-stakes-table
+    analyst_finding_id: a_pfh_stakes_routing_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: a51bf8758301432499726318868b79d1c320686c5596e222d0f6b0673b64fdd6
+    new_assertion_id: 86e8c3095dadd573dccd416050705d40b1c374547660fa75d2628a7add0193f0
+    before:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_high_stakes
+      target_label: High Stakes Table
+      aspect: bout rewards
+      condition: when high stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: HIGH STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_pit_fight_high_stakes
+      target_label: Pit Fight High Stakes Table
+      aspect: bout rewards
+      condition: when high stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: HIGH STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1633
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting
+    analyst_finding_id: a_pf_stakes_table_low_tier_route
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: db830b49ab6a787e2a3589b19c81ebc963f5eb2bf7162d893c794fc78fc95e2c
+    new_assertion_id: db77995dec397d94f2f940aba79f5eafa0fe11ba3bb79da77ffc54fad2d4d2c1
+    before:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_low_stakes
+      target_label: Low Stakes Table
+      aspect: bout rewards
+      condition: when low stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: LOW STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_pit_fight_low_stakes
+      target_label: Pit Fight Low Stakes Table
+      aspect: bout rewards
+      condition: when low stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: LOW STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G03
+    canonical_row: 1634
+    book: CS2
+    passage_id: shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table
+    analyst_finding_id: a_pfm_stakes_routing_redirect
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - target_id
+    - target_label
+    old_assertion_id: a4f7425291ec8c18b660f6db1dbca729f44dfdedac118df1dfef791489dac3b3
+    new_assertion_id: 4fee87a650d801285786ab0349d0794fa9a5017f993726143721ca52e5243c48
+    before:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_mid_stakes
+      target_label: Mid Stakes Table
+      aspect: bout rewards
+      condition: when mid stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: MID STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_pit_fight_stakes
+      source_label: Pit Fight Stakes Table
+      edge_type: FEEDS_INTO
+      target_id: tbl_pit_fight_mid_stakes
+      target_label: Pit Fight Mid Stakes Table
+      aspect: bout rewards
+      condition: when mid stakes
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '21'
+      section: MID STAKES TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1712
+    book: CS2
+    passage_id: shadowdark:CS2:the-djurum:travel-in-the-sands
+    analyst_finding_id: a_ts_wind_sandstorm_no_visibility
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: c7f6345ce42f35957fccd45341d81241a8baab73a91df6c3f3ed29056d938321
+    new_assertion_id: 4344a89352c239cf3c31d6fbfa0c6c796e69e436ddf622623666d7d5a5cdefe9
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: CONSTRAINS
+      target_id: rule_distance
+      target_label: Distance
+      aspect: visibility reduction
+      condition: during sandstorm
+      polarity: governs
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_desert_wind
+      source_label: Desert Wind Table
+      edge_type: CONSTRAINS
+      target_id: rule_distance
+      target_label: Distance
+      aspect: visibility reduction
+      condition: during sandstorm
+      polarity: governs
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1713
+    book: CS2
+    passage_id: shadowdark:CS2:the-djurum:travel-in-the-sands
+    analyst_finding_id: a_ts_wind_driving_speed_halved
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: f73e5f4a63034acc0cc12cda732e2abe267bacaa13bafd1aca868f5afb5b4f09
+    new_assertion_id: 261c842665f4a13324cef2d85b50b66abf855354acba80a17718c6944d6d20e8
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: ex_movement
+      target_label: Movement
+      aspect: travel speed reduction
+      condition: when traveling in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_desert_wind
+      source_label: Desert Wind Table
+      edge_type: MODIFIES
+      target_id: ex_movement
+      target_label: Movement
+      aspect: travel speed reduction
+      condition: when traveling in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1714
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_tempest_boat_sinking_hazard
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 7da82328976da03075e15ad431226ec4721421108b8f5686ec37ef964f26ac61
+    new_assertion_id: b5b36f5d5dcd551311584efc577f4be7a69ec022be35a9fde4b0fdaa15e6e823
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat sinking hazard
+      condition: when sailing in a tempest
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat sinking hazard
+      condition: when sailing in a tempest
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1715
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_gusty_boat_speed_bonus
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 39ed29526e78eca6aa46b3909bac016447b3ae51e72be42a157c7b3192492aa6
+    new_assertion_id: 8c6f0c98df6fdf18d1c7a0f3e557c32df95cd371e25d47b26bde209335a7b4ce
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat speed bonus
+      condition: when sailing in gusty wind
+      polarity: improves
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat speed bonus
+      condition: when sailing in gusty wind
+      polarity: improves
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1716
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_driving_boat_speed_reduction
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: c111fbfe16320d5ade6ce37d3428b636ecc107451ab9e7f6dab3767d7aec4945
+    new_assertion_id: 70ee8e14221a80f7095d5fb9f8a5601bf025563d5d7dee9eebc1ad231ccf9756
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat speed reduction
+      condition: when sailing in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat speed reduction
+      condition: when sailing in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1717
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_none_boats_without_oars_restriction
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: b9616dfdcf7591330b7e54ae62757548841e9e3800a58559298dc4942625b80a
+    new_assertion_id: 71b6a4a6bf5f148bdd97086a750e291e27b86c648bfce7fc39a20e7851764173
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat travel restriction
+      condition: without oars in calm wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: boat travel restriction
+      condition: without oars in calm wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1718
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_tempest_boat_drift
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 47813f9bae113cc291e1416f932bd8be5462269e2847881fd97183ca63b726c6
+    new_assertion_id: 43eef2a998604fe9a2d0bc59e4219f5bbf18b853cb62cb66b906e3d93ae215bd
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: uncontrolled boat drift
+      condition: when sailing in a tempest
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: MODIFIES
+      target_id: rule_boats
+      target_label: Boats
+      aspect: uncontrolled boat drift
+      condition: when sailing in a tempest
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1719
+    book: CS2
+    passage_id: shadowdark:CS2:the-djurum:travel-in-the-sands
+    analyst_finding_id: a_ts_wind_driving_navigation_harder
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 33aed11536a8b99634200b6c46a20b459810037251c0351c0e47c7b862fb7ffd
+    new_assertion_id: b191b296f6b10cfae3241268eab3ba8a4898bfc04133034a79f062855aaa8785
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_navigation
+      target_label: Navigation
+      aspect: navigation check difficulty
+      condition: when traveling in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_desert_wind
+      source_label: Desert Wind Table
+      edge_type: MODIFIES
+      target_id: rule_navigation
+      target_label: Navigation
+      aspect: navigation check difficulty
+      condition: when traveling in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1720
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_driving_navigation_harder
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 2e30b763eeb62069927af5cdf9d4c0351d6b8b005acaadd53221d95f6c07fec5
+    new_assertion_id: 6787fb9eb3b846eabc4337d85ce815dd7d44b7cd8675a63998b45e5fbeb16674
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_navigation
+      target_label: Navigation
+      aspect: navigation check difficulty
+      condition: when sailing in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: MODIFIES
+      target_id: rule_navigation
+      target_label: Navigation
+      aspect: navigation check difficulty
+      condition: when sailing in driving wind
+      polarity: worsens
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1721
+    book: CS2
+    passage_id: shadowdark:CS2:the-djurum:travel-in-the-sands
+    analyst_finding_id: a_ts_wind_sandstorm_travel_impossible
+    in_dec15_preview: true
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 49532f4fb46b1a61e90266346fbe012847e3ad32857560642873c8137fd4123b
+    new_assertion_id: 83f078534a136de7dce01b0a8bdc6c5d4eaad5ff55809da3768115e8b2afd9c4
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: MODIFIES
+      target_id: rule_overland_travel
+      target_label: Overland Travel
+      aspect: travel prohibition
+      condition: during sandstorm
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_desert_wind
+      source_label: Desert Wind Table
+      edge_type: MODIFIES
+      target_id: rule_overland_travel
+      target_label: Overland Travel
+      aspect: travel prohibition
+      condition: during sandstorm
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '32'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - item: G02
+    canonical_row: 1924
+    book: CS3
+    passage_id: shadowdark:CS3:the-isles-of-andrik:seasons-and-sea-travel:wind
+    analyst_finding_id: a_sw_tempest_triggers_sinking
+    in_dec15_preview: false
+    in_shared_evidence: false
+    fields_changed:
+    - source_id
+    - source_label
+    old_assertion_id: 806c9df9ecaf5602f02198845ed4e2ba89f2abcf3911c1b7006a122b99b47cf2
+    new_assertion_id: 762e48255b2696644a0f7ec98c6369f3d5269d7fe8727c03a8108c67564d4f11
+    before:
+      source_id: tbl_wind
+      source_label: Wind Table
+      edge_type: TRIGGERS
+      target_id: rule_sinking
+      target_label: Sinking
+      aspect: tempest sinking hazard
+      condition: when tempest sinking hazard occurs
+      polarity: inflicts
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: tbl_sea_wind
+      source_label: Sea Wind Table
+      edge_type: TRIGGERS
+      target_id: rule_sinking
+      target_label: Sinking
+      aspect: tempest sinking hazard
+      condition: when tempest sinking hazard occurs
+      polarity: inflicts
+      polarity_basis: read
+      book: CS3
+      page: '38'
+      section: WIND
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  old_to_new_assertion_id_map:
+    721a67d1dc36a22a45c95ff627f86e0eca5319e593bf9bfc8955aebcbf0cffe7: 281a5a5761838df2b08d49865551dbb9b4d743fb546fcdd493579f8c0e035b46
+    4fe96583c2cb1ce453ade8a8c48e45ee1e6d5943e0f668da7d4e0becf9a42875: 6d9a72813358694f9e2a327b2372f3786f1a4f437c34568a6df52a7bb8609647
+    d85cc92e69df0f718e2ccdea6be6b60d8b382e08a7f72ce4b6d1a7f5a7cec9cf: 293ae4ce1d875659af241c2c4c15ef7f91715239a741a0b222ac149bea8f5961
+    57608bbcf995f30dd5f26b7d3f6a252c7eb65f3a0e445cadf9dafef7ce662d63: d0f6147c810605fba2d2adf89dd2fe54a842493066c626abab12eceb06333459
+    5358ec1f0d12e0461bb57edd865a04c683aeaf12879e80323346837dce8d7288: 77665f2560cd203071c498e2e2bd818cc5e33e05de55dce23e4bc819ffd4b8b2
+    8a306c8981389f61ee903cd198805bf7931d93aee3000e4d554cd726fd8544eb: f776011b6ef046cca1a58a3313289bd0fb4e659c9b212b34b2eaeaf8d6fb025a
+    2379313ed848599d7c3062e739420865dd1d8c8dc9945fb1324e193b5b99be8c: 7b9eca651ba61baefc49ee84108c50c476323c8b3a4a2e5ea56881b05347c304
+    e785fef72421eb6a3f216ee692c5a3061d35b37bfd33d60aa82cd6ace2a17cdc: 3e6e4a9a037f1f7bdecb1348203f944fa19bd8b5c07f5218642b2734a9224f4b
+    2c6757646573fb86ae2dc1aa73e61a1b2e8fa8b57f1a41f459eae34221b6b676: c3d3061bedee16d45cf1b64fc7aa8f1e839162dced195ce9d1857378d67155e4
+    e3c7eb6220fd94c81d168d54f0f626a7ac0926c8e2f9dd7332704ef57976a90f: 94f211fdfbf41f9b92ff8ff0530d6bb66a388492203f95a01ee7ee1d5052a905
+    1f77676d1f8e792928cb58eb1c59386bf3ddc2d98a18bc69806e15430e7af719: 6ebe734aa8f9069b0372b4d33bcb68c64d4b915285b4f3ef7e9316385fdb6c78
+    a51bf8758301432499726318868b79d1c320686c5596e222d0f6b0673b64fdd6: 86e8c3095dadd573dccd416050705d40b1c374547660fa75d2628a7add0193f0
+    db830b49ab6a787e2a3589b19c81ebc963f5eb2bf7162d893c794fc78fc95e2c: db77995dec397d94f2f940aba79f5eafa0fe11ba3bb79da77ffc54fad2d4d2c1
+    a4f7425291ec8c18b660f6db1dbca729f44dfdedac118df1dfef791489dac3b3: 4fee87a650d801285786ab0349d0794fa9a5017f993726143721ca52e5243c48
+    c7f6345ce42f35957fccd45341d81241a8baab73a91df6c3f3ed29056d938321: 4344a89352c239cf3c31d6fbfa0c6c796e69e436ddf622623666d7d5a5cdefe9
+    f73e5f4a63034acc0cc12cda732e2abe267bacaa13bafd1aca868f5afb5b4f09: 261c842665f4a13324cef2d85b50b66abf855354acba80a17718c6944d6d20e8
+    7da82328976da03075e15ad431226ec4721421108b8f5686ec37ef964f26ac61: b5b36f5d5dcd551311584efc577f4be7a69ec022be35a9fde4b0fdaa15e6e823
+    39ed29526e78eca6aa46b3909bac016447b3ae51e72be42a157c7b3192492aa6: 8c6f0c98df6fdf18d1c7a0f3e557c32df95cd371e25d47b26bde209335a7b4ce
+    c111fbfe16320d5ade6ce37d3428b636ecc107451ab9e7f6dab3767d7aec4945: 70ee8e14221a80f7095d5fb9f8a5601bf025563d5d7dee9eebc1ad231ccf9756
+    b9616dfdcf7591330b7e54ae62757548841e9e3800a58559298dc4942625b80a: 71b6a4a6bf5f148bdd97086a750e291e27b86c648bfce7fc39a20e7851764173
+    47813f9bae113cc291e1416f932bd8be5462269e2847881fd97183ca63b726c6: 43eef2a998604fe9a2d0bc59e4219f5bbf18b853cb62cb66b906e3d93ae215bd
+    33aed11536a8b99634200b6c46a20b459810037251c0351c0e47c7b862fb7ffd: b191b296f6b10cfae3241268eab3ba8a4898bfc04133034a79f062855aaa8785
+    2e30b763eeb62069927af5cdf9d4c0351d6b8b005acaadd53221d95f6c07fec5: 6787fb9eb3b846eabc4337d85ce815dd7d44b7cd8675a63998b45e5fbeb16674
+    49532f4fb46b1a61e90266346fbe012847e3ad32857560642873c8137fd4123b: 83f078534a136de7dce01b0a8bdc6c5d4eaad5ff55809da3768115e8b2afd9c4
+    806c9df9ecaf5602f02198845ed4e2ba89f2abcf3911c1b7006a122b99b47cf2: 762e48255b2696644a0f7ec98c6369f3d5269d7fe8727c03a8108c67564d4f11
+  unrepresented_table_outcome_gaps_identified:
+    bounded_default_disposition: Recommended Option A keeps DEC-2026-0121 strictly a pure 25-row identity-disambiguation
+      migration (0 additive edges, preserving 1,945 assertions and 1-to-1 2-hop equivalence with pre-split
+      retrieval.table_paths) and tracks these 5 direct CS2 Pit Fighting stakes table reward dependencies
+      as out_of_scope follow-up items under Mechanical Coverage 1.0. Option B specifies all 5 edges if
+      Architect prefers closing them in the same transaction.
+    cs2_pit_fight_stakes_reward_gaps:
+    - passage_id: shadowdark:CS2:gameplay:pit-fighting
+      line: 68
+      analyst_finding_id: a_pf_low_stakes_treasure_0_3_gap
+      source_text: '| 4 | 20-100 on Treasure 0-3 |'
+      candidate_edge: tbl_pit_fight_low_stakes RESOLVED_BY tbl_treasure_0_3 (aspect 'treasure reward',
+        condition 'when won on low stakes', governs/derived, CS2 p. 21 LOW STAKES TABLE, optional)
+    - passage_id: shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table
+      line: 8
+      analyst_finding_id: a_pfm_treasure_4_6_gap
+      source_text: '| 4 | 50-100 on Treasure 4-6 |'
+      candidate_edge: tbl_pit_fight_mid_stakes RESOLVED_BY tbl_treasure_4_6 (aspect 'treasure reward',
+        condition 'when won on mid stakes', governs/derived, CS2 p. 21 MID STAKES TABLE, optional)
+    - passage_id: shadowdark:CS2:gameplay:pit-fighting:high-stakes-table
+      line: 8
+      analyst_finding_id: a_pfh_treasure_7_9_gap
+      source_text: '| 4 | 70-100 on Treasure 7-9 |'
+      candidate_edge: tbl_pit_fight_high_stakes RESOLVED_BY tbl_treasure_7_9 (aspect 'treasure reward',
+        condition 'when won on high stakes', governs/derived, CS2 p. 21 HIGH STAKES TABLE, optional)
+    - passage_id: shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table
+      line: 8
+      analyst_finding_id: a_pfe_treasure_10_plus_gap
+      source_text: '| 4 | 80-100 on Treasure 10+ |'
+      candidate_edge: tbl_pit_fight_epic_stakes RESOLVED_BY tbl_treasure_10_plus (aspect 'treasure reward',
+        condition 'when won on epic stakes', governs/derived, CS2 p. 21 EPIC STAKES TABLE, optional)
+    - passage_id: shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table
+      line: 6
+      analyst_finding_id: a_pfe_djinni_wish_gap
+      source_text: '| 2 | The *wish* of a djinni |'
+      candidate_edge: tbl_pit_fight_epic_stakes TRIGGERS spell_wish (aspect 'wish reward', condition 'when
+        won on epic stakes', enables/read, CS2 p. 21 EPIC STAKES TABLE, optional); monster_djinni noted
+        as granter context (compare SD p. 303 L388 item_genie_lamp TRIGGERS spell_wish)
+    verified_non_gaps_on_split_tables:
+    - 'CS2 p. 32 WIND (tbl_desert_wind): all 4 operative effects (Driving speed/navigation, Sandstorm
+      travel prohibition/visibility) are already represented (L1712, L1713, L1719, L1721); 1d4-day duration
+      / no-reroll is numeric/self-referential.'
+    - 'CS3 p. 38 WIND (tbl_sea_wind): all 7 operative effects (Driving boat speed & navigation, Gusty
+      boat speed, None boat restriction without oars, Tempest sinking hazard, Tempest sinking trigger,
+      Tempest drift) are already represented (L1714-L1718, L1720, L1924). ''Difficult terrain'' and ''Arduous
+      terrain'' parenthetically define the exact boat speed effects already captured on rule_boats.'
+    - 'SD p. 95 WIZARDS AND THIEVES STAKES TABLES (tbl_gambling_*_stakes): all 4 stake-selection links
+      are represented (L1125-L1128). Table rows are descriptive wager prompts; roll 4 of Epic Stakes (''A
+      magic item'') names the generic item_magic_item category without invoking a specific magic-item
+      procedure or table.'
+    - 'SD p. 94 WIZARDS AND THIEVES gameplay text: occurrences of ''wizard'' (6s) and ''thief'' (1s) are
+      die-face names, NOT class_wizard / class_thief dependencies.'
+  downstream_tooling_and_test_impact:
+    identity_redirects_yaml_not_applicable: rulesets/shadowdark/registries/identity_redirects.yaml is
+      a 1-to-1 IdentityRedirectResolver map and MUST NOT receive entries for these 5 split IDs because
+      each retired ID maps to TWO distinct activity-specific identities depending on book/activity context.
+    files_requiring_coordinated_update:
+    - path: tooling/common/shadowdark/retrieval.py
+      impact: 'TABLE_BOOKS (lines 40-43), _snapshot() (line 262), and table_paths() (lines 528-544). Post-split,
+        plain 2-hop graph joins naturally separate desert vs sea wind and gambling vs pit-fighting stakes
+        without cross-activity contamination. Update TABLE_BOOKS / book-context checks to enforce single-book
+        exclusivity for the 10 split IDs (tbl_desert_wind: {CS2}, tbl_sea_wind: {CS3}, tbl_gambling_*_stakes:
+        {SD}, tbl_pit_fight_*_stakes: {CS2}) and reject accidental resurgence of the 5 retired IDs on
+        post-split graphs, while preserving table_paths() and RulesRetrievalEngine.query_shadowdark_table_paths()
+        API compatibility.'
+    - path: tooling/tests/test_shadowdark_remediation.py
+      impact: Lines 265, 273-279 (test_sea_and_desert_do_not_share_wind_outcomes), and 281-291 (test_gambling_cannot_award_pit_fight_bonuses)
+        currently filter on literal 'tbl_wind' and 'tbl_{low,mid,high,epic}_stakes'. Update to assert
+        the 10 split table IDs, direct unweighted 2-hop path isolation (7 sea wind, 4 desert wind, 0 gambling->carousing,
+        4 pit-fight->carousing), and complete absence of all 5 retired table IDs from live edges.
+    - path: tooling/reviewer/tests/test_november6_audit_regressions.py
+      impact: 'Lines 60-72 expected_counts progression: add marker branch `if ''tbl_sea_wind'' in cls.nodes_map:
+        cls.expected_counts = (762, 1945)` (or `(762, 1950)` if Option B).'
+    files_verified_unaffected:
+    - tooling/builder/src/adnd1e_builder/rules_retrieval.py (query_shadowdark_table_paths delegates cleanly
+      to retrieval.table_paths)
+    - tooling/tests/test_shadowdark_0120.py (uses assertGreaterEqual for edges >= 1945, nodes >= 757,
+      registry >= 1051)
+    - tooling/tests/test_shadowdark_0119.py (auto-skips when live baseline != INT-20261220-005)
+    - tooling/common/shadowdark/preview_remediation.py (historical Dec 15 preview; auto-skips on live
+      baseline)
+    - tooling/builder/src/adnd1e_builder/shadowdark_0119.py (historical DEC-2026-0119 migration builder)
+  architect_governance_questions:
+  - id: Q1_table_split_identities_labels_and_25_redirects
+    items:
+    - G02
+    - G03
+    question: Approve splitting the 5 ambiguous table IDs into the 10 collision-free activity-specific
+      IDs and Title Case labels (matching existing Pit Fight Stakes Table / Djurum Encounter Zone Table
+      conventions) via 25 exact 18-column compare-and-swap redirects (24 from the Dec 15 preview + live
+      post-preview row L1924 tbl_wind TRIGGERS rule_sinking), retiring 25 ambiguous v1 assertion IDs,
+      establishing 25 disambiguated v1 assertion IDs, preserving all 1,920 untouched assertions and all
+      45 shared evidence records, and regenerating all 4 edge_passage_links.jsonl sidecars and link reports
+      transactionally (with zero changes to 1-to-1 identity_redirects.yaml)?
+  - id: Q2_retired_table_ids_registry_disposition
+    items:
+    - G02
+    - G03
+    question: 'All 5 retired ambiguous table IDs (tbl_wind, tbl_low_stakes, tbl_mid_stakes, tbl_high_stakes,
+      tbl_epic_stakes) drop to canonical degree 0 and are removed from nodes_master.csv and graph.json
+      (757 - 5 + 10 = 762 canonical nodes). In rulesets/shadowdark/registries/nodes.csv (which has 6 columns:
+      id,label,kind,degree,roles,subtype and no status/retired column), should Integrator: (Q2-a, recommended)
+      remove the 5 retired ambiguous rows (rows 823, 843, 855, 873, 1016) when registering the 10 new
+      activity-specific rows (1,051 - 5 + 10 = 1,056 registry rows), mirroring WORK_QUEUES decision_migration_v1/v2/v3
+      retirement semantics and preventing accidental reuse of known homonyms, OR (Q2-b) retain the 5 retired
+      rows in registries/nodes.csv at degree 0 alongside the 10 new rows (1,051 + 10 = 1,061 registry
+      rows)?'
+  - id: Q3_pit_fight_stakes_table_outcome_gaps_scope
+    items:
+    - G03
+    question: 'The Mechanical Coverage 1.0 audit surfaced 5 unrepresented direct reward dependencies on
+      the 4 CS2 Pit Fighting stakes tables (4 roll-4 treasure-table links tbl_treasure_0_3 / tbl_treasure_4_6
+      / tbl_treasure_7_9 / tbl_treasure_10_plus, plus roll-2 ''The *wish* of a djinni'' -> spell_wish
+      on tbl_pit_fight_epic_stakes). Should DEC-2026-0121: (Q3-a / Option A, recommended) remain a strictly
+      pure 25-redirect table-identity split (1,945 -> 1,945 edges, exact 1-to-1 2-hop equivalence with
+      pre-split retrieval.table_paths) recording those 5 reward dependencies as tracked out_of_scope follow-up
+      under Mechanical Coverage 1.0, OR (Q3-b / Option B) include those 5 optional CS2 table-outcome additions
+      in the same migration (1,945 -> 1,950 edges)?'
+  - id: Q4_downstream_retrieval_and_test_alignment
+    items:
+    - G02
+    - G03
+    question: Approve coordinated updates to tooling/common/shadowdark/retrieval.py (enforce single-book
+      table contexts on the 10 split IDs and forbid retired-ID resurgence while preserving table_paths/query_shadowdark_table_paths),
+      tooling/tests/test_shadowdark_remediation.py (assert split IDs, direct unweighted 2-hop isolation,
+      and retired-ID absence), and tooling/reviewer/tests/test_november6_audit_regressions.py (762-node
+      expected_counts branch)?
+  - id: Q5_confirm_closure_of_g02_g03_corpus_wide
+    items:
+    - G02
+    - G03
+    question: Full audit of all 229 canonical tbl_* nodes and 18 degree-0 registry tbl_* nodes (247 total)
+      found zero other ambiguous or cross-activity shared tables. Confirm DEC-2026-0121 closes Section
+      1 G02/G03 completely.
+affected_canonical_ids:
+- ex_movement
+- rule_boats
+- rule_carousing
+- rule_distance
+- rule_navigation
+- rule_overland_travel
+- rule_sea_travel
+- rule_sinking
+- rule_travel_in_the_sands
+- rule_wizards_and_thieves
+- tbl_desert_wind
+- tbl_epic_stakes
+- tbl_gambling_epic_stakes
+- tbl_gambling_high_stakes
+- tbl_gambling_low_stakes
+- tbl_gambling_mid_stakes
+- tbl_high_stakes
+- tbl_low_stakes
+- tbl_mid_stakes
+- tbl_pit_fight_epic_stakes
+- tbl_pit_fight_high_stakes
+- tbl_pit_fight_low_stakes
+- tbl_pit_fight_mid_stakes
+- tbl_pit_fight_stakes
+- tbl_sea_wind
+- tbl_wind
+options_considered:
+- 'Option A (Recommended — Pure Table-Identity Split Only: 25 exact compare-and-swap redirects, 0 additive
+  edges, 10 new tbl_* registrations, 5 retired ambiguous tbl_* IDs removed from nodes_master.csv and [under
+  Q2-a] from registries/nodes.csv): Cleanly closes Section 1 G02/G03 in one atomic identity-disambiguation
+  migration against INT-20261221-002. Keeps edge count at 1,945 (1,920 untouched + 25 redirected), increases
+  canonical nodes from 757 to 762 (+10 -5), updates registry rows to 1,056 under Q2-a (or 1,061 under
+  Q2-b), preserves all 45 shared evidence records untouched, and achieves exact 1-to-1 structural equivalence
+  between direct unweighted 2-hop graph joins and pre-split retrieval.table_paths (7 sea wind, 4 desert
+  wind, 0 gambling->carousing, 4 pit-fight->carousing). Records the 5 CS2 Pit Fighting stakes reward gaps
+  (4 tbl_treasure_* + 1 spell_wish) and non-table passage mechanics as explicitly tracked out_of_scope
+  follow-up under Mechanical Coverage 1.0.'
+- 'Option B (Table-Identity Split + 5 CS2 Pit-Fight Stakes Table-Outcome Additions: 25 redirects + 5 optional
+  CS2 additions = 1,950 edges, 762 canonical nodes): Same 25 table-ID redirects and 10/5 node lifecycle
+  as Option A, plus adds 4 tbl_pit_fight_*_stakes RESOLVED_BY tbl_treasure_* links and 1 tbl_pit_fight_epic_stakes
+  TRIGGERS spell_wish link in the same transaction. Mixes new dependency extraction with pure identity
+  disambiguation and alters the 2-hop path set relative to pre-split retrieval.table_paths.'
+recommended_resolution: 'Adopt Option A + Q2-a via one bounded CSV-backed Decision migration (DEC-2026-0121)
+  against INT-20261221-002 under Constitution 1.9 and Mechanical Coverage 1.0 (DEC-2026-0117): (1) Register
+  the 10 collision-free activity-specific tbl_* identities with matching Title Case labels and execute
+  all 25 exact 18-column compare-and-swap endpoint ID/label redirects (24 from Dec 15 preview + L1924
+  from INT-20261221-001), retiring 25 ambiguous v1 assertion IDs and establishing 25 disambiguated v1
+  assertion IDs while preserving all 1,920 untouched assertions and all 45 shared evidence records. (2)
+  Remove the 5 retired ambiguous table IDs from nodes_master.csv/graph.json (757 -> 762) and from registries/nodes.csv
+  under Q2-a (1,051 -> 1,056), preserving the 2 pre-existing unrelated registry gaps (item_weapon, spell_control_water)
+  and leaving 1-to-1 identity_redirects.yaml unchanged. (3) Keep 0 additive edges in this migration (Q3-a
+  / Option A), tracking the 5 CS2 Pit Fighting stakes reward gaps (4 tbl_treasure_* + 1 spell_wish) as
+  explicit out_of_scope follow-up under Mechanical Coverage 1.0. (4) Apply coordinated updates to retrieval.py,
+  test_shadowdark_remediation.py, and test_november6_audit_regressions.py (Q4), and require an independent
+  blind Graph Reviewer inventory (reviewer.json) and passing mechanical_audit.py --check reconciliation
+  across all 8 scoped passages (156 nonblank lines, 88 Analyst findings) with isolated removal tests and
+  direct 2-hop cross-activity isolation tests across all 15 nonempty book combinations before integration.'
+expected_migration_impact: 'Pure table-identity split migration against INT-20261221-002 (1,945 assertions,
+  757 canonical nodes, 1,051 registry rows, 45 shared evidence records). Under recommended Option A +
+  Q2-a: 1,945 assertions (1,920 untouched rows preserved byte-equivalently in relative order; 25 exact
+  compare-and-swap endpoint ID/label redirects retiring 25 ambiguous v1 assertion IDs and establishing
+  25 disambiguated v1 assertion IDs); 762 canonical nodes (-5 retired ambiguous tables, +10 activity-specific
+  tables); 1,056 registry rows (-5 retired, +10 new; or 1,061 under Q2-b retaining retired rows at degree
+  0). Shared assertion_evidence.jsonl remains 45 records (0 retired IDs present); SD-013 OVERRIDES remains
+  7; all 4 edge_passage_links.jsonl and edge_link_report.json files regenerated transactionally; 0 pre-existing
+  registry gaps altered; 0 schema, vocabulary, or constitution changes.'
+constitution_registry_profile_impact:
+  constitution_change: false
+  registry_new_nodes: true
+  registry_new_nodes_count: 10
+  registry_new_node_ids:
+  - tbl_desert_wind
+  - tbl_gambling_epic_stakes
+  - tbl_gambling_high_stakes
+  - tbl_gambling_low_stakes
+  - tbl_gambling_mid_stakes
+  - tbl_pit_fight_epic_stakes
+  - tbl_pit_fight_high_stakes
+  - tbl_pit_fight_low_stakes
+  - tbl_pit_fight_mid_stakes
+  - tbl_sea_wind
+  registry_retired_nodes_count: 5
+  registry_retired_node_ids:
+  - tbl_epic_stakes
+  - tbl_high_stakes
+  - tbl_low_stakes
+  - tbl_mid_stakes
+  - tbl_wind
+  registry_retired_disposition_question: Q2 (remove under Q2-a -> 1,056 rows vs keep degree 0 under Q2-b
+    -> 1,061 rows)
+  identity_redirects_change: false
+  profile_or_vocabulary_change: false
+evidence:
+- path: rulesets/shadowdark/manifests/INT-20261221-002.json
+  checksum: sha256:33b25f18ed3ef5851796ab899071dac0d54cf6e2e523984a370c8fc3378704fb
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:6b710a7e238863f12d8ad49d642022a0333a15a8d6ecd71b240bbc083bdc890c
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:43806abcd1cb525be35fa9aa868b332e7124db408d2262dc58a9c81aa6c4119b
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:3f22b3529e23df4d1804498995aae21a3f1afdb2fcf91c3540769e152fec54c0
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:88d4dbf5ac4aae8b97a4ca527f60c2506b0281a5319e626850c8cdb3b1c794c5
+  role: node_registry_baseline
+- path: rulesets/shadowdark/registries/identity_redirects.yaml
+  checksum: sha256:364db81ae2b91e1dff4abdf50da9d91a14a213fd5abdafc84095f64b66f237ff
+  role: identity_redirects_registry
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:c1361606cad6ef46672057c52992b98e243dafb971317d5e14d49c0996e46170
+  role: cross_book_evidence_baseline
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_passages_sd
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: source_passages_cs1
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: source_passages_cs2
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: source_passages_cs3
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:e7f48c892a3f2155d1a521d3fb1122454208924820a34f543f905362ecb0c277
+  role: edge_links_sd
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f
+  role: edge_links_cs1
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:e7393e1d9607eb0ef404e17f27f89ef63dfb588c3bafb88a662fa33f89eeca22
+  role: edge_links_cs2
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:7483b696d5dd32d25e5a2d48c8815c76889f9cfc57714936a104027f70a87de8
+  role: edge_links_cs3
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: core_validator_release
+- path: reports/SHADOWDARK_REMEDIATION_PREVIEW.json
+  checksum: sha256:823e28629e28cd4cf0a631d9745e5bcbea835cd12d614dc7af114f469fb3cf63
+  role: dec15_table_split_preview
+- path: reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md
+  checksum: sha256:ba04e4598b7b67bbf29a6731d988f95afebd4cdbffa04b852226c30ccd7e5a2c
+  role: remediation_plan_section_1
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0111.yaml
+  checksum: sha256:42539acedebcb2b09a29a5efcd35b9a830e410fe0a2e7ce3a8203244e758b5b1
+  role: assertion_identity_and_update_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0115.yaml
+  checksum: sha256:cb9da0e0bbf7b194cdf001bef6362c7c1d5d0088576fa88715d255d620011a41
+  role: constitution_1_9_authority
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0117.yaml
+  checksum: sha256:5af017f6462d16c7a690dbc3e14fc9fafadc1f9d870d680cf7f8acff1991f561
+  role: mechanical_coverage_authority
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0119.yaml
+  checksum: sha256:00f5b675c0426a23f00e5cdab892cfd63720c5b3be7d79cb34d94845a78a56ae
+  role: prior_m12_sinking_decision_adding_L1924
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0120.yaml
+  checksum: sha256:d23277d68bb5aa23add47a06eab4985399016cce5a1c4be545c408a6b5973c32
+  role: prior_compare_and_swap_repair_precedent
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T04.35.14.420Z/scope.txt
+  checksum: sha256:1b0a0288cf4ce2298bdd87712b7111c2c7c8190bfff4baeaf87fd5a349ae33a0
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-22T04.35.14.420Z/analyst.json
+  checksum: sha256:4068f1cacb1f5c88d855bb026f89c8644c9991d44c71a3ffcdfa034f2e5d2f68
+  role: analyst_blind_inventory
+- path: books/shadowdark/sd/packets/incoming/037-wizards-and-thieves.md
+  checksum: sha256:e1b99d822001e15e6fdfd52394784a0579305682bd48f199bd05c6a51adad8ef
+  role: raw_source_sd_wizards_and_thieves
+- path: books/shadowdark/cs2/packets/incoming/cs2_19-30.md
+  checksum: sha256:edf87854a970eb6a891fc10c421f633b9eaf1f2a13eefa2246e00ceee6642a85
+  role: raw_source_cs2_pit_fighting
+- path: books/shadowdark/cs2/packets/incoming/cs2_31-38.md
+  checksum: sha256:7a15dc4297e5cb7a1e8b398a60caad87498bf79b2fbf142280cf9152dcfdb5f9
+  role: raw_source_cs2_travel_in_the_sands
+- path: books/shadowdark/cs3/packets/incoming/cs3.37-42.md
+  checksum: sha256:3f434818b9cfdce5919cd22e8f7359ff7d643b0e0bbfc4816aba39fcd69711b4
+  role: raw_source_cs3_sea_travel_wind
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Authorize bounded cross-book Shadowdark table-identity split migration (DEC-2026-0121) against
+    INT-20261221-002 under Constitution 1.9 and Mechanical Coverage 1.0 closing Section 1 G02/G03 (5 retired
+    ambiguous table IDs -> 10 activity-specific table IDs across 25 exact compare-and-swap redirects including
+    post-preview L1924, 8 scoped passages, 156 nonblank lines, 88 Analyst findings); ruling requested
+    on Q1-Q5.

@@ -788,6 +788,7 @@ class Batch:
     registrations_redeclared: list[dict] = field(default_factory=list)
     node_replacements: list[dict] = field(default_factory=list)
     node_merges: list[dict] = field(default_factory=list)
+    node_retirements: list[dict] = field(default_factory=list)
     repoints: list[dict] = field(default_factory=list)
     normalizations: list[dict] = field(default_factory=list)
     removals: list[dict] = field(default_factory=list)
@@ -880,13 +881,19 @@ def integrate(
     focus_0116 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0116-") for b in bundles)
     focus_0118 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0118-") for b in bundles)
     dec_0119 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0119-") for b in bundles)
-    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119:
+    dec_0120 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0120-") for b in bundles)
+    dec_0121 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0121-") for b in bundles)
+    dec_0122 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0122-") for b in bundles)
+    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
         from . import release_cleanup
         if not (shadowdark_stage and ruleset_id == "shadowdark" and not dry_run
                 and root.parent.name.startswith("sd-joint-") and record_writer is release_cleanup.finish):
             raise IntegrationError("Shadowdark cleanup requires the isolated joint release runner")
         mode = (
-            "dec_0119" if dec_0119
+            "dec_0122" if dec_0122
+            else "dec_0121" if dec_0121
+            else "dec_0120" if dec_0120
+            else "dec_0119" if dec_0119
             else "focus_0118" if focus_0118
             else "focus_0116" if focus_0116
             else "luck" if luck
@@ -895,7 +902,7 @@ def integrate(
         )
         release_cleanup.verify(root, verifications, mode)
     bounded = any(b.bundle_id == "APPROVED-GUP-MIG-DEC-2026-0111-r01-r01" for b in bundles)
-    if bounded or (shadowdark_stage and not joint and not focus and not luck and not focus_0116 and not focus_0118 and not dec_0119):
+    if bounded or (shadowdark_stage and not joint and not focus and not luck and not focus_0116 and not focus_0118 and not dec_0119 and not dec_0120 and not dec_0121 and not dec_0122):
         if not (bounded and shadowdark_stage and ruleset_id == "shadowdark"
                 and len(bundles) == 1 and record_writer and not dry_run):
             raise IntegrationError("Use the isolated Shadowdark release_0111 runner")
@@ -943,7 +950,7 @@ def integrate(
     if bounded:
         from .release_0111 import SIDECARS
         writes.extend(root / p for p in SIDECARS)
-    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119:
+    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
         writes.extend(root / p for p in release_cleanup.SIDECARS)
     with Transaction(writes, snapshot_dir,
                      genesis_dirs=(paths.canonical_dir,) if genesis else (),
@@ -1109,6 +1116,41 @@ def integrate(
             for node_id, registration in sorted(registered.items())
             if node_id not in endpoints]
 
+        retired_table_ids: set[str] = set()
+        if dec_0121:
+            retirements = bundles[0].review["node_retirements_verified"]
+            for entry in retirements:
+                rid = entry["retired_id"]
+                current = next((r.values for r in registry.rows if r.values["id"] == rid), None)
+                if (
+                    current is None
+                    or current["label"] != entry["label"]
+                    or current["kind"] != entry["kind"]
+                    or entry.get("registry_action") != "remove_retired_row_per_q2_a"
+                ):
+                    raise IntegrationError(f"Unapproved or drifted table retirement: {rid}")
+                surviving = [
+                    i + 2 for i, edge in enumerate(graph.edges)
+                    if rid in (edge.get("source_id"), edge.get("target_id"))
+                ]
+                if surviving:
+                    raise IntegrationError(
+                        f"Retired table ID {rid} still appears on canonical row(s) {surviving}"
+                    )
+                retired_table_ids.add(rid)
+                batch.node_retirements.append({
+                    "id": rid,
+                    "label": entry["label"],
+                    "kind": entry["kind"],
+                    "split_into": list(entry["split_into"]),
+                    "incident_canonical_rows": list(entry["incident_canonical_rows"]),
+                    "registry_action": entry["registry_action"],
+                    "authority": bundles[0].manifest["authority"][0],
+                    "bundle_id": bundles[0].bundle_id,
+                    "integration_id": integration_id,
+                })
+            registry.rows = [r for r in registry.rows if r.values["id"] not in retired_table_ids]
+
         # -- step 8: recompute deterministic polarity ------------------------
         batch.polarity_corrections = apply_derived_polarity(
             graph.edges, vocabulary.derived_polarity)
@@ -1127,7 +1169,7 @@ def integrate(
             labels[merge["canonical_id"]] = merge["canonical_label"]
             kinds[merge["canonical_id"]] = merge["kind"]
         subtypes = {n["id"]: n["subtype"] for n in graph.nodes if "subtype" in n}
-        if luck or focus_0118 or dec_0119:
+        if luck or focus_0118 or dec_0119 or dec_0120:
             activations = bundles[0].review["registered_activations_verified"]
             for entry in activations:
                 nid = entry["id"]
@@ -1142,11 +1184,16 @@ def integrate(
         if subtypes:
             for node in graph.nodes:
                 node["subtype"] = subtypes.get(node["id"], "")
-        if luck or focus_0118 or dec_0119:
+        if luck or focus_0118 or dec_0119 or dec_0120:
             expected_nodes = set(before_nodes) | set(registered) | {r["id"] for r in activations}
             order = {nid:i for i,nid in enumerate([*before_nodes, *sorted(expected_nodes-before_nodes.keys())])}
             graph.nodes.sort(key=lambda n: order[n["id"]])
-        elif bounded or joint or focus or focus_0116:
+        elif dec_0121:
+            expected_nodes = (set(before_nodes) - retired_table_ids) | set(registered)
+            retained_order = [nid for nid in before_nodes if nid not in retired_table_ids]
+            order = {nid: i for i, nid in enumerate([*retained_order, *sorted(registered)])}
+            graph.nodes.sort(key=lambda n: order[n["id"]])
+        elif bounded or joint or focus or focus_0116 or dec_0122:
             # This migration changes no identities. Preserve the published order.
             order = {key: i for i, key in enumerate(before_nodes)}
             graph.nodes.sort(key=lambda n: order[n["id"]])
@@ -1160,6 +1207,14 @@ def integrate(
                     "change": "recomputed",
                     "from": {c: was[c] for c in ("degree", "core_degree", "in_degree", "out_degree", "roles")},
                     "to": {c: node[c] for c in ("degree", "core_degree", "in_degree", "out_degree", "roles")},
+                })
+        if dec_0121:
+            for rid in sorted(retired_table_ids):
+                was = before_nodes[rid]
+                batch.node_deltas.append({
+                    "id": rid,
+                    "change": "retired",
+                    "from": {c: was[c] for c in ("degree", "core_degree", "in_degree", "out_degree", "roles")},
                 })
 
         # -- step 11: invariant suite over the whole post-batch graph --------
@@ -1233,10 +1288,10 @@ def integrate(
         # rebuilt here for every row. INT-20260730-001 recomputed ten nodes
         # without resyncing them, and that drift is corrected by this batch.
         derived = {n["id"]: n for n in graph.nodes}
-        if luck or focus_0116 or focus_0118 or dec_0119:
+        if luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
             affected = {e[k] for e in verifications[0].rows for k in ("source_id", "target_id")}
         for row in ([] if bounded or joint else registry.rows):
-            if (luck or focus_0116 or focus_0118 or dec_0119) and row.values["id"] not in affected:
+            if (luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122) and row.values["id"] not in affected:
                 continue
             if focus and row.values["id"] not in {"spell_sending", "spell_shapechange"}:
                 continue
@@ -1269,15 +1324,15 @@ def integrate(
             # A v2 merge retires N and registers one, so it is net (1 - N).
             merge_delta = sum(1 - len(m["retired"]) for m in batch.node_merges)
             expected_registry = (pre_counts["registry"] + len(batch.registrations)
-                                 + merge_delta)
+                                 + merge_delta - len(batch.node_retirements))
             if len(reloaded_registry.rows) != expected_registry:
                 raise IntegrationError(
                     f"registry drift: expected {expected_registry} row(s), "
                     f"found {len(reloaded_registry.rows)}")
             missing = reloaded.node_ids - reloaded_registry.ids
-            if bounded or joint or focus or luck or focus_0116 or focus_0118 or dec_0119:
+            if bounded or joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
                 if (missing != {"item_weapon", "spell_control_water"}
-                        or reloaded.node_ids != (expected_nodes if (luck or focus_0118 or dec_0119) else set(pre_nodes))
+                        or reloaded.node_ids != (expected_nodes if (luck or focus_0118 or dec_0119 or dec_0120 or dec_0121) else set(pre_nodes))
                         or (bounded and pre_checksum(paths.registry) != pre_counts["registry_checksum"])):
                     raise IntegrationError("Shadowdark registry or node identity drift")
             elif missing:
