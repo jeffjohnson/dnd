@@ -1267,6 +1267,17 @@ Verified both r02 leaves at `fc71ad8006fdecd279b9e9bce21fbfee9a1fa87e`. Both sea
 
 **Next owner — Reviewer.** Pin the Decision in DEL, append both companion approvals and Reviews with this rejection, then recheck the pair together.
 
+### Entry 124 — 2026-12-24 — Corrected joint approvals, Graph Reviewer
+
+Both successor Reviews reference INT-20261224-001 exactly and bind the companion IDs. I omitted the DEL authority pin in r01 and restored it from the reviewed Decision provenance. All original operations and findings remain unchanged. The Integrator verifier passed all 17 CSV and 26 DEL checks in staging and after publication. All six replay and guard tests passed.
+
+- [APPROVED-GUP-MIG-DEC-2026-0130-CSV-r02-r02.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0130-CSV-r02-r02.yaml) `sha256:db1c6b3749096c108a42e33d4c52440239dc535dc4029b73ab1b7c1a256d4b13`
+- [APPROVED-GUP-MIG-DEC-2026-0130-DEL-r02-r02.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0130-DEL-r02-r02.yaml) `sha256:d404568dd1fcac0ccd7bc41cfbd0a4d6dbbfee71d84ac209987bacf98b24ea30`
+- [REV-GUP-MIG-DEC-2026-0130-CSV-r02-r02.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0130-CSV-r02-r02.yaml) `sha256:95475158c120e40cddfd5e64aca0ef11eeb65d50b4d3efd8f464a25426025ad1`
+- [REV-GUP-MIG-DEC-2026-0130-DEL-r02-r02.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0130-DEL-r02-r02.yaml) `sha256:ddf4e0972dfcfe85c1fa687e846551769be3098b331dce5e31f346cb28c83ecc`
+
+**Next owner — Integrator.** Verify both r02 approvals and execute only together under DEC-2026-0130, including both rehearsals and rollback proof.
+
 ## 4. Open Questions & Next Steps
 
 1. **Active rotation** `rotation/shadowdark-c05-g11` awaits joint integration under `DEC-2026-0130`.
