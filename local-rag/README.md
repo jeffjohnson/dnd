@@ -1,5 +1,9 @@
 # Local RAG testing
 
+For agent access to approved JSONL independent of the rules graph, see
+[Shadowdark source retrieval](SOURCE_RAG.md). The CLI requires only Python
+with SQLite FTS5. The optional stdio server uses the local MCP SDK.
+
 Run the LadybugDB smoke test from this directory.
 
 ```sh
