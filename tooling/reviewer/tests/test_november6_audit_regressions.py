@@ -161,6 +161,24 @@ def _expected_counts_for_graph(nodes_map, edges):
                 or len(delta) != 25 or set(delta) != DEC_0126_KEYS):
             raise ValueError("Partial DEC-2026-0126 state or missing bout baseline")
         expected_counts = (764, 1992)
+    if expected_counts == (764, 1992):
+        joint_citations = {
+            ("class_witch", "spell_witch_spells", "CS1", "14", "WITCH"),
+            ("spell_witch_spells", "rule_spellcasting_check", "CS1", "14", "WITCH"),
+            ("class_seer", "spell_seer_spells", "CS3", "12", "SEER CLASS"),
+            ("spell_seer_spells", "rule_spellcasting_check", "CS3", "12", "SEER CLASS"),
+            ("item_campfire", "rule_light_source", "SD", "86", "CAMPFIRE"),
+        }
+        present = {(e["source_id"], e["target_id"], e.get("book"), str(e.get("page")), e.get("section"))
+                   for e in edges} & joint_citations
+        gear = [e for e in edges if e["source_id"] in {"item_campfire", "item_mithral"}
+                and e["target_id"] == "item_gear" and e["edge_type"] == "CLASSIFIED_AS"]
+        if present:
+            if present != joint_citations or gear:
+                raise ValueError("Partial DEC-2026-0130 joint release")
+            expected_counts = (764, 1991)
+        elif len(edges) >= 1990 and len(gear) != 2:
+            raise ValueError("Partial DEC-2026-0130 deletions")
     return expected_counts
 
 
@@ -438,6 +456,16 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         wish_res = self.live_engine.query_reference_only_node("spell_wish")
         self.assertFalse(wish_res["is_reference_only"])
 
+    def test_dec_0130_rejects_one_sided_publication(self):
+        if self.expected_counts == (764, 1992):
+            partial = [e for e in self.edges if (e["source_id"], e["target_id"]) != ("item_mithral", "item_gear")]
+        elif self.expected_counts == (764, 1991):
+            partial = [e for e in self.edges if (e["source_id"], e["target_id"]) != ("item_campfire", "rule_light_source")]
+        else:
+            self.skipTest("Requires the DEC-2026-0130 baseline or release")
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0130"):
+            _expected_counts_for_graph(self.nodes_map, partial)
+
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
                     for key in DEC_0122_REWARD_KEYS | DEC_0123_BOUT_KEYS]
@@ -475,7 +503,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))

@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261223-002](rulesets/shadowdark/manifests/INT-20261223-002.json) (**1,992** assertions, **764** canonical nodes, **1,059** registry rows, **45** shared evidence records; `DEC-2026-0126` integrated and pushed; `DEC-2026-0127` Manifest 1.3 & local rotation branch workflow active; Entries 085–113). Active rotation `rotation/shadowdark-c05-g11` (from `main` `b07e013`) has [DEC-2026-0128.yaml](rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml) published (C05 Witch/Seer citations + G11 Campfire/Mithral classification; Entries 114–115) and awaits joint Graph Review under DEC-2026-0130 (Entry 121). Rules Cyclopedia r02 awaits complete XML (Entry 031).
+- **Shadowdark** — Graph 1.3 is at [INT-20261223-002](rulesets/shadowdark/manifests/INT-20261223-002.json) (**1,992** assertions, **764** canonical nodes, **1,059** registry rows, **45** shared evidence records; `DEC-2026-0126` integrated and pushed; `DEC-2026-0127` Manifest 1.3 & local rotation branch workflow active; Entries 085–113). Active rotation `rotation/shadowdark-c05-g11` (from `main` `b07e013`) has [DEC-2026-0128.yaml](rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml) published (C05 Witch/Seer citations + G11 Campfire/Mithral classification; Entries 114–115) and awaits joint integration under DEC-2026-0130 (Entry 121). Rules Cyclopedia r02 awaits complete XML (Entry 031).
 
 ---
 
@@ -1249,8 +1249,20 @@ Both r02 plans supersede their corresponding r01 plans on `rotation/shadowdark-c
 
 **Next owner — Graph Reviewer.** Verify the independent seal and identical signed source bytes. Reconcile both inventories against the shared projection and check both current leaves together. Pin both GUPs, reports and joint evidence in each Review. No partial approval or release.
 
+### Entry 122 — 2026-12-24 — Joint C05/G11 approval, Graph Reviewer
+
+Verified both r02 leaves at `fc71ad8006fdecd279b9e9bce21fbfee9a1fa87e`. Both seals preserved. Only the audit snapshot metadata changed. All 181 findings across 87 nonblank lines reconciled with 49 removal tests and one supplemental upper-tier path. Five joint tests and 20 Reviewer regressions passed, with Reviewer checks repeated on the projection. The seven operations reproduced 1,991 assertions and all 13 release hashes.
+
+- [REV-GUP-MIG-DEC-2026-0130-CSV-r02-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0130-CSV-r02-r01.yaml) `sha256:0757e942c73aa4d532e8ccf1a33401e9e107de9809ed5378d2033a3dd4787e60`
+- [APPROVED-GUP-MIG-DEC-2026-0130-CSV-r02-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0130-CSV-r02-r01.yaml) `sha256:4df3758690516f9a44c7ea3d7906acad8b1403cbd458d89c92caac3c4592daad`
+- [REV-GUP-MIG-DEC-2026-0130-DEL-r02-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0130-DEL-r02-r01.yaml) `sha256:d8046ab4d607ea664f8304234d6af02312141b897837159003dabf893a16272a`
+- [APPROVED-GUP-MIG-DEC-2026-0130-DEL-r02-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0130-DEL-r02-r01.yaml) `sha256:96e8b9bbb52dc3c1a3443ca6dfe376a1c58e665fa78f973f36585044194d5e82`
+
+
+**Next owner — Integrator.** Bind both bundles to INT-20261223-002, guard against individual execution and verify both rehearsals, rollback, staged and live audits. Use `books/shadowdark/sd/artifacts/evidence/REV-DEC-2026-0130-r01/r02` for reconciliation and the parent scope.txt. Track reader follow-ups separately.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation** `rotation/shadowdark-c05-g11` awaits joint Graph Review under `DEC-2026-0130`.
+1. **Active rotation** `rotation/shadowdark-c05-g11` awaits joint integration under `DEC-2026-0130`.
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261223-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
