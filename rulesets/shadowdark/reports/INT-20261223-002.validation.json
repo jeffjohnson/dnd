@@ -1,0 +1,534 @@
+{
+  "integration_id": "INT-20261223-002",
+  "checks": [
+    "signed sources and exact component reproduction",
+    "15 book subsets and individual removals",
+    "134 findings, 60 removal tests, 48 nonblank lines",
+    "graph parity, schemas and invariants",
+    "strict evidence replay, four link sets and importer preflight",
+    "migration and Reviewer regressions"
+  ],
+  "counts": {
+    "before": {
+      "edges": 1967,
+      "nodes": 762,
+      "registry": 1057
+    },
+    "after": {
+      "edges": 1992,
+      "nodes": 764,
+      "registry": 1059
+    },
+    "edges_added": 25,
+    "edges_updated": 0,
+    "nodes_added": 2,
+    "registry_added": 2
+  },
+  "inputs": {
+    "rulesets/shadowdark/escalations/decided/ESC-2026-12-23T12.14.54.074Z.yaml": "sha256:5789173d5c0cf543a129e320f821e074977f3cd69904111f473f3bc13d03d9f6",
+    "rulesets/shadowdark/manifests/INT-20261223-001.json": "sha256:d451ff1749c2ea364aa0cef7cce57e5db990e2ce8d4df62fce239072e10fc0d8",
+    "books/shadowdark/sd/artifacts/integrated/INT-20261223-001-APPROVED-GUP-MIG-DEC-2026-0124-r01-r01.json": "sha256:28164ec99980afa4bb95269c8106ae3e83d3d9789ad51aa21b839c25316930b6",
+    "rulesets/shadowdark/manifests/INT-20261222-003.json": "sha256:abedeec3a64097516d3187ba73882bf464dac3fc3eb80a76d4a1dc4de9f3a922",
+    "books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/scope.txt": "sha256:673ce1c52f09c2776e8488413a83b82fb8903d8e678ff19423e9ff3b11296ed3",
+    "books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/analyst.json": "sha256:df48706220e099e1c883da8fc4dd54dc083ff83074e477b6c6a359bdaf78028d",
+    "books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/baseline_screen.json": "sha256:7e7fbb3f792433b5f1bb2068d5b95b6ae9fdadc33d9603f3157cfe2c2357bc95",
+    "rulesets/shadowdark/escalations/decisions/DEC-2026-0120.yaml": "sha256:d23277d68bb5aa23add47a06eab4985399016cce5a1c4be545c408a6b5973c32",
+    "rulesets/shadowdark/escalations/decisions/DEC-2026-0123.yaml": "sha256:2ca4074ad6defd16c5242179a414d9d62240b488b19c0662b44b00cf093aa02e",
+    "books/shadowdark/cs2/jsonl/validations/cs2-steward-intake/r01.json": "sha256:9f904377ca2d9f5c74da93982c6929fac7f83a9ac5cff2ad578eae9bbf17bfd3",
+    "books/shadowdark/cs3/jsonl/validations/cs3-steward-intake/r01.json": "sha256:8eedf99e9f09a3dd8722c92dc00ea651c2f451f104552aa96ab3adb3afe7613d",
+    "books/shadowdark/cs2/jsonl/candidates/cs2-steward-intake/r01/passages.jsonl": "sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e",
+    "books/shadowdark/cs3/jsonl/candidates/cs3-steward-intake/r01/passages.jsonl": "sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47",
+    "rulesets/shadowdark/canonical/edges_master.csv": "sha256:114e28a67f74cd1a44be7a997e2cf1f6567539e660d64f315dd49d867f411904",
+    "rulesets/shadowdark/canonical/nodes_master.csv": "sha256:5e5689c475f73b6697628efe67337fad04c6117ab7f89c756189aa23102417e8",
+    "rulesets/shadowdark/canonical/graph.json": "sha256:a0dca1931caa54d951b15ba0973ab95e1cd25ce52dd88431c12da4e11f16223c",
+    "rulesets/shadowdark/registries/nodes.csv": "sha256:5ed64dc5098c3e64ec3dac4fd527a95754a6cb7ed0777122bcd372aa8a3c8d44",
+    "rulesets/shadowdark/cross-book/assertion_evidence.jsonl": "sha256:343f07e3fd280ec2729a282c2fcc30854ca75c0480fd6a8bacc1e634601f25e7",
+    "books/shadowdark/sd/jsonl/edge_passage_links.jsonl": "sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e",
+    "books/shadowdark/sd/jsonl/edge_link_report.json": "sha256:57c9ad1e5c7caa38b272d5b7b1a982bf8f7279162d583e2471cbc1733d213cd6",
+    "books/shadowdark/cs1/jsonl/edge_passage_links.jsonl": "sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f",
+    "books/shadowdark/cs1/jsonl/edge_link_report.json": "sha256:57e537aebd39ff0a498c3ce071abfd951a95050ec8a8781ee95ff866ebf13fe7",
+    "books/shadowdark/cs2/jsonl/edge_passage_links.jsonl": "sha256:128a3e4983858cb8b05b144dd1608b200f1e9153130a57e47a1eaa94eb5f999d",
+    "books/shadowdark/cs2/jsonl/edge_link_report.json": "sha256:5894b5a229d33f48b0a449318cb1f79512fd9f59e76f7ab8eb7e59526da49f90",
+    "books/shadowdark/cs3/jsonl/edge_passage_links.jsonl": "sha256:c714f9e149305398af63407b4dbbc41e1dd37a40ea9d8470522760d839024e8a",
+    "books/shadowdark/cs3/jsonl/edge_link_report.json": "sha256:a886f16d5dcaa5596dd8f134a4234b2ba307e88a594f2e76c59d54339c944ec6",
+    "rulesets/shadowdark/escalations/decisions/DEC-2026-0126.yaml": "sha256:bc87cc206085f5fcee4a5af89a437225f4d3a4ac38fe138f2b1b265201247af9",
+    "rulesets/shadowdark/registries/identity_redirects.yaml": "sha256:364db81ae2b91e1dff4abdf50da9d91a14a213fd5abdafc84095f64b66f237ff",
+    "books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json": "sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760",
+    "books/shadowdark/sd/jsonl/passages.jsonl": "sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096",
+    "books/shadowdark/cs1/jsonl/passages.jsonl": "sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751",
+    "books/shadowdark/cs2/jsonl/passages.jsonl": "sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e",
+    "books/shadowdark/cs3/jsonl/passages.jsonl": "sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47",
+    "tooling/builder/src/adnd1e_builder/shadowdark_0126.py": "sha256:9e89c4febdbb42f99fb193e58aacd0fcfb79accaf79baad367154dcb69dd856d",
+    "tooling/tests/test_shadowdark_0126.py": "sha256:838daca32061528b2b34f6456c58ed7a569c3e77d407b5997f8cb1f4dbd0a421",
+    "tooling/tests/test_shadowdark_remediation.py": "sha256:008c324476ad68f5a17c31004207924f11736283471161e39b217b6f1b0d7cf6",
+    "rulesets/shadowdark/profiles/mechanical_aliases.json": "sha256:e8e0a0910e4ad2747380a7c196f414ee98963b267b762386f59fb617027ff7dd"
+  },
+  "outputs": {
+    "rulesets/shadowdark/canonical/edges_master.csv": "sha256:c3bb8c11e0b15b65b723315afe695160ee236fbc5b56bd44534de39bd48f8a45",
+    "rulesets/shadowdark/canonical/nodes_master.csv": "sha256:b449f80a8c7ee5c42d2e2f3a975cc5fffd6335a03a01ee5711b37def2ef24c4b",
+    "rulesets/shadowdark/canonical/graph.json": "sha256:a077934d4f0a72504c383632769e8f8d0520e6bb78696b5ebf0d120228fd295f",
+    "rulesets/shadowdark/registries/nodes.csv": "sha256:599c48bee829ff6537cac614835b79c1e945b6b82949d937349eab53b5f62829",
+    "rulesets/shadowdark/cross-book/assertion_evidence.jsonl": "sha256:c50d176508eb01cb6a4ced51f3b9f275f7da71ec362c5c1ade6116fb79b6ff0b",
+    "books/shadowdark/sd/jsonl/edge_passage_links.jsonl": "sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e",
+    "books/shadowdark/sd/jsonl/edge_link_report.json": "sha256:c871b11816fb076f580df8a2bc7dc1abdf1c905901e871364e9bdd5882494b78",
+    "books/shadowdark/cs1/jsonl/edge_passage_links.jsonl": "sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f",
+    "books/shadowdark/cs1/jsonl/edge_link_report.json": "sha256:f6e1755c71566b1ef472d8ed404db9cb6ecdae8cc045ce526914992a625a68c1",
+    "books/shadowdark/cs2/jsonl/edge_passage_links.jsonl": "sha256:34f852d428517efaf9db5506fddf8da4de72eb8c37abc24b002aff0a37da442b",
+    "books/shadowdark/cs2/jsonl/edge_link_report.json": "sha256:f0c4c236f194485293e5316c9b3364e9923a9dd1123893b7d62a60ce47491c26",
+    "books/shadowdark/cs3/jsonl/edge_passage_links.jsonl": "sha256:4847117fde55aaaccbca6fbdce29e28e01e2535f18d974a1275e7d1c1e608ff9",
+    "books/shadowdark/cs3/jsonl/edge_link_report.json": "sha256:f66f38c793bf80122b845a00b1be8876982b3f59befd9c7e1860a1cb790b31ac"
+  },
+  "findings": [],
+  "rehearsals": 2,
+  "rollback": "failure after rebuild and record publication restored all inputs",
+  "mechanical_audit": {
+    "assertions": 1992,
+    "candidate_lines": 18,
+    "citation_failures": [],
+    "corpus": {
+      "CS1": 162,
+      "CS2": 127,
+      "CS3": 140,
+      "SD": 733
+    },
+    "inputs": {
+      "books/shadowdark/cs1/jsonl/edge_passage_links.jsonl": "da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f",
+      "books/shadowdark/cs1/jsonl/passages.jsonl": "0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751",
+      "books/shadowdark/cs2/jsonl/edge_passage_links.jsonl": "34f852d428517efaf9db5506fddf8da4de72eb8c37abc24b002aff0a37da442b",
+      "books/shadowdark/cs2/jsonl/passages.jsonl": "88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e",
+      "books/shadowdark/cs3/jsonl/edge_passage_links.jsonl": "4847117fde55aaaccbca6fbdce29e28e01e2535f18d974a1275e7d1c1e608ff9",
+      "books/shadowdark/cs3/jsonl/passages.jsonl": "097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47",
+      "books/shadowdark/sd/jsonl/edge_passage_links.jsonl": "04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e",
+      "books/shadowdark/sd/jsonl/passages.jsonl": "f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096",
+      "rulesets/shadowdark/canonical/edges_master.csv": "c3bb8c11e0b15b65b723315afe695160ee236fbc5b56bd44534de39bd48f8a45",
+      "rulesets/shadowdark/canonical/nodes_master.csv": "b449f80a8c7ee5c42d2e2f3a975cc5fffd6335a03a01ee5711b37def2ef24c4b",
+      "rulesets/shadowdark/cross-book/assertion_evidence.jsonl": "c50d176508eb01cb6a4ced51f3b9f275f7da71ec362c5c1ade6116fb79b6ff0b",
+      "rulesets/shadowdark/profiles/mechanical_aliases.json": "e8e0a0910e4ad2747380a7c196f414ee98963b267b762386f59fb617027ff7dd"
+    },
+    "nonblank_lines": 48,
+    "passages": 2,
+    "review": {
+      "accounted_passages": 2,
+      "dispositions": {
+        "excluded": 9,
+        "represented": 60
+      },
+      "reconciled_findings": 134,
+      "removal_tests": 60
+    },
+    "review_files": {
+      "analyst": "df48706220e099e1c883da8fc4dd54dc083ff83074e477b6c6a359bdaf78028d",
+      "resolution": "4999647eb4d3472c050253f7b23852f5b6d4e1dde38a18f88339d1212c2c9e4f",
+      "reviewer": "49db8f4d1e174372b2e9040a3d70559be31639c87a6e9b18d93733ea9caeebfc"
+    },
+    "ruleset": "shadowdark",
+    "snapshot": "b378c1c29409d630564785f739db91bc2dcdb659172afe47b106a04b51b88904",
+    "source_snapshot": "75999b113be55c3e26b7546485737cf975b0e9b82bee2e55bc6615c495387162",
+    "status": "structural_checks_passed",
+    "version": 1,
+    "zero_hit_passages": 0
+  },
+  "removal_tests": [
+    {
+      "analyst_finding": "analyst/a_venue_lethal",
+      "references": [
+        "8c4a9d451c1c02a1223a45e3d9ea9f962a7e610868fca6376213755d1d668480"
+      ],
+      "remove_assertion": "8c4a9d451c1c02a1223a45e3d9ea9f962a7e610868fca6376213755d1d668480",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 5,
+      "source_id": "tbl_pit_fight_venue",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "bout lethality",
+      "condition": "",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Venue Table contribution to Pit Fighting (bout lethality) without a further condition"
+    },
+    {
+      "analyst_finding": "analyst/a_danger_venue",
+      "references": [
+        "c0aad4419c89455fbd78d4b80c2882a9b377ea72e7fbb6e497df18e493ff25ae"
+      ],
+      "remove_assertion": "c0aad4419c89455fbd78d4b80c2882a9b377ea72e7fbb6e497df18e493ff25ae",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 13,
+      "source_id": "tbl_pit_fight_venue",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "danger selection",
+      "condition": "",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Venue Table contribution to Pit Fighting (danger selection) without a further condition"
+    },
+    {
+      "analyst_finding": "analyst/a_foe",
+      "references": [
+        "0fe02a49a93a91cd43fc4b995237388e83dc86a2c7cdd0c104fee67efa289ed8"
+      ],
+      "remove_assertion": "0fe02a49a93a91cd43fc4b995237388e83dc86a2c7cdd0c104fee67efa289ed8",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 13,
+      "source_id": "tbl_pit_fight_venue",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "foe selection",
+      "condition": "",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Venue Table contribution to Pit Fighting (foe selection) without a further condition"
+    },
+    {
+      "analyst_finding": "analyst/a_stakes_lethal",
+      "references": [
+        "fb95fd1422e2e8a874059a3497723a7811ce6b9839797c458537d16b2fbb860f"
+      ],
+      "remove_assertion": "fb95fd1422e2e8a874059a3497723a7811ce6b9839797c458537d16b2fbb860f",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 5,
+      "source_id": "tbl_pit_fight_stakes",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "bout lethality",
+      "condition": "",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Stakes Table contribution to Pit Fighting (bout lethality) without a further condition"
+    },
+    {
+      "analyst_finding": "analyst/a_danger_stakes",
+      "references": [
+        "51db0412edfc2a4ab1b1cdc018a0c03e1fd972abf302f0a16f221a5a4449d7fa"
+      ],
+      "remove_assertion": "51db0412edfc2a4ab1b1cdc018a0c03e1fd972abf302f0a16f221a5a4449d7fa",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 13,
+      "source_id": "tbl_pit_fight_stakes",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "danger selection",
+      "condition": "",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Stakes Table contribution to Pit Fighting (danger selection) without a further condition"
+    },
+    {
+      "analyst_finding": "analyst/a_foe_stakes",
+      "references": [
+        "6f2de073a098c9d5ab1a775530a36f7058a2946ce15034ab463d4163bd605379"
+      ],
+      "remove_assertion": "6f2de073a098c9d5ab1a775530a36f7058a2946ce15034ab463d4163bd605379",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 13,
+      "source_id": "tbl_pit_fight_stakes",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "foe selection",
+      "condition": "",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Stakes Table contribution to Pit Fighting (foe selection) without a further condition"
+    },
+    {
+      "analyst_finding": "analyst/a_public",
+      "references": [
+        "0433b7f30d8e485e2aee4f8f816a84264d9a21952d932e6c0c6e3194f4805ce6"
+      ],
+      "remove_assertion": "0433b7f30d8e485e2aee4f8f816a84264d9a21952d932e6c0c6e3194f4805ce6",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 5,
+      "source_id": "tbl_pit_fight_venue",
+      "edge_type": "CONSTRAINS",
+      "target_id": "rule_pit_fighting",
+      "aspect": "humanoid killing",
+      "condition": "in most public venues",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Venue Table contribution to Pit Fighting (humanoid killing) in most public venues"
+    },
+    {
+      "analyst_finding": "analyst/a_disclose",
+      "references": [
+        "867a8fa5bac906cb99da90764813bbf5b2c37805194162630417381850fff76a"
+      ],
+      "remove_assertion": "867a8fa5bac906cb99da90764813bbf5b2c37805194162630417381850fff76a",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 13,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_setting_up_a_bout",
+      "aspect": "danger disclosure",
+      "condition": "before fighters choose",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to Setting Up a Bout (danger disclosure) before fighters choose"
+    },
+    {
+      "analyst_finding": "analyst/a_disclose_foe",
+      "references": [
+        "513e0de3fcc18a27434beaf8aacb50c838de0015d334dd34d16628a755baa7a2"
+      ],
+      "remove_assertion": "513e0de3fcc18a27434beaf8aacb50c838de0015d334dd34d16628a755baa7a2",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 13,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_setting_up_a_bout",
+      "aspect": "foe disclosure",
+      "condition": "before fighters choose",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to Setting Up a Bout (foe disclosure) before fighters choose"
+    },
+    {
+      "analyst_finding": "analyst/a_choice",
+      "references": [
+        "7e67bb3ec07cd98257024f5bbaa9008627e604e1cb8890c760638ebf2652aaf0"
+      ],
+      "remove_assertion": "7e67bb3ec07cd98257024f5bbaa9008627e604e1cb8890c760638ebf2652aaf0",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 15,
+      "source_id": "rule_setting_up_a_bout",
+      "edge_type": "GATES",
+      "target_id": "rule_pit_fighting",
+      "aspect": "bout entry",
+      "condition": "when accepted",
+      "retained_alternatives": 24,
+      "impact": "Lose Setting Up a Bout contribution to Pit Fighting (bout entry) when accepted"
+    },
+    {
+      "analyst_finding": "analyst/a_decline",
+      "references": [
+        "88e2f8fa6fe2a137748a8513508c51febeb79369487598755aa38da8e7ebc5d3"
+      ],
+      "remove_assertion": "88e2f8fa6fe2a137748a8513508c51febeb79369487598755aa38da8e7ebc5d3",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 15,
+      "source_id": "rule_setting_up_a_bout",
+      "edge_type": "EXCLUDES",
+      "target_id": "rule_pit_fighting",
+      "aspect": "bout entry",
+      "condition": "when declined",
+      "retained_alternatives": 24,
+      "impact": "Lose Setting Up a Bout contribution to Pit Fighting (bout entry) when declined"
+    },
+    {
+      "analyst_finding": "analyst/a_offers",
+      "references": [
+        "2d3d2cf58ebd39faef82e83b28001026a42f46fea4024d974224e3124f06feb7"
+      ],
+      "remove_assertion": "2d3d2cf58ebd39faef82e83b28001026a42f46fea4024d974224e3124f06feb7",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 15,
+      "source_id": "rule_setting_up_a_bout",
+      "edge_type": "CONSTRAINS",
+      "target_id": "rule_pit_fighting",
+      "aspect": "future bout offers",
+      "condition": "if offers are lost for breaking a commitment",
+      "retained_alternatives": 24,
+      "impact": "Lose Setting Up a Bout contribution to Pit Fighting (future bout offers) if offers are lost for breaking a commitment"
+    },
+    {
+      "analyst_finding": "analyst/a_low_routing",
+      "references": [
+        "72cc72d52d0f115a83ea0bd7b1485eacddeb9cea2bb7258e0e21ec110b222ab5"
+      ],
+      "remove_assertion": "72cc72d52d0f115a83ea0bd7b1485eacddeb9cea2bb7258e0e21ec110b222ab5",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 19,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "RESOLVED_BY",
+      "target_id": "tbl_low_stakes_pit_fight_solo",
+      "aspect": "solo encounter selection",
+      "condition": "when a safe venue leads to low danger",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to Low Stakes Pit Fight Table (Solo) (solo encounter selection) when a safe venue leads to low danger"
+    },
+    {
+      "analyst_finding": "analyst/a_low_routing",
+      "references": [
+        "7536c02c5aa6ba5f92390e3988e5d753cb320b7f916cd7355939d49d842b4554"
+      ],
+      "remove_assertion": "7536c02c5aa6ba5f92390e3988e5d753cb320b7f916cd7355939d49d842b4554",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 19,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "RESOLVED_BY",
+      "target_id": "tbl_low_stakes_pit_fight_group",
+      "aspect": "group encounter selection",
+      "condition": "when a safe venue leads to low danger",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to Low Stakes Pit Fight Table (Group) (group encounter selection) when a safe venue leads to low danger"
+    },
+    {
+      "analyst_finding": "analyst/a_mid_routing",
+      "references": [
+        "c2e9fa92b4f6e663c01f3a2f43bb7bdf427cc1079155f80ce5ef630f90ce04fe"
+      ],
+      "remove_assertion": "c2e9fa92b4f6e663c01f3a2f43bb7bdf427cc1079155f80ce5ef630f90ce04fe",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 21,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "RESOLVED_BY",
+      "target_id": "tbl_mid_stakes_pit_fight_solo",
+      "aspect": "solo encounter selection",
+      "condition": "when a moderately risky venue leads to mid danger",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to Mid Stakes Pit Fight Table (Solo) (solo encounter selection) when a moderately risky venue leads to mid danger"
+    },
+    {
+      "analyst_finding": "analyst/a_mid_routing",
+      "references": [
+        "c8de84e081067e27811e2a80cdf568c104fd0b9259f7fb042ffb0a72fb0947eb"
+      ],
+      "remove_assertion": "c8de84e081067e27811e2a80cdf568c104fd0b9259f7fb042ffb0a72fb0947eb",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 21,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "RESOLVED_BY",
+      "target_id": "tbl_mid_stakes_pit_fight_group",
+      "aspect": "group encounter selection",
+      "condition": "when a moderately risky venue leads to mid danger",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to Mid Stakes Pit Fight Table (Group) (group encounter selection) when a moderately risky venue leads to mid danger"
+    },
+    {
+      "analyst_finding": "analyst/a_high_routing",
+      "references": [
+        "bf8f8b8201f106ef26b7b7f6e04c796f4508b3bdee22fc4405ece17b6d7c14df"
+      ],
+      "remove_assertion": "bf8f8b8201f106ef26b7b7f6e04c796f4508b3bdee22fc4405ece17b6d7c14df",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 23,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "RESOLVED_BY",
+      "target_id": "tbl_high_epic_stakes_pit_fight_solo",
+      "aspect": "solo encounter selection",
+      "condition": "when an extreme or rare venue leads to high danger",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to High/Epic Stakes Pit Fight Table (Solo) (solo encounter selection) when an extreme or rare venue leads to high danger"
+    },
+    {
+      "analyst_finding": "analyst/a_high_routing",
+      "references": [
+        "89c6825f15980002f29df1fde731e7858bc03ae1c981f005f08a453bf4d3adb9"
+      ],
+      "remove_assertion": "89c6825f15980002f29df1fde731e7858bc03ae1c981f005f08a453bf4d3adb9",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 23,
+      "source_id": "rule_pit_fighting",
+      "edge_type": "RESOLVED_BY",
+      "target_id": "tbl_high_epic_stakes_pit_fight_group",
+      "aspect": "group encounter selection",
+      "condition": "when an extreme or rare venue leads to high danger",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fighting contribution to High/Epic Stakes Pit Fight Table (Group) (group encounter selection) when an extreme or rare venue leads to high danger"
+    },
+    {
+      "analyst_finding": "analyst/a_reveal",
+      "references": [
+        "ccb46a0d67e052ea6d0d6e3c8c189b2ae54799876f640a09e2b337e2ef9aee3a"
+      ],
+      "remove_assertion": "ccb46a0d67e052ea6d0d6e3c8c189b2ae54799876f640a09e2b337e2ef9aee3a",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 27,
+      "source_id": "tbl_pit_fight_twist",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "surprise revelation",
+      "condition": "when a twist occurs during the bout",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Twist Table contribution to Pit Fighting (surprise revelation) when a twist occurs during the bout"
+    },
+    {
+      "analyst_finding": "analyst/a_gold",
+      "references": [
+        "1e311acc9a814bd0063791863f7f0dc7553a3ac1a9cc5555aadb5d3a21463593"
+      ],
+      "remove_assertion": "1e311acc9a814bd0063791863f7f0dc7553a3ac1a9cc5555aadb5d3a21463593",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 65,
+      "source_id": "tbl_pit_fight_low_stakes",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "item_coin",
+      "aspect": "coin prize",
+      "condition": "when won",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Low Stakes Table contribution to Coin (coin prize) when won"
+    },
+    {
+      "analyst_finding": "analyst/a_favor",
+      "references": [
+        "f5a100ad6c02663738e36e68a90b05379d5320300c7ce0a8121d8f941753c078"
+      ],
+      "remove_assertion": "f5a100ad6c02663738e36e68a90b05379d5320300c7ce0a8121d8f941753c078",
+      "source_ref": "shadowdark:CS2:gameplay:pit-fighting",
+      "line": 66,
+      "source_id": "tbl_pit_fight_low_stakes",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_pit_fighting",
+      "aspect": "NPC favor prize",
+      "condition": "when won",
+      "retained_alternatives": 24,
+      "impact": "Lose Pit Fight Low Stakes Table contribution to Pit Fighting (NPC favor prize) when won"
+    },
+    {
+      "analyst_finding": "analyst/a_sr_extraction_check_out_of_scope",
+      "references": [
+        "abf8088d266fd91260b3e19b5aac74da7073d4191a6c71d7564404fcc94900e9"
+      ],
+      "remove_assertion": "abf8088d266fd91260b3e19b5aac74da7073d4191a6c71d7564404fcc94900e9",
+      "source_ref": "shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:22-stuck-raft",
+      "line": 5,
+      "source_id": "rule_stuck_raft",
+      "edge_type": "TRIGGERS",
+      "target_id": "rule_check",
+      "aspect": "raft extraction",
+      "condition": "when pulling the raft free",
+      "retained_alternatives": 24,
+      "impact": "Lose Stuck Raft contribution to Check (raft extraction) when pulling the raft free"
+    },
+    {
+      "analyst_finding": "analyst/a_sr_strength",
+      "references": [
+        "eb42a9279d70e1dbaf990213999a985bafefc803b8091d6cd6022a24ef284e04"
+      ],
+      "remove_assertion": "eb42a9279d70e1dbaf990213999a985bafefc803b8091d6cd6022a24ef284e04",
+      "source_ref": "shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:22-stuck-raft",
+      "line": 5,
+      "source_id": "abil_strength",
+      "edge_type": "FEEDS_INTO",
+      "target_id": "rule_stuck_raft",
+      "aspect": "raft extraction",
+      "condition": "when pulling the raft free",
+      "retained_alternatives": 24,
+      "impact": "Lose Strength contribution to Stuck Raft (raft extraction) when pulling the raft free"
+    },
+    {
+      "analyst_finding": "analyst/a_sr_passenger_capacity_out_of_scope",
+      "references": [
+        "75117115e75313c335e35dbeff728d487a2599aead44616afe4e073c548ad7f6"
+      ],
+      "remove_assertion": "75117115e75313c335e35dbeff728d487a2599aead44616afe4e073c548ad7f6",
+      "source_ref": "shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:22-stuck-raft",
+      "line": 5,
+      "source_id": "rule_stuck_raft",
+      "edge_type": "CONSTRAINS",
+      "target_id": "rule_boats",
+      "aspect": "passenger limit",
+      "condition": "for this raft",
+      "retained_alternatives": 24,
+      "impact": "Lose Stuck Raft contribution to Boats (passenger limit) for this raft"
+    },
+    {
+      "analyst_finding": "analyst/a_sr_unmoored_drift_out_of_scope",
+      "references": [
+        "1971ff459516a9c0eb0bce492f229926ec102b13bf3c11d12739b31b1da6a1aa"
+      ],
+      "remove_assertion": "1971ff459516a9c0eb0bce492f229926ec102b13bf3c11d12739b31b1da6a1aa",
+      "source_ref": "shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:22-stuck-raft",
+      "line": 5,
+      "source_id": "rule_stuck_raft",
+      "edge_type": "CONSTRAINS",
+      "target_id": "rule_boats",
+      "aspect": "eastward drift",
+      "condition": "when this raft is unmoored",
+      "retained_alternatives": 24,
+      "impact": "Lose Stuck Raft contribution to Boats (eastward drift) when this raft is unmoored"
+    }
+  ],
+  "provenance_exception": "Historical packet manifest mismatch preserved. Signed CS2 r01 matches audited export."
+}
