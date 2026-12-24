@@ -4,6 +4,10 @@
 
 Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Commit only the authorized ruling, lifecycle moves and governance changes on the active rotation.
 
+## Approved source access (DEC-2026-0131)
+
+Follow [source retrieval](../../contracts/SOURCE_RETRIEVAL.md) on demand for approved JSONL. Read the cited passages and necessary surrounding rules for the escalation. Check authority and precedent locally. Record unresolved gaps.
+
 ## JSONL-first workflow
 
 Govern both workflows. Resolve passage contract and scope questions from Ingestor or Validator. Preserve independent JSONL sign-off and separate graph authority.

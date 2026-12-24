@@ -4,6 +4,10 @@
 
 Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Create the rotation from clean main. Commit only your verified step and pass the branch and commit ID forward.
 
+## Approved source access (DEC-2026-0131)
+
+Follow [source retrieval](../../contracts/SOURCE_RETRIEVAL.md) on demand for approved JSONL. Enumerate the entire assigned scope and read every primary and context passage in full. Use adjacent references and cross-book searches to identify possible dependencies. Reconcile all assigned IDs and lines before handoff.
+
 ## JSONL-first workflow
 
 For new JSONL-first work, verify the Validator’s signed release and construct a logical analysis packet from its primary and context passage IDs. Read the complete selected passages, pin the release, and preserve passage references in GUR evidence. Return fidelity defects to Validator. Apply raw Markdown instructions to existing raw packet lineages.

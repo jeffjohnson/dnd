@@ -1289,6 +1289,10 @@ Two isolated rehearsals matched all 13 release hashes and five terminal records.
 
 Two older tests used pre-deletion line numbers. Both now locate the original assertions by ID. Post-integration checks passed. The owner requested a stop after local merge. No next packet selected.
 
+### Entry 126 — 2026-12-24 — Architect, scoped source access and shared execution
+
+On feature/shadowdark-source-rag from main 7f3b664, recorded the owner request in [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-24T23.45.49.309Z.yaml) and approved [DEC-2026-0131](rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml) sha256:b68706abe4df29037524da4c529ac13390b370dd729e275e52ecb631872c07aa. Both artifacts passed staged schema validation. The new contract applies on demand. Compatible stages share one session with role-specific verification. Reviewer, Validator and blind reading remain independent. No changes to approved data. Builder verifies the feature before independent Review and Integrator activation.
+
 ## 4. Open Questions & Next Steps
 
 1. **Active rotation** `rotation/shadowdark-c05-g11` records the joint integration under `DEC-2026-0130`.

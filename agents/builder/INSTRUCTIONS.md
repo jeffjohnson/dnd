@@ -4,6 +4,10 @@
 
 Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Verify the preceding commit and checksums. Commit only your validated changes on the assigned branch.
 
+## Approved source access (DEC-2026-0131)
+
+Follow [source retrieval](../../contracts/SOURCE_RETRIEVAL.md) on demand for approved JSONL. Replay the selected evidence by exact ID and check cited claims and locators against the pinned release. Return discrepancies to Analyst. Preserve compilation and duplicate checks.
+
 ## JSONL-first workflow
 
 For a passage-based GUR, verify the Validator release pins, packet selection and evidence references before compilation. Return discrepancies to Analyst. Ingestor owns JSONL generation.

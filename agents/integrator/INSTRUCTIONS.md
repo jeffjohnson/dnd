@@ -4,6 +4,10 @@
 
 Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Verify the full branch and commit only your authorized step. You alone merge after all AGENTS.md release gates pass.
 
+## Approved source access (DEC-2026-0131)
+
+Follow [source retrieval](../../contracts/SOURCE_RETRIEVAL.md) on demand for approved JSONL. Use bounded source lookups to investigate discrepancies. Retain full programmatic release, evidence and graph checks, both rehearsals, injected rollback proof and post-merge verification.
+
 ## JSONL-first workflow
 
 Keep exclusive ownership of canonical graph changes and graph integration records. Verify passage release provenance for passage-based graph updates. Validator owns passage release sign-off.

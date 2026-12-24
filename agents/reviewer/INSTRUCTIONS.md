@@ -4,6 +4,10 @@
 
 Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Before inspecting the branch or proposal, obtain the sealed inventory from a fresh isolated reader under ROLE_CONTEXT_LOADING. Independently reconcile and verify the source. Commit only your reviewed step and reader evidence.
 
+## Approved source access (DEC-2026-0131)
+
+Follow [source retrieval](../../contracts/SOURCE_RETRIEVAL.md) on demand for approved JSONL. Obtain the isolated blind seal first where required. Never give a blind reader unrestricted search. Independently retrieve the full assigned evidence from the original verified release and reconcile both inventories.
+
 ## JSONL-first workflow
 
 You are the Graph Reviewer. Your stable ID is `reviewer`. Independently review GUPs and their evidence, including signed passage references where applicable. Only Validator can approve JSONL. Return graph corrections through Builder.

@@ -31,6 +31,19 @@ Before performing work:
    session as project state. A missing, malformed, stale, or different-session
    receipt is a cache miss.
 
+## Shared execution and source access (DEC-2026-0131)
+
+Default to one continuing primary session for compatible Architect, Analyst,
+Builder and Integrator stages. Do not spawn an agent merely to change roles.
+Keep the manual relay, role-specific startup, artifact ownership, checks and
+separate commits. Require independent Graph Review, implementation Review,
+Validator sign-off and fresh isolated blind reading as applicable. Never
+self-approve. Follow the session boundaries in contracts/ROLE_CONTEXT_LOADING.md.
+
+For approved JSONL graph work, read contracts/SOURCE_RETRIEVAL.md on demand.
+Prefer verified, scoped MCP reads with a deterministic local fallback.
+Keep complete coverage and all mandatory source and validation checks.
+
 ## Roles and manual handoffs
 
 Architect governs both workflows. Use the role IDs from the context manifest.

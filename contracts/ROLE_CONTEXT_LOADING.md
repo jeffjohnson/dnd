@@ -1,6 +1,6 @@
 # Role Context Loading
 
-**Version 1.5.**
+**Version 1.6.**
 
 This contract limits repeated role-context loading without weakening the
 repository as the source of authority. It distinguishes stable governance
@@ -65,10 +65,24 @@ not place the file's contents in the role's working context. `record` is an
 attestation that the role loaded the stable authority set after the matching
 `verify` result; it must not be called on a miss to bypass loading.
 
-Keep a separate persistent session for each role when available. Reuse an ID
-only while that same actor retains the loaded authorities. Lost context, a
-replacement worker or a new session requires fresh verification and reading.
-Never derive an ID from a role or branch alone. Verify before every task.
+Use one continuing primary session for compatible stages. Switch roles only
+at an authorized handoff. Re-resolve the assignment, branch, prior commit and
+pins. Verify before every task with the active role and scope. Keep separate
+receipts for each role. A hit requires that same continuing actor to retain
+the loaded authorities. Lost context, a replacement worker or a new session
+requires fresh verification and reading. Never derive an ID from a role or
+branch alone. Only the active role exercises its write authority.
+
+Independent review cannot be a role switch by the author. Use an independent
+Graph Reviewer or implementation Reviewer, an independent Validator for an
+Ingestor submission, and a fresh isolated blind reader where required.
+Use a separate actor for any other mandated independence or conflict. Keep
+handoffs concise with paths, checksums and prerequisites. Respect explicit
+owner assignments and preserve every correction, approval and release gate.
+
+In the DEC-2026-0131 warm replay, sharing a session cut uncached input by
+39.3% and output by 39.6% across four short checks. This pilot excluded full
+role startup and production review. Measure complete rotations separately.
 
 ## Blind inventory
 
@@ -84,6 +98,7 @@ requires a fresh reader. A cached Reviewer cannot stand in for one.
 
 ## On-demand authority
 
+Read SOURCE_RETRIEVAL.md on demand for approved JSONL graph work.
 Manifest 1.3 narrows startup only. Read the applicable current sections before
 acting, including WORK_QUEUES and ARTIFACT_LIFECYCLE for queue, lineage and
 publication decisions, relevant schemas for artifact work, and BATCH_WORKFLOW
@@ -127,6 +142,7 @@ new receipt.
 
 ## Version History
 
+- **1.6 – 2026-12-24** DEC-2026-0131 shares compatible stages and governs bounded retrieval.
 - **1.5 – 2026-12-23** DEC-2026-0127 scopes startup, retains live checks and isolates blind inventory work.
 
 - **1.4 – 2026-12-16** Added independent Ingestor and Validator startup under ADR-0002. Graph Reviewer retains the `reviewer` ID.
