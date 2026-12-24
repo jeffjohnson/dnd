@@ -1,0 +1,94 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+decision_input:
+  id: DEC-2026-0131
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml
+  checksum: sha256:b68706abe4df29037524da4c529ac13390b370dd729e275e52ecb631872c07aa
+id: REV-IMP-DEC-2026-0131-r01-r01
+revision: 1
+supersedes: null
+artifact_kind: decision_implementation_review
+reviewed_by: reviewer
+reviewed_implementation:
+  id: IMP-DEC-2026-0131-r01
+  path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0131-r01.yaml
+  checksum: sha256:0f7fb6f4772929d48865287082283e96c80c2876df4cda98cfaafb0788ac6b30
+acceptance_dispositions:
+- acceptance_test_index: 1
+  disposition: verified_versioned_contract_content
+  evidence: Verified both test indices and Decision authority. All seven anchors match the current hashes and
+    versions of ROLE_CONTEXT_LOADING 1.6 and SOURCE_RETRIEVAL 1.0. AGENTS and five role instructions preserve
+    separate actor approval, blind isolation, manual handoff and verified local fallback.
+  verified_versioned_contract_content:
+    authority:
+      id: DEC-2026-0131
+      path: rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml
+      checksum: sha256:b68706abe4df29037524da4c529ac13390b370dd729e275e52ecb631872c07aa
+      authorized_acceptance_test_index: 1
+    authorized_acceptance_test_index: 1
+    contracts:
+    - path: contracts/ROLE_CONTEXT_LOADING.md
+      checksum: sha256:57eb841fe4c093c3eaf3bf24828eccd4b7687a14b8583607ed2562465c098d30
+      observed_version: '1.6'
+      minimum_version: '1.6'
+      anchors_present:
+      - Use one continuing primary session for compatible stages.
+      - receipts for each role.
+      - Independent review cannot be a role switch by the author.
+    - path: contracts/SOURCE_RETRIEVAL.md
+      checksum: sha256:6f75c9f90aee3ce7718451ba5ae689ec2e88448f2e65ee6d1fd4d2d3f76c377c
+      observed_version: '1.0'
+      minimum_version: '1.0'
+      anchors_present:
+      - The Validator-approved release remains authoritative.
+      - Keep primary and context IDs
+      - Follow every required result page until its cursor is null.
+      - Full programmatic validation remains mandatory.
+- acceptance_test_index: 2
+  disposition: verified
+  evidence: The stable manifest and verifier remain unchanged from main. All 82 role tests passed, including
+    separate role and actor checks. Source retrieval remains on demand.
+- acceptance_test_index: 3
+  disposition: verified
+  evidence: All 16 source and importer tests passed. Full reconstruction matched 1162 records, altered inputs
+    and mismatched cursors were rejected, and MCP search, context paging and multi-window text agreed with direct
+    JSONL. Protected paths showed no changes. All 13 release data hashes matched before and after.
+independent_validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -B tooling/common/validate_artifact.py rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0131-r01.yaml
+      --schema schemas/common/decision-implementation.schema.json
+    exit_code: 0
+    result: passed
+    summary: Report schema passed.
+  - command: ".venv/bin/python -B - <<'PY'\nfrom pathlib import Path\nfrom hashlib import sha256\nimport json,yaml,subprocess\n\
+      p=Path('rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0131-r01.yaml')\ndef pin(f): return\
+      \ 'sha256:'+sha256(Path(f).read_bytes()).hexdigest()\nassert pin(p)=='sha256:0f7fb6f4772929d48865287082283e96c80c2876df4cda98cfaafb0788ac6b30'\n\
+      i=yaml.safe_load(p.read_bytes())\nd=yaml.safe_load(Path(i['decision_input']['path']).read_bytes())\nfor\
+      \ e in [i['decision_input'],*i['implementation_files'],*d['evidence'],*d['governance_pins']]:assert pin(e['path'])==e['checksum']\n\
+      assert {e['path'] for e in i['implementation_files']}==set(d['feature_scope'])|set(d['exact_diff'])\n\
+      v=i['acceptance_results'][0]['versioned_contract_content']\nassert v['authority']==dict(i['decision_input'],authorized_acceptance_test_index=1)\
+      \ and v['authorized_acceptance_test_index']==1\nfor a,b in zip(d['acceptance_test_semantics'][0]['contracts'],v['contracts'],strict=True):\n\
+      \ s=' '.join(Path(a['path']).read_text().split())\n assert b==dict(path=a['path'],checksum=pin(a['path']),observed_version=a['minimum_version'],minimum_version=a['minimum_version'],anchors_present=a['substantive_anchors'])\n\
+      \ assert '**Version '+b['observed_version']+'.**' in s and all(x in s for x in b['anchors_present'])\n\
+      base=json.loads(Path('rulesets/shadowdark/manifests/INT-20261224-002.json').read_bytes())['release']['data']\n\
+      assert len(base)==13 and all(pin(f)==h for f,h in base.items())\nsubprocess.run(['git','diff','--exit-code','7f3b664','--','contracts/ROLE_CONTEXT_MANIFEST.yaml','tooling/common/role_context.py'],check=True)\n\
+      for c in i['validation']['commands']:subprocess.run(['bash','--noprofile','--norc','-c',c['command']],check=True)\n\
+      assert all(pin(f)==h for f,h in base.items())\nPY"
+    exit_code: 0
+    result: passed
+    summary: Verified report, Decision, feature, governance and release hashes. Replayed all four checks from
+      the pinned report successfully.
+status: approved
+overall_disposition: approved
+scope_assessment: Read-only source access and shared compatible sessions. No change to source authority, packet
+  scope or graph state.
+handoff:
+  next_role: none
+  readiness: terminal
+  blocking_ids: []
+  reason: Integrator may perform DEC-2026-0131 step 4 after verifying this approval and all unchanged inputs.

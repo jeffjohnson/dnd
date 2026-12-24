@@ -1297,6 +1297,10 @@ On feature/shadowdark-source-rag from main 7f3b664, recorded the owner request i
 
 Verified Architect commit 0cdf5cc and [implementation report](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0131-r01.yaml) sha256:0f7fb6f4772929d48865287082283e96c80c2876df4cda98cfaafb0788ac6b30. The report covers both contracts, all role changes and all seven feature files. All 82 role context tests and 16 source/importer tests passed, including MCP search, context paging and complete passage reconstruction. No protected data changed. Independent implementation Reviewer next.
 
+### Entry 128 — 2026-12-24 — Reviewer, independent source retrieval approval
+
+Approved [REV-IMP-DEC-2026-0131-r01-r01](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0131-r01-r01.yaml) sha256:7d200b4bd74b1bdc8db0144057019592ca887fa6428095e87f2ceec70a7ba749 on feature/shadowdark-source-rag after ab39a11. Both contracts, seven anchors, schemas and scoped queue checks passed. Reproduced 82 role and 16 retrieval and importer tests, including reconstruction of 1,162 passages. All 13 release hashes matched. Integrator next verifies approval and performs DEC-2026-0131 step 4.
+
 ## 4. Open Questions & Next Steps
 
 1. **Active rotation** `rotation/shadowdark-c05-g11` records the joint integration under `DEC-2026-0130`.
