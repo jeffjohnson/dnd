@@ -1,0 +1,165 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+id: ESC-2026-12-24T17.20.04.120Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-24T17:20:04.120Z'
+revision: 1
+supersedes: null
+question: How should Builder encode all seven operations in one independently executable and reviewable
+  migration? May a narrowly authorized Shadowdark release procedure bind the exact deletions to the CSV
+  plan, or must Architect split the authority into two jointly released plans?
+originating_artifacts:
+  decision_id: DEC-2026-0129
+  integration_id: INT-20261223-002
+  packet_id: cross-packet
+  gur_id: null
+  gup_id: null
+  review_id: null
+smallest_relevant_source_excerpt: DEC-2026-0129 step 2 requires one GUP for four citation updates, two
+  removals and one addition. WORK_QUEUES direct v1 permits exact deletions but no CSV. ARTIFACT_LIFECYCLE
+  requires a declared direct operation model for direct canonical operations.
+local_graph_neighborhood:
+- csv_line: 211
+  assertion_id: 133e1e9878ce9022493ef09721faf25911b5f7a629c434eff7b66294c67372dd
+  source_id: class_witch
+  edge_type: GATES
+  target_id: spell_witch_spells
+  before_citation:
+    book: CS1
+    page: '24'
+    section: WITCH SPELL LIST
+  after_citation:
+    book: CS1
+    page: '14'
+    section: WITCH
+- csv_line: 1481
+  assertion_id: 31ffabbf4393718f16d8db328428ccfcea14e80fe5442af23afdcb133b2cd3a2
+  source_id: spell_witch_spells
+  edge_type: RESOLVED_BY
+  target_id: rule_spellcasting_check
+  before_citation:
+    book: CS1
+    page: '24'
+    section: WITCH SPELL LIST
+  after_citation:
+    book: CS1
+    page: '14'
+    section: WITCH
+- csv_line: 194
+  assertion_id: b3e0b60dd5422f025cace1624417c8aba2ded46b460389be6a9b631f46237c72
+  source_id: class_seer
+  edge_type: GATES
+  target_id: spell_seer_spells
+  before_citation:
+    book: CS3
+    page: '30'
+    section: SEER SPELL LIST
+  after_citation:
+    book: CS3
+    page: '12'
+    section: SEER CLASS
+- csv_line: 1411
+  assertion_id: ce560b7d9874495f15988fe74e9a40cd01c610b3022750bbb4c154242f6200b0
+  source_id: spell_seer_spells
+  edge_type: RESOLVED_BY
+  target_id: rule_spellcasting_check
+  before_citation:
+    book: CS3
+    page: '30'
+    section: SEER SPELL LIST
+  after_citation:
+    book: CS3
+    page: '12'
+    section: SEER CLASS
+- csv_line: 353
+  assertion_id: f266a9318642734238a03e3dd068cbcd8d0e8b84f6bc01796170d4aaae11208f
+  source_id: item_campfire
+  edge_type: CLASSIFIED_AS
+  target_id: item_gear
+  before_citation: null
+  after_citation: null
+- csv_line: 478
+  assertion_id: a590bcf34056a785b729b537b5310f29b77c40205894a14e2b3f6af35d7b9f78
+  source_id: item_mithral
+  edge_type: CLASSIFIED_AS
+  target_id: item_gear
+  before_citation: null
+  after_citation: null
+- csv_line: null
+  assertion_id: 4e6e614800647f80ac07ab30598063f4c2aa7b6a20ec768b73883b27744aea6b
+  source_id: item_campfire
+  edge_type: CLASSIFIED_AS
+  target_id: rule_light_source
+  before_citation: null
+  after_citation: null
+affected_canonical_ids:
+- class_seer
+- class_witch
+- item_campfire
+- item_gear
+- item_mithral
+- rule_light_source
+- rule_spellcasting_check
+- spell_seer_spells
+- spell_witch_spells
+observed_conflict:
+- An isolated read_operations probe with four CSV updates, one addition and the two removals returned
+  only the four updates and one addition. Omitting both deletions would produce 1,993 assertions instead
+  of 1,991.
+- Direct v1 allows exact deletions but cannot apply citation changes or add the Campfire edge. Versions
+  2 and 3 cover identity work. Version 4 is restricted to DEC-2026-0113. No single authorized operation
+  model covers this set.
+options_considered:
+- Authorize an explicit one-release exception for this exact Shadowdark operation set with checksummed
+  CSV, reviewed full removal before-images and a dedicated replay gate that rejects ordinary partial application.
+- Authorize two companion migration lineages on one baseline. Use an ordinary CSV plan for the four updates
+  and one addition, plus a direct v1 plan with both exact deletions. Require separate approvals bound
+  together and a single joint release. Specify operation order and baseline row handling.
+recommended_resolution: Prefer two companion plans using existing models if their approvals can be bound
+  atomically. Otherwise define the scoped exception explicitly. Require independent verification of all
+  seven operations, both exact before-images, signed passages, the full projection and partial-state rejection.
+  Preserve C05/G11 scope and blind seal. Require two identical rehearsals and rollback before publication.
+  Name the sole active authority for each plan and return to Builder.
+expected_migration_impact: No GUP published. All Decision evidence and 13 release pins match. Retain 1,991
+  assertions, 764 nodes, 1,059 registry entries and the original degree deltas. Preserve all 1,986 unaffected
+  rows.
+constitution_registry_profile_impact:
+  constitution: None
+  registry: Only the approved degree changes.
+  profile: None
+  workflow: Specify bounded replay and approval controls without broadening other migrations.
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Resolve the operation model before Builder publication.
+evidence:
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0129.yaml
+  checksum: sha256:8c7db3cb058e2e7f9e1f2e124cc30f63a08d0aceecbdda057241445c7c21b291
+  role: blocked_decision
+- path: rulesets/shadowdark/manifests/INT-20261223-002.json
+  checksum: sha256:efbbbc2234182f82a76874dc97cc469159e613724daf9a9c5733405f7f1a11a3
+  role: baseline
+- path: contracts/ARTIFACT_LIFECYCLE.md
+  checksum: sha256:4bd3798089ce8230055026798931113cb6f1265f0b55a65d7442ff666f90a380
+  role: lifecycle
+- path: contracts/WORK_QUEUES.md
+  checksum: sha256:c9d6416d783397313466d9763f55fa6d3868af42a79dfa175bc518754b10f56c
+  role: operation_models
+- path: agents/builder/INSTRUCTIONS.md
+  checksum: sha256:6ab286ade0fc2cd90f807930d90f8bc8f0a23d91678a1bb36d2cfbb1d9345e2e
+  role: builder_boundary
+- path: schemas/common/gup.schema.json
+  checksum: sha256:bba177a28c7e66b45d6b5d4ea384883f1245f83ab9414a4ebaf200a9608cb163
+  role: gup_schema
+- path: tooling/integrator/src/adnd1e_integrator/operations.py
+  checksum: sha256:6984de4f15aa3c155eb12b4bc6ca46a9a9a66297c0b91c59279142df46384c29
+  role: csv_reader
+- path: tooling/integrator/src/adnd1e_integrator/migration.py
+  checksum: sha256:ef33cde61a5809652459deb08fffe2b618b9294004b0f49a46f51fda55fbfff3
+  role: direct_reader
