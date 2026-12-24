@@ -1,0 +1,467 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: ESC-2026-12-24T02.11.52.359Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-24T02:11:52.359Z'
+question: 'May a bounded Shadowdark Decision migration be authorized against live baseline INT-20261223-002 (1,992 assertions,
+  764 canonical nodes, 1,059 registry rows, 45 shared evidence records) under Constitution 1.9 and Mechanical Coverage 1.0
+  to remediate C05 (Witch & Seer casting access and spellcasting-check citations) and G11 (Campfire & Mithral unsupported
+  CLASSIFIED_AS item_gear rows): (Q1 / C05) compare-and-swap citation-only updates on the 4 access/check rows (L211 class_witch
+  GATES spell_witch_spells, L1481 spell_witch_spells RESOLVED_BY rule_spellcasting_check -> CS1 p. 14 WITCH; L194 class_seer
+  GATES spell_seer_spells, L1411 spell_seer_spells RESOLVED_BY rule_spellcasting_check -> CS3 p. 12 SEER CLASS), preserving
+  all 4 assertion IDs byte-for-byte while retaining spell-list citations for CLASSIFIED_AS spell membership; (Q2 / G11-Campfire)
+  remove L353 item_campfire CLASSIFIED_AS item_gear (SD p. 86 CAMPFIRE) and optionally add Constitution 2.4 DEC-2026-0104
+  authorized item_campfire CLASSIFIED_AS rule_light_source (Option A, recommended) vs remove-only (Option B); (Q3 / G11-Mithral)
+  remove L478 item_mithral CLASSIFIED_AS item_gear (SD p. 36 ARMOR TABLE) with no replacement (retaining L479 MODIFIES rule_check
+  and L480 MODIFIES rule_gear_capacity); (Q4 / D05-D06 boundary) confirm keeping the broader 66 Witch/Seer casting-class rows
+  (D05) and remaining 167 equipment-category rows (D06, including 14 remaining item_gear rows) plus surfaced class-level follow-ups
+  (Seer natural-1 penance condition on L780, Witch/Seer weapon constraints, failed-check rest rule, Witch talent 8-9) out
+  of scope for separate Architect governance?'
+originating_artifacts:
+  origin: Independent Analyst audit of remaining Section 3 items C05 and G11 from reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md
+    against live baseline INT-20261223-002 under Constitution 1.9 and Mechanical Coverage 1.0 (DEC-2026-0117).
+  integration_id: INT-20261223-002
+  remediation_plan_items:
+  - C05
+  - G11
+  packet_id: cross-packet
+  mechanical_coverage_1_0:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/scope.txt
+    scope_checksum: sha256:e091d0bfea78420c370fca38958e449aacb43f9392619bbd09875840db519016
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/analyst.json
+    analyst_inventory_checksum: sha256:90d06ff1b992c83574a4e6a532f4e92210d9a0b325a8f936c20d933f7c7b1da3
+    actor: analyst-c05-g11-independent
+    source_snapshot: 033e3603f2295cda9268c962ae236928eecf90b89b10f8f340fb9e501fccdad3
+    audit_snapshot: cfd697cbca62e1ae44e84a5350172a61bc20df2c45c3d1897595fd06ed488fe6
+    scoped_passages: 4
+    nonblank_lines: 87
+    candidate_lines: 54
+    findings_count: 61
+    scope_rationale: Tightly bounded to the 4 passages directly governing C05 (CS1 pp. 14-15 Witch class, CS3 pp. 12-13 Seer
+      class) and G11 (SD p. 36 Armor Table, SD p. 86 Campfire). Witch/Seer spell list passages (CS1 pp. 24-25, CS3 p. 30)
+      are retained for CLASSIFIED_AS spell membership and intentionally excluded from the C05 citation-repair scope.
+smallest_relevant_source_excerpt: 'CS1 p. 14 WITCH: "**Spellcasting.** You can cast witch spells you know. You know three
+  tier 1 spells of your choice from the witch spell list (see pg. 24). ... You use your Charisma stat to cast witch spells.
+  The DC is 10 + the spellʼs tier. If you fail a spellcasting check, you canʼt cast that spell again until you complete a
+  rest. If you roll a natural 1 on a spellcasting check, you must also roll on the corresponding Diabolical Mishap table for
+  the spellʼs tier (see pg. 22)." CS3 p. 12 SEER CLASS: "**Spellcasting.** You can cast seer spells you know. You know one
+  tier 1 spell of your choice from the seer spell list (see pg. 30). ... You use your Wisdom stat to cast seer spells. The
+  DC is 10 + the spellʼs tier. If you fail a spellcasting check, you canʼt cast that spell again until you complete a rest.
+  If you roll a natural 1 on a spellcasting check, you canʼt cast that spell again until you complete Seer Penance." SD p.
+  36 ARMOR TABLE: "| Mithral (metal armor only) | ×4 | -1 | — | No penalty stealth, swim |" SD p. 86 CAMPFIRE: "In many cases,
+  adventurers need a light source while resting. Characters can combine three torches into a campfire that canʼt be moved
+  once lit. A campfire lasts up to 8 hours while at least one character remains near to it, and it casts light out to a near
+  distance."'
+local_graph_neighborhood:
+  baseline_summary:
+    integration_id: INT-20261223-002
+    assertions: 1992
+    canonical_nodes: 764
+    registry_rows: 1059
+    shared_evidence_records: 45
+    citation_failures_in_scope: 0
+  classified_as_sweep:
+    total_classified_as: 473
+    authorized_by_constitution_2_4:
+      class_wizard_casting_class: 60
+      class_priest_casting_class: 30
+      rule_spell_tier_1_to_5: 141
+      rule_spell_tier_category: 5
+      rule_light_source: 2
+      subtotal: 238
+    outside_constitution_2_4_text:
+      d05_witch_seer_casting_class:
+        class_witch: 46
+        class_seer: 20
+        subtotal: 66
+      d06_equipment_category:
+        item_magic_item: 97
+        item_weapon: 41
+        item_gear: 16
+        item_armor: 15
+        subtotal: 169
+    item_gear_by_section:
+      TAVERN DRINKS TABLE: 9
+      GEAR: 5
+      CAMPFIRE: 1
+      ARMOR TABLE: 1
+    assessment: 'item_campfire (L353) and item_mithral (L478) are BOTH part of the broader 169-row D06 equipment-category
+      governance gap AND uniquely unsupported wrong-table/wrong-prose defects: SD p. 86 CAMPFIRE cannot be moved once lit
+      and is explicitly called a light source; SD p. 36 ARMOR TABLE defines Mithral as a metal armor material modifier, not
+      generic gear.'
+  c05_citation_only_repairs:
+  - csv_line: 211
+    assertion_id: 133e1e9878ce9022493ef09721faf25911b5f7a629c434eff7b66294c67372dd
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS1:characters:witch
+    projected_link_status: exact_page_section
+    before:
+      source_id: class_witch
+      source_label: Witch
+      edge_type: GATES
+      target_id: spell_witch_spells
+      target_label: Witch Spells
+      aspect: casting access
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS1
+      page: '24'
+      section: WITCH SPELL LIST
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: class_witch
+      source_label: Witch
+      edge_type: GATES
+      target_id: spell_witch_spells
+      target_label: Witch Spells
+      aspect: casting access
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS1
+      page: '14'
+      section: WITCH
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1481
+    assertion_id: 31ffabbf4393718f16d8db328428ccfcea14e80fe5442af23afdcb133b2cd3a2
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS1:characters:witch
+    projected_link_status: exact_page_section
+    before:
+      source_id: spell_witch_spells
+      source_label: Witch Spells
+      edge_type: RESOLVED_BY
+      target_id: rule_spellcasting_check
+      target_label: Spellcasting Check
+      aspect: casting resolution
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: CS1
+      page: '24'
+      section: WITCH SPELL LIST
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: spell_witch_spells
+      source_label: Witch Spells
+      edge_type: RESOLVED_BY
+      target_id: rule_spellcasting_check
+      target_label: Spellcasting Check
+      aspect: casting resolution
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: CS1
+      page: '14'
+      section: WITCH
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 194
+    assertion_id: b3e0b60dd5422f025cace1624417c8aba2ded46b460389be6a9b631f46237c72
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS3:characters:seer-class
+    projected_link_status: exact_page_section
+    before:
+      source_id: class_seer
+      source_label: Seer
+      edge_type: GATES
+      target_id: spell_seer_spells
+      target_label: Seer Spells
+      aspect: casting access
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS3
+      page: '30'
+      section: SEER SPELL LIST
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: class_seer
+      source_label: Seer
+      edge_type: GATES
+      target_id: spell_seer_spells
+      target_label: Seer Spells
+      aspect: casting access
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS3
+      page: '12'
+      section: SEER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1411
+    assertion_id: ce560b7d9874495f15988fe74e9a40cd01c610b3022750bbb4c154242f6200b0
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS3:characters:seer-class
+    projected_link_status: exact_page_section
+    before:
+      source_id: spell_seer_spells
+      source_label: Seer Spells
+      edge_type: RESOLVED_BY
+      target_id: rule_spellcasting_check
+      target_label: Spellcasting Check
+      aspect: casting resolution
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: CS3
+      page: '30'
+      section: SEER SPELL LIST
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: spell_seer_spells
+      source_label: Seer Spells
+      edge_type: RESOLVED_BY
+      target_id: rule_spellcasting_check
+      target_label: Spellcasting Check
+      aspect: casting resolution
+      condition: ''
+      polarity: governs
+      polarity_basis: derived
+      book: CS3
+      page: '12'
+      section: SEER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  g11_removals_and_replacement:
+    remove_campfire_item_gear:
+      csv_line: 353
+      assertion_id: f266a9318642734238a03e3dd068cbcd8d0e8b84f6bc01796170d4aaae11208f
+      before:
+        source_id: item_campfire
+        source_label: Campfire
+        edge_type: CLASSIFIED_AS
+        target_id: item_gear
+        target_label: Gear
+        aspect: equipment category
+        condition: ''
+        polarity: neutral
+        polarity_basis: derived
+        book: SD
+        page: '86'
+        section: CAMPFIRE
+        evidence: explicit_rule
+        pass: '1'
+        status: core
+        supersession_basis: ''
+        general_rule_id: ''
+        review_flag: ''
+      after: null
+      reason: Unsupported by SD p. 86 prose (cannot be moved once lit; not carried gear) and unauthorized by Constitution
+        section 2.4.
+    optional_add_campfire_light_source_option_a:
+      assertion_id: 4e6e614800647f80ac07ab30598063f4c2aa7b6a20ec768b73883b27744aea6b
+      before: null
+      after:
+        source_id: item_campfire
+        source_label: Campfire
+        edge_type: CLASSIFIED_AS
+        target_id: rule_light_source
+        target_label: Light Source
+        aspect: light source
+        condition: ''
+        polarity: neutral
+        polarity_basis: derived
+        book: SD
+        page: '86'
+        section: CAMPFIRE
+        evidence: explicit_rule
+        pass: '1'
+        status: core
+        supersession_basis: ''
+        general_rule_id: ''
+        review_flag: ''
+      authority: Constitution section 2.4 (DEC-2026-0104) item_ -> rule_light_source
+      precedent: Matches live L419 item_lantern and L663 item_torch (aspect light source, neutral/derived).
+    remove_mithral_item_gear:
+      csv_line: 478
+      assertion_id: a590bcf34056a785b729b537b5310f29b77c40205894a14e2b3f6af35d7b9f78
+      before:
+        source_id: item_mithral
+        source_label: Mithral
+        edge_type: CLASSIFIED_AS
+        target_id: item_gear
+        target_label: Gear
+        aspect: equipment category
+        condition: ''
+        polarity: neutral
+        polarity_basis: derived
+        book: SD
+        page: '36'
+        section: ARMOR TABLE
+        evidence: explicit_rule
+        pass: '1'
+        status: core
+        supersession_basis: ''
+        general_rule_id: ''
+        review_flag: ''
+      after: null
+      reason: Unsupported by SD p. 36 ARMOR TABLE prose (metal armor material modifier, not generic gear) and unauthorized
+        by Constitution section 2.4. Existing L479 MODIFIES rule_check and L480 MODIFIES rule_gear_capacity remain intact.
+  surfaced_out_of_scope_followups:
+  - passage_id: shadowdark:CS3:characters:seer-class
+    line: 21
+    finding_id: a_seer_crit_fail_penance
+    summary: Seer natural 1 requires Seer Penance (tbl_seer_penance), but L780 rule_critical_failure TRIGGERS rule_penance
+      currently carries priest-only condition. Tracked separately from C05.
+  - passage_id: shadowdark:CS1:characters:witch
+    lines:
+    - 5
+    - 27
+    - 52
+    finding_ids:
+    - a_witch_weapons_constraint
+    - a_witch_failed_check_rest
+    - a_witch_talent_advantage
+    summary: Witch permitted weapons, failed-check rest lockout, and talent 8-9 advantage on casting.
+  - passage_id: shadowdark:CS3:characters:seer-class
+    lines:
+    - 5
+    - 21
+    finding_ids:
+    - a_seer_weapons_constraint
+    - a_seer_failed_check_rest
+    summary: Seer permitted weapons and failed-check rest lockout.
+  - summary: 'D05 (66 Witch/Seer casting-class rows) and remaining D06 (167 equipment-category rows, including 14 remaining
+      item_gear rows: 9 TAVERN DRINKS TABLE, 5 GEAR) require a separate governance decision reconciling Constitution section
+      2.4.'
+affected_canonical_ids:
+- class_seer
+- class_witch
+- item_campfire
+- item_gear
+- item_mithral
+- rule_light_source
+- rule_spellcasting_check
+- spell_seer_spells
+- spell_witch_spells
+options_considered:
+- 'Option A (Recommended — C05 + G11 with Campfire Light Source Classification: 4 citation-only updates + 2 removals + 1 DEC-2026-0104
+  replacement -> 1,991 assertions): Moves L211, L1481 to CS1 p. 14 WITCH and L194, L1411 to CS3 p. 12 SEER CLASS (preserving
+  all 4 assertion IDs and turning all 4 links from multi_passage_shared into exact_page_section); removes unsupported L353
+  (item_campfire -> item_gear) and L478 (item_mithral -> item_gear); adds authorized item_campfire CLASSIFIED_AS rule_light_source
+  (SD p. 86 CAMPFIRE, core, neutral/derived) matching L419 item_lantern and L663 item_torch.'
+- 'Option B (Pure C05 + G11 Removal-Only: 4 citation-only updates + 2 removals -> 1,990 assertions): Same 4 C05 citation moves
+  and 2 G11 removals as Option A, but defers adding item_campfire CLASSIFIED_AS rule_light_source to a separate packet or
+  migration.'
+recommended_resolution: 'Adopt Option A via one bounded Decision migration against INT-20261223-002 under Constitution 1.9
+  and Mechanical Coverage 1.0: (1) compare-and-swap update citations on L211, L1481 (CS1 p. 14 WITCH) and L194, L1411 (CS3
+  p. 12 SEER CLASS), preserving assertion IDs and keeping spell lists for CLASSIFIED_AS spell membership; (2) remove L353
+  (item_campfire CLASSIFIED_AS item_gear) and L478 (item_mithral CLASSIFIED_AS item_gear); (3) add item_campfire CLASSIFIED_AS
+  rule_light_source (aspect light source, neutral/derived, SD p. 86 CAMPFIRE, core) under DEC-2026-0104; (4) regenerate edge_passage_links.jsonl,
+  link reports, graph.json, nodes.csv degrees, and snapshot-rebound assertion_evidence.jsonl transactionally; (5) require
+  independent blind Reviewer inventory and passing mechanical_audit.py --check before integration; (6) leave D05, remaining
+  D06, and surfaced class-level follow-ups cleanly tracked for separate governance.'
+expected_migration_impact: 'Against INT-20261223-002 (1,992 assertions, 764 canonical nodes, 1,059 registry rows): Option
+  A yields 1,991 assertions (4 citation-only updates preserving assertion IDs, 2 removals, 1 addition; net -1 assertion),
+  764 canonical nodes unchanged, 1,059 registry rows unchanged (degree updates only on item_campfire, item_gear, item_mithral,
+  rule_light_source). Option B yields 1,990 assertions (net -2). Zero schema, vocabulary, profile, identity_redirects, or
+  constitution changes.'
+constitution_registry_profile_impact:
+  constitution_change: false
+  registry_new_nodes: false
+  registry_new_nodes_count: 0
+  registry_retired_nodes_count: 0
+  registry_degree_updates_only: true
+  registry_rows_unchanged: 1059
+  identity_redirects_change: false
+  profile_or_vocabulary_change: false
+evidence:
+- path: rulesets/shadowdark/manifests/INT-20261223-002.json
+  checksum: sha256:efbbbc2234182f82a76874dc97cc469159e613724daf9a9c5733405f7f1a11a3
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:c3bb8c11e0b15b65b723315afe695160ee236fbc5b56bd44534de39bd48f8a45
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:b449f80a8c7ee5c42d2e2f3a975cc5fffd6335a03a01ee5711b37def2ef24c4b
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:a077934d4f0a72504c383632769e8f8d0520e6bb78696b5ebf0d120228fd295f
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:599c48bee829ff6537cac614835b79c1e945b6b82949d937349eab53b5f62829
+  role: node_registry_baseline
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:c50d176508eb01cb6a4ced51f3b9f275f7da71ec362c5c1ade6116fb79b6ff0b
+  role: cross_book_evidence_baseline
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:cec5fef3877ff0638ae35e078f43786a4c556b4e37e3eb3b722fa0a95e9b2636
+  role: governing_constitution
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: source_passages_cs1
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f
+  role: edge_links_cs1
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: source_passages_cs3
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:4847117fde55aaaccbca6fbdce29e28e01e2535f18d974a1275e7d1c1e608ff9
+  role: edge_links_cs3
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_passages_sd
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e
+  role: edge_links_sd
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/scope.txt
+  checksum: sha256:e091d0bfea78420c370fca38958e449aacb43f9392619bbd09875840db519016
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/analyst.json
+  checksum: sha256:90d06ff1b992c83574a4e6a532f4e92210d9a0b325a8f936c20d933f7c7b1da3
+  role: analyst_inventory
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Authorize bounded Decision migration against INT-20261223-002 for C05 (4 Witch/Seer citation-only repairs preserving
+    assertion IDs) and G11 (remove Campfire and Mithral CLASSIFIED_AS item_gear; Option A adds authorized Campfire CLASSIFIED_AS
+    rule_light_source, Option B removal-only); ruling requested on Q1-Q4.
