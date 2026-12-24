@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -23,6 +24,17 @@ from shadowdark.assertions import compute_assertion_id
 from shadowdark.jsonl.link_edges import link_book_edges
 
 TARGET = HERE / "databases/shadowdark.lbug"
+
+
+def database_path(integration=None):
+    """Keep the original local database when building a named release."""
+    if integration is None:
+        return TARGET
+    if not re.fullmatch(r"INT-[0-9]{8}-[0-9]{3}", integration):
+        raise ValueError(f"Invalid integration ID: {integration!r}")
+    return TARGET.with_name(f"shadowdark-{integration}.lbug")
+
+
 OPTIONS = dict(buffer_pool_size=256 * 1024**2, max_num_threads=2)
 
 
@@ -290,20 +302,27 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=["preflight", "build", "verify"],
                         help="preflight validates inputs without opening or creating a database")
+    parser.add_argument("--integration", help="Require this live integration and use its own database file")
     args = parser.parse_args(argv)
-    if args.command == "build" and TARGET.exists():
-        parser.error(f"{TARGET} already exists. Move it aside before rebuilding.")
+    try:
+        target = database_path(args.integration)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.command == "build" and target.exists():
+        parser.error(f"{target} already exists. Use verify to check it.")
     plan = read_repository()
-    if args.command == "build":
-        build(TARGET, plan, fingerprints)
-    elif args.command == "verify":
-        verify(TARGET, plan)
-        require(fingerprints() == plan.pins, "Inputs changed during verification")
     manifest = next(k for k in plan.pins if k.startswith("rulesets/shadowdark/manifests/"))
+    if args.integration is not None and args.integration != Path(manifest).stem:
+        parser.error(f"Live integration is {Path(manifest).stem}, requested {args.integration}")
+    if args.command == "build":
+        build(target, plan, fingerprints)
+    elif args.command == "verify":
+        verify(target, plan)
+        require(fingerprints() == plan.pins, "Inputs changed during verification")
     print(json.dumps({
         "command": args.command, "integration": Path(manifest).stem,
         "manifest_sha256": plan.pins[manifest],
-        "verified_database": None if args.command == "preflight" else str(TARGET),
+        "verified_database": None if args.command == "preflight" else str(target),
         "counts": {k: len(v) for k, v in plan.rows.items()},
         "selected_citations": sum(r["selected"] for r in plan.rows["CITATION"]),
         "citation_defects": sum(r["citation_defect"] for r in plan.rows["Assertion"]),

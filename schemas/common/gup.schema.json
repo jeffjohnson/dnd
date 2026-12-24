@@ -5,6 +5,118 @@
   "$comment": "contracts/WORK_QUEUES.md 1.2 gives a GUP exactly one lineage root, selected by artifact_kind. A packet update consumes one active-leaf GUR; a decision migration consumes approved Architect Decisions and has no GUR at all. The two roots are validated separately below: a declared kind is never reinterpreted to make an invalid artifact routable.",
   "allOf": [
     {
+      "if": {
+        "required": [
+          "operation_model"
+        ],
+        "properties": {
+          "operation_model": {
+            "enum": [
+              "decision_migration_v1",
+              "decision_migration_v3"
+            ]
+          }
+        }
+      },
+      "then": {
+        "$comment": "WORK_QUEUES 1.38. Only the complete DEC-2026-0124 registry plan may have an empty replacement incident set.",
+        "if": {
+          "required": [
+            "authority",
+            "artifact_kind",
+            "ruleset_id",
+            "book_id",
+            "source_id",
+            "packet_id",
+            "lineage_id",
+            "operation_model",
+            "node_changes",
+            "canonical_changes",
+            "canonical_removals"
+          ],
+          "properties": {
+            "authority": {
+              "const": [
+                "DEC-2026-0124"
+              ]
+            },
+            "artifact_kind": {
+              "const": "decision_migration"
+            },
+            "ruleset_id": {
+              "const": "shadowdark"
+            },
+            "book_id": {
+              "const": "sd"
+            },
+            "source_id": {
+              "const": "sd-steward-intake"
+            },
+            "packet_id": {
+              "const": "cross-packet"
+            },
+            "lineage_id": {
+              "const": "MIG-DEC-2026-0124"
+            },
+            "operation_model": {
+              "const": "decision_migration_v1"
+            },
+            "node_changes": {
+              "const": {
+                "additions_proposed": [
+                  {
+                    "proposed_id": "item_weapon",
+                    "proposed_label": "Weapons",
+                    "kind": "category",
+                    "basis": "Existing canonical endpoint",
+                    "authority": "DEC-2026-0124",
+                    "action": "add_to_nodes_csv_after_approval"
+                  }
+                ],
+                "relabels": [],
+                "replacements": [
+                  {
+                    "retired_id": "spell_control_weather",
+                    "retired_label": "Control Weather",
+                    "canonical_id": "spell_control_water",
+                    "canonical_label": "Control Water",
+                    "kind": "spell",
+                    "registry_action": "replace_one_row",
+                    "require_no_remaining_retired_endpoints": true,
+                    "authority": "DEC-2026-0124",
+                    "incident_canonical_rows": []
+                  }
+                ]
+              }
+            },
+            "canonical_changes": {
+              "const": []
+            },
+            "canonical_removals": {
+              "const": []
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "node_changes": {
+              "properties": {
+                "replacements": {
+                  "items": {
+                    "properties": {
+                      "incident_canonical_rows": {
+                        "minItems": 1
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "$ref": "artifact-envelope.schema.json"
     },
     {
@@ -534,7 +646,6 @@
                   },
                   "incident_canonical_rows": {
                     "type": "array",
-                    "minItems": 1,
                     "uniqueItems": true,
                     "items": {
                       "type": "integer",

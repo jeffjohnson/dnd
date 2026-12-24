@@ -1,4 +1,4 @@
-"""Shadowdark cleanup releases (0112 + 0113, 0114, 0115, 0116, 0118, 0119, 0120, 0121, 0122). Default to isolated rehearsals."""
+"""Shadowdark cleanup releases (0112 + 0113, 0114, 0115, 0116, 0118, 0119, 0120, 0121, 0122, 0123). Default to isolated rehearsals."""
 import argparse
 import datetime
 import json
@@ -15,7 +15,7 @@ from adnd1e_builder import shadowdark_cleanup as builder
 from shadowdark import retrieval, taxonomy
 from shadowdark.assertions import compute_assertion_id
 from shadowdark.jsonl.link_edges import link_book_edges
-from . import release_0119, release_0120, release_0121, release_0122, release_focus_0116, release_focus_0118, release_luck
+from . import release_0119, release_0120, release_0121, release_0122, release_0123, release_focus_0116, release_focus_0118, release_luck
 from .bundles import ready_queue
 from .canonical import CanonicalGraph, CanonicalPaths, read_csv_rows
 from .checksums import checksum_file
@@ -49,6 +49,7 @@ PROFILES = {
     "dec_0119": release_0119.APPROVALS,
     "dec_0120": release_0120.APPROVALS,
     "dec_0121": release_0121.APPROVALS,
+    "dec_0123": release_0123.APPROVALS,
     "dec_0122": release_0122.APPROVALS,
 }
 
@@ -85,7 +86,7 @@ def verify_historical_core(root):
 def verify(root, checks, mode="joint"):
     approvals = PROFILES[mode]
     require([v.bundle.bundle_id for v in checks] == list(approvals), "Unexpected approval set")
-    if mode in ("luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         verify_historical_core(root)
     else:
         subprocess.run([sys.executable, "-B", "tooling/common/ingest.py", "verify-release",
@@ -102,6 +103,8 @@ def verify(root, checks, mode="joint"):
         docs = {"DEC-2026-0120": None}
     elif mode == "dec_0121":
         docs = {"DEC-2026-0121": None}
+    elif mode == "dec_0123":
+        docs = {"DEC-2026-0123": None}
     elif mode == "dec_0122":
         docs = {"DEC-2026-0122": None}
     elif mode == "focus":
@@ -127,11 +130,14 @@ def verify(root, checks, mode="joint"):
         ref = review["reviewed_gup"]
         require(manifest["approves"]["review_checksum"] == checksum_file(b.review_path)
                 and ref["checksum"] == manifest["approves"]["gup_checksum"] == checksum_file(root / ref["path"])
-                and (manifest["packaging_evidence"]["inputs"].get(str(VALIDATION)) == PIN if mode in ("luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122")
+                and (manifest["packaging_evidence"]["inputs"].get(str(VALIDATION)) == PIN if mode in ("luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123")
                      else review["validator_release_verified"] == dict(path=str(VALIDATION), checksum=PIN, disposition="approved"))
                 and review["overall_disposition"] == review["status"] == manifest["status"] == "approved"
                 and review["authority"] == manifest["authority"] == [key], key)
-        for file in review["baseline_verified"].values():
+        baseline = dict(review["baseline_verified"])
+        if mode == "dec_0123":
+            require(baseline.pop("integration_id") == "INT-20261222-002", "Unexpected baseline")
+        for file in baseline.values():
             verify_inputs(root, {file["path"]: file["checksum"]})
         if mode == "luck":
             release_luck.verify(root, v)
@@ -147,6 +153,8 @@ def verify(root, checks, mode="joint"):
             release_0121.verify(root, v)
         elif mode == "dec_0122":
             release_0122.verify(root, v)
+        elif mode == "dec_0123":
+            release_0123.verify(root, v)
         elif mode == "focus":
             issues = validate_content((root/ref["path"]).read_bytes(), artifact_schemas(root, "gup", "shadowdark"))
             require(not issues, issues[:2])
@@ -206,13 +214,14 @@ def finish(batch):
     dec_0119 = bundle.bundle_id in release_0119.APPROVALS
     dec_0120 = bundle.bundle_id in release_0120.APPROVALS
     dec_0121 = bundle.bundle_id in release_0121.APPROVALS
+    dec_0123 = bundle.bundle_id in release_0123.APPROVALS
     dec_0122 = bundle.bundle_id in release_0122.APPROVALS
     backup = root / batch.snapshot["path"]
     graph = CanonicalGraph.load(CanonicalPaths(root, "shadowdark"))
     require(not batch.baseline["findings"] and not batch.after["findings"] and not batch.polarity_corrections
-            and (luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or (len(batch.updated), len(batch.node_deltas)) == ((1, 2) if focus else (223, 38))), "Unexpected deltas")
+            and (luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123 or (len(batch.updated), len(batch.node_deltas)) == ((1, 2) if focus else (223, 38))), "Unexpected deltas")
     before = read_csv_rows(backup / "edges_master.csv")
-    if luck or focus_0116 or focus_0118 or dec_0119 or dec_0122:
+    if luck or focus_0116 or focus_0118 or dec_0119 or dec_0122 or dec_0123:
         expected = before + batch.verifications[0].rows
     elif dec_0120 or dec_0121:
         expected = before.copy()
@@ -245,6 +254,8 @@ def finish(batch):
         citations, repaired_ids, dec_0120_replacements = release_0120.check_projection(root, backup, graph, batch, DATA)
     elif dec_0121:
         citations, repaired_ids, dec_0121_replacements = release_0121.check_projection(root, backup, graph, batch, DATA)
+    elif dec_0123:
+        citations = release_0123.check_projection(root, backup, graph, batch, DATA)
     elif dec_0122:
         citations = release_0122.check_projection(root, backup, graph, batch, DATA)
     elif focus:
@@ -272,10 +283,11 @@ def finish(batch):
                 op = ops.get(row["id"])
                 row.update(kind=op["kind"] if op else row["kind"], subtype=op["subtype"] if op else "")
             require(original == read_csv_rows(root / file), file)
-    retrieval.main(["build", "--include-shared-duration"] if (focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122) else ["build"])
+    retrieval.main(["build", "--include-shared-duration"] if (focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123) else ["build"])
     ids, warnings = set(), []
     counts = (
-        [1425, 184, 174, 167] if dec_0122
+        [1425, 184, 191, 167] if dec_0123
+        else [1425, 184, 174, 167] if dec_0122
         else [1425, 184, 169, 167] if (dec_0120 or dec_0121)
         else [1422, 184, 156, 161] if dec_0119
         else [1419, 162, 149, 137] if focus_0118
@@ -317,9 +329,9 @@ def finish(batch):
     if dec_0121:
         expected_ids = (prior_ids - set(repaired_ids)) | set(repaired_ids.values())
         require(set(repaired_ids).isdisjoint(ids), "Retired assertion ID survived in links")
-    if dec_0122:
+    if dec_0122 or dec_0123:
         expected_ids |= {release_0122.aid(e) for e in batch.verifications[0].rows}
-    require(ids == expected_ids and len(ids) == sum(counts) and warnings == ([] if focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 else [876]),
+    require(ids == expected_ids and len(ids) == sum(counts) and warnings == ([] if focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123 else [876]),
             "Assertion drift")
     audit_evidence = None
     if focus_0116:
@@ -337,6 +349,9 @@ def finish(batch):
     elif dec_0121:
         _, evidence = retrieval.verified_snapshot(require_post_split=True)
         audit_evidence = release_0121.check_coverage(root, graph, evidence, backup_edges=before)
+    elif dec_0123:
+        _, evidence = retrieval.verified_snapshot(require_post_split=True)
+        audit_evidence = release_0123.check_coverage(root, graph, evidence)
     elif dec_0122:
         _, evidence = retrieval.verified_snapshot(require_post_split=True)
         audit_evidence = release_0122.check_coverage(root, graph, evidence)
@@ -356,7 +371,7 @@ def finish(batch):
     regression.test_sd_013_overrides_resolve_targets_and_basis()
     if os.environ.get("SD_INJECT_FAILURE") == "1":
         raise RuntimeError("injected post-rebuild failure")
-    if not focus_0116 and not dec_0121 and not dec_0122:
+    if not focus_0116 and not dec_0121 and not dec_0122 and not dec_0123:
         subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tooling/tests",
                         "-p", "test_shadowdark*.py"], check=True)
     batch.release = dict(authority=list(builder.PINS), approval_checksums=APPROVALS,
@@ -541,6 +556,18 @@ def finish(batch):
                 "zero citation defects or semantic warnings; identity_redirects.yaml, retrieval.py, and rules_retrieval.py unchanged",
             ],
         )
+    if dec_0123:
+        batch.release.update(
+            authority=bundle.manifest["authority"], approval_checksums=release_0123.APPROVALS,
+            decision_inputs=bundle.review["decision_inputs"],
+            affected_endpoints=bundle.review["affected_endpoints_verified"],
+            deferred_to_analyst=json.loads((root / release_0123.REPORT).read_bytes())["deferred_to_analyst"],
+            coverage=citations, mechanical_coverage_check=audit_evidence,
+            registry_note="Incident deltas only, preserving offsets. Armor registry 14 to 15, canonical 29 to 30.",
+            checks=["1950 original rows preserved, 17 optional CS2 additions, 762 nodes and 1056 registry rows",
+                    "1967 links including 191 CS2, zero citation defects or semantic warnings",
+                    "15 book combinations, XP L724, rewards, gambling isolation, 45 shared evidence records",
+                    "117 reconciled findings and 33 removal tests"])
     written = write_records(batch, root, "shadowdark", bundle.manifest["constitution_version"], schema_root=root)
     for name, path in written.items():
         if name == "manifest" or name.startswith("integrated:"):
@@ -552,7 +579,7 @@ def finish(batch):
         require(len(auto_ev) == 45, f"Automatic post-manifest evidence selection drift: {len(auto_ev)}")
         subprocess.run([sys.executable, "-B", "-m", "unittest", "discover", "-s", "tooling/tests",
                         "-p", "test_shadowdark*.py"], check=True)
-    if dec_0121 or dec_0122:
+    if dec_0121 or dec_0122 or dec_0123:
         require(retrieval.has_integrated_table_split(), "Post-manifest DEC-2026-0121 detection failed")
         _, auto_ev = retrieval.verified_snapshot()
         require(len(auto_ev) == 45, f"Automatic post-manifest evidence selection drift: {len(auto_ev)}")
@@ -565,22 +592,22 @@ def inputs(root, mode="joint"):
     sources = [SD, "schemas", "contracts", "tooling", BOOK.parent,
                "reports/SHADOWDARK_CLEANUP_PROPOSAL_FOR_CODEX.md",
                *(f"build/reports/GUP-MIG-{key}-r01.validation.json" for key in builder.PINS)]
-    if mode in ("focus", "luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("focus", "luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         sources.extend(["reports/SHADOWDARK_CLEANUP_HANDOFF_FOR_AGY.md",
                         "build/reports/GUP-MIG-DEC-2026-0114-r01.validation.json"])
-    if mode in ("luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("luck", "focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         sources.extend([release_luck.REPORT, "reports/SHADOWDARK_LUCK_BENCHMARK.md",
                         "reports/shadowdark_luck_benchmark.json", "build/snapshots/INT-20261220-002"])
-    if mode in ("focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("focus_0116", "focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         sources.extend([release_focus_0116.REPORT, "reports/shadowdark_focus_candidates.csv",
                         "reports/SHADOWDARK_DEPENDENCY_REMEDIATION.md", "build/snapshots/INT-20261220-003"])
-    if mode in ("focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("focus_0118", "dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         sources.extend([release_focus_0118.REPORT, "build/snapshots/INT-20261220-004"])
-    if mode in ("dec_0119", "dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("dec_0119", "dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         sources.extend([release_0119.REPORT, "build/snapshots/INT-20261220-005"])
-    if mode in ("dec_0120", "dec_0121", "dec_0122"):
+    if mode in ("dec_0120", "dec_0121", "dec_0122", "dec_0123"):
         sources.extend([release_0120.REPORT, release_0120.REPAIRS, "build/snapshots/INT-20261221-001"])
-    if mode in ("dec_0121", "dec_0122"):
+    if mode in ("dec_0121", "dec_0122", "dec_0123"):
         sources.extend([
             release_0121.REPORT,
             release_0121.REPAIRS,
@@ -588,7 +615,10 @@ def inputs(root, mode="joint"):
             "reports/SHADOWDARK_GRAPH_REMEDIATION_PLAN.md",
             "build/snapshots/INT-20261221-002",
         ])
-    if mode == "dec_0122":
+    if mode == "dec_0123":
+        sources.extend([release_0123.REPORT, "build/reports/GUP-MIG-DEC-2026-0123-r01.validation.json",
+                        "build/snapshots/INT-20261222-002", "local-rag/build_database.py"])
+    if mode in ("dec_0122", "dec_0123"):
         sources.extend([
             release_0122.REPORT,
             "build/snapshots/INT-20261222-001",
@@ -624,6 +654,8 @@ def rehearse(root, tmp, iid, pins, mode="joint", fail=False):
     else:
         require(result.returncode == 0, result.stderr)
         print(result.stderr, flush=True)
+        if mode == "dec_0123":
+            release_0123.preflight(root, tmp, iid)
     return {str(path): checksum_file(tmp/path) for path in DATA}
 
 
@@ -661,6 +693,11 @@ def commit(root, staged, iid, pins, hashes, mode="joint"):
             retrieval.verified_snapshot()
         if mode == "luck":
             release_luck.check_coverage(root, manifest["release"]["coverage"])
+        if mode == "dec_0123":
+            live_graph = CanonicalGraph.load(CanonicalPaths(root, "shadowdark"))
+            _, live_ev = retrieval.verified_snapshot(require_post_split=True)
+            audit = release_0123.check_coverage(root, live_graph, live_ev)
+            require(audit == manifest["release"]["mechanical_coverage_check"], "Live audit drift")
         publish(root, outputs, expected_inputs=hashes)
         if mode == "focus_0116":
             # Verify automatic manifest-based selection of the 45-record sidecar after INT publication.
@@ -735,6 +772,7 @@ if __name__ == "__main__":
     group.add_argument("--dec-0120", dest="mode", action="store_const", const="dec_0120")
     group.add_argument("--dec-0121", dest="mode", action="store_const", const="dec_0121")
     group.add_argument("--dec-0122", dest="mode", action="store_const", const="dec_0122")
+    group.add_argument("--dec-0123", dest="mode", action="store_const", const="dec_0123")
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     release(Path.cwd(), args.apply, args.mode or "joint")

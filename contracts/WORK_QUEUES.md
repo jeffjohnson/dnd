@@ -1,6 +1,6 @@
 # Agent Work Queue Contract
 
-**Version 1.37.**
+**Version 1.38.**
 
 ## Purpose
 
@@ -1310,3 +1310,14 @@ pinned baseline. Reject any other node operations, CSV patch, edge edits,
 removals or identity changes. Direct approval must pin the reviewed plan.
 The separate DEC-2026-0112 edge CSV follows the established update protocol.
 Hold both approvals together for the joint release described in that contract.
+
+## 1.38 — Shadowdark registry reconciliation, 2026-12-22
+
+DEC-2026-0124 permits one v1 registry replacement with an empty incident
+set only for its exact Shadowdark SD plan on INT-20261222-003. Check the
+full Decision, GUP and live baseline independently at each stage. Require
+zero Weather endpoints, the immutable redirect and both absent destination
+registrations. Reject drift, invented incident rows or additional operations.
+All other v1 and v3 replacements still require nonempty incident sets.
+Review the separately enumerated degree and node display rebuild alongside
+the plan. Preserve the direct YAML bundle, approval and transaction gates.

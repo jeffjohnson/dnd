@@ -37,9 +37,20 @@ Use `build` only when the database is absent. Run `verify` independently to chec
 .venv/bin/python -B build_database.py verify
 ```
 
-The importer targets only `databases/shadowdark.lbug`. It reads the canonical graph, registered books, Core and CS1–CS3 passage exports, and evidence sidecars. It runs the repository's source replay and graph parity checks, verifies shared spell evidence, and regenerates all four books’ links in temporary storage to detect stale results. This local experiment uses historical exports and grants no release approval.
+The default destination is `databases/shadowdark.lbug`. It reads the canonical graph, registered books, Core and CS1–CS3 passage exports, and evidence sidecars. It runs the repository's source replay and graph parity checks, verifies shared spell evidence, and regenerates all four books’ links in temporary storage to detect stale results. A local import grants no release approval.
 
 The build writes a temporary database, reopens it read-only, compares every projected property and relationship, rechecks input hashes and publishes by hard link on the same filesystem. Existing files are never overwritten. For a rebuild, close any connections and move the previous database aside first. Verification compares against the current source files, including SHA-256 hashes in the Snapshot node.
+
+### Keep multiple releases
+
+Use the integration ID printed by preflight to create a separate file for the current release, for example `databases/shadowdark-INT-20261222-003.lbug`. The importer refuses to overwrite either file. A named build, verification or benchmark requires the selected ID to match the live release. The graph worker checks the stored input hashes before timing queries. Older files remain available for independent use.
+
+```sh
+release=$(.venv/bin/python -B build_database.py preflight | .venv/bin/python -c 'import json,sys; print(json.load(sys.stdin)["integration"])')
+.venv/bin/python -B build_database.py build --integration "$release"
+.venv/bin/python -B build_database.py verify --integration "$release"
+.venv/bin/python -B benchmark.py --integration "$release" --repeats 100
+```
 
 ### Query model
 

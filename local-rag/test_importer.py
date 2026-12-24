@@ -68,6 +68,53 @@ class ImportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exists"):
             imp.build(self.path, self.plan, lambda: self.plan.pins)
 
+    def test_focus_spell_lookup_excludes_monster_powers(self):
+        from query_graph import Reader
+        self.data["nodes"][0]["label"] = "Focus"
+        for i, unit in enumerate(("spell", "monster")):
+            passage = self.data["passages"][i]
+            passage.update(unit_type=unit, section=unit.upper())
+            edge = self.data["edges"][i]
+            edge.update(edge_type="FEEDS_INTO", aspect="sustained duration", condition=unit)
+            self.data["links"][i].update(
+                assertion_id=imp.compute_assertion_id("shadowdark", edge),
+                match_status="exact_page_section", citation_defect=False,
+                passage_id=passage["passage_id"], candidate_passage_ids=[passage["passage_id"]])
+        plan = imp.project(**self.data)
+        imp.build(self.path, plan, lambda: plan.pins)
+        with patch.object(imp, "TARGET", self.path):
+            reader = Reader()
+            try:
+                self.assertEqual([r[0] for r in reader.fetch("focus", "Focus")], ["SPELL"])
+                self.assertEqual({r[0] for r in reader.fetch("direct", "Focus")}, {"SPELL", "MONSTER"})
+            finally:
+                reader.close()
+
+    def test_named_snapshot_preserves_default_and_rejects_stale_inputs(self):
+        from query_graph import Reader
+        release = "INT-20260101-001"
+        pins = {f"rulesets/shadowdark/manifests/{release}.json": "abc"}
+        plan = imp.project(**dict(self.data, pins=pins))
+        self.path.write_bytes(b"prior snapshot")
+        with (patch.object(imp, "TARGET", self.path), patch.object(imp, "read_repository", return_value=plan),
+              patch.object(imp, "fingerprints", return_value=pins), patch("sys.stdout", new_callable=io.StringIO),
+              patch("sys.stderr", new_callable=io.StringIO)):
+            self.assertEqual(imp.database_path(), self.path)
+            with self.assertRaises(ValueError):
+                imp.database_path("../elsewhere")
+            with self.assertRaises(SystemExit):
+                imp.main(["build", "--integration", "INT-20260202-002"])
+            imp.main(["build", "--integration", release])
+            imp.main(["verify", "--integration", release])
+            self.assertEqual(self.path.read_bytes(), b"prior snapshot")
+            with self.assertRaises(SystemExit):
+                imp.main(["build", "--integration", release])
+            with patch("query_graph.fingerprints", return_value=pins):
+                Reader(integration=release).close()
+            with patch("query_graph.fingerprints", return_value={**pins, "changed": "abc"}):
+                with self.assertRaisesRegex(ValueError, "does not match"):
+                    Reader(integration=release)
+
     def test_warning_and_additional_evidence(self):
         self.data["links"][0]["semantic_warning"] = "fixture"
         self.data["links"][-1]["supporting_passage_ids"] = ["two"]

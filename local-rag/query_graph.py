@@ -1,6 +1,6 @@
 """Read-only Shadowdark Core queries for the fixed benchmark intents."""
 import ladybug
-from build_database import TARGET, OPTIONS
+from build_database import OPTIONS, database_path, encode, fingerprints
 
 # The labels and filters are supplied by the benchmark, not inferred by an LLM.
 MECHANICS = """
@@ -8,6 +8,7 @@ MATCH (n:Entity)-[:SUBJECT_OF]->(a:Assertion)-[c:CITATION]->(p:Passage)
 WHERE n.label=$label AND a.book='SD' AND p.book='SD' AND c.selected
 AND NOT a.citation_defect AND a.semantic_warning=''
 AND ($kind='' OR a.edge_type=$kind) AND ($aspect='' OR a.aspect=$aspect)
+AND ($unit='' OR p.unit_type=$unit)
 RETURN DISTINCT p.section, p.page_start, p.page_end, p.text ORDER BY p.section
 """
 FAMILY = """
@@ -28,9 +29,19 @@ RETURN p.id,p.section,p.page_start,p.page_end,p.text
 
 
 class Reader:
-    def __init__(self):
-        self.db = ladybug.Database(TARGET, read_only=True, **OPTIONS)
+    def __init__(self, integration=None):
+        self.db = ladybug.Database(database_path(integration), read_only=True, **OPTIONS)
         self.conn = ladybug.Connection(self.db)
+        if integration is not None:
+            try:
+                pins = fingerprints()
+                stored = self.conn.execute("MATCH (s:Snapshot) RETURN s.inputs").get_all()
+                if (f"rulesets/shadowdark/manifests/{integration}.json" not in pins
+                        or stored != [[encode(pins)]]):
+                    raise ValueError(f"Database does not match live integration {integration}")
+            except Exception:
+                self.close()
+                raise
 
     def fetch(self, intent, label):
         if intent in ("impact", "direct"):
@@ -41,7 +52,8 @@ class Reader:
         if intent == "attacks":
             return self.conn.execute(FAMILY, {"family": label.upper()}).get_all()
         params = {"label": label, "kind": {"failure": "TRIGGERS", "spell": "CLASSIFIED_AS"}.get(intent, ""),
-                  "aspect": "sustained duration" if intent == "focus" else ""}
+                  "aspect": "sustained duration" if intent == "focus" else "",
+                  "unit": "spell" if intent == "focus" else ""}
         return self.conn.execute(MECHANICS, params).get_all()
 
     def close(self):

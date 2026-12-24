@@ -1,0 +1,98 @@
+schema_version: '1.0'
+id: IMP-DEC-2026-0125-r01
+status: proposed
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+artifact_kind: decision_implementation
+revision: 1
+supersedes: null
+implemented_by: integrator
+approval_ready: true
+decision_input:
+  id: DEC-2026-0125
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0125.yaml
+  checksum: sha256:8f8df187280b69c570df4eb10874c353d80abf95816a226bb8779ea7dc0003d6
+implementation_files:
+- path: tooling/integrator/src/adnd1e_integrator/release_0124.py
+  checksum: sha256:5492bb396ffa5d0028ddbb94806a112a9b17302a0e9de2b3dc8c2794afab06e3
+acceptance_results:
+- acceptance_test_index: 1
+  result: passed
+  evidence: Exact sole Shadowdark queue item, active lineage, reviewed components and Decisions verified.
+    Reproduced the signed source, schema checks, four registry regression tests and three projected file
+    digests. Counted 1967 assertions, 762 active identities and 1057 registrations. All original pins
+    held at their respective boundaries.
+- acceptance_test_index: 2
+  result: passed
+  evidence: Strict baseline replay passed. The independently calculated five-input digests matched both
+    Decision values. Replayed both shared books and serialized 45 ordered rows. Reversing the binding
+    reproduced the original bytes. The fourth file matched the Decision checksum.
+- acceptance_test_index: 3
+  result: passed
+  evidence: The unchanged importer rejected stale evidence. Strict replay rejected an altered page value.
+    The projection and evidence must match exact digests before publication. Both complete rehearsals
+    passed verified_snapshot, graph validation and importer preflight with zero citation defects and zero
+    semantic warnings.
+- acceptance_test_index: 4
+  result: passed
+  evidence: Injected failure after rebinding and staged record creation restored all input bytes and the
+    complete file set. Two successful isolated rehearsals reproduced all 13 release hashes and exact terminal
+    record bytes. Live release remains paused.
+validation:
+  passed: true
+  commands:
+  - command: PYTHONPATH=tooling/common:tooling/integrator/src:tooling/builder/src .venv/bin/python -B
+      -m adnd1e_integrator.release_0124
+    exit_code: 0
+    result: passed
+    summary: Rollback and two isolated rehearsals passed. No live release writes.
+  - command: "PYTHONPATH=tooling/common:tooling/integrator/src:tooling/builder/src .venv/bin/python -B\
+      \ - <<'PY'\nfrom adnd1e_integrator.release_0124 import *\nfrom adnd1e_integrator.integrate import\
+      \ IntegrationError\nruling,_=authorize(False,None)\nruling['projected_checksums'][str(DATA[1])]\
+      \ = PIN\nwith TemporaryDirectory() as tmp:\n try:\n  execute(Path(tmp),(None,None,load_mapping(plan.GUP),None,None,ruling,{}),'x','x',{})\n\
+      \ except IntegrationError as e:\n  require('Projection mismatch' in str(e),e)\n else:\n  raise AssertionError(\"\
+      Accepted projection drift\")\n require(not list(Path(tmp).iterdir()),'Unexpected writes')\nprint('Rejected\
+      \ projection mismatch before any writes')\nPY"
+    exit_code: 0
+    result: passed
+    summary: A changed projected node checksum stopped execution before any writes.
+isolated_release:
+  baseline:
+    rulesets/shadowdark/canonical/edges_master.csv: sha256:114e28a67f74cd1a44be7a997e2cf1f6567539e660d64f315dd49d867f411904
+    rulesets/shadowdark/canonical/nodes_master.csv: sha256:93c0a5b94a8c77ab0ba5ff65996a4a9da20559701f0b268a5b3fe4fdf3a81138
+    rulesets/shadowdark/canonical/graph.json: sha256:d8bd9899f8b025f32b6e3a88f6a7cbad3ed22de9f9fafe7215d3dbf802d3cd3e
+    rulesets/shadowdark/registries/nodes.csv: sha256:8998595442a33f4053f4e1504874027688ceb1aa58c7a3a9be0c23a317438910
+    rulesets/shadowdark/cross-book/assertion_evidence.jsonl: sha256:878cf7b65a169187ad2e5e413c57456f56d4619e5adba81b24e8d8b48699a6a0
+    books/shadowdark/sd/jsonl/edge_passage_links.jsonl: sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e
+    books/shadowdark/sd/jsonl/edge_link_report.json: sha256:57c9ad1e5c7caa38b272d5b7b1a982bf8f7279162d583e2471cbc1733d213cd6
+    books/shadowdark/cs1/jsonl/edge_passage_links.jsonl: sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f
+    books/shadowdark/cs1/jsonl/edge_link_report.json: sha256:57e537aebd39ff0a498c3ce071abfd951a95050ec8a8781ee95ff866ebf13fe7
+    books/shadowdark/cs2/jsonl/edge_passage_links.jsonl: sha256:128a3e4983858cb8b05b144dd1608b200f1e9153130a57e47a1eaa94eb5f999d
+    books/shadowdark/cs2/jsonl/edge_link_report.json: sha256:5894b5a229d33f48b0a449318cb1f79512fd9f59e76f7ab8eb7e59526da49f90
+    books/shadowdark/cs3/jsonl/edge_passage_links.jsonl: sha256:c714f9e149305398af63407b4dbbc41e1dd37a40ea9d8470522760d839024e8a
+    books/shadowdark/cs3/jsonl/edge_link_report.json: sha256:a886f16d5dcaa5596dd8f134a4234b2ba307e88a594f2e76c59d54339c944ec6
+  projected:
+    rulesets/shadowdark/canonical/edges_master.csv: sha256:114e28a67f74cd1a44be7a997e2cf1f6567539e660d64f315dd49d867f411904
+    rulesets/shadowdark/canonical/nodes_master.csv: sha256:5e5689c475f73b6697628efe67337fad04c6117ab7f89c756189aa23102417e8
+    rulesets/shadowdark/canonical/graph.json: sha256:a0dca1931caa54d951b15ba0973ab95e1cd25ce52dd88431c12da4e11f16223c
+    rulesets/shadowdark/registries/nodes.csv: sha256:5ed64dc5098c3e64ec3dac4fd527a95754a6cb7ed0777122bcd372aa8a3c8d44
+    rulesets/shadowdark/cross-book/assertion_evidence.jsonl: sha256:343f07e3fd280ec2729a282c2fcc30854ca75c0480fd6a8bacc1e634601f25e7
+    books/shadowdark/sd/jsonl/edge_passage_links.jsonl: sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e
+    books/shadowdark/sd/jsonl/edge_link_report.json: sha256:57c9ad1e5c7caa38b272d5b7b1a982bf8f7279162d583e2471cbc1733d213cd6
+    books/shadowdark/cs1/jsonl/edge_passage_links.jsonl: sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f
+    books/shadowdark/cs1/jsonl/edge_link_report.json: sha256:57e537aebd39ff0a498c3ce071abfd951a95050ec8a8781ee95ff866ebf13fe7
+    books/shadowdark/cs2/jsonl/edge_passage_links.jsonl: sha256:128a3e4983858cb8b05b144dd1608b200f1e9153130a57e47a1eaa94eb5f999d
+    books/shadowdark/cs2/jsonl/edge_link_report.json: sha256:5894b5a229d33f48b0a449318cb1f79512fd9f59e76f7ab8eb7e59526da49f90
+    books/shadowdark/cs3/jsonl/edge_passage_links.jsonl: sha256:c714f9e149305398af63407b4dbbc41e1dd37a40ea9d8470522760d839024e8a
+    books/shadowdark/cs3/jsonl/edge_link_report.json: sha256:a886f16d5dcaa5596dd8f134a4234b2ba307e88a594f2e76c59d54339c944ec6
+  snapshot_before: aa12fb5a7b3aa15df573c99e68cd00e0415aeca479dda3636efdb527b0127e75
+  snapshot_after: c9b5fec27c3b9732444a06f147986fa2b9b5f2d7617ea996087779022dc99c0f
+handoff:
+  next_role: reviewer
+  readiness: ready
+  reason: Independently reproduce all four tests and review the exact implementation. Relay approval to
+    Integrator before publication.
+  blocking_ids: []

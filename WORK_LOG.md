@@ -945,11 +945,152 @@ Once the XML arrives, the Ingestor will check its schema and source registration
   - **Queue:** `scan_agent_queues.py --json` confirmed `APPROVED-GUP-MIG-DEC-2026-0122-r01-r01` is `INTEGRATOR-CONSUMED` (`LegacyInference: false`), `0` diagnostics on `0122`/`INT-20261222-002`, unchanged repo totals (`103` diagnostics, `37` pre-existing lineage errors).
 - **Next owner — Analyst:** Relay is clear against [INT-20261222-002.json](rulesets/shadowdark/manifests/INT-20261222-002.json) (`sha256:1514c5e6…`), with the 8 tracked non-stakes CS2 Pit Fighting bout/twist findings (`deferred_to_analyst`) and deferred Shadowdark registry degree cleanup available for selection.
 
+### Entry 084 — 2026-12-22 — Independent validation of Shadowdark INT-20261222-002
+
+**Passed.** [INT-20261222-002](rulesets/shadowdark/manifests/INT-20261222-002.json) matches [DEC-2026-0122](rulesets/shadowdark/escalations/decisions/DEC-2026-0122.yaml) and the approved r01 CSV. Manifest SHA-256 `1514c5e6b5e93913f2ae173f60478a4ea961526201cb6905996e2c8c70804504`.
+
+- Verified all 34 decision evidence checksums, 13 live files and 13 rollback files. All 1,945 earlier assertion rows remain byte-identical. The five additions match their approved IDs and source passages. All 1,950 links and 45 shared records checked out. Only the nine affected endpoints changed degree.
+- In all eight book combinations that include CS2, Pit Fighting reaches four carousing bonuses, four treasure lookups and one epic Wish. The seven combinations without CS2 yield none. Gambling reaches none of these rewards. Each individual removal was detected.
+- The live mechanical audit matched the recorded snapshot with four passages, 139 reconciled findings and 18 removal tests. All four artifact schemas passed. The Shadowdark suite ran 80 tests with eight skips. All six migration tests passed separately in an isolated copy restored from the rollback snapshot, including exact GUP reproduction. The targeted Reviewer regression and all six importer tests passed. Preflight reported zero citation defects and zero semantic warnings. No database rebuild.
+- The queue confirms consumption with no new Shadowdark diagnostics. Entry 072's 222 degree discrepancies and the two missing registrations are unchanged. Owner publication remains pending.
+- **Next owner — Analyst.** Verify the above manifest hash before selecting one packet. All eight CS2 bout and twist findings remain intact in `release.deferred_to_analyst`. No new packet started.
+
+### Entry 085 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Analyst audit
+
+[ESC-2026-12-22T16.55.48.346Z](rulesets/shadowdark/escalations/decided/ESC-2026-12-22T16.55.48.346Z.yaml) SHA-256 `4dc6be37f07f6d39518353fa8cd1a65635172404001dfbd14018abd29d2e8f2e` preserves all eight INT-20261222-002 deferred IDs. The [inventory](books/shadowdark/cs2/artifacts/evidence/ESC-2026-12-22T16.55.48.346Z/analyst.json) accounts for every nonblank line in one passage with 42 findings. The scoped screen found zero citation failures. The staged envelope passed and all 13 pins matched.
+
+**Next owner — Architect.** Recheck the pins and rule on the bounded migration and 17 proposed direct dependencies. The incoming and claimed Markdown agree with the export, but the prior packet manifest checksum differs and CS2 had no signed release at audit time. Return the Decision to Analyst. No new raw claim, GUR or graph edit.
+
+### Entry 086 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Architect ruling
+
+[DEC-2026-0123](rulesets/shadowdark/escalations/decisions/DEC-2026-0123.yaml) SHA-256 `2ca4074ad6defd16c5242179a414d9d62240b488b19c0662b44b00cf093aa02e` resolves the [archived escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-22T16.55.48.346Z.yaml) unchanged from Entry 085. CS2 Validator r01 matches the audited export byte for byte. The ruling preserves the historical claim and limits the migration to 17 optional additions. The twist supplies each attendee input directly and constrains spell use during the bout. No new identity is needed.
+
+Both YAML preflights passed. The live baseline had zero graph findings. A temporary projection selected the intended passage for all 17 additions. No canonical edits.
+
+**Next owner — Analyst.** Relay the ruling and sealed inventory unchanged to Builder for `GUP-MIG-DEC-2026-0123-r01` after rechecking the evidence pins and `INT-20261222-002`. Preserve blind Reviewer intake.
+
+### Entry 087 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Builder projection
+
+Published [GUP-MIG-DEC-2026-0123-r01](books/shadowdark/cs2/artifacts/gup/GUP-MIG-DEC-2026-0123-r01.yaml) (`sha256:ffdf2b55b2114782de42aeea5c629f860ded03847c93625448561c7e805da01a`), [17 additions](books/shadowdark/cs2/artifacts/gup/GUP-MIG-DEC-2026-0123-r01.edges.csv) (`sha256:a81ea7fecbf8a8246213f5c63806616f78ed34e5084326364fb6bf3c05c0a8c2`) and [validation](build/reports/GUP-MIG-DEC-2026-0123-r01.validation.json) (`sha256:272ea9072a621bcf1120a3dbb5344c5a0ca767c90a2a593f5f93b08db3ba0f2f`) under DEC-2026-0123. Verified the archived escalation, INT-20261222-002, CS2 r01 replay and 42 sealed Analyst findings. The historical manifest mismatch remains documented.
+
+The isolated projection preserves the original 1,950 assertions and yields 1,967 assertions, 762 nodes, 1,056 registry rows and 191 CS2 links. Schema, graph, link and independent removal checks passed across the applicable scopes. The shared regressions ran 17 tests with one skip across all 15 book combinations. The Builder suite ran 972 tests with 39 skipped. Replayed the previous Decision on its isolated baseline with identical output bytes. No live graph edits.
+
+**Next owner — Graph Reviewer.** After independent inventory sealing, reconcile both inventories, reproduce the projection, run the coverage gate and update the Reviewer regression before approval.
+
+### Entry 088 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Graph Reviewer correction
+
+Published [revision-required Review](books/shadowdark/cs2/artifacts/reviews/REV-GUP-MIG-DEC-2026-0123-r01-r01.yaml) (`sha256:4e98889048e813fe475f671b054526172899beec791c2752c44a3bdd12eebf8c`). All 17 assertions passed source and field review. The [projected audit](books/shadowdark/cs2/artifacts/evidence/REV-GUP-MIG-DEC-2026-0123-r01-r01/projected_audit_report.json) reconciled 42 Analyst and 75 blind Reviewer findings with 33 removal tests. All 18 Reviewer regressions passed on both baseline and projection. The shared suite ran 18 tests with two skipped.
+
+**Next owner — Builder.** Publish `GUP-MIG-DEC-2026-0123-r02` against `INT-20261222-002` preserving all rows and order. The one incoming Armor assertion raises canonical degree 29 to 30 and registry degree 14 to 15. The r01 projection incorrectly absorbs historical registry drift. No bundle issued.
+
+### Entry 089 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Builder correction
+
+Published [GUP-MIG-DEC-2026-0123-r02](books/shadowdark/cs2/artifacts/gup/GUP-MIG-DEC-2026-0123-r02.yaml) (`sha256:acb51931a52a9733db4276318df632a9a8db396627cf4015f0e6616b933fdd50`), [unchanged additions](books/shadowdark/cs2/artifacts/gup/GUP-MIG-DEC-2026-0123-r02.edges.csv) (`sha256:a81ea7fecbf8a8246213f5c63806616f78ed34e5084326364fb6bf3c05c0a8c2`) and [validation](build/reports/GUP-MIG-DEC-2026-0123-r02.validation.json) (`sha256:597927f3b148bcb4ca6ff109e7427869b90dda7b05d4b3926d341bc7c28753ad`) in response to [REV-GUP-MIG-DEC-2026-0123-r01-r01](books/shadowdark/cs2/artifacts/reviews/REV-GUP-MIG-DEC-2026-0123-r01-r01.yaml). The successor preserves all 17 approved rows, order and operation index. The registry now adds each incident delta to its own baseline. Armor changes from 14 to 15 in the registry and from 29 to 30 in canonical nodes.
+
+The projected registry SHA-256 `8998595442a33f4053f4e1504874027688ceb1aa58c7a3a9be0c23a317438910` matches an independent update of the baseline bytes. The other eight projected checksums match r01. The shared regression suite ran 18 tests with one skip. The Builder suite ran 972 tests with 39 skipped. No live graph edits.
+
+**Next owner — Graph Reviewer.** Verify the corrected projection and the unchanged assertions against the sealed reconciliation before approval.
+
+### Entry 090 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Graph Reviewer approval
+
+Published [Review](books/shadowdark/cs2/artifacts/reviews/REV-GUP-MIG-DEC-2026-0123-r02-r01.yaml) (`sha256:836323f69b739ffa619d6f341be6fa82977a6bae96f730bf8310acfea5692a7f`) and [Approved bundle](books/shadowdark/cs2/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0123-r02-r01.yaml) (`sha256:342c9a002d92d07b741e1677037dc9b1c61f89d9fc873ad85c2b09d5af2d1a2c`). The 17 rows and operation order are unchanged. Compared all projected canonical and registry records against independent baseline deltas. Armor now increases by one in each. Reproduced the original 117-finding audit and 33 removal paths exactly. Live and shared tests ran 37 cases with two skipped. All 18 projected Reviewer regressions passed.
+
+**Next owner — Integrator.** Verify unchanged `INT-20261222-002` and execute DEC-2026-0123 step 3 with two matching rehearsals, injected failure and rollback proof, importer preflight, staged and live evidence checks.
+
+### Entry 091 — 2026-12-22 — CS2 Pit Fighting bouts and twists, Integrator
+
+Integrated [INT-20261222-003](rulesets/shadowdark/manifests/INT-20261222-003.json) (`sha256:abedeec3a64097516d3187ba73882bf464dac3fc3eb80a76d4a1dc4de9f3a922`) under DEC-2026-0123. The [diff](rulesets/shadowdark/reports/INT-20261222-003.diff.md) and [validation](rulesets/shadowdark/reports/INT-20261222-003.validation.json) cover 17 additions after 1,950 unchanged assertions. The graph retains 762 nodes and 1,056 registry entries. Armor rose from 29 to 30 in canonical nodes and 14 to 15 in the registry. The first staging attempt exposed the existing Weapon registry gap. The runner now accepts that existing canonical endpoint only for this approved migration, preserving both registry gaps.
+
+Two isolated rehearsals matched on all 13 release files. Each ran 82 Shadowdark tests with nine skips. Injected failure after regeneration restored all inputs. Six Shadowdark Integrator tests passed. A broader AD&D admission test run showed a failure before interruption and remains unverified. Live hashes, shared evidence and the mechanical audit matched staging with 117 findings and 33 removal tests. Importer preflight found 1,967 assertions, zero citation defects and zero semantic warnings.
+
+**Next owner — Analyst.** Verify the terminal manifest and release pins before selecting one packet. The manifest tracks eight setup and NPC favor findings separately.
+
+### Entry 092 — 2026-12-22 — Shadowdark registry reconciliation, Analyst
+
+Verified both integration records and release pins. The [degree recount](reports/SHADOWDARK_REGISTRY_DEGREES_INT-20261222-003.csv) (`sha256:ddeff41dcd6761a7fa5a629d8172ba22017360e595b20fba43487a2a9eb5e4f1`) reproduces all 762 canonical degrees and the same 222 shared discrepancies. Weapons has 42 references and Control Water has five. Both lack registrations. The Weather redirect exists alongside an obsolete registry row. All three disputed registry labels agree with approved headings and five edge labels. No graph or registry edits.
+
+**Next owner — Architect.** Recheck INT-20261222-003 and [pending escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-22T17.42.10.013Z.yaml) (`sha256:aa9d63c9809ce9c542bc27f2d73422eca54ead7f2262341bc4f1fb450b110ca7`). Decide alias retirement, display authority and release procedure separately from degree arithmetic. Return to Analyst before resuming.
+
+### Entry 093 — 2026-12-22 — Shadowdark registry ruling, Architect
+
+[DEC-2026-0124](rulesets/shadowdark/escalations/decisions/DEC-2026-0124.yaml) (`sha256:e451d7e95c11a2aba813288a64eea654e9a8eeb41315f20924bf9726f21c791f`) resolves [the registry escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-22T17.42.10.013Z.yaml). Verified 13 release pins, all evidence, headings, five incident labels and the 222 offsets. WORK_QUEUES 1.38 and the GUP schema scope the empty replacement incident set to this exact v1 plan. Decision and envelope checks, schema controls and ownership checks passed. Candidate preparation could not resolve the historical escalation referenced by DEC-2026-0109. Used manual publication. Canonical state remains INT-20261222-003.
+
+**Next owner — Analyst.** Verify ruling, amendment and pins and relay unchanged to Builder for GUP-MIG-DEC-2026-0124-r01. Independent Review and transactional Integration precede further selection.
+
+### Entry 094 — 2026-12-22 — Shadowdark registry reconciliation, Builder
+
+Published [GUP-MIG-DEC-2026-0124-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0124-r01.yaml) (`sha256:95adf34ee1a40a8cf8f86708f18a2b3d7e4705dc8ec1231673053c88820592bf`) and [validation](build/reports/GUP-MIG-DEC-2026-0124-r01.validation.json) (`sha256:df1bf6d7e626a8fe2d8e587ea77308242d411ccc66c586e33b2b02329276dbfc`). Verified the signed SD intake with the historical 1.8 manifest and all DEC-2026-0124 evidence and baseline pins. The projection replaces Weather with Water in place, appends Weapons, reconciles 222 existing degrees and corrects three node displays. All 1,967 assertions remain unchanged.
+
+Both schemas, projected graph invariants and four targeted regression tests passed. The Builder suite ran 972 tests with 39 skipped and no failures. Reproduced both artifacts byte for byte and rechecked the published checksums on 2026-12-23. No canonical edits, GUR or edge CSV.
+
+**Next owner — Reviewer.** Verify both components independently against unchanged INT-20261222-003 and DEC-2026-0124 step 4 before direct approval.
+
+### Entry 095 — 2026-12-23 — Shadowdark registry reconciliation, Graph Reviewer
+
+Published [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0124-r01-r01.yaml) (`sha256:2b98cffe437f063d0030dc7a2fd169caaad83ae62e1e80eae681f9fb35f4b825`) and [Approved manifest](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0124-r01-r01.yaml) (`sha256:54c38f038d2c3a0634a767a1ef307031f20d18800f1a7cdb4aa6b4b178cb3ce3`). Independent checks matched all 224 registry changes, three displays and three projected file hashes. Signed SD replay, graph invariants, schema checks and four regression tests passed. Zero new assertions. Batch preparation reported 37 repository lineage errors. The scanner marked this migration ready and its direct lineage check passed. Used manual publication.
+
+**Next owner — Integrator.** Confirm unchanged INT-20261222-003 and both approved components. Follow DEC-2026-0124 step 5, including two rehearsals and rollback proof.
+
+### Entry 096 — 2026-12-23 — Shadowdark registry reconciliation, Integrator pause
+
+Verified the sole ready Shadowdark approval, signed source, reviewed bytes, all 13 INT-20261222-003 pins and four regression tests. [Bounded runner](tooling/integrator/src/adnd1e_integrator/release_0124.py) restored all inputs after injected failure. The first isolated rehearsal matched the three projected files but importer preflight rejected unchanged assertion evidence. Replaying all 45 rows changed only `snapshot_sha256`. No live release writes. The Shadowdark suite ran 86 tests with 9 skips and no failures. Separate repository-wide checks remain affected by unrelated lineage and AD&D admission issues.
+
+**Next owner — Architect.** Resolve [ESC-2026-12-23T12.01.37.302Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T12.01.37.302Z.yaml) (`sha256:92798cf13ae62ea7829f8d8d7dccd14c76e75b1c402fdf8aa12534d2eb7ea328`) against the unchanged baseline. Specify the permitted evidence rebuild and approval scope before returning to Integrator.
+
+### Entry 097 — 2026-12-23 — Shadowdark snapshot binding, Architect
+
+[DEC-2026-0125](rulesets/shadowdark/escalations/decisions/DEC-2026-0125.yaml) (`sha256:8f8df187280b69c570df4eb10874c353d80abf95816a226bb8779ea7dc0003d6`) resolves [the Integrator escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T12.01.37.302Z.yaml). Verified all nine evidence pins and 13 live data pins. Independently reproduced both snapshot hashes and the projected evidence digest for 45 binding changes. Preserve DEC-2026-0124 as sole migration authority. Strict replay governs release packaging. No canonical edits.
+
+**Next owner — Integrator.** Qualify the bounded release tooling in isolation and publish IMP-DEC-2026-0125-r01. Independent implementation approval is required before live release.
+
+### Entry 098 — 2026-12-23 — Shadowdark implementation qualification, Integrator
+
+Published [IMP-DEC-2026-0125-r01](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0125-r01.yaml) (`sha256:3ebcfde139954fc6027de0a3808d0a2a536fe5e0c514847a6e93f32912a5ad44`). Replayed 45 evidence records with exact reverse comparison. Stale bindings, altered evidence and projection drift were rejected. Injected failure restored all four changed files and removed all staged records. Two isolated rehearsals agreed on every release hash, passed graph validation and reported no importer defects or warnings. Live data remains at INT-20261222-003.
+
+**Next owner — Reviewer.** Reproduce the four acceptance tests against the checksummed runner and unchanged baseline. Return the independent implementation disposition to Integrator before live release.
+
+### Entry 099 — 2026-12-23 — Shadowdark implementation approval, Reviewer
+
+Approved [REV-IMP-DEC-2026-0125-r01-r01](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0125-r01-r01.yaml) (`sha256:89d52ce3d312bff72655a0ec1772ade5df0509238c99234fb7612e5d9ed75964`). Independently reproduced both snapshot hashes and all four acceptance tests. Projection drift, stale bindings and altered evidence failed as expected. Rollback restored the full inventory. Two isolated rehearsals matched on 13 release hashes and all release records.
+
+**Next owner — Integrator.** Recheck this approval, implementation, runner, original bundle and unchanged INT-20261222-003 baseline before resuming DEC-2026-0125 step 3.
+
+### Entry 100 — 2026-12-23 — Shadowdark registry integration, Integrator
+
+Published [INT-20261223-001](rulesets/shadowdark/manifests/INT-20261223-001.json) (`sha256:d451ff1749c2ea364aa0cef7cce57e5db990e2ce8d4df62fce239072e10fc0d8`) and [integrated approval](books/shadowdark/sd/artifacts/integrated/INT-20261223-001-APPROVED-GUP-MIG-DEC-2026-0124-r01-r01.json) (`sha256:28164ec99980afa4bb95269c8106ae3e83d3d9789ad51aa21b839c25316930b6`). The registry now covers all 762 endpoints with 1,057 registrations. Corrected 222 degrees and three displays. All 1,967 assertions stayed byte-identical. Only the snapshot digest changed in 45 evidence records.
+
+Verified independent approval, rollback, two rehearsals, all 13 live hashes and four rollback copies. Live graph and importer checks passed with zero findings, citation defects or semantic warnings. See [validation](rulesets/shadowdark/reports/INT-20261223-001.validation.json) and [diff](rulesets/shadowdark/reports/INT-20261223-001.diff.md).
+
+**Next owner — Analyst.** Verify the manifest, integrated record and release hashes before selecting one next scope.
+
+### Entry 101 — 2026-12-23 — Shadowdark deferred encounter procedures, Analyst
+
+Raised [ESC-2026-12-23T12.14.54.074Z](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T12.14.54.074Z.yaml) (`sha256:5789173d5c0cf543a129e320f821e074977f3cd69904111f473f3bc13d03d9f6`) on INT-20261223-001. Verified all 13 release hashes and the signed CS2 and CS3 r01 releases. The [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/analyst.json) (`sha256:df48706220e099e1c883da8fc4dd54dc083ff83074e477b6c6a359bdaf78028d`) covers 48 nonblank lines and 55 findings across Pit Fighting and Stuck Raft. All prior deferred IDs remain in scope. No raw claim.
+
+**Next owner — Architect.** Rule on the scoped migration and return the Decision to Analyst.
+
+### Entry 102 — 2026-12-23 — Shadowdark encounter procedures, Architect
+
+Published [DEC-2026-0126](rulesets/shadowdark/escalations/decisions/DEC-2026-0126.yaml) (`sha256:bc87cc206085f5fcee4a5af89a437225f4d3a4ac38fe138f2b1b265201247af9`) and [archived the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T12.14.54.074Z.yaml). Verified the thirteen release pins and both signed passage hashes. The Decision authorizes 21 CS2 and four CS3 additions with two local procedures. Independent review and all 15 enabled-book combinations remain required. Both YAML preflights passed. No graph change.
+
+**Next owner — Analyst.** Verify and relay the unchanged Decision, scope and sealed inventory to Builder on INT-20261223-001.
+
+### Entry 103 — 2026-12-23 — Owner governance escalation to reduce subagent startup context (`Manifest 1.3`)
+
+- Published create-only [ESC-2026-12-23T13.33.16.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.33.16.000Z.yaml) (`sha256:fa050a9c5688b498d9742c8f96c48d8773a863026bd34c4dc5e2c75001932057`, validated against `artifact-envelope.schema.json`).
+- Measured current Manifest 1.2 cold-start loads at **306–362 KB (~76.5k–90.5k tokens, 39–55 files)** per role, driven by `common_patterns` pulling `WORK_QUEUES.md` (72 KB), all `schemas/common/*.json` (125 KB, already enforced programmatically by `validate_artifact.py`), retired `HERDR_HANDOFFS.md` (7.5 KB), and passage-ingestion specs (32 KB) into every graph role.
+- Proposes **Manifest 1.3 + `ROLE_CONTEXT_LOADING` 1.5**: cuts cold-start loads by **78–81%** (**13–16 files, 59–79 KB / ~15–20k tokens** per role) by dropping retired Herdr docs, scoping contracts per role, moving raw JSON schemas and `WORK_QUEUES`/`ARTIFACT_LIFECYCLE`/`BATCH_WORKFLOW` to on-demand reference, and endorsing persistent per-role `--session-id` reuse (`cache_hit` across batches) while keeping Blind Source Readers strictly fresh/zero-history and mutable task inputs read via bounded slices. Zero canonical/registry/artifact mutations; does not block `DEC-2026-0126`.
+- **Next owner — Architect (Codex):** Decide [ESC-2026-12-23T13.33.16.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.33.16.000Z.yaml) as `DEC-2026-0127` (or amend `ROLE_CONTEXT_MANIFEST.yaml` + `ROLE_CONTEXT_LOADING.md` + manifest schema/tests directly).
+
+### Entry 104 — 2026-12-23 — Expanded owner governance escalation to add Branch-per-Rotation Git Flow (`r2`)
+
+- Published create-only successor [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.42.30.000Z.yaml) (`revision: 2`, `supersedes: ESC-2026-12-23T13.33.16.000Z`, `sha256:ad347b75bdad33e1bfd542e04a71f5736075a5ce477b7f80d00f9eae51add22e`, validated against `artifact-envelope.schema.json`; `r1` preserved untouched).
+- Pairs **Manifest 1.3 + `ROLE_CONTEXT_LOADING` 1.5** (~78–81% cold-start reduction + persistent per-role sessions) with **Branch-per-Rotation Git Flow** in `AGENTS.md` and `agents/*/INSTRUCTIONS.md`: Analyst branches from clean `main`, each role commits its create-only artifacts sequentially to the rotation branch (enabling exact `git diff` visibility alongside mandatory SHA-256 checks; never `reset`/`rebase`/`--amend`), Blind Source Reader stays strictly isolated from branch commits/diffs, and Integrator merges into `main` only after verified rehearsals, rollback proof, and live checks (remote `git push` remains owner-only).
+- **Next owner — Architect (Codex):** Decide [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.42.30.000Z.yaml) as `DEC-2026-0127`.
+
 ## 4. Open Questions & Next Steps
 
-1. **Owner publication:** Review the uncommitted `INT-20261221-002` + `INT-20261222-001` + `INT-20261222-002` releases and evidence in `git status`, commit, and push when ready.
-2. **Next Analyst scopes (against `INT-20261222-002`):**
-   - **Deferred Shadowdark registry cleanup:** Recount registered degrees against `INT-20261222-002` (Entry 072 [SHADOWDARK_REGISTRY_DEGREES_INT-20261221-002.csv](reports/SHADOWDARK_REGISTRY_DEGREES_INT-20261221-002.csv) baseline) and resolve `item_weapon` / `spell_control_water` missing registrations separately.
-   - **8 tracked CS2 Pit Fighting bout/twist findings** (`deferred_to_analyst` in `INT-20261222-002.json`) + `CS3 p. 61` Stuck Raft (`DEC-2026-0120` Q6).
-   - **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), or remaining candidate passages in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json).
-3. Optional: rebuild a fresh local LadybugDB database from `INT-20261222-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
+1. **Architect (Codex):** Decide [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.42.30.000Z.yaml) (`sha256:ad347b75…`, superseding `r1`) to adopt **Manifest 1.3 + Branch-per-Rotation Git Flow** in one governance Decision.
+2. **Owner baseline commit:** Once `DEC-2026-0127` lands, commit/push the clean baseline onto `main`, then start the first rotation branch cleanly for `DEC-2026-0126`.
+3. **Active migration awaiting Builder on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + rotation branch once `DEC-2026-0127` lands.
+4. **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json); optional LadybugDB rebuild; RC r02 awaiting complete XML.

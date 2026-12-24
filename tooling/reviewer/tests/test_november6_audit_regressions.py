@@ -58,6 +58,27 @@ DEC_0122_REWARD_KEYS = frozenset({
 })
 
 
+DEC_0123_BOUT_KEYS = frozenset({
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_enduring_wounds', 'vicious injury', 'when the GM chooses the wound table'),
+    ('rule_hit_points', 'CONSTRAINS', 'rule_pit_fighting', 'bout termination', 'low danger with a health threshold'),
+    ('rule_knockout', 'CONSTRAINS', 'rule_pit_fighting', 'bout termination', 'low danger with knockout allowed'),
+    ('rule_knockout', 'CONSTRAINS', 'rule_pit_fighting', 'bout termination', 'ordinary mid danger bout'),
+    ('rule_death', 'CONSTRAINS', 'rule_pit_fighting', 'bout termination', 'exceptional lethal mid danger bout'),
+    ('rule_death', 'CONSTRAINS', 'rule_pit_fighting', 'bout termination', 'lethal high danger bout'),
+    ('rule_pit_fighting', 'FEEDS_INTO', 'rule_awarding_xp', 'winning stakes', 'when the prize carries XP'),
+    ('tbl_pit_fight_twist', 'TRIGGERS', 'rule_traps', 'trap introduction', 'when selected as additional danger'),
+    ('tbl_pit_fight_twist', 'TRIGGERS', 'rule_hazards', 'hazard introduction', 'when selected as additional danger'),
+    ('tbl_pit_fight_twist', 'TRIGGERS', 'rule_encounter', 'unexpected foe', 'when selected as additional danger'),
+    ('tbl_pit_fight_twist', 'CONSTRAINS', 'item_armor', 'armor use', 'when banned during the bout'),
+    ('tbl_pit_fight_twist', 'CONSTRAINS', 'item_weapon', 'weapon use', 'when banned during the bout'),
+    ('tbl_pit_fight_twist', 'CONSTRAINS', 'rule_pit_fighting', 'spell use', 'when banned during the bout'),
+    ('tbl_pit_fight_twist', 'MODIFIES', 'tbl_pit_fight_stakes', 'stakes tier', 'when a donor raises the stakes'),
+    ('tbl_pit_fight_twist', 'FEEDS_INTO', 'rule_pit_fighting', 'attendee boon', 'when supplied by the attendee twist during the bout'),
+    ('tbl_pit_fight_twist', 'FEEDS_INTO', 'rule_pit_fighting', 'attendee item', 'when supplied by the attendee twist during the bout'),
+    ('tbl_pit_fight_twist', 'FEEDS_INTO', 'rule_pit_fighting', 'attendee spell', 'when supplied by the attendee twist during the bout'),
+})
+
+
 def _expected_counts_for_graph(nodes_map, edges):
     """Derive exact expected (nodes, edges) counts and reject partial DEC-2026-0122 states."""
     expected_counts = (737, 1809)
@@ -93,6 +114,14 @@ def _expected_counts_for_graph(nodes_map, edges):
         raise ValueError(
             "Partial DEC-2026-0122 state detected: Pit Fighting reward additions require tbl_sea_wind split marker"
         )
+    present_0123 = {
+        (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
+        for e in edges
+    } & DEC_0123_BOUT_KEYS
+    if present_0123:
+        if expected_counts != (762, 1950) or len(present_0123) != 17:
+            raise ValueError("Partial DEC-2026-0123 state or missing reward baseline")
+        expected_counts = (762, 1967)
     return expected_counts
 
 
@@ -370,6 +399,18 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         wish_res = self.live_engine.query_reference_only_node("spell_wish")
         self.assertFalse(wish_res["is_reference_only"])
 
+    def test_dec_0123_requires_all_bout_alternatives_and_reward_baseline(self):
+        fields = ("source_id", "edge_type", "target_id", "aspect", "condition")
+        rewards = [dict(zip(fields, key), book="CS2") for key in DEC_0122_REWARD_KEYS]
+        bouts = [dict(zip(fields, key), book="CS2") for key in DEC_0123_BOUT_KEYS]
+        nodes = {"tbl_sea_wind": {}}
+        self.assertEqual(_expected_counts_for_graph(nodes, rewards + bouts), (762, 1967))
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0123"):
+            _expected_counts_for_graph(nodes, bouts)
+        for i in range(17):
+            with self.subTest(missing=bouts[i]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0123"):
+                _expected_counts_for_graph(nodes, rewards + bouts[:i] + bouts[i+1:])
+
     # 17. DEC-2026-0122: Pit Fighting rewards completeness and partial-state rejection
     def test_dec_0122_pit_fighting_rewards_completeness_and_partial_rejection(self):
         """Assert DEC-2026-0122 rewards are either absent (762, 1945) or complete (762, 1950); reject partials."""
@@ -379,7 +420,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertEqual(self.expected_counts, (762, 1950))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))

@@ -1,0 +1,260 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+question: Which display authority and retirement policy govern a cross-book maintenance release where
+  a redirected identity survives in the registry and three source-backed registry labels conflict with
+  canonical nodes? May Integrator execute a bounded release without source-edge proposals, and with what
+  independent review?
+id: DEC-2026-0124
+status: approved
+decision_authoring_contract_version: '1.1'
+decision_date: '2026-12-22'
+escalation_id: ESC-2026-12-22T17.42.10.013Z
+ruling: Approve one reviewed registry migration and deterministic derived rebuild on INT-20261222-003.
+  No source-edge proposals. Use the exact v1 plan below. Only Integrator may publish the approved result.
+rationale:
+- Weather has no live assertions. Its active registration conflicts with DEC-2026-0109 section 4. Replace
+  that row with the already canonical Water and retain both immutable redirects. A fabricated repoint
+  would change source evidence.
+- Register the existing Weapons category without changing singular assertion labels. Registry spellings
+  for the three displays agree with signed headings and all five incident labels. Preserve their order
+  and article. No broader label normalization.
+- Incident counts are derived. Leaving offsets in place would perpetuate drift. Audit these separately
+  from identity changes.
+migration_required: true
+migration_scope:
+  lineage_id: MIG-DEC-2026-0124
+  books:
+  - sd
+  - cs2
+  - cs3
+  scope: INT-20261222-003 only. Registry and derived displays. No assertion or source mutation.
+approved_plan:
+  authority:
+  - DEC-2026-0124
+  artifact_kind: decision_migration
+  ruleset_id: shadowdark
+  book_id: sd
+  source_id: sd-steward-intake
+  packet_id: cross-packet
+  lineage_id: MIG-DEC-2026-0124
+  operation_model: decision_migration_v1
+  node_changes:
+    additions_proposed:
+    - proposed_id: item_weapon
+      proposed_label: Weapons
+      kind: category
+      basis: Existing canonical endpoint
+      authority: DEC-2026-0124
+      action: add_to_nodes_csv_after_approval
+    relabels: []
+    replacements:
+    - retired_id: spell_control_weather
+      retired_label: Control Weather
+      canonical_id: spell_control_water
+      canonical_label: Control Water
+      kind: spell
+      registry_action: replace_one_row
+      require_no_remaining_retired_endpoints: true
+      authority: DEC-2026-0124
+      incident_canonical_rows: []
+  canonical_changes: []
+  canonical_removals: []
+affected_contracts:
+- schemas/common/gup.schema.json
+- contracts/WORK_QUEUES.md
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+affected_profiles: []
+constitution_version_impact: None. Remain at 1.9.
+exact_diff:
+  schemas/common/gup.schema.json: "--- schemas/common/gup.schema.json\n+++ schemas/common/gup.schema.json\n\
+    @@ -4,6 +4,118 @@\n   \"title\": \"Graph Update Patch\",\n   \"$comment\": \"contracts/WORK_QUEUES.md\
+    \ 1.2 gives a GUP exactly one lineage root, selected by artifact_kind. A packet update consumes one\
+    \ active-leaf GUR; a decision migration consumes approved Architect Decisions and has no GUR at all.\
+    \ The two roots are validated separately below: a declared kind is never reinterpreted to make an\
+    \ invalid artifact routable.\",\n   \"allOf\": [\n+    {\n+      \"if\": {\n+        \"required\"\
+    : [\n+          \"operation_model\"\n+        ],\n+        \"properties\": {\n+          \"operation_model\"\
+    : {\n+            \"enum\": [\n+              \"decision_migration_v1\",\n+              \"decision_migration_v3\"\
+    \n+            ]\n+          }\n+        }\n+      },\n+      \"then\": {\n+        \"$comment\":\
+    \ \"WORK_QUEUES 1.38. Only the complete DEC-2026-0124 registry plan may have an empty replacement\
+    \ incident set.\",\n+        \"if\": {\n+          \"required\": [\n+            \"authority\",\n\
+    +            \"artifact_kind\",\n+            \"ruleset_id\",\n+            \"book_id\",\n+      \
+    \      \"source_id\",\n+            \"packet_id\",\n+            \"lineage_id\",\n+            \"\
+    operation_model\",\n+            \"node_changes\",\n+            \"canonical_changes\",\n+       \
+    \     \"canonical_removals\"\n+          ],\n+          \"properties\": {\n+            \"authority\"\
+    : {\n+              \"const\": [\n+                \"DEC-2026-0124\"\n+              ]\n+        \
+    \    },\n+            \"artifact_kind\": {\n+              \"const\": \"decision_migration\"\n+  \
+    \          },\n+            \"ruleset_id\": {\n+              \"const\": \"shadowdark\"\n+       \
+    \     },\n+            \"book_id\": {\n+              \"const\": \"sd\"\n+            },\n+      \
+    \      \"source_id\": {\n+              \"const\": \"sd-steward-intake\"\n+            },\n+     \
+    \       \"packet_id\": {\n+              \"const\": \"cross-packet\"\n+            },\n+         \
+    \   \"lineage_id\": {\n+              \"const\": \"MIG-DEC-2026-0124\"\n+            },\n+       \
+    \     \"operation_model\": {\n+              \"const\": \"decision_migration_v1\"\n+            },\n\
+    +            \"node_changes\": {\n+              \"const\": {\n+                \"additions_proposed\"\
+    : [\n+                  {\n+                    \"proposed_id\": \"item_weapon\",\n+             \
+    \       \"proposed_label\": \"Weapons\",\n+                    \"kind\": \"category\",\n+        \
+    \            \"basis\": \"Existing canonical endpoint\",\n+                    \"authority\": \"DEC-2026-0124\"\
+    ,\n+                    \"action\": \"add_to_nodes_csv_after_approval\"\n+                  }\n+ \
+    \               ],\n+                \"relabels\": [],\n+                \"replacements\": [\n+  \
+    \                {\n+                    \"retired_id\": \"spell_control_weather\",\n+           \
+    \         \"retired_label\": \"Control Weather\",\n+                    \"canonical_id\": \"spell_control_water\"\
+    ,\n+                    \"canonical_label\": \"Control Water\",\n+                    \"kind\": \"\
+    spell\",\n+                    \"registry_action\": \"replace_one_row\",\n+                    \"\
+    require_no_remaining_retired_endpoints\": true,\n+                    \"authority\": \"DEC-2026-0124\"\
+    ,\n+                    \"incident_canonical_rows\": []\n+                  }\n+                ]\n\
+    +              }\n+            },\n+            \"canonical_changes\": {\n+              \"const\"\
+    : []\n+            },\n+            \"canonical_removals\": {\n+              \"const\": []\n+   \
+    \         }\n+          }\n+        },\n+        \"else\": {\n+          \"properties\": {\n+    \
+    \        \"node_changes\": {\n+              \"properties\": {\n+                \"replacements\"\
+    : {\n+                  \"items\": {\n+                    \"properties\": {\n+                  \
+    \    \"incident_canonical_rows\": {\n+                        \"minItems\": 1\n+                 \
+    \     }\n+                    }\n+                  }\n+                }\n+              }\n+   \
+    \         }\n+          }\n+        }\n+      }\n+    },\n     {\n       \"$ref\": \"artifact-envelope.schema.json\"\
+    \n     },\n@@ -534,7 +646,6 @@\n                   },\n                   \"incident_canonical_rows\"\
+    : {\n                     \"type\": \"array\",\n-                    \"minItems\": 1,\n          \
+    \           \"uniqueItems\": true,\n                     \"items\": {\n                       \"type\"\
+    : \"integer\",\n"
+  contracts/WORK_QUEUES.md: "--- contracts/WORK_QUEUES.md\n+++ contracts/WORK_QUEUES.md\n@@ -1,6 +1,6\
+    \ @@\n # Agent Work Queue Contract\n \n-**Version 1.37.**\n+**Version 1.38.**\n \n ## Purpose\n \n\
+    @@ -1310,3 +1310,14 @@\n removals or identity changes. Direct approval must pin the reviewed plan.\n\
+    \ The separate DEC-2026-0112 edge CSV follows the established update protocol.\n Hold both approvals\
+    \ together for the joint release described in that contract.\n+\n+## 1.38 \u2014 Shadowdark registry\
+    \ reconciliation, 2026-12-22\n+\n+DEC-2026-0124 permits one v1 registry replacement with an empty\
+    \ incident\n+set only for its exact Shadowdark SD plan on INT-20261222-003. Check the\n+full Decision,\
+    \ GUP and live baseline independently at each stage. Require\n+zero Weather endpoints, the immutable\
+    \ redirect and both absent destination\n+registrations. Reject drift, invented incident rows or additional\
+    \ operations.\n+All other v1 and v3 replacements still require nonempty incident sets.\n+Review the\
+    \ separately enumerated degree and node display rebuild alongside\n+the plan. Preserve the direct\
+    \ YAML bundle, approval and transaction gates.\n"
+exact_diff_ownership:
+- path: schemas/common/gup.schema.json
+  owner: architect
+  sequence_step: 1
+- path: contracts/WORK_QUEUES.md
+  owner: architect
+  sequence_step: 1
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-22T17.42.10.013Z.yaml
+  checksum: sha256:aa9d63c9809ce9c542bc27f2d73422eca54ead7f2262341bc4f1fb450b110ca7
+  role: originating_escalation
+- path: rulesets/shadowdark/manifests/INT-20261222-003.json
+  checksum: sha256:abedeec3a64097516d3187ba73882bf464dac3fc3eb80a76d4a1dc4de9f3a922
+  role: integrated_baseline
+- path: books/shadowdark/cs2/artifacts/integrated/INT-20261222-003-APPROVED-GUP-MIG-DEC-2026-0123-r02-r01.json
+  checksum: sha256:e28ed998d2f0c9edba0716fc6e4a73a10391cc7b2eb7ffb8a2cc18e31f96c5a3
+  role: integrated_record
+- path: reports/SHADOWDARK_REGISTRY_DEGREES_INT-20261221-002.csv
+  checksum: sha256:87b0b4bb0e94027b6ffda05119a4ec51739bab91c0d3634a1fb5fae7d5f04a6d
+  role: supporting_evidence
+- path: rulesets/shadowdark/registries/identity_redirects.yaml
+  checksum: sha256:364db81ae2b91e1dff4abdf50da9d91a14a213fd5abdafc84095f64b66f237ff
+  role: supporting_evidence
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0109.yaml
+  checksum: sha256:f3e2b53f01a565f1d6fd104af1f13114417bd8ca2a0f154dae0a16004dba749f
+  role: supporting_evidence
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: supporting_evidence
+- path: books/shadowdark/sd/jsonl/candidates/sd-steward-intake/r01/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: supporting_evidence
+- path: reports/SHADOWDARK_REGISTRY_DEGREES_INT-20261222-003.csv
+  checksum: sha256:ddeff41dcd6761a7fa5a629d8172ba22017360e595b20fba43487a2a9eb5e4f1
+  role: supporting_evidence
+baseline:
+  rulesets/shadowdark/canonical/edges_master.csv: sha256:114e28a67f74cd1a44be7a997e2cf1f6567539e660d64f315dd49d867f411904
+  rulesets/shadowdark/canonical/nodes_master.csv: sha256:93c0a5b94a8c77ab0ba5ff65996a4a9da20559701f0b268a5b3fe4fdf3a81138
+  rulesets/shadowdark/canonical/graph.json: sha256:d8bd9899f8b025f32b6e3a88f6a7cbad3ed22de9f9fafe7215d3dbf802d3cd3e
+  rulesets/shadowdark/registries/nodes.csv: sha256:8998595442a33f4053f4e1504874027688ceb1aa58c7a3a9be0c23a317438910
+  rulesets/shadowdark/cross-book/assertion_evidence.jsonl: sha256:878cf7b65a169187ad2e5e413c57456f56d4619e5adba81b24e8d8b48699a6a0
+  books/shadowdark/sd/jsonl/edge_passage_links.jsonl: sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e
+  books/shadowdark/sd/jsonl/edge_link_report.json: sha256:57c9ad1e5c7caa38b272d5b7b1a982bf8f7279162d583e2471cbc1733d213cd6
+  books/shadowdark/cs1/jsonl/edge_passage_links.jsonl: sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f
+  books/shadowdark/cs1/jsonl/edge_link_report.json: sha256:57e537aebd39ff0a498c3ce071abfd951a95050ec8a8781ee95ff866ebf13fe7
+  books/shadowdark/cs2/jsonl/edge_passage_links.jsonl: sha256:128a3e4983858cb8b05b144dd1608b200f1e9153130a57e47a1eaa94eb5f999d
+  books/shadowdark/cs2/jsonl/edge_link_report.json: sha256:5894b5a229d33f48b0a449318cb1f79512fd9f59e76f7ab8eb7e59526da49f90
+  books/shadowdark/cs3/jsonl/edge_passage_links.jsonl: sha256:c714f9e149305398af63407b4dbbc41e1dd37a40ea9d8470522760d839024e8a
+  books/shadowdark/cs3/jsonl/edge_link_report.json: sha256:a886f16d5dcaa5596dd8f134a4234b2ba307e88a594f2e76c59d54339c944ec6
+display_rebuild:
+  monster_rat_giant:
+    registry: Rat, Giant
+    canonical: Giant Rat
+    passage_id: shadowdark:SD:monsters:monster-statistics:rat-giant
+    excerpt: '### RAT, GIANT'
+  monster_snake_giant:
+    registry: Snake, Giant
+    canonical: Giant Snake
+    passage_id: shadowdark:SD:monsters:monster-statistics:snake-giant
+    excerpt: '### SNAKE, GIANT'
+  rule_d6_decider:
+    registry: The D6 Decider
+    canonical: d6 Decider
+    passage_id: shadowdark:SD:gameplay:rolling-the-dice:the-d6-decider
+    excerpt: '### THE D6 DECIDER'
+acceptance_tests:
+- Verify the sole Decision input by path and digest, both integration records, all 13 baseline pins and
+  evidence. Require signed SD r01 and the three quoted headings. Fail closed on drift.
+- Require the exact approved_plan fields at GUP root with normal envelope, checksummed provenance, full
+  before-images and validation. Reject any other empty incident set, fake incident, operation, stale checksum,
+  changed redirect or existing destination registration. Exercise v1 and v3 negative controls.
+- Compare all 1056 registry rows. Replace only spell_control_weather (Control Weather, spell, degree 2,
+  empty roles and subtype) in place with spell_control_water degree 5. Append item_weapon degree 42. Both
+  have empty roles and subtype. Keep order otherwise. Recount in plus out over 1967 assertions for 762
+  active nodes. Require exactly the 222 existing degree changes in the pinned INT-20261222-003 recount,
+  including item_armor 15 to 30. Preserve 295 inactive zero rows. Require 1057 unique registrations, no
+  missing endpoints or residual offsets.
+- Rebuild canonical/nodes_master.csv and canonical/graph.json from the projection. For exactly display_rebuild
+  IDs change canonical to registry labels in both node views. Preserve all other values, including all
+  edge labels, identities, subtypes and counts. Require byte-identical edges_master.csv, redirects, evidence
+  and book link files. Verify graph parity, invariants, repository validation, importer preflight, repeatability
+  and rollback.
+follow_up_owners:
+- architect
+- analyst
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: architect
+  prerequisite: Verified escalation and integrated release.
+  action: Publish the scoped schema and queue amendment in exact_diff with this Decision.
+- step: 2
+  owner: analyst
+  prerequisite: Validate Decision, amendment and pinned release.
+  action: Relay unchanged to Builder. Do not create a packet or source inventory for this metadata-only
+    correction.
+- step: 3
+  owner: builder
+  prerequisite: Analyst relay and all pins current.
+  action: Prepare GUP-MIG-DEC-2026-0124-r01 with no GUR or edge CSV. Include complete registry before
+    and after rows, separately auditable degree and display projections and hashes, and checksummed validation.
+    Provide bounded projection and regression checks. Preserve all unrelated model gates.
+- step: 4
+  owner: reviewer
+  prerequisite: Exact active GUP YAML and validation report.
+  action: Independently recompute incident sets, recount, headings and projected bytes. Check schema,
+    negative controls and applicable mechanical coverage with zero new assertions. Return defects to Builder.
+    Pin both reviewed components in direct Approved manifest only on success.
+- step: 5
+  owner: integrator
+  prerequisite: Independent approval and unchanged live pins.
+  action: Use a bounded transaction for this exact plan. Recheck all acceptance conditions, rehearse twice,
+    inject failure after rebuild and prove full restoration. Publish only the three changed data files
+    with rollback snapshot, validation, diff, new integration manifest and integrated record. Record complete
+    release hashes. Repeat live checks before returning to Analyst.
+handoff:
+  next_role: builder
+  readiness: ready
+  reason: Analyst relays unchanged after validating the Decision and baseline.
+  blocking_ids: []
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Verify and relay to Builder before any further packet selection.

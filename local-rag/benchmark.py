@@ -48,13 +48,16 @@ def render(rows, intent, label, compact):
                         for title, page, end, block in rows)
 
 
-def worker(method, repeats):
+def worker(method, repeats, integration=None):
     start = perf_counter_ns()
     if method == "graph":
         from query_graph import Reader
     else:
         from query_markdown import Reader
-    reader = Reader(cached=True) if method == "cached" else Reader()
+    if method == "graph":
+        reader = Reader(integration=integration)
+    else:
+        reader = Reader(cached=method == "cached")
     setup = (perf_counter_ns() - start) / 1e6
     results = [{} for _ in CASES]
     rng = random.Random(42)
@@ -98,20 +101,25 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--worker", choices=["graph", "markdown", "cached"])
     parser.add_argument("--repeats", type=int, default=50)
+    parser.add_argument("--integration", help="Read the named database and check it against live inputs")
     parser.add_argument("--contexts", type=Path, help="Optional directory for private question and context files")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("repeats must be positive")
     if args.worker:
-        print(json.dumps(worker(args.worker, args.repeats)))
+        print(json.dumps(worker(args.worker, args.repeats, args.integration)))
         return
     import tiktoken
     enc = tiktoken.get_encoding("o200k_base")
     report = dict(repeats=args.repeats, encoding=enc.name, methods={})
+    if args.integration:
+        report["integration"] = args.integration
     contexts = []
     for method in ("graph", "markdown", "cached"):
-        output = subprocess.check_output([sys.executable, "-B", __file__, "--worker", method,
-                                          "--repeats", str(args.repeats)])
+        command = [sys.executable, "-B", __file__, "--worker", method, "--repeats", str(args.repeats)]
+        if method == "graph" and args.integration is not None:
+            command.extend(["--integration", args.integration])
+        output = subprocess.check_output(command)
         data = json.loads(output)
         direct = data.pop("direct")
         if direct:

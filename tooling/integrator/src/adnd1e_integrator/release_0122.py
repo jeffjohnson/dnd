@@ -312,9 +312,14 @@ def check_projection(root, backup, graph, batch, data):
 
 
 def check_coverage(root, graph, evidence):
+    report = json.loads((root / REPORT).read_bytes())
+    check_pit_paths(root, graph, evidence, report, 1950)
+    return check_audit(root, EVIDENCE_DIR, EXPECTED_AUDIT_SNAPSHOT, 4, 139, 18, 34)
+
+
+def check_pit_paths(root, graph, evidence, report, total):
     from adnd1e_builder.rules_retrieval import RulesRetrievalEngine
 
-    report = json.loads((root / REPORT).read_bytes())
     retired_table_ids = set(retrieval.RETIRED_TABLE_IDS)
 
     require(len(evidence) == 45 and all(r["role"] == "support" for r in evidence), "Evidence count drift")
@@ -371,7 +376,7 @@ def check_coverage(root, graph, evidence):
         }
 
     require(
-        len(links_by_aid) == 1950
+        len(links_by_aid) == total
         and set(EXPECTED_ADDITION_IDS) <= set(links_by_aid)
         and not any(r.get("citation_defect") or r.get("semantic_warning") for r in links),
         "Link coverage or defect invariant failed",
@@ -547,6 +552,11 @@ def check_coverage(root, graph, evidence):
         rej = engine.query_shadowdark_table_paths(rid, list(retrieval.BOOKS))
         require(rej["unavailable_evidence"], f"Engine unexpectedly accepted retired ID {rid}")
 
+    return links, passages
+
+
+def check_audit(root, directory, snapshot, passages, findings, represented, excluded):
+    scope = directory / "scope.txt"
     # Run mandatory Mechanical Coverage 1.0 check against exact staged/committed root.
     env = dict(os.environ, PYTHONPATH=str(root / "tooling/common"))
     proc = subprocess.run(
@@ -556,9 +566,9 @@ def check_coverage(root, graph, evidence):
             str(root / "tooling/common/mechanical_audit.py"),
             "shadowdark",
             "--scope",
-            str(root / SCOPE),
+            str(root / scope),
             "--check",
-            str(root / EVIDENCE_DIR),
+            str(root / directory),
             "--summary",
         ],
         cwd=root,
@@ -570,12 +580,12 @@ def check_coverage(root, graph, evidence):
     audit = json.loads(proc.stdout)
     require(
         audit["status"] == "structural_checks_passed"
-        and audit["snapshot"] == EXPECTED_AUDIT_SNAPSHOT
+        and audit["snapshot"] == snapshot
         and not audit["citation_failures"]
-        and audit["review"]["accounted_passages"] == 4
-        and audit["review"]["reconciled_findings"] == 139
-        and audit["review"]["removal_tests"] == 18
-        and audit["review"]["dispositions"] == {"excluded": 34, "represented": 18},
+        and audit["review"]["accounted_passages"] == passages
+        and audit["review"]["reconciled_findings"] == findings
+        and audit["review"]["removal_tests"] == represented
+        and audit["review"]["dispositions"] == {"excluded": excluded, "represented": represented},
         audit,
     )
     return dict(
@@ -584,10 +594,10 @@ def check_coverage(root, graph, evidence):
         source_snapshot=audit["source_snapshot"],
         review=audit["review"],
         files={
-            str(SCOPE): checksum_file(root / SCOPE),
-            str(EVIDENCE_DIR / "analyst.json"): checksum_file(root / EVIDENCE_DIR / "analyst.json"),
-            str(EVIDENCE_DIR / "reviewer.json"): checksum_file(root / EVIDENCE_DIR / "reviewer.json"),
-            str(EVIDENCE_DIR / "resolution.json"): checksum_file(root / EVIDENCE_DIR / "resolution.json"),
-            str(EVIDENCE_DIR / "projected_audit_report.json"): checksum_file(root / EVIDENCE_DIR / "projected_audit_report.json"),
+            str(scope): checksum_file(root / scope),
+            str(directory / "analyst.json"): checksum_file(root / directory / "analyst.json"),
+            str(directory / "reviewer.json"): checksum_file(root / directory / "reviewer.json"),
+            str(directory / "resolution.json"): checksum_file(root / directory / "resolution.json"),
+            str(directory / "projected_audit_report.json"): checksum_file(root / directory / "projected_audit_report.json"),
         },
     )

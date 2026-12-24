@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: ESC-2026-12-23T12.01.37.302Z
+status: pending
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+raised_by: integrator
+raised_utc: '2026-12-23T12:01:37.302Z'
+question: May Integrator rebind only snapshot_sha256 in the 45 evidence rows as a fourth derived file
+  for DEC-2026-0124? Specify authority, approval requirements and return route.
+originating_artifacts:
+  gur_id: null
+  gup_id: GUP-MIG-DEC-2026-0124-r01
+  review_id: REV-GUP-MIG-DEC-2026-0124-r01-r01
+  bundle_id: APPROVED-GUP-MIG-DEC-2026-0124-r01-r01
+  integration_id: INT-20261222-003
+  decision: DEC-2026-0124
+authority_excerpt: Require byte-identical edges_master.csv, redirects, evidence and book link files. Verify
+  graph parity, invariants, repository validation, importer preflight, repeatability and rollback.
+evidence:
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0124.yaml
+  checksum: sha256:e451d7e95c11a2aba813288a64eea654e9a8eeb41315f20924bf9726f21c791f
+- path: rulesets/shadowdark/manifests/INT-20261222-003.json
+  checksum: sha256:abedeec3a64097516d3187ba73882bf464dac3fc3eb80a76d4a1dc4de9f3a922
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0124-r01.yaml
+  checksum: sha256:95adf34ee1a40a8cf8f86708f18a2b3d7e4705dc8ec1231673053c88820592bf
+- path: build/reports/GUP-MIG-DEC-2026-0124-r01.validation.json
+  checksum: sha256:df1bf6d7e626a8fe2d8e587ea77308242d411ccc66c586e33b2b02329276dbfc
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0124-r01-r01.yaml
+  checksum: sha256:2b98cffe437f063d0030dc7a2fd169caaad83ae62e1e80eae681f9fb35f4b825
+- path: books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0124-r01-r01.yaml
+  checksum: sha256:54c38f038d2c3a0634a767a1ef307031f20d18800f1a7cdb4aa6b4b178cb3ce3
+- path: tooling/common/shadowdark/retrieval.py
+  checksum: sha256:5fa856a8547ab6123de792fd696fef28065ce95dc6042a670049ee6106b742c6
+- path: local-rag/build_database.py
+  checksum: sha256:8d8c1e791dcdde34def27d67c968c56bc170e5ebd67101b59d45efb3a0f43842
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:878cf7b65a169187ad2e5e413c57456f56d4619e5adba81b24e8d8b48699a6a0
+observed: Isolated rollback succeeded. First rehearsal matched all three reviewed output hashes. Importer
+  preflight failed at retrieval.verified_snapshot with Stale or invalid assertion evidence. The snapshot
+  covers nodes_master.csv and graph.json. Replaying _snapshot on projected files reproduced all fields
+  except snapshot_sha256. All 13 live baseline pins still match.
+neighborhood: 1967 assertions and 762 active IDs unchanged. All 45 shared evidence rows include the same
+  snapshot digest. No assertion, citation or passage changes.
+affected_ids:
+- monster_rat_giant
+- monster_snake_giant
+- rule_d6_decider
+- spell_control_weather
+- spell_control_water
+- item_weapon
+projected_checksums:
+  rulesets/shadowdark/registries/nodes.csv: sha256:5ed64dc5098c3e64ec3dac4fd527a95754a6cb7ed0777122bcd372aa8a3c8d44
+  rulesets/shadowdark/canonical/nodes_master.csv: sha256:5e5689c475f73b6697628efe67337fad04c6117ab7f89c756189aa23102417e8
+  rulesets/shadowdark/canonical/graph.json: sha256:a0dca1931caa54d951b15ba0973ab95e1cd25ce52dd88431c12da4e11f16223c
+snapshot_before: aa12fb5a7b3aa15df573c99e68cd00e0415aeca479dda3636efdb527b0127e75
+snapshot_after: c9b5fec27c3b9732444a06f147986fa2b9b5f2d7617ea996087779022dc99c0f
+projected_evidence_checksum: sha256:343f07e3fd280ec2729a282c2fcc30854ca75c0480fd6a8bacc1e634601f25e7
+options:
+- Authorize the exact derived digest rebind alongside the reviewed plan.
+- Return for a revised plan and independent approval if required.
+- Keep the release paused. Preserving old evidence fails the importer.
+recommendation: Permit only this metadata rebind. Preserve strict importer checks, require exact replay
+  and both rehearsals, include evidence in rollback and all release pins. Return to Integrator with explicit
+  authority for the existing approval or specify a replacement route.
+impact: One additional derived file. No further registry operations, constitution, profile, source or
+  graph changes.
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Resolve incompatible evidence and importer requirements. Return to Integrator.
+  blocking_ids: []

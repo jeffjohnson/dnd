@@ -883,14 +883,16 @@ def integrate(
     dec_0119 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0119-") for b in bundles)
     dec_0120 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0120-") for b in bundles)
     dec_0121 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0121-") for b in bundles)
+    dec_0123 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0123-") for b in bundles)
     dec_0122 = any(b.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0122-") for b in bundles)
-    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
+    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123:
         from . import release_cleanup
         if not (shadowdark_stage and ruleset_id == "shadowdark" and not dry_run
                 and root.parent.name.startswith("sd-joint-") and record_writer is release_cleanup.finish):
             raise IntegrationError("Shadowdark cleanup requires the isolated joint release runner")
         mode = (
-            "dec_0122" if dec_0122
+            "dec_0123" if dec_0123
+            else "dec_0122" if dec_0122
             else "dec_0121" if dec_0121
             else "dec_0120" if dec_0120
             else "dec_0119" if dec_0119
@@ -902,7 +904,7 @@ def integrate(
         )
         release_cleanup.verify(root, verifications, mode)
     bounded = any(b.bundle_id == "APPROVED-GUP-MIG-DEC-2026-0111-r01-r01" for b in bundles)
-    if bounded or (shadowdark_stage and not joint and not focus and not luck and not focus_0116 and not focus_0118 and not dec_0119 and not dec_0120 and not dec_0121 and not dec_0122):
+    if bounded or (shadowdark_stage and not joint and not focus and not luck and not focus_0116 and not focus_0118 and not dec_0119 and not dec_0120 and not dec_0121 and not dec_0122 and not dec_0123):
         if not (bounded and shadowdark_stage and ruleset_id == "shadowdark"
                 and len(bundles) == 1 and record_writer and not dry_run):
             raise IntegrationError("Use the isolated Shadowdark release_0111 runner")
@@ -950,7 +952,7 @@ def integrate(
     if bounded:
         from .release_0111 import SIDECARS
         writes.extend(root / p for p in SIDECARS)
-    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
+    if joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123:
         writes.extend(root / p for p in release_cleanup.SIDECARS)
     with Transaction(writes, snapshot_dir,
                      genesis_dirs=(paths.canonical_dir,) if genesis else (),
@@ -1055,6 +1057,9 @@ def integrate(
         # is still a legal endpoint, so eligibility is read from the registry
         # rather than from the nodes present in the graph.
         node_ids = registry.ids
+        if dec_0123:
+            # DEC-2026-0123 uses the existing canonical Weapon endpoint and preserves its registry gap.
+            node_ids = node_ids | (graph.node_ids & {"item_weapon"})
 
         # Updates are applied first: they mutate rows that already exist, so
         # doing them before the appends keeps every declared line number valid.
@@ -1193,7 +1198,7 @@ def integrate(
             retained_order = [nid for nid in before_nodes if nid not in retired_table_ids]
             order = {nid: i for i, nid in enumerate([*retained_order, *sorted(registered)])}
             graph.nodes.sort(key=lambda n: order[n["id"]])
-        elif bounded or joint or focus or focus_0116 or dec_0122:
+        elif bounded or joint or focus or focus_0116 or dec_0122 or dec_0123:
             # This migration changes no identities. Preserve the published order.
             order = {key: i for i, key in enumerate(before_nodes)}
             graph.nodes.sort(key=lambda n: order[n["id"]])
@@ -1288,16 +1293,20 @@ def integrate(
         # rebuilt here for every row. INT-20260730-001 recomputed ten nodes
         # without resyncing them, and that drift is corrected by this batch.
         derived = {n["id"]: n for n in graph.nodes}
-        if luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
+        if luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123:
             affected = {e[k] for e in verifications[0].rows for k in ("source_id", "target_id")}
         for row in ([] if bounded or joint else registry.rows):
-            if (luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122) and row.values["id"] not in affected:
+            if (luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123) and row.values["id"] not in affected:
                 continue
             if focus and row.values["id"] not in {"spell_sending", "spell_shapechange"}:
                 continue
             node = derived.get(row.values["id"])
             fresh = {"degree": node["degree"] if node else "0",
                      "roles": node["roles"] if node else ""}
+            if dec_0123:
+                # Preserve the historical registry offset, including Armor.
+                delta = int(node["degree"]) - int(before_nodes[node["id"]]["degree"])
+                fresh = {"degree": str(int(row.values["degree"]) + delta), "roles": row.values["roles"]}
             changed = {f: {"from": row.values[f], "to": fresh[f]}
                        for f in ("degree", "roles") if row.values[f] != fresh[f]}
             if changed and row.values["id"] not in registered:
@@ -1330,7 +1339,7 @@ def integrate(
                     f"registry drift: expected {expected_registry} row(s), "
                     f"found {len(reloaded_registry.rows)}")
             missing = reloaded.node_ids - reloaded_registry.ids
-            if bounded or joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122:
+            if bounded or joint or focus or luck or focus_0116 or focus_0118 or dec_0119 or dec_0120 or dec_0121 or dec_0122 or dec_0123:
                 if (missing != {"item_weapon", "spell_control_water"}
                         or reloaded.node_ids != (expected_nodes if (luck or focus_0118 or dec_0119 or dec_0120 or dec_0121) else set(pre_nodes))
                         or (bounded and pre_checksum(paths.registry) != pre_counts["registry_checksum"])):

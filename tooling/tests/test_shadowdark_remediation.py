@@ -106,6 +106,68 @@ assert sys.path.count(str(root / 'common')) == 1
 
 
 class TestSharedEvidence(unittest.TestCase):
+    def test_bout_registry_deltas_preserve_historical_offsets(self):
+        from adnd1e_builder import shadowdark_0123 as bouts
+        paths = bouts.CanonicalPaths(ROOT, "shadowdark")
+        graph = CanonicalGraph.load(paths)
+        if len(graph.edges) != 1950:
+            self.skipTest("Bounded projection requires INT-20261222-002")
+        registry = bouts.Registry.load(paths.registry)
+        rows = [e["row"] for e in bouts.decision()["canonical_migration"]["additions"]]
+        original = [r.values.copy() for r in registry.rows]
+        changes = bouts.append(graph, registry, rows)
+        for before, rec in zip(original, registry.rows, strict=True):
+            delta = sum(e[k] == before["id"] for e in rows for k in ("source_id", "target_id"))
+            if delta:
+                before["degree"] = str(int(before["degree"]) + delta)
+            self.assertEqual(before, rec.values)
+        armor = changes["item_armor"]
+        self.assertEqual((armor["registry_before"], armor["registry_after"]), (14, 15))
+        self.assertEqual((armor["before"]["degree"], armor["after"]["degree"]), ("29", "30"))
+
+    def test_bout_alternatives_and_isolation(self):
+        from adnd1e_builder import shadowdark_0123 as bouts
+        records = bouts.decision()["canonical_migration"]["additions"]
+        expected = {e["assertion_id"]: e["row"] for e in records}
+        live = {bouts.aid(e): e for e in self.edges}
+        self.assertIn(len(expected.keys() & live.keys()), (0, 17))
+        if not expected.keys() & live.keys():
+            # Project with regenerated citations and all 15 scoped retrieval checks.
+            projection = bouts.project()
+            self.assertEqual(len(projection[-1]["expected_removal_tests"]), 17)
+            edges = [*self.edges, *projection[1]]
+        else:
+            edges = self.edges
+            links, passages = [], []
+            for code in retrieval.BOOKS:
+                folder = ROOT / "books/shadowdark" / code.lower() / "jsonl"
+                links.extend(map(json.loads, (folder / "edge_passage_links.jsonl").read_text().splitlines()))
+                passages.extend(map(json.loads, (folder / "passages.jsonl").read_text().splitlines()))
+            bouts.check_alternatives(edges, links, self.records, passages, records)
+        actual = {bouts.aid(e): e for e in edges}
+        self.assertEqual({k: actual[k] for k in expected}, expected)
+        twist = "tbl_pit_fight_twist"
+        self.assertEqual([e["aspect"] for e in edges if e["source_id"] == twist
+                          and e["target_id"] == "rule_pit_fighting"],
+                         ["spell use", "attendee boon", "attendee item", "attendee spell"])
+        self.assertFalse(any(e["target_id"] == "spell_spell" for e in edges))
+        self.assertIn("one level", records[13]["source_text"])
+        self.assertEqual(edges[722]["aspect"], "treasure award")
+        for size in range(1, 5):
+            for combo in itertools.combinations(retrieval.BOOKS, size):
+                def dependencies(rows):
+                    return {(r["source_id"], r["edge_type"], r["target_id"], r["aspect"], r["condition"])
+                            for r in rows if r["book"] in combo}
+                active = dependencies(edges)
+                alternatives = dependencies(expected.values())
+                self.assertEqual(len(alternatives), 17 if "CS2" in combo else 0)
+                for row in expected.values():
+                    remaining = dependencies(e for e in edges if e != row)
+                    self.assertEqual(active - remaining, dependencies([row]))
+                    self.assertEqual(remaining & alternatives, alternatives - dependencies([row]))
+                xp = dependencies([records[6]["row"], edges[722]])
+                self.assertEqual(len(active & xp) == 2, {"CS2", "SD"} <= set(combo))
+
     @classmethod
     def setUpClass(cls):
         cls.edges, cls.records = retrieval.verified_snapshot()

@@ -1,0 +1,517 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: ESC-2026-12-23T12.14.54.074Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-23T12:14:54.074Z'
+question: May one Decision migration close all remaining direct effects in these two
+  passages, including the previously excluded location procedure? Which named procedures
+  can represent disclosure, entry, future access, prize grants and local boat limits
+  under the closed vocabulary?
+originating_artifacts:
+  integration_id: INT-20261223-001
+  prior_decision_ids:
+  - DEC-2026-0120
+  - DEC-2026-0123
+  gur_id: null
+  gup_id: null
+  review_id: null
+  primary:
+  - shadowdark:CS2:gameplay:pit-fighting
+  - shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:22-stuck-raft
+  context: []
+  enabled_books:
+  - CS1
+  - CS2
+  - CS3
+  - SD
+  source_snapshot: 75999b113be55c3e26b7546485737cf975b0e9b82bee2e55bc6615c495387162
+  snapshot: 2ad3e27e7f5c7953817276eca987e0ea202fb85dfc236d726a861111b43f69df
+  published_snapshot: c9b5fec27c3b9732444a06f147986fa2b9b5f2d7617ea996087779022dc99c0f
+  components:
+  - schema_version: '1.0'
+    constitution_version: '1.9'
+    ruleset_id: shadowdark
+    book_id: cs2
+    source_id: cs2-steward-intake
+    revision: 1
+    packet_id: PKT-CS2-020-021-bout-setup
+    status: draft
+    validation:
+      path: books/shadowdark/cs2/jsonl/validations/cs2-steward-intake/r01.json
+      checksum: sha256:9f904377ca2d9f5c74da93982c6929fac7f83a9ac5cff2ad578eae9bbf17bfd3
+    passages:
+      path: books/shadowdark/cs2/jsonl/candidates/cs2-steward-intake/r01/passages.jsonl
+      checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+    passage_ids:
+    - shadowdark:CS2:gameplay:pit-fighting
+    context_passage_ids: []
+  - schema_version: '1.0'
+    constitution_version: '1.9'
+    ruleset_id: shadowdark
+    book_id: cs3
+    source_id: cs3-steward-intake
+    revision: 1
+    packet_id: PKT-CS3-061-061-stuck-raft
+    status: draft
+    validation:
+      path: books/shadowdark/cs3/jsonl/validations/cs3-steward-intake/r01.json
+      checksum: sha256:8eedf99e9f09a3dd8722c92dc00ea651c2f451f104552aa96ab3adb3afe7613d
+    passages:
+      path: books/shadowdark/cs3/jsonl/candidates/cs3-steward-intake/r01/passages.jsonl
+      checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+    passage_ids:
+    - shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:22-stuck-raft
+    context_passage_ids: []
+  origin: One logical follow-up. Components identify signed source slices only. No
+    new raw claim or independent packet relay.
+scope_boundary: Both passages in full. Retain historical finding IDs including suffixes.
+  Every operative effect now in scope. Verify existing assertions independently before
+  reuse. Preserve the 13 release pins and distinguish the scoped mechanical audit
+  from the published graph digest.
+source_excerpts:
+- CS2 pp. 20–21. Killing humanoids is forbidden in most public venues.
+- CS2 p. 20. Fighters who break their word risk losing future bout offers.
+- CS2 p. 21. Small favor from NPC
+- CS3 p. 61. DC 20 STR to pull it free. Holds five people. Floats east if unmoored.
+local_graph_neighborhood:
+- source_id: exp_level
+  edge_type: FEEDS_INTO
+  target_id: tbl_pit_fight_stakes
+  aspect: party level modifier
+  condition: ''
+  book: CS2
+  page: '20'
+- source_id: rule_boats
+  edge_type: CONSTRAINS
+  target_id: rule_overland_travel
+  aspect: capsizing hazard
+  condition: when unseaworthy
+  book: CS3
+  page: '21'
+- source_id: rule_boats
+  edge_type: FEEDS_INTO
+  target_id: rule_gear_capacity
+  aspect: hold storage calculation
+  condition: ''
+  book: CS3
+  page: '21'
+- source_id: rule_hit_points
+  edge_type: FEEDS_INTO
+  target_id: rule_boats
+  aspect: passenger capacity
+  condition: ''
+  book: CS3
+  page: '21'
+- source_id: rule_boats
+  edge_type: MODIFIES
+  target_id: rule_overland_travel
+  aspect: waterborne hex travel
+  condition: when traveling by boat
+  book: CS3
+  page: '21'
+- source_id: rule_boats
+  edge_type: RESOLVED_BY
+  target_id: tbl_boats
+  aspect: boat types
+  condition: ''
+  book: CS3
+  page: '21'
+- source_id: rule_downtime
+  edge_type: GATES
+  target_id: rule_pit_fighting
+  aspect: downtime activity
+  condition: ''
+  book: CS2
+  page: '20'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_high_epic_stakes_pit_fight_solo
+  aspect: solo encounter selection
+  condition: for high or epic stakes bout
+  book: CS2
+  page: '22'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_low_stakes_pit_fight_solo
+  aspect: solo encounter selection
+  condition: for low stakes bout
+  book: CS2
+  page: '22'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_mid_stakes_pit_fight_solo
+  aspect: solo encounter selection
+  condition: for mid stakes bout
+  book: CS2
+  page: '22'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_pit_fight_stakes
+  aspect: stakes determination
+  condition: ''
+  book: CS2
+  page: '20'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_pit_fight_twist
+  aspect: twist check
+  condition: ''
+  book: CS2
+  page: '20'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_pit_fight_venue
+  aspect: venue determination
+  condition: ''
+  book: CS2
+  page: '20'
+- source_id: tbl_pit_fight_epic_stakes
+  edge_type: MODIFIES
+  target_id: rule_carousing
+  aspect: carouse bonus
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_high_stakes
+  edge_type: MODIFIES
+  target_id: rule_carousing
+  aspect: carouse bonus
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_low_stakes
+  edge_type: MODIFIES
+  target_id: rule_carousing
+  aspect: carouse bonus
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_mid_stakes
+  edge_type: MODIFIES
+  target_id: rule_carousing
+  aspect: carouse bonus
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_stakes
+  edge_type: FEEDS_INTO
+  target_id: tbl_pit_fight_epic_stakes
+  aspect: bout rewards
+  condition: when epic stakes
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_stakes
+  edge_type: FEEDS_INTO
+  target_id: tbl_pit_fight_high_stakes
+  aspect: bout rewards
+  condition: when high stakes
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_stakes
+  edge_type: FEEDS_INTO
+  target_id: tbl_pit_fight_low_stakes
+  aspect: bout rewards
+  condition: when low stakes
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_stakes
+  edge_type: FEEDS_INTO
+  target_id: tbl_pit_fight_mid_stakes
+  aspect: bout rewards
+  condition: when mid stakes
+  book: CS2
+  page: '21'
+- source_id: rule_boats
+  edge_type: TRIGGERS
+  target_id: rule_check
+  aspect: righting check
+  condition: when attempting to right a capsized boat
+  book: CS3
+  page: '21'
+- source_id: abil_strength
+  edge_type: FEEDS_INTO
+  target_id: rule_boats
+  aspect: righting check
+  condition: when attempting to right a capsized boat
+  book: CS3
+  page: '21'
+- source_id: rule_boats
+  edge_type: TRIGGERS
+  target_id: rule_sinking
+  aspect: capsized sinking
+  condition: when boat is capsized
+  book: CS3
+  page: '21'
+- source_id: rule_sinking
+  edge_type: CONSTRAINS
+  target_id: rule_boats
+  aspect: vessel loss
+  condition: when sinking countdown expires
+  book: CS3
+  page: '21'
+- source_id: tbl_pit_fight_low_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_0_3
+  aspect: treasure reward
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_mid_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_4_6
+  aspect: treasure reward
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_high_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_7_9
+  aspect: treasure reward
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_epic_stakes
+  edge_type: RESOLVED_BY
+  target_id: tbl_treasure_10_plus
+  aspect: treasure reward
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_epic_stakes
+  edge_type: TRIGGERS
+  target_id: spell_wish
+  aspect: wish reward
+  condition: when won
+  book: CS2
+  page: '21'
+- source_id: rule_pit_fighting
+  edge_type: RESOLVED_BY
+  target_id: tbl_enduring_wounds
+  aspect: vicious injury
+  condition: when the GM chooses the wound table
+  book: CS2
+  page: '20'
+- source_id: rule_hit_points
+  edge_type: CONSTRAINS
+  target_id: rule_pit_fighting
+  aspect: bout termination
+  condition: low danger with a health threshold
+  book: CS2
+  page: '20'
+- source_id: rule_knockout
+  edge_type: CONSTRAINS
+  target_id: rule_pit_fighting
+  aspect: bout termination
+  condition: low danger with knockout allowed
+  book: CS2
+  page: '20'
+- source_id: rule_knockout
+  edge_type: CONSTRAINS
+  target_id: rule_pit_fighting
+  aspect: bout termination
+  condition: ordinary mid danger bout
+  book: CS2
+  page: '20'
+- source_id: rule_death
+  edge_type: CONSTRAINS
+  target_id: rule_pit_fighting
+  aspect: bout termination
+  condition: exceptional lethal mid danger bout
+  book: CS2
+  page: '20'
+- source_id: rule_death
+  edge_type: CONSTRAINS
+  target_id: rule_pit_fighting
+  aspect: bout termination
+  condition: lethal high danger bout
+  book: CS2
+  page: '20'
+- source_id: rule_pit_fighting
+  edge_type: FEEDS_INTO
+  target_id: rule_awarding_xp
+  aspect: winning stakes
+  condition: when the prize carries XP
+  book: CS2
+  page: '20'
+- source_id: tbl_pit_fight_twist
+  edge_type: TRIGGERS
+  target_id: rule_traps
+  aspect: trap introduction
+  condition: when selected as additional danger
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: TRIGGERS
+  target_id: rule_hazards
+  aspect: hazard introduction
+  condition: when selected as additional danger
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: TRIGGERS
+  target_id: rule_encounter
+  aspect: unexpected foe
+  condition: when selected as additional danger
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: CONSTRAINS
+  target_id: item_armor
+  aspect: armor use
+  condition: when banned during the bout
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: CONSTRAINS
+  target_id: item_weapon
+  aspect: weapon use
+  condition: when banned during the bout
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: CONSTRAINS
+  target_id: rule_pit_fighting
+  aspect: spell use
+  condition: when banned during the bout
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: MODIFIES
+  target_id: tbl_pit_fight_stakes
+  aspect: stakes tier
+  condition: when a donor raises the stakes
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: FEEDS_INTO
+  target_id: rule_pit_fighting
+  aspect: attendee boon
+  condition: when supplied by the attendee twist during the bout
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: FEEDS_INTO
+  target_id: rule_pit_fighting
+  aspect: attendee item
+  condition: when supplied by the attendee twist during the bout
+  book: CS2
+  page: '21'
+- source_id: tbl_pit_fight_twist
+  edge_type: FEEDS_INTO
+  target_id: rule_pit_fighting
+  aspect: attendee spell
+  condition: when supplied by the attendee twist during the bout
+  book: CS2
+  page: '21'
+affected_canonical_ids:
+- abil_strength
+- exp_level
+- item_armor
+- item_coin
+- item_weapon
+- rule_awarding_xp
+- rule_boats
+- rule_carousing
+- rule_check
+- rule_death
+- rule_downtime
+- rule_encounter
+- rule_gear_capacity
+- rule_hazards
+- rule_hit_points
+- rule_knockout
+- rule_overland_travel
+- rule_pit_fighting
+- rule_sinking
+- rule_traps
+- spell_wish
+- tbl_boats
+- tbl_enduring_wounds
+- tbl_high_epic_stakes_pit_fight_solo
+- tbl_low_stakes_pit_fight_solo
+- tbl_mid_stakes_pit_fight_solo
+- tbl_pit_fight_epic_stakes
+- tbl_pit_fight_high_stakes
+- tbl_pit_fight_low_stakes
+- tbl_pit_fight_mid_stakes
+- tbl_pit_fight_stakes
+- tbl_pit_fight_twist
+- tbl_pit_fight_venue
+- tbl_treasure_0_3
+- tbl_treasure_10_plus
+- tbl_treasure_4_6
+- tbl_treasure_7_9
+options_considered:
+- Reuse setup rolls as complete coverage. Reject because table lookup alone cannot
+  express how each input changes decisions.
+- Add narrowly scoped procedures under existing rule identity and distinguish local
+  from global effects.
+- Promote all narrative rewards to general rules. Reject because the source supplies
+  no reusable social procedure.
+recommended_resolution:
+- Use separate FEEDS_INTO assertions from venue and stakes tables to rule_pit_fighting
+  for lethality, danger selection and foe selection. Venue CONSTRAINS lethal outcomes
+  for humanoids in most public venues. Neither input takes priority. Reconcile encounter
+  routing against all six solo and group table lookups including venue-based alternatives.
+- Consider rule_setting_up_a_bout for the named setup. Disclosure of danger and foe
+  separately informs fighter choice. Acceptance gates participation and refusal prevents
+  entry. A broken promise may constrain future access. Preserve each condition without
+  automatic penalties or a self-loop. Keep secret twist revelation separate.
+- Use tbl_pit_fight_low_stakes FEEDS_INTO rule_pit_fighting for each distinct winner
+  payout of coin and NPC favor if reward delivery is the receiving process. Rule on
+  item_coin visibility separately from quantity. No reaction roll. No mandated rivalry
+  procedure. Reuse existing carouse and treasure results.
+- Authorize rule_stuck_raft as the named local procedure under new authority. TRIGGERS
+  rule_check on extraction with abil_strength FEEDS_INTO rule_stuck_raft. Separate
+  CONSTRAINS rule_boats for passenger limit and conditional drift. Local conditions
+  only. No new capsize, automatic unmooring, or global change to righting, sinking
+  or HP calculations.
+expected_migration_impact: Optional CS2 and CS3 additions, scoped links and derived
+  registry and graph rebuild. Reconcile all 55 findings with independent review, removal
+  paths and all 15 book subsets. Rebind prior evidence under applicable authority.
+  Preserve unchanged assertions.
+constitution_registry_profile_impact: Proposed local rule registrations require identity
+  review. No new prefix, global semantics, profile or constitution change requested.
+evidence:
+- path: rulesets/shadowdark/manifests/INT-20261223-001.json
+  checksum: sha256:d451ff1749c2ea364aa0cef7cce57e5db990e2ce8d4df62fce239072e10fc0d8
+  role: baseline
+- path: books/shadowdark/sd/artifacts/integrated/INT-20261223-001-APPROVED-GUP-MIG-DEC-2026-0124-r01-r01.json
+  checksum: sha256:28164ec99980afa4bb95269c8106ae3e83d3d9789ad51aa21b839c25316930b6
+  role: integrated
+- path: rulesets/shadowdark/manifests/INT-20261222-003.json
+  checksum: sha256:abedeec3a64097516d3187ba73882bf464dac3fc3eb80a76d4a1dc4de9f3a922
+  role: prior_release
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/scope.txt
+  checksum: sha256:673ce1c52f09c2776e8488413a83b82fb8903d8e678ff19423e9ff3b11296ed3
+  role: scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/analyst.json
+  checksum: sha256:df48706220e099e1c883da8fc4dd54dc083ff83074e477b6c6a359bdaf78028d
+  role: analyst_inventory
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-23T12.14.54.074Z/baseline_screen.json
+  checksum: sha256:7e7fbb3f792433b5f1bb2068d5b95b6ae9fdadc33d9603f3157cfe2c2357bc95
+  role: baseline_screen
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0120.yaml
+  checksum: sha256:d23277d68bb5aa23add47a06eab4985399016cce5a1c4be545c408a6b5973c32
+  role: prior_decision
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0123.yaml
+  checksum: sha256:2ca4074ad6defd16c5242179a414d9d62240b488b19c0662b44b00cf093aa02e
+  role: prior_decision
+- path: books/shadowdark/cs2/jsonl/validations/cs2-steward-intake/r01.json
+  checksum: sha256:9f904377ca2d9f5c74da93982c6929fac7f83a9ac5cff2ad578eae9bbf17bfd3
+  role: validator_release
+- path: books/shadowdark/cs3/jsonl/validations/cs3-steward-intake/r01.json
+  checksum: sha256:8eedf99e9f09a3dd8722c92dc00ea651c2f451f104552aa96ab3adb3afe7613d
+  role: validator_release
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Return the bounded Decision to Analyst before Builder relay.

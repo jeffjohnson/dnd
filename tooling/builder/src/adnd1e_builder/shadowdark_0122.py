@@ -254,6 +254,267 @@ def _classify_exclusion_reason(fid, eff_text):
     return "out_of_scope"
 
 
+def validate_exports(pins):
+    # Replay and validate all 4 books' passage JSONL exports against incoming packets.
+    sources = []
+    all_passages = []
+    passages_by_id = {}
+    focus_by_book = {code: set() for code in retrieval.BOOKS}
+    luck_by_book = {code: set() for code in retrieval.BOOKS}
+    for code in retrieval.BOOKS:
+        folder = BOOKS / code.lower()
+        path = folder / "jsonl/passages.jsonl"
+        errors = validate_passages.validate_jsonl(ROOT / path, source_dir=ROOT / folder / "packets/incoming")
+        require(not errors, errors[:2])
+        rows = [json.loads(line) for line in (ROOT / path).read_bytes().splitlines()]
+        sources.append(
+            dict(
+                path=str(path),
+                checksum=pins[str(path)],
+                book_id=code.lower(),
+                source_id=rows[0]["source_id"],
+                passages=len(rows),
+            )
+        )
+        for p in rows:
+            require(p["citation_code"] == code and p["ruleset_id"] == "shadowdark", p["passage_id"])
+            all_passages.append(p)
+            passages_by_id[p["passage_id"]] = p
+            if p["unit_type"] != "front_matter":
+                low = p["text"].lower()
+                if "focus" in low:
+                    focus_by_book[code].add(p["passage_id"])
+                if "luck token" in low:
+                    luck_by_book[code].add(p["passage_id"])
+
+    require(len(focus_by_book["SD"]) == 34, f"SD Focus mentions drift: {len(focus_by_book['SD'])}")
+    require(
+        len(focus_by_book["CS1"]) == 17 and len(focus_by_book["CS2"]) == 0 and len(focus_by_book["CS3"]) == 8,
+        "Supplement Focus passage counts drifted",
+    )
+    require(sum(len(v) for v in luck_by_book.values()) == 20, "Luck Token passage count drifted")
+
+    return (sources, all_passages, passages_by_id, focus_by_book, luck_by_book)
+
+
+def validate_projection(graph, registry, scope_ids, live_evidence, all_passages, focus_by_book, luck_by_book, *, cs2_links=174, total=1950):
+    # Graph invariants, Graph 1.3 schema, and SD-013 checks.
+    vocab = vocabulary.load_vocabulary(ROOT, "shadowdark")
+    rules = json.loads((ROOT / SD / "registries/general_rules.json").read_bytes())
+    checks = invariants.check(graph.edges, graph.nodes, vocab.prefixes, set(rules), list(graph.edges[0]), vocab)
+    invariants.check_derived_state(graph.edges, graph.nodes, {}, checks, tier2_enabled=False)
+    require(not checks.findings, checks.findings[:4])
+    overrides = [e for e in graph.edges if e["edge_type"] == "OVERRIDES"]
+    require(len(overrides) == 7 and all(not e["general_rule_id"] and e["supersession_basis"] for e in overrides), "SD-013 drift")
+
+    export = graph.to_graph_json()
+    for key, name in [("nodes", "node-1.3"), ("edges", "edge")]:
+        schema = jsonschema.Draft202012Validator(
+            json.loads((ROOT / f"schemas/shadowdark/graph/{name}.schema.json").read_bytes())
+        )
+        for record in export[key]:
+            schema.validate(record)
+
+    # Isolated projection stage: save graph/registry, rebuild 4 link sets & 45-record evidence,
+    # record ONLY the 9 deterministic file hashes (NO edge_link_report.json temp-path hashes!),
+    # verify retrieval.verified_snapshot & RulesRetrievalEngine across all 15 nonempty book sets,
+    # verify scoped_node_evidence isolation, and run mechanical_audit.scan.
+    links_list = []
+    links_by_aid = {}
+    link_records_by_aid = {}
+    stats = {}
+    projected_hashes = {}
+    with TemporaryDirectory() as tmp:
+        stage_root = Path(tmp)
+        stage_paths = CanonicalPaths(stage_root, "shadowdark")
+        graph.save(stage_paths)
+        stage_paths.registry.parent.mkdir(parents=True, exist_ok=True)
+        registry.save(stage_paths.registry)
+        require(Registry.load(stage_paths.registry).rows == registry.rows, "Registry parity")
+        require(
+            CanonicalGraph.load(stage_paths).to_graph_json()
+            == export
+            == json.loads(stage_paths.graph_json.read_bytes()),
+            "Graph parity",
+        )
+        require(stage_paths.edges.read_bytes().startswith((ROOT / SD / "canonical/edges_master.csv").read_bytes()), "Baseline bytes changed")
+        projected_hashes["edges_master.csv"] = digest(stage_paths.edges.read_bytes())
+        projected_hashes["nodes_master.csv"] = digest(stage_paths.nodes.read_bytes())
+        projected_hashes["graph.json"] = digest(stage_paths.graph_json.read_bytes())
+        projected_hashes["registries/nodes.csv"] = digest(stage_paths.registry.read_bytes())
+
+        alias_dest = stage_root / SD / "profiles/mechanical_aliases.json"
+        alias_dest.parent.mkdir(parents=True, exist_ok=True)
+        alias_dest.write_bytes((ROOT / SD / "profiles/mechanical_aliases.json").read_bytes())
+        for code in retrieval.BOOKS:
+            src_folder = ROOT / BOOKS / code.lower() / "jsonl"
+            dst_folder = stage_root / BOOKS / code.lower() / "jsonl"
+            dst_folder.mkdir(parents=True, exist_ok=True)
+            (dst_folder / "passages.jsonl").write_bytes((src_folder / "passages.jsonl").read_bytes())
+            incoming_link = stage_root / BOOKS / code.lower() / "packets/incoming"
+            incoming_link.parent.mkdir(parents=True, exist_ok=True)
+            os.symlink(ROOT / BOOKS / code.lower() / "packets/incoming", incoming_link)
+
+            linked, report = link_book_edges(
+                code.lower(),
+                stage_paths.edges,
+                dst_folder / "passages.jsonl",
+                dst_folder / "edge_passage_links.jsonl",
+                dst_folder / "edge_link_report.json",
+                source_dir=ROOT / BOOKS / code.lower() / "packets/incoming",
+            )
+            summary = stats[code] = report["summary"]
+            require(
+                not any(
+                    summary[k]
+                    for k in ("citation_defects", "source_conflicts", "unresolved_edges", "semantic_warnings")
+                ),
+                summary,
+            )
+            projected_hashes[f"books/shadowdark/{code.lower()}/jsonl/edge_passage_links.jsonl"] = digest(
+                (dst_folder / "edge_passage_links.jsonl").read_bytes()
+            )
+            links_list.extend(linked)
+            for lnk in linked:
+                links_by_aid[lnk["assertion_id"]] = lnk["passage_id"]
+                link_records_by_aid[lnk["assertion_id"]] = lnk
+
+        require(stats["CS2"]["total_edges"] == cs2_links, f"Expected {cs2_links} CS2 links, found {stats['CS2']}")
+        require(len(links_by_aid) == total, f"Expected {total} total links, found {len(links_by_aid)}")
+
+        # Compute projected assertion_evidence.jsonl directly via retrieval._snapshot(include_shared_duration=True).
+        ev_path = stage_root / SD / "cross-book/assertion_evidence.jsonl"
+        ev_path.parent.mkdir(parents=True, exist_ok=True)
+        with (
+            patch.object(retrieval, "ROOT", stage_root),
+            patch.object(retrieval, "RULESET", stage_root / SD),
+            patch.object(retrieval, "EVIDENCE", ev_path),
+            patch.object(retrieval, "has_integrated_shared_duration", return_value=True),
+            patch.object(retrieval, "has_integrated_table_split", return_value=True),
+        ):
+            snap_edges, evidence = retrieval._snapshot(include_shared_duration=True, require_post_split=True)
+            require(snap_edges == graph.edges, "Staged snapshot edge drift")
+            ev_path.write_text(retrieval._serialize(evidence), encoding="utf-8")
+            ver_edges, ver_evidence = retrieval.verified_snapshot(
+                ev_path, include_shared_duration=True, require_post_split=True
+            )
+            require(ver_edges == graph.edges and ver_evidence == evidence, "Staged verified_snapshot mismatch")
+
+            engine = RulesRetrievalEngine(str(stage_paths.graph_json))
+            expected_pit_triples = {
+                (f"tbl_pit_fight_{lvl}_stakes", "MODIFIES", "rule_carousing")
+                for lvl in ("low", "mid", "high", "epic")
+            } | {
+                ("tbl_pit_fight_low_stakes", "RESOLVED_BY", "tbl_treasure_0_3"),
+                ("tbl_pit_fight_mid_stakes", "RESOLVED_BY", "tbl_treasure_4_6"),
+                ("tbl_pit_fight_high_stakes", "RESOLVED_BY", "tbl_treasure_7_9"),
+                ("tbl_pit_fight_epic_stakes", "RESOLVED_BY", "tbl_treasure_10_plus"),
+                ("tbl_pit_fight_epic_stakes", "TRIGGERS", "spell_wish"),
+            }
+
+            starts = ("rule_wizards_and_thieves", "tbl_pit_fight_stakes", "rule_sea_travel", "rule_travel_in_the_sands")
+            combo_count = 0
+            for size in range(1, len(retrieval.BOOKS) + 1):
+                for combo in itertools.combinations(retrieval.BOOKS, size):
+                    combo_count += 1
+                    enabled = set(combo)
+                    for start in starts:
+                        plain_paths = plain_two_hop_table_paths(graph.edges, start, combo)
+                        plain_c = Counter((aid(a), aid(b)) for a, b in plain_paths)
+                        api_c = Counter(
+                            (aid(a), aid(b))
+                            for a, b in retrieval.table_paths(graph.edges, start, combo, historical_pre_split=False)
+                        )
+                        eng_res = engine.query_shadowdark_table_paths(start, list(combo))
+                        require(not eng_res["unavailable_evidence"], f"Engine failed on {start}/{combo}: {eng_res}")
+                        eng_c = Counter((aid(a), aid(b)) for a, b in eng_res["paths"])
+                        require(plain_c == api_c == eng_c, f"Path multiset mismatch for {start} in {combo}")
+
+                    # Negative isolation: rule_wizards_and_thieves has 0 two-hop table paths in all 15 sets.
+                    require(
+                        plain_two_hop_table_paths(graph.edges, "rule_wizards_and_thieves", combo) == [],
+                        f"Gambling leakage in {combo}",
+                    )
+                    # Positive + disabled-book check: tbl_pit_fight_stakes has 9 paths in 8 CS2 sets, 0 in 7 non-CS2 sets.
+                    pit_paths = plain_two_hop_table_paths(graph.edges, "tbl_pit_fight_stakes", combo)
+                    if "CS2" in enabled:
+                        observed = {(a["target_id"], b["edge_type"], b["target_id"]) for a, b in pit_paths}
+                        require(len(pit_paths) == 9 and observed == expected_pit_triples, f"Pit-fight paths drift in {combo}")
+                    else:
+                        require(pit_paths == [], f"Disabled CS2 leaked pit-fight paths in {combo}")
+            require(combo_count == 15, f"Expected 15 nonempty combinations, checked {combo_count}")
+
+        strip_snap = lambda recs: [{k: v for k, v in rec.items() if k != "snapshot_sha256"} for rec in recs]
+        require(
+            strip_snap(evidence) == strip_snap(live_evidence),
+            "Projected shared evidence records diverged from the 45 live records",
+        )
+        projected_hashes["assertion_evidence.jsonl"] = digest(ev_path.read_bytes())
+        require(len(projected_hashes) == 9, f"Expected exactly 9 deterministic projected hashes, got {len(projected_hashes)}")
+
+        proj_audit, _ = ma.scan(stage_root, "shadowdark", only=set(scope_ids), blind=False)
+        require(not proj_audit["citation_failures"], f"Projected citation failures: {proj_audit['citation_failures']}")
+        require(
+            proj_audit["source_snapshot"] == ma.scan(ROOT, "shadowdark", only=set(scope_ids), blind=True)[0]["source_snapshot"],
+            "Projected source_snapshot drift",
+        )
+
+    # Verify scoped_node_evidence excludes disabled prose while retaining enabled consumer passages.
+    for target_id, expected_cs2_pid in (
+        ("tbl_treasure_0_3", "shadowdark:CS2:gameplay:pit-fighting"),
+        ("tbl_treasure_4_6", "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"),
+        ("tbl_treasure_7_9", "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"),
+        ("tbl_treasure_10_plus", "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"),
+        ("spell_wish", "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"),
+    ):
+        sd_only = retrieval.scoped_node_evidence(
+            graph.edges, links_list, evidence, all_passages, target_id, ["SD"], require_shared_duration_evidence=True
+        )
+        cs2_only = retrieval.scoped_node_evidence(
+            graph.edges, links_list, evidence, all_passages, target_id, ["CS2"], require_shared_duration_evidence=True
+        )
+        both = retrieval.scoped_node_evidence(
+            graph.edges, links_list, evidence, all_passages, target_id, ["SD", "CS2"], require_shared_duration_evidence=True
+        )
+        require(sd_only["passages"] and all(p.startswith("shadowdark:SD:") for p in sd_only["passages"]), f"SD leak on {target_id}")
+        require(cs2_only["passages"] == [expected_cs2_pid], f"CS2 consumer mismatch on {target_id}: {cs2_only['passages']}")
+        require(set(both["passages"]) == set(sd_only["passages"]) | {expected_cs2_pid}, f"SD+CS2 union mismatch on {target_id}")
+
+    # Verify shared tier (30) & duration (6) lookups and Focus (58) & Luck (20) across all 15 combos.
+    tier_ev = [r for r in evidence if r["edge_type"] == "CLASSIFIED_AS"]
+    dur_ev = [r for r in evidence if r["edge_type"] == "FEEDS_INTO"]
+    require(len(evidence) == 45 and len(tier_ev) == 41 and len(dur_ev) == 4, "Evidence count drift")
+    for spell in sorted({r["source_node_id"] for r in tier_ev}):
+        for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
+            ans = retrieval.lookup_tier(evidence, spell, scope)
+            require(not ans["conflicts"] and {s["book"] for s in ans["support"]} == scope, spell)
+    for spell in ("spell_scrying", "spell_shapechange"):
+        for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
+            ans = retrieval.lookup_duration(evidence, spell, scope)
+            require(ans is not None and {s["book"] for s in ans["support"]} == scope, spell)
+
+    operative_sd_focus = focus_by_book["SD"] - {"shadowdark:SD:magic:spell-attributes:duration"}
+    require(len(operative_sd_focus) == 33, "SD Focus passage count drift")
+    expected_focus = {
+        "SD": operative_sd_focus,
+        "CS1": focus_by_book["CS1"],
+        "CS2": focus_by_book["CS2"],
+        "CS3": focus_by_book["CS3"],
+    }
+    for size in range(1, len(retrieval.BOOKS) + 1):
+        for combo in itertools.combinations(retrieval.BOOKS, size):
+            fres = retrieval.scoped_node_evidence(
+                graph.edges, links_list, evidence, all_passages, "rule_focus", combo, require_shared_duration_evidence=True
+            )
+            require(set(fres["passages"]) == set().union(*(expected_focus[b] for b in combo)), f"Focus mismatch for {combo}")
+            lres = retrieval.scoped_node_evidence(
+                graph.edges, links_list, evidence, all_passages, "rule_luck_token", combo, require_shared_duration_evidence=True
+            )
+            require(set(lres["passages"]) == set().union(*(luck_by_book[b] for b in combo)), f"Luck mismatch for {combo}")
+
+    return (stats, links_by_aid, link_records_by_aid, projected_hashes, evidence, overrides, proj_audit, links_list)
+
+
 def inputs():
     pins = {
         str(DEC): DEC_PIN,
@@ -301,44 +562,7 @@ def inputs():
     _, live_evidence = retrieval.verified_snapshot()
     require(len(live_evidence) == 45, f"Expected 45 live evidence records, found {len(live_evidence)}")
 
-    # Replay and validate all 4 books' passage JSONL exports against incoming packets.
-    sources = []
-    all_passages = []
-    passages_by_id = {}
-    focus_by_book = {code: set() for code in retrieval.BOOKS}
-    luck_by_book = {code: set() for code in retrieval.BOOKS}
-    for code in retrieval.BOOKS:
-        folder = BOOKS / code.lower()
-        path = folder / "jsonl/passages.jsonl"
-        errors = validate_passages.validate_jsonl(ROOT / path, source_dir=ROOT / folder / "packets/incoming")
-        require(not errors, errors[:2])
-        rows = [json.loads(line) for line in (ROOT / path).read_bytes().splitlines()]
-        sources.append(
-            dict(
-                path=str(path),
-                checksum=pins[str(path)],
-                book_id=code.lower(),
-                source_id=rows[0]["source_id"],
-                passages=len(rows),
-            )
-        )
-        for p in rows:
-            require(p["citation_code"] == code and p["ruleset_id"] == "shadowdark", p["passage_id"])
-            all_passages.append(p)
-            passages_by_id[p["passage_id"]] = p
-            if p["unit_type"] != "front_matter":
-                low = p["text"].lower()
-                if "focus" in low:
-                    focus_by_book[code].add(p["passage_id"])
-                if "luck token" in low:
-                    luck_by_book[code].add(p["passage_id"])
-
-    require(len(focus_by_book["SD"]) == 34, f"SD Focus mentions drift: {len(focus_by_book['SD'])}")
-    require(
-        len(focus_by_book["CS1"]) == 17 and len(focus_by_book["CS2"]) == 0 and len(focus_by_book["CS3"]) == 8,
-        "Supplement Focus passage counts drifted",
-    )
-    require(sum(len(v) for v in luck_by_book.values()) == 20, "Luck Token passage count drifted")
+    (sources, all_passages, passages_by_id, focus_by_book, luck_by_book) = validate_exports(pins)
 
     # Verify scope.txt (4 passages, 66 nonblank lines, 22 baseline candidates) and sealed analyst.json (48 findings).
     scope_ids = [line.strip() for line in (ROOT / SCOPE_FILE).read_text(encoding="utf-8").splitlines() if line.strip()]
@@ -613,218 +837,7 @@ def project():
         "Projected graph failed post-split validation",
     )
 
-    # Graph invariants, Graph 1.3 schema, and SD-013 checks.
-    vocab = vocabulary.load_vocabulary(ROOT, "shadowdark")
-    rules = json.loads((ROOT / SD / "registries/general_rules.json").read_bytes())
-    checks = invariants.check(graph.edges, graph.nodes, vocab.prefixes, set(rules), list(graph.edges[0]), vocab)
-    invariants.check_derived_state(graph.edges, graph.nodes, {}, checks, tier2_enabled=False)
-    require(not checks.findings, checks.findings[:4])
-    overrides = [e for e in graph.edges if e["edge_type"] == "OVERRIDES"]
-    require(len(overrides) == 7 and all(not e["general_rule_id"] and e["supersession_basis"] for e in overrides), "SD-013 drift")
-
-    export = graph.to_graph_json()
-    for key, name in [("nodes", "node-1.3"), ("edges", "edge")]:
-        schema = jsonschema.Draft202012Validator(
-            json.loads((ROOT / f"schemas/shadowdark/graph/{name}.schema.json").read_bytes())
-        )
-        for record in export[key]:
-            schema.validate(record)
-
-    # Isolated projection stage: save graph/registry, rebuild 4 link sets & 45-record evidence,
-    # record ONLY the 9 deterministic file hashes (NO edge_link_report.json temp-path hashes!),
-    # verify retrieval.verified_snapshot & RulesRetrievalEngine across all 15 nonempty book sets,
-    # verify scoped_node_evidence isolation, and run mechanical_audit.scan.
-    links_list = []
-    links_by_aid = {}
-    link_records_by_aid = {}
-    stats = {}
-    projected_hashes = {}
-    with TemporaryDirectory() as tmp:
-        stage_root = Path(tmp)
-        stage_paths = CanonicalPaths(stage_root, "shadowdark")
-        graph.save(stage_paths)
-        stage_paths.registry.parent.mkdir(parents=True, exist_ok=True)
-        registry.save(stage_paths.registry)
-        require(Registry.load(stage_paths.registry).rows == registry.rows, "Registry parity")
-        require(
-            CanonicalGraph.load(stage_paths).to_graph_json()
-            == export
-            == json.loads(stage_paths.graph_json.read_bytes()),
-            "Graph parity",
-        )
-        projected_hashes["edges_master.csv"] = digest(stage_paths.edges.read_bytes())
-        projected_hashes["nodes_master.csv"] = digest(stage_paths.nodes.read_bytes())
-        projected_hashes["graph.json"] = digest(stage_paths.graph_json.read_bytes())
-        projected_hashes["registries/nodes.csv"] = digest(stage_paths.registry.read_bytes())
-
-        alias_dest = stage_root / SD / "profiles/mechanical_aliases.json"
-        alias_dest.parent.mkdir(parents=True, exist_ok=True)
-        alias_dest.write_bytes((ROOT / SD / "profiles/mechanical_aliases.json").read_bytes())
-        for code in retrieval.BOOKS:
-            src_folder = ROOT / BOOKS / code.lower() / "jsonl"
-            dst_folder = stage_root / BOOKS / code.lower() / "jsonl"
-            dst_folder.mkdir(parents=True, exist_ok=True)
-            (dst_folder / "passages.jsonl").write_bytes((src_folder / "passages.jsonl").read_bytes())
-            incoming_link = stage_root / BOOKS / code.lower() / "packets/incoming"
-            incoming_link.parent.mkdir(parents=True, exist_ok=True)
-            os.symlink(ROOT / BOOKS / code.lower() / "packets/incoming", incoming_link)
-
-            linked, report = link_book_edges(
-                code.lower(),
-                stage_paths.edges,
-                dst_folder / "passages.jsonl",
-                dst_folder / "edge_passage_links.jsonl",
-                dst_folder / "edge_link_report.json",
-                source_dir=ROOT / BOOKS / code.lower() / "packets/incoming",
-            )
-            summary = stats[code] = report["summary"]
-            require(
-                not any(
-                    summary[k]
-                    for k in ("citation_defects", "source_conflicts", "unresolved_edges", "semantic_warnings")
-                ),
-                summary,
-            )
-            projected_hashes[f"books/shadowdark/{code.lower()}/jsonl/edge_passage_links.jsonl"] = digest(
-                (dst_folder / "edge_passage_links.jsonl").read_bytes()
-            )
-            links_list.extend(linked)
-            for lnk in linked:
-                links_by_aid[lnk["assertion_id"]] = lnk["passage_id"]
-                link_records_by_aid[lnk["assertion_id"]] = lnk
-
-        require(stats["CS2"]["total_edges"] == 174, f"Expected 174 CS2 links, found {stats['CS2']}")
-        require(len(links_by_aid) == 1950, f"Expected 1950 total links, found {len(links_by_aid)}")
-
-        # Compute projected assertion_evidence.jsonl directly via retrieval._snapshot(include_shared_duration=True).
-        ev_path = stage_root / SD / "cross-book/assertion_evidence.jsonl"
-        ev_path.parent.mkdir(parents=True, exist_ok=True)
-        with (
-            patch.object(retrieval, "ROOT", stage_root),
-            patch.object(retrieval, "RULESET", stage_root / SD),
-            patch.object(retrieval, "EVIDENCE", ev_path),
-            patch.object(retrieval, "has_integrated_shared_duration", return_value=True),
-            patch.object(retrieval, "has_integrated_table_split", return_value=True),
-        ):
-            snap_edges, evidence = retrieval._snapshot(include_shared_duration=True, require_post_split=True)
-            require(snap_edges == graph.edges, "Staged snapshot edge drift")
-            ev_path.write_text(retrieval._serialize(evidence), encoding="utf-8")
-            ver_edges, ver_evidence = retrieval.verified_snapshot(
-                ev_path, include_shared_duration=True, require_post_split=True
-            )
-            require(ver_edges == graph.edges and ver_evidence == evidence, "Staged verified_snapshot mismatch")
-
-            engine = RulesRetrievalEngine(str(stage_paths.graph_json))
-            expected_pit_triples = {
-                (f"tbl_pit_fight_{lvl}_stakes", "MODIFIES", "rule_carousing")
-                for lvl in ("low", "mid", "high", "epic")
-            } | {
-                ("tbl_pit_fight_low_stakes", "RESOLVED_BY", "tbl_treasure_0_3"),
-                ("tbl_pit_fight_mid_stakes", "RESOLVED_BY", "tbl_treasure_4_6"),
-                ("tbl_pit_fight_high_stakes", "RESOLVED_BY", "tbl_treasure_7_9"),
-                ("tbl_pit_fight_epic_stakes", "RESOLVED_BY", "tbl_treasure_10_plus"),
-                ("tbl_pit_fight_epic_stakes", "TRIGGERS", "spell_wish"),
-            }
-
-            starts = ("rule_wizards_and_thieves", "tbl_pit_fight_stakes", "rule_sea_travel", "rule_travel_in_the_sands")
-            combo_count = 0
-            for size in range(1, len(retrieval.BOOKS) + 1):
-                for combo in itertools.combinations(retrieval.BOOKS, size):
-                    combo_count += 1
-                    enabled = set(combo)
-                    for start in starts:
-                        plain_paths = plain_two_hop_table_paths(graph.edges, start, combo)
-                        plain_c = Counter((aid(a), aid(b)) for a, b in plain_paths)
-                        api_c = Counter(
-                            (aid(a), aid(b))
-                            for a, b in retrieval.table_paths(graph.edges, start, combo, historical_pre_split=False)
-                        )
-                        eng_res = engine.query_shadowdark_table_paths(start, list(combo))
-                        require(not eng_res["unavailable_evidence"], f"Engine failed on {start}/{combo}: {eng_res}")
-                        eng_c = Counter((aid(a), aid(b)) for a, b in eng_res["paths"])
-                        require(plain_c == api_c == eng_c, f"Path multiset mismatch for {start} in {combo}")
-
-                    # Negative isolation: rule_wizards_and_thieves has 0 two-hop table paths in all 15 sets.
-                    require(
-                        plain_two_hop_table_paths(graph.edges, "rule_wizards_and_thieves", combo) == [],
-                        f"Gambling leakage in {combo}",
-                    )
-                    # Positive + disabled-book check: tbl_pit_fight_stakes has 9 paths in 8 CS2 sets, 0 in 7 non-CS2 sets.
-                    pit_paths = plain_two_hop_table_paths(graph.edges, "tbl_pit_fight_stakes", combo)
-                    if "CS2" in enabled:
-                        observed = {(a["target_id"], b["edge_type"], b["target_id"]) for a, b in pit_paths}
-                        require(len(pit_paths) == 9 and observed == expected_pit_triples, f"Pit-fight paths drift in {combo}")
-                    else:
-                        require(pit_paths == [], f"Disabled CS2 leaked pit-fight paths in {combo}")
-            require(combo_count == 15, f"Expected 15 nonempty combinations, checked {combo_count}")
-
-        strip_snap = lambda recs: [{k: v for k, v in rec.items() if k != "snapshot_sha256"} for rec in recs]
-        require(
-            strip_snap(evidence) == strip_snap(live_evidence),
-            "Projected shared evidence records diverged from the 45 live records",
-        )
-        projected_hashes["assertion_evidence.jsonl"] = digest(ev_path.read_bytes())
-        require(len(projected_hashes) == 9, f"Expected exactly 9 deterministic projected hashes, got {len(projected_hashes)}")
-
-        proj_audit, _ = ma.scan(stage_root, "shadowdark", only=set(scope_ids), blind=False)
-        require(not proj_audit["citation_failures"], f"Projected citation failures: {proj_audit['citation_failures']}")
-        require(
-            proj_audit["source_snapshot"] == ma.scan(ROOT, "shadowdark", only=set(scope_ids), blind=True)[0]["source_snapshot"],
-            "Projected source_snapshot drift",
-        )
-
-    # Verify scoped_node_evidence excludes disabled prose while retaining enabled consumer passages.
-    for target_id, expected_cs2_pid in (
-        ("tbl_treasure_0_3", "shadowdark:CS2:gameplay:pit-fighting"),
-        ("tbl_treasure_4_6", "shadowdark:CS2:gameplay:pit-fighting:mid-stakes-table"),
-        ("tbl_treasure_7_9", "shadowdark:CS2:gameplay:pit-fighting:high-stakes-table"),
-        ("tbl_treasure_10_plus", "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"),
-        ("spell_wish", "shadowdark:CS2:gameplay:pit-fighting:epic-stakes-table"),
-    ):
-        sd_only = retrieval.scoped_node_evidence(
-            graph.edges, links_list, evidence, all_passages, target_id, ["SD"], require_shared_duration_evidence=True
-        )
-        cs2_only = retrieval.scoped_node_evidence(
-            graph.edges, links_list, evidence, all_passages, target_id, ["CS2"], require_shared_duration_evidence=True
-        )
-        both = retrieval.scoped_node_evidence(
-            graph.edges, links_list, evidence, all_passages, target_id, ["SD", "CS2"], require_shared_duration_evidence=True
-        )
-        require(sd_only["passages"] and all(p.startswith("shadowdark:SD:") for p in sd_only["passages"]), f"SD leak on {target_id}")
-        require(cs2_only["passages"] == [expected_cs2_pid], f"CS2 consumer mismatch on {target_id}: {cs2_only['passages']}")
-        require(set(both["passages"]) == set(sd_only["passages"]) | {expected_cs2_pid}, f"SD+CS2 union mismatch on {target_id}")
-
-    # Verify shared tier (30) & duration (6) lookups and Focus (58) & Luck (20) across all 15 combos.
-    tier_ev = [r for r in evidence if r["edge_type"] == "CLASSIFIED_AS"]
-    dur_ev = [r for r in evidence if r["edge_type"] == "FEEDS_INTO"]
-    require(len(evidence) == 45 and len(tier_ev) == 41 and len(dur_ev) == 4, "Evidence count drift")
-    for spell in sorted({r["source_node_id"] for r in tier_ev}):
-        for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
-            ans = retrieval.lookup_tier(evidence, spell, scope)
-            require(not ans["conflicts"] and {s["book"] for s in ans["support"]} == scope, spell)
-    for spell in ("spell_scrying", "spell_shapechange"):
-        for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
-            ans = retrieval.lookup_duration(evidence, spell, scope)
-            require(ans is not None and {s["book"] for s in ans["support"]} == scope, spell)
-
-    operative_sd_focus = focus_by_book["SD"] - {"shadowdark:SD:magic:spell-attributes:duration"}
-    require(len(operative_sd_focus) == 33, "SD Focus passage count drift")
-    expected_focus = {
-        "SD": operative_sd_focus,
-        "CS1": focus_by_book["CS1"],
-        "CS2": focus_by_book["CS2"],
-        "CS3": focus_by_book["CS3"],
-    }
-    for size in range(1, len(retrieval.BOOKS) + 1):
-        for combo in itertools.combinations(retrieval.BOOKS, size):
-            fres = retrieval.scoped_node_evidence(
-                graph.edges, links_list, evidence, all_passages, "rule_focus", combo, require_shared_duration_evidence=True
-            )
-            require(set(fres["passages"]) == set().union(*(expected_focus[b] for b in combo)), f"Focus mismatch for {combo}")
-            lres = retrieval.scoped_node_evidence(
-                graph.edges, links_list, evidence, all_passages, "rule_luck_token", combo, require_shared_duration_evidence=True
-            )
-            require(set(lres["passages"]) == set().union(*(luck_by_book[b] for b in combo)), f"Luck mismatch for {combo}")
+    (stats, links_by_aid, link_records_by_aid, projected_hashes, evidence, overrides, proj_audit, links_list) = validate_projection(graph, registry, scope_ids, live_evidence, all_passages, focus_by_book, luck_by_book)
 
     # Build mechanical_coverage (all 48 Analyst findings across the 4 scoped passages:
     # 5 proposed + 13 represented + 30 excluded) and expected_removal_tests (all 5 new rewards).
@@ -1024,6 +1037,23 @@ def project():
 
 
 def outputs(projection, tests):
+    return additive_outputs(
+        projection, tests, key=KEY, dec_path=DEC, dec_pin=DEC_PIN, base_path=BASE,
+        csv_path=CSV, gid=GID, report_path=REPORT, gup_path=GUP,
+            reason=(
+                "Independently seal blind reviewer.json on the 4 scoped CS2 Pit Fighting passages before "
+                "inspecting this GUP, then reconcile all 48 Analyst findings (5 Option A optional CS2 reward "
+                "additions, 13 untouched retained scoped assertions, 30 exclusions preserving "
+                "a_pfe_djinni_granter_context as mention_only and the 8 deferred_to_analyst non-stakes "
+                "findings as out_of_scope), verify 1,950 assertions / 762 nodes / 1,056 registry rows / "
+                "174 CS2 links / 45 shared evidence records, review Builder test_shadowdark_remediation.py "
+                "updates, and update test_november6_audit_regressions.py."
+            ),
+    )
+
+
+def additive_outputs(projection, tests, *, key, dec_path, dec_pin, base_path, csv_path, gid, report_path, gup_path, reason,
+                     review_id=None, revision=1, supersedes=None):
     addition_records, csv_rows, index, coverage, summary = projection
     require(
         tests["ran"]
@@ -1038,7 +1068,7 @@ def outputs(projection, tests):
     require(list(csv.DictReader(io.StringIO(csv_text))) == csv_rows, "Edges CSV roundtrip mismatch")
     edges_bytes = csv_text.encode("utf-8")
 
-    base = yaml.safe_load((ROOT / DEC).read_bytes())
+    base = yaml.safe_load((ROOT / dec_path).read_bytes())
     env = {
         k: base[k]
         for k in (
@@ -1052,11 +1082,12 @@ def outputs(projection, tests):
             "supersedes",
         )
     }
+    env.update(revision=revision, supersedes=supersedes)
     reg = base["baseline"]["nodes_registry"]
     canon = base["baseline"]["canonical_edges"]
 
     parts = dict(
-        edge_csv=str(CSV),
+        edge_csv=str(csv_path),
         edge_csv_checksum=digest(edges_bytes),
         edge_csv_rows=len(csv_rows),
         operation_index_checksum=digest(
@@ -1068,27 +1099,29 @@ def outputs(projection, tests):
         builder_tool=TOOL_NAME,
         builder_version=TOOL_VERSION,
         test_result=dict(tests),
-        decision_inputs=[dict(id=KEY, path=str(DEC), checksum=DEC_PIN)],
+        decision_inputs=[dict(id=key, path=str(dec_path), checksum=dec_pin)],
         canonical_source=canon["path"],
         canonical_checksum=canon["checksum"],
         canonical_rows_read=canon["rows"],
         registry_source=reg["path"],
         registry_checksum=reg["checksum"],
         registry_rows_read=reg["rows"],
-        integrated_baseline=str(BASE),
-        integrated_baseline_checksum=pins[str(BASE)],
+        integrated_baseline=str(base_path),
+        integrated_baseline_checksum=pins[str(base_path)],
         identity_redirects_source=str(IDENTITY_REDIRECTS),
         identity_redirects_checksum=pins[str(IDENTITY_REDIRECTS)],
         book_sources=[dict(s) for s in summary["book_sources"]],
         analyst_evidence=dict(summary["analyst_evidence"]),
     )
 
+    if review_id:
+        prov["review_id"] = review_id
     report = json_bytes(
         dict(
             **env,
             **parts,
             **summary,
-            gup_id=GID,
+            gup_id=gid,
             test_result=tests,
             findings=[],
             additions=[
@@ -1116,13 +1149,13 @@ def outputs(projection, tests):
     gup = dict(
         **env,
         **parts,
-        id=GID,
+        id=gid,
         status="proposed",
         artifact_kind="decision_migration",
-        lineage_id="MIG-" + KEY,
-        authority=[KEY],
+        lineage_id="MIG-" + key,
+        authority=[key],
         provenance=prov,
-        validation_report=str(REPORT),
+        validation_report=str(report_path),
         validation_report_checksum=digest(report),
         validation_summary=dict(errors=0, warnings=0),
         findings=[],
@@ -1168,26 +1201,22 @@ def outputs(projection, tests):
             next_role="reviewer",
             readiness="ready",
             blocking_ids=[],
-            reason=(
-                "Independently seal blind reviewer.json on the 4 scoped CS2 Pit Fighting passages before "
-                "inspecting this GUP, then reconcile all 48 Analyst findings (5 Option A optional CS2 reward "
-                "additions, 13 untouched retained scoped assertions, 30 exclusions preserving "
-                "a_pfe_djinni_granter_context as mention_only and the 8 deferred_to_analyst non-stakes "
-                "findings as out_of_scope), verify 1,950 assertions / 762 nodes / 1,056 registry rows / "
-                "174 CS2 links / 45 shared evidence records, review Builder test_shadowdark_remediation.py "
-                "updates, and update test_november6_audit_regressions.py."
-            ),
+            reason=reason,
         ),
     )
     return [
-        Output(ROOT / CSV, edges_bytes),
-        Output(ROOT / REPORT, report),
-        Output(ROOT / GUP, _dump(gup).encode("utf-8"), artifact_schemas(ROOT, "gup", "shadowdark")),
+        Output(ROOT / csv_path, edges_bytes),
+        Output(ROOT / report_path, report),
+        Output(ROOT / gup_path, _dump(gup).encode("utf-8"), artifact_schemas(ROOT, "gup", "shadowdark")),
     ]
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    run_additive(project, outputs, GUP, REPORT, GID, __doc__)
+
+
+def run_additive(project, outputs, GUP, REPORT, GID, description):
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--publish", action="store_true", help="Run Builder tests and publish once")
     args = parser.parse_args()
     projection = project()

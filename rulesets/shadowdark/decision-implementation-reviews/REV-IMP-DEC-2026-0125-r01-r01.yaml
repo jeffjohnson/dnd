@@ -1,0 +1,82 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+decision_input:
+  id: DEC-2026-0125
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0125.yaml
+  checksum: sha256:8f8df187280b69c570df4eb10874c353d80abf95816a226bb8779ea7dc0003d6
+id: REV-IMP-DEC-2026-0125-r01-r01
+artifact_kind: decision_implementation_review
+status: approved
+reviewed_by: reviewer
+reviewed_implementation:
+  id: IMP-DEC-2026-0125-r01
+  path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0125-r01.yaml
+  checksum: sha256:3ebcfde139954fc6027de0a3808d0a2a536fe5e0c514847a6e93f32912a5ad44
+acceptance_dispositions:
+- acceptance_test_index: 1
+  disposition: verified
+  evidence: Verified Decision evidence, sole implementation and runner hash, original approval lineage,
+    signed source and 13 baseline files. All four regression tests passed. Projection retained 1967 assertions
+    and 762 identities, yielded 1057 registrations and matched all three approved digests with edges,
+    redirects and book links unchanged.
+- acceptance_test_index: 2
+  disposition: verified
+  evidence: Computed both five-file hashes independently from the manifest, projection and SD and CS1
+    passage bytes. Both matched the ruling. Strict baseline verification and projected replay produced
+    45 rows in order. Serialization matched the approved fourth digest and restoring the prior binding
+    reproduced the original bytes.
+- acceptance_test_index: 3
+  disposition: verified
+  evidence: The unchanged importer rejected the stale sidecar and strict verification rejected a changed
+    page. A separate modified node checksum probe failed before any writes. The fourth digest and reversed
+    byte comparison guard every other value. Both successful runs passed strict verification, graph validation
+    and importer preflight.
+- acceptance_test_index: 4
+  disposition: verified
+  evidence: Injected failure after the four data changes and release records restored the full file inventory
+    and hashes. Both isolated successes agreed on all 13 release hashes and all four record contents.
+    The original live baseline remains unchanged.
+independent_validation:
+  passed: true
+  commands:
+  - command: PYTHONPATH=tooling/common:tooling/integrator/src:tooling/builder/src .venv/bin/python -B
+      -m adnd1e_integrator.release_0124
+    exit_code: 0
+    result: passed
+    summary: Admission, rollback, and two isolated releases passed.
+  - command: "PYTHONPATH=tooling/common:tooling/integrator/src:tooling/builder/src .venv/bin/python -B\
+      \ - <<'PY'\nfrom adnd1e_integrator.release_0124 import *\nfrom adnd1e_integrator.integrate import\
+      \ IntegrationError\nfrom hashlib import sha256\nr,_=authorize(False,None)\nimp=load_mapping(ROOT/IMP)\n\
+      rel=imp[\"isolated_release\"]\nbase=json.loads((ROOT/plan.BASE).read_bytes())[\"release\"][\"data\"\
+      ]\nverify_inputs(ROOT,base)\nassert len(base)==13 and base==rel[\"baseline\"]\nassert rel[\"projected\"\
+      ]=={**base,**r[\"projected_checksums\"],EVIDENCE:r[\"projected_evidence_checksum\"]}\nfor phase,key\
+      \ in [('baseline','snapshot_before'),('projected','snapshot_after')]:\n d={p:v[7:] for p,v in rel[phase].items()\
+      \ if '/canonical/' in p}\n for b in ('cs1','sd'):\n  p=f'books/shadowdark/{b}/jsonl/passages.jsonl'\n\
+      \  d[p]=sha256(Path(p).read_bytes()).hexdigest()\n assert len(d)==5 and sha256(json.dumps(d,sort_keys=True).encode()).hexdigest()==r[key]==rel[key]\n\
+      \ print(key,r[key])\nr[\"projected_checksums\"][str(DATA[1])]=PIN\nwith TemporaryDirectory() as\
+      \ tmp:\n try: execute(Path(tmp),(None,None,load_mapping(plan.GUP),None,None,r,{}),'x','x',{})\n\
+      \ except IntegrationError as e: assert 'Projection mismatch' in str(e)\n else: raise AssertionError()\n\
+      \ assert not list(Path(tmp).iterdir())\nprint(\"projection drift blocked\")\nPY"
+    exit_code: 0
+    result: passed
+    summary: Both independent hashes matched. Projection drift blocked without writes.
+  - command: .venv/bin/python tooling/common/validate_artifact.py rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0125-r01.yaml
+      --schema schemas/common/decision-implementation.schema.json
+    exit_code: 0
+    result: passed
+    summary: Implementation schema valid.
+overall_disposition: approved
+scope_assessment: The runner confines rebinding to snapshot_sha256. DEC-2026-0124 remains the sole migration
+  authority. DEC-2026-0125 governs only the derived release evidence.
+handoff:
+  next_role: none
+  readiness: terminal
+  reason: Independent qualification complete. Integrator may resume DEC-2026-0125 step 3 after rechecking
+    this approval, runner, original bundle and unchanged INT-20261222-003 inputs.
+  blocking_ids: []
