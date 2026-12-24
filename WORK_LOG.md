@@ -1106,6 +1106,12 @@ Published [REV-IMP-DEC-2026-0127-r01-r01](rulesets/shadowdark/decision-implement
 
 **Next owner — Builder.** Publish report r02 with the missing test 1 evidence. Keep manifest 1.2 live.
 
+### Entry 108 — 2026-12-23 — Role context evidence correction, Builder
+
+Published [IMP-DEC-2026-0127-r02](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r02.yaml) (`sha256:08b17500a3db95561573ea7d67e04d7d9ce59fb909e9ae0c73ca26d072e469f6`) after Review checkpoint `59f68eb`. Test 1 now pins the Decision, both authorized indices, loading contract 1.5 and all three anchors. Replayed both 82-test runs and verified the report schema and queue acceptance. The scoped queue routes r02 to Reviewer with zero diagnostics. Code and live Manifest 1.2 remain unchanged.
+
+**Next owner — Reviewer.** Verify r02 independently and record test 1 as verified versioned contract content if it passes.
+
 ## 4. Open Questions & Next Steps
 
 1. **Builder and Reviewer** verify the DEC-2026-0127 implementation before Architect activates the manifest.
