@@ -158,3 +158,48 @@ class ServerTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(len(reply.content), 1)
                 self.assertTrue(json.loads(reply.content[0].text)[field])
             self.assertTrue((await session.call_tool("source_get", {"passage_id": "missing"})).isError)
+
+            # Use the approved export as the reference, independent of the index.
+            async def read(tool, **kwargs):
+                response = await session.call_tool(tool, kwargs)
+                self.assertFalse(response.isError)
+                return json.loads(response.content[0].text)
+
+            source = ROOT / "books/shadowdark/sd/jsonl/passages.jsonl"
+            raw = source.read_bytes()
+            rows = {row["passage_id"]: row for row in map(json.loads, raw.splitlines())}
+            status = await read("source_status")
+            self.assertEqual(status["books"]["sd"]["sha256"], hashlib.sha256(raw).hexdigest())
+
+            async def pages(tool, **kwargs):
+                page = await read(tool, limit=1, **kwargs)
+                total = page["total"]
+                self.assertGreater(total, 1)
+                ids = []
+                for offset in range(total):
+                    self.assertEqual(page["snapshot"], status["snapshot"])
+                    self.assertEqual(page["offset"], offset)
+                    ids.append(page["results"][0]["id"])
+                    if offset + 1 < total:
+                        self.assertTrue(page["next_cursor"])
+                        page = await read(tool, limit=1, cursor=page["next_cursor"], **kwargs)
+                self.assertIsNone(page["next_cursor"])
+                return ids
+
+            expected = [key for key, row in rows.items() if "luck token" in row["text"].lower()]
+            self.assertEqual(await pages("source_search", book="SD", query="luck token"), expected)
+            self.assertEqual(await pages("source_context", passage_id=KEY),
+                             [rows[KEY]["prev_passage_id"], rows[KEY]["next_passage_id"]])
+            offset = 0
+            chunks = []
+            text = rows[KEY]["text"]
+            while offset is not None:
+                chunk = await read("source_get", passage_id=KEY, start=offset, length=200)
+                self.assertEqual(chunk["snapshot"], status["snapshot"])
+                self.assertEqual(chunk["start"], offset)
+                self.assertEqual(chunk["text_sha256"], hashlib.sha256(text.encode()).hexdigest())
+                chunks.append(chunk["text"])
+                offset = chunk["next_start"]
+                if offset is not None:
+                    self.assertEqual(offset, len(chunks) * 200)
+            self.assertEqual("".join(chunks), text)

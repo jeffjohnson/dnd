@@ -1,0 +1,112 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: IMP-DEC-2026-0131-r01
+artifact_kind: decision_implementation
+status: proposed
+approval_ready: true
+implemented_by: builder
+decision_input:
+  id: DEC-2026-0131
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml
+  checksum: sha256:b68706abe4df29037524da4c529ac13390b370dd729e275e52ecb631872c07aa
+implementation_files:
+- path: AGENTS.md
+  checksum: sha256:4d4b4dd7822fc065724c12e6890f763f99e0987ecefcb1a0a0424345b730eae4
+- path: agents/analyst/INSTRUCTIONS.md
+  checksum: sha256:a17d70425c3435f727f968dec98eb11bbbd387de7092d1ec5558be9141c60ebd
+- path: agents/architect/INSTRUCTIONS.md
+  checksum: sha256:10a3e61ed337081da852f74ebf1f2fd92fbbbb34dd55cc6c04971fe8e3678a2f
+- path: agents/builder/INSTRUCTIONS.md
+  checksum: sha256:d8bf0686915828953ed81db2783163da59d08730453a61105820b4467202766b
+- path: agents/integrator/INSTRUCTIONS.md
+  checksum: sha256:a67f49b9626f2dd6a096efb177c3a51684bae799c060ab37698cf4e4894adbf2
+- path: agents/reviewer/INSTRUCTIONS.md
+  checksum: sha256:16b4666bacc3f213a44f1890acc81b82688ffe4b58c50f19dc02627caa21e2ec
+- path: contracts/ROLE_CONTEXT_LOADING.md
+  checksum: sha256:57eb841fe4c093c3eaf3bf24828eccd4b7687a14b8583607ed2562465c098d30
+- path: contracts/SOURCE_RETRIEVAL.md
+  checksum: sha256:6f75c9f90aee3ce7718451ba5ae689ec2e88448f2e65ee6d1fd4d2d3f76c377c
+- path: local-rag/README.md
+  checksum: sha256:f1cd8b89c07d5d6d2187de246c9ce41d30a2a2c09e210a9f6c17fcc06c99e281
+- path: local-rag/SOURCE_RAG.md
+  checksum: sha256:15398b86620f87d6a811a93c6cf3b37d2b1b2c362ea631e4322c6f88af3fe7b7
+- path: local-rag/benchmark_source.py
+  checksum: sha256:de5a42d67ba8f11044630d0ecbd0a8ccd7087ae172d035e1e71e074f00ac4477
+- path: local-rag/requirements.txt
+  checksum: sha256:024fa2bcb9be865fee981f5a82e63edaec8c9e54165af1afad3f0aa8d4979dcd
+- path: local-rag/source_mcp.py
+  checksum: sha256:1ef2b3877a672fb6b9708aceb724f5d450670ef386c6cf6151a31dceca23b2fe
+- path: local-rag/source_rag.py
+  checksum: sha256:ac289a7fcb3f4b562a95345a83a72bda6e64e97bce76058e86729b3773014870
+- path: local-rag/test_source_rag.py
+  checksum: sha256:b980ae1b242ba9681f205c71dca9c8ea7a4d8fe60b3deb251f05b7ece036f675
+acceptance_results:
+- acceptance_test_index: 1
+  result: passed
+  evidence: Verified exact contract versions and anchors, manual relay and independent actor boundaries, and links
+    in all five graph roles. Approved scope and verification apply equally to MCP and local retrieval.
+  versioned_contract_content:
+    authority:
+      id: DEC-2026-0131
+      path: rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml
+      checksum: sha256:b68706abe4df29037524da4c529ac13390b370dd729e275e52ecb631872c07aa
+      authorized_acceptance_test_index: 1
+    authorized_acceptance_test_index: 1
+    contracts:
+    - path: contracts/ROLE_CONTEXT_LOADING.md
+      checksum: sha256:57eb841fe4c093c3eaf3bf24828eccd4b7687a14b8583607ed2562465c098d30
+      observed_version: '1.6'
+      minimum_version: '1.6'
+      anchors_present:
+      - Use one continuing primary session for compatible stages.
+      - receipts for each role.
+      - Independent review cannot be a role switch by the author.
+    - path: contracts/SOURCE_RETRIEVAL.md
+      checksum: sha256:6f75c9f90aee3ce7718451ba5ae689ec2e88448f2e65ee6d1fd4d2d3f76c377c
+      observed_version: '1.0'
+      minimum_version: '1.0'
+      anchors_present:
+      - The Validator-approved release remains authoritative.
+      - Keep primary and context IDs
+      - Follow every required result page until its cursor is null.
+      - Full programmatic validation remains mandatory.
+- acceptance_test_index: 2
+  result: passed
+  evidence: 82 role context tests passed. Manifest 1.3 unchanged. Source retrieval remains on demand. No role shares
+    a receipt.
+- acceptance_test_index: 3
+  result: passed
+  evidence: 16 source and importer tests passed, including exact reconstruction of 1162 passages, altered-source
+    rejection, query cursor binding and MCP multi-window parity with Core JSONL. Protected repository paths unchanged.
+validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -B tooling/common/validate_artifact.py rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml
+      --schema schemas/common/architect-decision.schema.json
+    exit_code: 0
+    result: passed
+    summary: Valid Decision.
+  - command: .venv/bin/python -B tooling/common/tests/test_role_context.py
+    exit_code: 0
+    result: passed
+    summary: 82 passed.
+  - command: cd local-rag && timeout 60 .venv/bin/python -B -m unittest test_source_rag test_importer
+    exit_code: 0
+    result: passed
+    summary: 16 passed.
+  - command: git diff --exit-code 7f3b664 -- rulesets/shadowdark/canonical rulesets/shadowdark/manifests rulesets/shadowdark/registries
+      rulesets/shadowdark/cross-book books/shadowdark
+    exit_code: 0
+    result: passed
+    summary: No protected data changes.
+handoff:
+  next_role: reviewer
+  readiness: ready
+  reason: Independently verify both contracts, scoped access, implementation and tests before local activation.
+  blocking_ids: []

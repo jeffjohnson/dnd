@@ -1293,6 +1293,10 @@ Two older tests used pre-deletion line numbers. Both now locate the original ass
 
 On feature/shadowdark-source-rag from main 7f3b664, recorded the owner request in [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-24T23.45.49.309Z.yaml) and approved [DEC-2026-0131](rulesets/shadowdark/escalations/decisions/DEC-2026-0131.yaml) sha256:b68706abe4df29037524da4c529ac13390b370dd729e275e52ecb631872c07aa. Both artifacts passed staged schema validation. The new contract applies on demand. Compatible stages share one session with role-specific verification. Reviewer, Validator and blind reading remain independent. No changes to approved data. Builder verifies the feature before independent Review and Integrator activation.
 
+### Entry 127 — 2026-12-24 — Builder, source retrieval verification
+
+Verified Architect commit 0cdf5cc and [implementation report](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0131-r01.yaml) sha256:0f7fb6f4772929d48865287082283e96c80c2876df4cda98cfaafb0788ac6b30. The report covers both contracts, all role changes and all seven feature files. All 82 role context tests and 16 source/importer tests passed, including MCP search, context paging and complete passage reconstruction. No protected data changed. Independent implementation Reviewer next.
+
 ## 4. Open Questions & Next Steps
 
 1. **Active rotation** `rotation/shadowdark-c05-g11` records the joint integration under `DEC-2026-0130`.
