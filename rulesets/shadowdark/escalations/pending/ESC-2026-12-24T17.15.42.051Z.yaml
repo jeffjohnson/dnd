@@ -1,0 +1,108 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: ESC-2026-12-24T17.15.42.051Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-24T17:15:42.051Z'
+question: Will Architect reissue DEC-2026-0128 with the verified CS1 passage checksum, preserving the
+  complete C05 and G11 scope and specifying the sole active migration authority and GUP lineage?
+originating_artifacts:
+  decision_id: DEC-2026-0128
+  escalation_id: ESC-2026-12-24T02.11.52.359Z
+  integration_id: INT-20261223-002
+  packet_id: cross-packet
+  gur_id: null
+  gup_id: null
+  review_id: null
+smallest_relevant_source_excerpt: DEC-2026-0128 lines 116–117 pin books/shadowdark/cs1/jsonl/passages.jsonl
+  to sha256:0387a5951792878bc3fe8f9954a43856a99e5ef21933e923f16853dab51c19751. The signed CS1 r01 release,
+  its candidate, the export and the decided Analyst escalation agree on sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751.
+local_graph_neighborhood:
+- csv_line: 211
+  source_id: class_witch
+  source_label: Witch
+  edge_type: GATES
+  target_id: spell_witch_spells
+  target_label: Witch Spells
+  aspect: casting access
+  condition: ''
+  polarity: enables
+  polarity_basis: derived
+  book: CS1
+  page: '24'
+  section: WITCH SPELL LIST
+  evidence: explicit_rule
+  pass: '1'
+  status: optional
+  supersession_basis: ''
+  general_rule_id: ''
+  review_flag: ''
+- csv_line: 1481
+  source_id: spell_witch_spells
+  source_label: Witch Spells
+  edge_type: RESOLVED_BY
+  target_id: rule_spellcasting_check
+  target_label: Spellcasting Check
+  aspect: casting resolution
+  condition: ''
+  polarity: governs
+  polarity_basis: derived
+  book: CS1
+  page: '24'
+  section: WITCH SPELL LIST
+  evidence: explicit_rule
+  pass: '1'
+  status: optional
+  supersession_basis: ''
+  general_rule_id: ''
+  review_flag: ''
+affected_canonical_ids:
+- class_witch
+- spell_witch_spells
+- rule_spellcasting_check
+options_considered:
+- Publish a new approved Decision with revision 2 and supersedes DEC-2026-0128, correcting the 65-digit
+  checksum while retaining all authorized operations.
+- Keep the migration paused if the verified CS1 release is disputed. Builder cannot amend the immutable
+  Decision or substitute an unapproved checksum.
+recommended_resolution: Reissue under contracts/ARTIFACT_LIFECYCLE.md and contracts/WORK_QUEUES.md. Restate
+  all operations, designate the successor as sole authority and return directly to Builder. Preserve the
+  original Decision, escalation and sealed Analyst inputs.
+expected_migration_impact: No changes during escalation. After reissue retain four citation updates, two
+  removals and one addition on INT-20261223-002. All 13 baseline pins and 21 other Decision evidence checksums
+  match. No GUP exists.
+constitution_registry_profile_impact:
+  constitution: None
+  registry: No further change beyond the original degree adjustments.
+  profile: None
+evidence:
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml
+  checksum: sha256:307000b4a243d7c9737da625a64a636826d4ada549f6bd140493bf67fe207a89
+  role: blocked_decision
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-24T02.11.52.359Z.yaml
+  checksum: sha256:c5cae683fda5fa71fb2e3a00ab9b8dddaa3514ddbbc4c23f702fce7f8443964e
+  role: original_escalation
+- path: rulesets/shadowdark/manifests/INT-20261223-002.json
+  checksum: sha256:efbbbc2234182f82a76874dc97cc469159e613724daf9a9c5733405f7f1a11a3
+  role: baseline
+- path: books/shadowdark/cs1/jsonl/validations/cs1-steward-intake/r01.json
+  checksum: sha256:b550a894b31d6ac57549814fd17f4300a824f985c46d58360588955daa95a79d
+  role: validator_release
+- path: books/shadowdark/cs1/jsonl/candidates/cs1-steward-intake/r01/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: signed_candidate
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: verified_export
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Decision evidence verification failed before compilation. Resolve the authority pin and return
+    to Builder.
