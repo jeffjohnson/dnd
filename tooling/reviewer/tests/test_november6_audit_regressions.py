@@ -79,6 +79,37 @@ DEC_0123_BOUT_KEYS = frozenset({
 })
 
 
+DEC_0126_FIELDS = ('source_id', 'edge_type', 'target_id', 'aspect', 'condition', 'book', 'status')
+DEC_0126_NODES = {"rule_setting_up_a_bout", "rule_stuck_raft"}
+DEC_0126_KEYS = frozenset({
+    ('tbl_pit_fight_venue', 'FEEDS_INTO', 'rule_pit_fighting', 'bout lethality', '', 'CS2', 'optional'),
+    ('tbl_pit_fight_venue', 'FEEDS_INTO', 'rule_pit_fighting', 'danger selection', '', 'CS2', 'optional'),
+    ('tbl_pit_fight_venue', 'FEEDS_INTO', 'rule_pit_fighting', 'foe selection', '', 'CS2', 'optional'),
+    ('tbl_pit_fight_stakes', 'FEEDS_INTO', 'rule_pit_fighting', 'bout lethality', '', 'CS2', 'optional'),
+    ('tbl_pit_fight_stakes', 'FEEDS_INTO', 'rule_pit_fighting', 'danger selection', '', 'CS2', 'optional'),
+    ('tbl_pit_fight_stakes', 'FEEDS_INTO', 'rule_pit_fighting', 'foe selection', '', 'CS2', 'optional'),
+    ('tbl_pit_fight_venue', 'CONSTRAINS', 'rule_pit_fighting', 'humanoid killing', 'in most public venues', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'FEEDS_INTO', 'rule_setting_up_a_bout', 'danger disclosure', 'before fighters choose', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'FEEDS_INTO', 'rule_setting_up_a_bout', 'foe disclosure', 'before fighters choose', 'CS2', 'optional'),
+    ('rule_setting_up_a_bout', 'GATES', 'rule_pit_fighting', 'bout entry', 'when accepted', 'CS2', 'optional'),
+    ('rule_setting_up_a_bout', 'EXCLUDES', 'rule_pit_fighting', 'bout entry', 'when declined', 'CS2', 'optional'),
+    ('rule_setting_up_a_bout', 'CONSTRAINS', 'rule_pit_fighting', 'future bout offers', 'if offers are lost for breaking a commitment', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_low_stakes_pit_fight_solo', 'solo encounter selection', 'when a safe venue leads to low danger', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_low_stakes_pit_fight_group', 'group encounter selection', 'when a safe venue leads to low danger', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_mid_stakes_pit_fight_solo', 'solo encounter selection', 'when a moderately risky venue leads to mid danger', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_mid_stakes_pit_fight_group', 'group encounter selection', 'when a moderately risky venue leads to mid danger', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_high_epic_stakes_pit_fight_solo', 'solo encounter selection', 'when an extreme or rare venue leads to high danger', 'CS2', 'optional'),
+    ('rule_pit_fighting', 'RESOLVED_BY', 'tbl_high_epic_stakes_pit_fight_group', 'group encounter selection', 'when an extreme or rare venue leads to high danger', 'CS2', 'optional'),
+    ('tbl_pit_fight_twist', 'FEEDS_INTO', 'rule_pit_fighting', 'surprise revelation', 'when a twist occurs during the bout', 'CS2', 'optional'),
+    ('tbl_pit_fight_low_stakes', 'FEEDS_INTO', 'item_coin', 'coin prize', 'when won', 'CS2', 'optional'),
+    ('tbl_pit_fight_low_stakes', 'FEEDS_INTO', 'rule_pit_fighting', 'NPC favor prize', 'when won', 'CS2', 'optional'),
+    ('rule_stuck_raft', 'TRIGGERS', 'rule_check', 'raft extraction', 'when pulling the raft free', 'CS3', 'optional'),
+    ('abil_strength', 'FEEDS_INTO', 'rule_stuck_raft', 'raft extraction', 'when pulling the raft free', 'CS3', 'optional'),
+    ('rule_stuck_raft', 'CONSTRAINS', 'rule_boats', 'passenger limit', 'for this raft', 'CS3', 'optional'),
+    ('rule_stuck_raft', 'CONSTRAINS', 'rule_boats', 'eastward drift', 'when this raft is unmoored', 'CS3', 'optional'),
+})
+
+
 def _expected_counts_for_graph(nodes_map, edges):
     """Derive exact expected (nodes, edges) counts and reject partial DEC-2026-0122 states."""
     expected_counts = (737, 1809)
@@ -122,6 +153,14 @@ def _expected_counts_for_graph(nodes_map, edges):
         if expected_counts != (762, 1950) or len(present_0123) != 17:
             raise ValueError("Partial DEC-2026-0123 state or missing reward baseline")
         expected_counts = (762, 1967)
+    present_nodes = DEC_0126_NODES.intersection(nodes_map)
+    present_edges = [tuple(e.get(k, "") or "" for k in DEC_0126_FIELDS) for e in edges]
+    delta = [key for key in present_edges if key in DEC_0126_KEYS]
+    if present_nodes or delta:
+        if (expected_counts != (762, 1967) or present_nodes != DEC_0126_NODES
+                or len(delta) != 25 or set(delta) != DEC_0126_KEYS):
+            raise ValueError("Partial DEC-2026-0126 state or missing bout baseline")
+        expected_counts = (764, 1992)
     return expected_counts
 
 
@@ -399,6 +438,22 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         wish_res = self.live_engine.query_reference_only_node("spell_wish")
         self.assertFalse(wish_res["is_reference_only"])
 
+    def test_dec_0126_requires_complete_migration(self):
+        baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
+                    for key in DEC_0122_REWARD_KEYS | DEC_0123_BOUT_KEYS]
+        rows = [dict(zip(DEC_0126_FIELDS, key)) for key in DEC_0126_KEYS]
+        nodes = dict.fromkeys(DEC_0126_NODES | {"tbl_sea_wind"})
+        self.assertEqual(_expected_counts_for_graph(nodes, baseline + rows), (764, 1992))
+        for missing in DEC_0126_NODES:
+            with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0126"):
+                _expected_counts_for_graph(dict.fromkeys(nodes.keys() - {missing}), baseline + rows)
+        for i in range(len(rows)):
+            with self.subTest(row=rows[i]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0126"):
+                _expected_counts_for_graph(nodes, baseline + rows[:i] + rows[i+1:])
+        for broken in [baseline, rows, baseline + rows + rows[:1]]:
+            with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0126"):
+                _expected_counts_for_graph(nodes, broken)
+
     def test_dec_0123_requires_all_bout_alternatives_and_reward_baseline(self):
         fields = ("source_id", "edge_type", "target_id", "aspect", "condition")
         rewards = [dict(zip(fields, key), book="CS2") for key in DEC_0122_REWARD_KEYS]
@@ -420,7 +475,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))

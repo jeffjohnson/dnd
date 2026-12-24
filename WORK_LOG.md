@@ -1138,9 +1138,18 @@ Projected 764 nodes, 1,059 registry rows and 1,992 assertions. Checked 55 findin
 
 **Next owner — Graph Reviewer.** Require a separately sealed blind inventory before review. Verify the pins, reproduce the projection, reconcile both inventories and run scoped coverage checks.
 
+### 2026-12-23 — Graph Reviewer approved DEC-2026-0126
+
+Reviewed Builder commit `d2e055114b6b7d21c3623fe53396dd803598e693` on `rotation/shadowdark-in-flight`. The preactivation blind inventory remained unchanged. Reproduced the 25 additions, two registrations and 1,992 projected assertions. Reconciled 134 findings with 60 removal tests and no deferrals. Four migration tests passed. All 19 Reviewer regressions passed on baseline and projection.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0126-r01-r01.yaml) `sha256:fcaf800b7e3495959ae7261a264f9602af89bfc89496da630c07499d85517620`
+- [Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0126-r01-r01.yaml) `sha256:a3134434d46b738d796eadf0555b8645b714acef22a8733466281054333ebf3d`
+
+**Next owner — Integrator.** Verify the exact release, register both Decision identities before appending rows, reproduce two identical rehearsals, prove rollback after injected failure and recheck staged and live coverage before rotation completion.
+
 ## 4. Open Questions & Next Steps
 
 1. **All roles** verify context before the next assignment. Manifest 1.3 invalidates existing receipts.
 2. **Transition** uses `rotation/shadowdark-in-flight` from `main` with checkpoint `d98e063`. Preserve all existing work. The owner retains push authority.
-3. **Active migration awaiting Graph Reviewer on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + the current rotation branch.
+3. **Approved migration awaiting Integrator on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`APPROVED-GUP-MIG-DEC-2026-0126-r01-r01`).
 4. **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json); optional LadybugDB rebuild; RC r02 awaiting complete XML.
