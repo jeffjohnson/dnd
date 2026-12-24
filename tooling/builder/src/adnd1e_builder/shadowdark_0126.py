@@ -1,4 +1,6 @@
 """Project DEC-2026-0126 on the sealed INT-20261223-001 baseline."""
+import csv
+import io
 from collections import Counter
 import itertools
 import os
@@ -60,7 +62,7 @@ def inputs():
             and len(rel["data"]) == 13 and rel["snapshot_after"] == doc["baseline"]["published_snapshot"], "Baseline")
     pins[rel["validator_release"]["path"]] = rel["validator_release"]["checksum"]
     for path in [str(BOOKS / b.lower() / "jsonl/passages.jsonl") for b in retrieval.BOOKS] + [
-        str(Path(__file__).relative_to(ROOT)), TEST, str(SD / "profiles/mechanical_aliases.json")]:
+        str(Path(__file__).relative_to(ROOT)), TEST, "tooling/tests/test_shadowdark_remediation.py", str(SD / "profiles/mechanical_aliases.json")]:
         pins[path] = digest((ROOT / path).read_bytes())
     for c in doc["migration_scope"]["components"]:
         v = c["validation"]
@@ -92,6 +94,7 @@ def compile_rows(migration, registry, lookup, findings):
                 and i not in (ROOT / IDENTITY_REDIRECTS).read_text(), i)
         labels[i] = label
     vocab = vocabulary.load_vocabulary(ROOT, "shadowdark")
+    require(migration == yaml.safe_load((ROOT / DEC).read_bytes())["canonical_migration"], "Unapproved operation")
     records = []
     for n, d in enumerate(migration["dependencies"], 1):
         pid, f = findings[d["finding_id"]]
@@ -355,3 +358,277 @@ def validate_projection(graph, registry, scope_ids, live_evidence, all_passages,
     return (stats, links_by_aid, link_records_by_aid, projected_hashes, evidence, overrides, proj_audit, links_list)
 
 
+def check_paths(edges, linked, shared, passages, records):
+    active = {aid(r): r for r in edges}
+    require(len(active) == len(edges) == 1992, "Incomplete or duplicate graph")
+    direct = {r["assertion_id"] for r in records}
+    retained = {aid(edges[n-2]) for ns in REUSED.values() for n in ns}
+    routes = [r for r in edges if r["source_id"] == "rule_pit_fighting"
+              and r["aspect"] in ("solo encounter selection", "group encounter selection")]
+    require(len(routes) == 12 and Counter(r["target_id"] for r in routes) ==
+            Counter({edges[n-2]["target_id"]: 2 for n in range(954, 960)}), "Encounter routing")
+    xp = edges[722]
+    require((xp["source_id"], xp["target_id"]) == ("rule_awarding_xp", "exp_xp"), "XP path")
+    required = direct | retained | {aid(xp)}
+    keys = {id(row): k for k, row in active.items()}
+    removals = {k: [row for row in edges if row != active[k]] for k in required}
+    for size in range(1, 5):
+        for combo in itertools.combinations(retrieval.BOOKS, size):
+            seen = set()
+            for node in ("rule_pit_fighting", "tbl_pit_fight_stakes", "tbl_pit_fight_twist",
+                         "tbl_pit_fight_low_stakes", "rule_stuck_raft", "rule_awarding_xp"):
+                result = retrieval.scoped_node_evidence(edges, linked, shared, passages, node, combo,
+                                                        require_shared_duration_evidence=True)
+                require(all(item["book"] in combo for item in result["items"]), combo)
+                seen.update(result["assertions"])
+            enabled = {key for key in required if active[key]["book"] in combo}
+            require(seen & required == enabled, (combo, enabled-seen))
+            for key in required:
+                remaining = {keys[id(row)] for row in removals[key] if row["book"] in combo}
+                require(remaining & required == enabled - {key}, key)
+    tests = []
+    for e in records:
+        r, key = e["row"], e["assertion_id"]
+        reduced = [row for row in edges if row != r]
+        require(set(map(aid, reduced)) == active.keys() - {key}, key)
+        tests.append(dict(analyst_finding="analyst/"+e["finding_id"], references=[key], remove_assertion=key,
+                          source_ref=e["source_passage_id"], line=e["line"], source_id=r["source_id"],
+                          edge_type=r["edge_type"], target_id=r["target_id"], aspect=r["aspect"],
+                          condition=r["condition"], retained_alternatives=24,
+                          impact=f"Lose {r['source_label']} contribution to {r['target_label']} ({r['aspect']}) "
+                                 + (r["condition"] or "without a further condition")))
+    return tests
+
+
+def reconcile(findings, lookup, records, graph, links, audit):
+    coverage, retained = [], []
+    for fid, (pid, f) in findings.items():
+        p = lookup[pid]
+        additions = [e for e in records if e["finding_id"] == fid]
+        entry = dict(source_ref=pid, source_id=p["source_id"], page=str(p["page_end"] if min(f["lines"]) >= 33
+                     else p["page_start"]), effect=f["effect"])
+        refs = []
+        for e in additions:
+            ref = e["assertion_id"]
+            require(ref in audit["units"][pid]["selected"] and links[ref]["passage_id"] == pid, fid)
+            e["projected_link_status"] = links[ref]["match_status"]
+            refs.append(ref)
+        for n in REUSED.get(fid, []):
+            ref = aid(graph.edges[n-2])
+            locus = links[ref]["passage_id"]
+            require(locus in lookup and lookup[locus]["citation_code"] == "CS2", locus)
+            support = [ref] if pid == locus else [aid(graph.edges[958]), ref]
+            require(support[0] in audit["units"][pid]["selected"], fid)
+            retained.append(dict(canonical_row=n, assertion_id=ref, passage_id=locus,
+                                 analyst_finding="analyst/"+fid, references=support,
+                                 source_ref=pid, source_lines=f["lines"]))
+            refs.append(ref)
+        if refs:
+            require(fid not in EXCLUDED, fid)
+            entry.update(disposition="proposed" if additions else "represented", references=refs,
+                         basis=f"{fid} — {KEY}, lines {f['lines']}. {f['effect']}")
+        else:
+            entry.update(disposition="excluded", basis=f"{fid} — nonmechanical: {EXCLUDED[fid]}")
+        coverage.append(entry)
+    return coverage, retained
+
+
+def project():
+    doc, pins, findings = inputs()
+    sources, passages, lookup, focus, luck = validate_exports(pins)
+    paths = CanonicalPaths(ROOT, "shadowdark")
+    graph, registry = CanonicalGraph.load(paths), Registry.load(paths.registry)
+    migration = doc["canonical_migration"]
+    records = compile_rows(migration, registry, lookup, findings)
+    rows = [e["row"] for e in records]
+    index = dict(additions=[dict(csv_row=e["csv_row"], ref=e["assertion_id"]) for e in records],
+                 pending_additions=[], updates=[])
+    require(read_operations({"operation_index": index}, {}, len(rows)).added_rows == list(range(1, 26)), "Order")
+    changes = append(graph, registry, rows, migration["nodes"])
+    _, live = retrieval.verified_snapshot()
+    mc = doc["mechanical_coverage"]
+    stats, _, links, hashes, shared, _, audit, linked = validate_projection(
+        graph, registry, mc["primary"], live, passages, focus, luck)
+    coverage, retained = reconcile(findings, lookup, records, graph, links, audit)
+    removals = check_paths(graph.edges, linked, shared, passages, records)
+    verify_inputs(ROOT, pins)
+    proposals = [dict(proposed_id=i, proposed_label=label, kind="rule", already_canonical=False,
+                      why_needed=f"{KEY} names {label} as a distinct procedure.",
+                      edges_depending_on_it=[aid(r) for r in rows if i in (r["source_id"], r["target_id"])])
+                 for i, label in migration["nodes"].items()]
+    return records, rows, index, coverage, dict(
+        inputs=pins, book_sources=sources, links=stats, shared_evidence=len(shared),
+        affected_endpoints=changes, deferred_to_analyst=[], node_registrations=proposals,
+        tooling_changes=[dict(path=k, checksum=v) for k, v in pins.items() if k.startswith("tooling/")],
+        analyst_evidence=mc, baseline_publication=doc["baseline"]["published_snapshot"],
+        projected_publication=shared[0]["snapshot_sha256"],
+        projected_snapshots=dict(audit_snapshot=audit["snapshot"], source_snapshot=audit["source_snapshot"], files=hashes),
+        candidate_review=dict(projected_snapshot=audit["snapshot"], units=audit["units"],
+                              **{k: audit[k] for k in ("source_snapshot", "passages", "nonblank_lines",
+                                                       "candidate_lines", "citation_failures", "assertions")}),
+        expected_removal_tests=removals, retained_scoped_assertions=retained, preserved_assertions=1967,
+        repaired_assertions=0, added_assertions=25, projected_assertions=len(graph.edges),
+        projected_nodes=len(graph.nodes), projected_registry=len(registry.rows), enabled_book_sets=15,
+        provenance_exception="Historical packet manifest mismatch preserved. Signed CS2 r01 matches audited export.")
+
+
+def outputs(projection, tests):
+    key, dec_path, dec_pin, base_path = KEY, DEC, PIN, BASE
+    csv_path, gid, report_path, gup_path = GUP.with_suffix(".edges.csv"), GID, REPORT, GUP
+    reason = "Verify both independent inventories, all projected paths and isolation before approval."
+    addition_records, csv_rows, index, coverage, summary = projection
+    require(
+        tests["ran"]
+        and tests["passed"]
+        and tests["tests"] > tests["skipped"]
+        and not tests["errors"]
+        and not tests["failures"],
+        tests,
+    )
+    pins = summary["inputs"]
+    csv_text = _rows_csv(csv_rows)
+    require(list(csv.DictReader(io.StringIO(csv_text))) == csv_rows, "Edges CSV roundtrip mismatch")
+    edges_bytes = csv_text.encode("utf-8")
+
+    base = yaml.safe_load((ROOT / dec_path).read_bytes())
+    env = {
+        k: base[k]
+        for k in (
+            "schema_version",
+            "ruleset_id",
+            "book_id",
+            "source_id",
+            "packet_id",
+            "constitution_version",
+            "revision",
+            "supersedes",
+        )
+    }
+    reg = dict(path=str(SD / "registries/nodes.csv"), rows=1057)
+    canon = dict(path=str(SD / "canonical/edges_master.csv"), rows=1967)
+
+    parts = dict(
+        edge_csv=str(csv_path),
+        edge_csv_checksum=digest(edges_bytes),
+        edge_csv_rows=len(csv_rows),
+        operation_index_checksum=digest(
+            json.dumps(index, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ),
+        operation_index_encoding="UTF-8 JSON, sorted keys, compact separators, unescaped Unicode, no newline",
+    )
+    prov = dict(
+        builder_tool=TOOL_NAME,
+        builder_version=TOOL_VERSION,
+        test_result=dict(tests),
+        decision_inputs=[dict(id=key, path=str(dec_path), checksum=dec_pin)],
+        canonical_source=canon["path"],
+        canonical_checksum=pins[canon["path"]],
+        canonical_rows_read=canon["rows"],
+        registry_source=reg["path"],
+        registry_checksum=pins[reg["path"]],
+        registry_rows_read=reg["rows"],
+        integrated_baseline=str(base_path),
+        integrated_baseline_checksum=pins[str(base_path)],
+        identity_redirects_source=str(IDENTITY_REDIRECTS),
+        identity_redirects_checksum=pins[str(IDENTITY_REDIRECTS)],
+        book_sources=[dict(s) for s in summary["book_sources"]],
+        analyst_evidence=dict(summary["analyst_evidence"]),
+    )
+
+    report = json_bytes(
+        dict(
+            **env,
+            **parts,
+            **summary,
+            gup_id=gid,
+            test_result=tests,
+            findings=[],
+            additions=[
+                dict(
+                    csv_row=r["csv_row"],
+                    finding_id=r["finding_id"],
+                    source_passage_id=r["source_passage_id"],
+                    line=r["line"],
+                    projected_link_status=r["projected_link_status"],
+                    assertion_id=r["assertion_id"],
+                    row=r["row"],
+                )
+                for r in addition_records
+            ],
+            coverage=coverage,
+            input_provenance=prov,
+        )
+    )
+    edge_changes = dict(
+        additions=[dict(csv_rows[e["csv_row"] - 1], ref=e["ref"]) for e in index["additions"]],
+        pending_additions=[],
+        updates=[],
+        removals=[],
+    )
+    gup = dict(
+        **env,
+        **parts,
+        id=gid,
+        status="proposed",
+        artifact_kind="decision_migration",
+        lineage_id="MIG-" + key,
+        authority=[key],
+        provenance=prov,
+        validation_report=str(report_path),
+        validation_report_checksum=digest(report),
+        validation_summary=dict(errors=0, warnings=0),
+        findings=[],
+        unresolved_escalations=[],
+        approval_ready=True,
+        mechanical_coverage=coverage,
+        mechanical_coverage_evidence=dict(
+            analyst_evidence=dict(summary["analyst_evidence"]),
+            projected_snapshots=dict(
+                audit_snapshot=summary["projected_snapshots"]["audit_snapshot"],
+                source_snapshot=summary["projected_snapshots"]["source_snapshot"],
+                files=dict(summary["projected_snapshots"]["files"]),
+            ),
+            candidate_review=dict(summary["candidate_review"]),
+            expected_removal_tests=list(summary["expected_removal_tests"]),
+            retained_scoped_assertions=list(summary["retained_scoped_assertions"]),
+            deferred_to_analyst=list(summary["deferred_to_analyst"]),
+        ),
+        deferred_to_analyst=list(summary["deferred_to_analyst"]),
+        tooling_changes=[dict(tc) for tc in summary["tooling_changes"]],
+        node_changes=dict(
+            additions_proposed=summary["node_registrations"],
+            activate_registered=[],
+            relabels=[],
+            replacements=[],
+        ),
+        edge_changes=edge_changes,
+        canonical_changes=[],
+        canonical_removals=[],
+        operation_index=index,
+        counts=dict(
+            decisions=1,
+            nodes_added=2,
+            nodes_retired=0,
+            registered_activations=0,
+            canonical_row_net_change=len(csv_rows),
+            rows_removed=0,
+            edge_field_updates=0,
+            additions=len(csv_rows),
+            affected_endpoints=len(summary["affected_endpoints"]),
+        ),
+        handoff=dict(
+            next_role="reviewer",
+            readiness="ready",
+            blocking_ids=[],
+            reason=reason,
+        ),
+    )
+    return [
+        Output(ROOT / csv_path, edges_bytes),
+        Output(ROOT / report_path, report),
+        Output(ROOT / gup_path, _dump(gup).encode("utf-8"), artifact_schemas(ROOT, "gup", "shadowdark")),
+    ]
+
+
+if __name__ == "__main__":
+    run_additive(project, outputs, GUP, REPORT, GID, __doc__)

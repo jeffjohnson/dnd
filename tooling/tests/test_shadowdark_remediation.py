@@ -149,7 +149,8 @@ class TestSharedEvidence(unittest.TestCase):
         twist = "tbl_pit_fight_twist"
         self.assertEqual([e["aspect"] for e in edges if e["source_id"] == twist
                           and e["target_id"] == "rule_pit_fighting"],
-                         ["spell use", "attendee boon", "attendee item", "attendee spell"])
+                         ["spell use", "attendee boon", "attendee item", "attendee spell"]
+                         + (["surprise revelation"] if "rule_setting_up_a_bout" in self.labels else []))
         self.assertFalse(any(e["target_id"] == "spell_spell" for e in edges))
         self.assertIn("one level", records[13]["source_text"])
         self.assertEqual(edges[722]["aspect"], "treasure award")
@@ -656,7 +657,11 @@ class TestSharedEvidence(unittest.TestCase):
         }
         expected_all = expected_carouse | expected_rewards
 
-        # Verify all 15 nonempty book combinations: 9 pit-fight paths when CS2 enabled, 0 when CS2 disabled,
+        if "rule_setting_up_a_bout" in self.labels:
+            expected_all |= {("tbl_pit_fight_low_stakes", "FEEDS_INTO", target)
+                             for target in ("item_coin", "rule_pit_fighting")}
+
+        # All expected pit-fight paths when CS2 enabled, 0 when CS2 disabled,
         # and 0 gambling paths from rule_wizards_and_thieves across all 15 sets.
         combo_count = 0
         cs2_enabled_count = 0
@@ -678,7 +683,7 @@ class TestSharedEvidence(unittest.TestCase):
                 observed = {(a["target_id"], b["edge_type"], b["target_id"]) for a, b in plain}
                 if "CS2" in combo:
                     cs2_enabled_count += 1
-                    self.assertEqual(len(plain), 9, combo)
+                    self.assertEqual(len(plain), len(expected_all), combo)
                     self.assertEqual(observed, expected_all, combo)
                     self.assertTrue(all(a["book"] == b["book"] == "CS2" for a, b in plain))
                     self.assertTrue(all(a["status"] == b["status"] == "optional" for a, b in plain))
@@ -688,7 +693,7 @@ class TestSharedEvidence(unittest.TestCase):
                     self.assertEqual(plain, [], combo)
         self.assertEqual((combo_count, cs2_enabled_count, cs2_disabled_count), (15, 8, 7))
 
-        # Isolated removal of each of the 5 reward assertions drops ONLY its exact path while keeping all 8 siblings.
+        # Isolated removal of each of the 5 reward assertions drops ONLY its exact path while keeping all siblings.
         for row in reward_rows:
             removed_id = link_edges.compute_assertion_id("shadowdark", row)
             target_triple = (row["source_id"], row["edge_type"], row["target_id"])
@@ -701,7 +706,7 @@ class TestSharedEvidence(unittest.TestCase):
             api_reduced = list(retrieval.table_paths(reduced, "tbl_pit_fight_stakes", retrieval.BOOKS))
             self.assertEqual(plain_reduced, api_reduced)
             remaining = {(a["target_id"], b["edge_type"], b["target_id"]) for a, b in plain_reduced}
-            self.assertEqual(len(plain_reduced), 8)
+            self.assertEqual(len(plain_reduced), len(expected_all) - 1)
             self.assertNotIn(target_triple, remaining)
             self.assertEqual(remaining, expected_all - {target_triple})
 

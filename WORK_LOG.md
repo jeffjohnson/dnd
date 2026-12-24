@@ -1126,9 +1126,21 @@ Shadowdark/sd graph roles read 16 files (71,515–81,853 bytes) and ingestion ro
 
 **Next owner — Builder.** Reverify the active assignment and context before resuming DEC-2026-0126 on the transition branch. Preserve blind reader isolation.
 
+### Entry 111 — 2026-12-23 — Shadowdark encounter procedures, Builder
+
+Verified DEC-2026-0126, the sealed Analyst inventory and all 13 INT-20261223-001 release files on `rotation/shadowdark-in-flight` (main `c2c7f36`, predecessor `a237049`). Published a create-only proposal with 21 CS2 and four CS3 assertions and two new rule identities.
+
+- [GUP-MIG-DEC-2026-0126-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0126-r01.yaml) `sha256:886e8f360bcf784426a05cb3e37ef5b2c80df15fa4790d1bc55c10afd361c7e3`
+- [GUP-MIG-DEC-2026-0126-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0126-r01.edges.csv) `sha256:711bd99f615fe115c2a58e0016f7579a7505da619a2c14e17f3a24a6aa1ba342`
+- [GUP-MIG-DEC-2026-0126-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0126-r01.validation.json) `sha256:5990b66453e724d7bff0cc9f84bee86c0b930542f0f82fb1c4768e375005a405`
+
+Projected 764 nodes, 1,059 registry rows and 1,992 assertions. Checked 55 findings across 48 nonblank lines, regenerated all links and reports, and tested the 15 enabled-book combinations and individual removals. Builder ran 972 tests (39 skipped). Four migration tests and 16 remediation tests passed with two historical skips. Baseline importer preflight and projected importer graph construction passed. No live data changed.
+
+**Next owner — Graph Reviewer.** Require a separately sealed blind inventory before review. Verify the pins, reproduce the projection, reconcile both inventories and run scoped coverage checks.
+
 ## 4. Open Questions & Next Steps
 
 1. **All roles** verify context before the next assignment. Manifest 1.3 invalidates existing receipts.
 2. **Transition** uses `rotation/shadowdark-in-flight` from `main` with checkpoint `d98e063`. Preserve all existing work. The owner retains push authority.
-3. **Active migration awaiting Builder on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + the current rotation branch.
+3. **Active migration awaiting Graph Reviewer on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + the current rotation branch.
 4. **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json); optional LadybugDB rebuild; RC r02 awaiting complete XML.
