@@ -39,6 +39,11 @@ class JointPlans(unittest.TestCase):
         self.assertEqual(len(self.projection["projected_files"]), 13)
         self.assertEqual(len(self.projection["mechanical_coverage"]), 61)
         self.assertEqual(self.projection["candidate_review"]["nonblank_lines"], 87)
+        screen = self.projection["candidate_review"]["node_screen"]
+        self.assertEqual(list(screen), sorted(screen))
+        for i, pos in enumerate((3, 5)):
+            plan = yaml.safe_load(self.files[pos].content)
+            self.assertEqual((plan["revision"], plan["supersedes"]), (2, m.PRIOR[i]))
 
     def test_drop_or_corrupt_each_operation(self):
         for group, count in (("updates", 4), ("additions", 1), ("removals", 2)):

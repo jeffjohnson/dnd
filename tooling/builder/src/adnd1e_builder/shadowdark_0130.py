@@ -30,26 +30,44 @@ DEC = SD / f"escalations/decisions/{KEY}.yaml"
 PIN = "sha256:a2f8210c4b12ca049bb29fb85b48e0d903636843960fae578b734cdee3b2c3e5"
 BASE = SD / "manifests/INT-20261223-002.json"
 ART = BOOKS / "sd/artifacts"
-IDS = [f"GUP-MIG-{KEY}-{kind}-r01" for kind in ("CSV", "DEL")]
+PRIOR = [f"GUP-MIG-{KEY}-{kind}-r01" for kind in ("CSV", "DEL")]
+IDS = [gid[:-1] + "2" for gid in PRIOR]
 GUPS = [ART / f"gup/{gid}.yaml" for gid in IDS]
 REPORTS = [Path(f"build/reports/{gid}.validation.json") for gid in IDS]
 CSV = GUPS[0].with_suffix(".edges.csv")
-JOINT = ART / f"evidence/{KEY}/r01/projection.json"
+JOINT = ART / f"evidence/{KEY}/r02/projection.json"
 EDGE = str(SD / "canonical/edges_master.csv")
 REG = str(SD / "registries/nodes.csv")
 TEST = "tooling/tests/test_shadowdark_0130.py"
+
+
+PRIOR_PINS = {
+    "books/shadowdark/sd/artifacts/evidence/DEC-2026-0130/r01/projection.json":
+        "sha256:c5cf50fd76657ef1e0f8479ad0179b39ef943afdd75ab644e1b86cac551c5a64",
+    "books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0130-CSV-r01.edges.csv":
+        "sha256:2366973ecb04892742890cad95221a0640eccac2a17d736291f963d4367acf32",
+    "build/reports/GUP-MIG-DEC-2026-0130-CSV-r01.validation.json":
+        "sha256:6b41ba95e352a8733af87baf663c98271b1b3124631a20a7b945b8a8e4bf7310",
+    "books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0130-CSV-r01.yaml":
+        "sha256:89a63299526d42a3ea318448af2127e93aa8981ba9b74e57098d86922382dc4f",
+    "build/reports/GUP-MIG-DEC-2026-0130-DEL-r01.validation.json":
+        "sha256:4d103aa54c21f04b3931bb7b83398df8740e5fbbd270ea89be779e89cd569deb",
+    "books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0130-DEL-r01.yaml":
+        "sha256:56328aeabd5b6d76053eb00af957ba4519c330586913e72c36846f5b193e597a",
+}
 
 
 def inputs():
     verify_inputs(ROOT, {str(DEC): PIN})
     doc = yaml.safe_load((ROOT / DEC).read_bytes())
     pins = {e["path"]: e["checksum"] for e in doc["evidence"]}
+    pins.update(PRIOR_PINS)
     pins.update({str(DEC): PIN, str(IDENTITY_REDIRECTS): IDENTITY_REDIRECTS_PIN})
     verify_inputs(ROOT, pins)
     release = json.loads((ROOT / BASE).read_bytes())["release"]
     require(set(release["data"]) == set(doc["affected_release_files"]) and len(release["data"]) == 13
             and all(pins[p] == h for p, h in release["data"].items()), "Release drift")
-    require([c["initial_gup"] for c in doc["migration_scope"]["companions"]] == IDS, "Pair identity")
+    require([c["initial_gup"] for c in doc["migration_scope"]["companions"]] == PRIOR, "Pair identity")
     for b in ("sd", "cs1", "cs3"):
         folder = BOOKS / b / "jsonl"
         v = folder / f"validations/{b}-steward-intake/r01.json"
@@ -336,6 +354,11 @@ def project():
     degrees = rebuild(graph, registry, doc)
     hashes, stats, audit, links, publication = stage(graph, registry, inv["units"], release, ops)
     require(audit["source_snapshot"] == inv["source_snapshot"], "Projected source drift")
+    # The scanner collects node hits from sets. Order only the presentation, never the findings.
+    audit["node_screen"] = dict(sorted(audit["node_screen"].items()))
+    initial = json.loads((ROOT / ART / f"evidence/{KEY}/r01/projection.json").read_bytes())
+    require(initial["candidate_review"] == audit and initial["operations"] == ops
+            and initial["projected_files"] == hashes, "Serialization correction changed the migration")
     findings, tests = coverage(doc, inv, baseline, audit, links, lookup)
     verify_inputs(ROOT, pins)
     return dict(gup_ids=IDS, decision_input=dict(id=KEY, path=str(DEC), checksum=PIN), inputs=pins,
@@ -373,7 +396,7 @@ def outputs(projection, tests):
     evidence = json_bytes(projection)
     joint = dict(path=str(JOINT), checksum=digest(evidence))
     env = dict(schema_version="1.0", ruleset_id="shadowdark", book_id="sd", source_id="sd-steward-intake",
-               packet_id="cross-packet", constitution_version="1.9", revision=1, supersedes=None)
+               packet_id="cross-packet", constitution_version="1.9", revision=2)
     prov = dict(builder_tool=TOOL_NAME, builder_version=TOOL_VERSION, test_result=tests,
                 decision_inputs=[projection["decision_input"]], integrated_baseline=str(BASE),
                 integrated_baseline_checksum=pins[str(BASE)], canonical_source=EDGE,
@@ -382,7 +405,7 @@ def outputs(projection, tests):
                 identity_redirects_source=str(IDENTITY_REDIRECTS), identity_redirects_checksum=IDENTITY_REDIRECTS_PIN)
     files = [Output(ROOT / JOINT, evidence), Output(ROOT / CSV, _rows_csv(ops["rows"]).encode())]
     for i, gid in enumerate(IDS):
-        common = dict(**env, companion_id=IDS[1-i], joint_projection=joint, standalone_release=False)
+        common = dict(**env, supersedes=PRIOR[i], companion_id=IDS[1-i], joint_projection=joint, standalone_release=False)
         fields = csv_fields(ops) if i == 0 else direct_fields(ops)
         report = json_bytes(dict(**common, gup_id=gid, test_result=tests, findings=[], inputs=pins,
                                  input_provenance=prov, projected_files=projection["projected_files"],
