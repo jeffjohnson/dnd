@@ -1094,6 +1094,12 @@ Published [DEC-2026-0127](rulesets/shadowdark/escalations/decisions/DEC-2026-012
 
 **Next owner — Builder.** Implement and test 1.2 and 1.3 support. Independent implementation approval must precede Architect activation.
 
+### Entry 106 — 2026-12-23 — Role context verifier, Builder
+
+Published [IMP-DEC-2026-0127-r01](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r01.yaml) (`sha256:d54948f318560bdbfed630dfffac9a5857109702b5cd532d348f9d2f088587d5`) on `rotation/shadowdark-in-flight` following Architect checkpoint `70dd3e2`. All 82 verifier tests passed with the live 1.2 manifest and again with the isolated 1.3 projection. All 77 projected role and book combinations resolved. Shadowdark SD matched the 16 graph and 13 ingestion file targets and exact byte counts. All 13 release hashes matched.
+
+**Next owner — Reviewer.** Independently verify the report, current 1.2 transition and projected 1.3 checks before Architect activation.
+
 ## 4. Open Questions & Next Steps
 
 1. **Builder and Reviewer** verify the DEC-2026-0127 implementation before Architect activates the manifest.

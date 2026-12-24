@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Verify that a continuing actor has already loaded the stable authority set.
 
-Implements `contracts/ROLE_CONTEXT_LOADING.md` 1.4 under DEC-2026-0040 and
-DEC-2026-0082.
+Implements `contracts/ROLE_CONTEXT_LOADING.md` 1.5 under DEC-2026-0040,
+DEC-2026-0082 and DEC-2026-0127.
 
 There are seven active roles, each scoped to one ruleset. DEC-2026-0082 retired
 the Dispatcher that DEC-2026-0081 had added, and this module refuses it by name
@@ -80,7 +80,7 @@ RETIRED_ROLES: dict[str, str] = {"dispatcher": "DEC-2026-0082"}
 #: stays parseable so a historical manifest still reads, and `resolve_paths`
 #: refuses the retired role regardless of which language declared it. An
 #: unsupported version is an error, never a guess.
-SUPPORTED_MANIFEST_SCHEMA_VERSIONS = ("1.0", "1.1", "1.2")
+SUPPORTED_MANIFEST_SCHEMA_VERSIONS = ("1.0", "1.1", "1.2", "1.3")
 
 #: The receipt encoding. DEC-2026-0082 keeps it at 1: the manifest language
 #: selection changed, the receipt layout did not, and a new format would
@@ -220,7 +220,7 @@ def load_manifest(root: Path) -> dict[str, Any]:
     # the roles it was written for and a Dispatcher request against it fails
     # closed rather than resolving an entry that governance never approved.
     retired = sorted(set(roles) & set(RETIRED_ROLES))
-    required = WORKER_ROLES if version == "1.2" else GRAPH_ROLES
+    required = WORKER_ROLES if version in ("1.2", "1.3") else GRAPH_ROLES
     missing = sorted(set(required) - set(roles))
     if missing:
         raise ContextError(

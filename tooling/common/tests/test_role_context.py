@@ -589,13 +589,32 @@ class TestManifestVersionsAndInheritance(RoleContextCase):
         self.assertIn(fragment, str(caught.exception))
 
     def test_ingestion_requires_both_roles_and_a_current_manifest(self):
+        from jsonschema import Draft202012Validator
+
+        schema = REPO_ROOT / "schemas/common/role-context-manifest.schema.json"
+        validator = Draft202012Validator(json.loads(schema.read_text(encoding="utf-8")))
         current = self.manifest_with(schema_version="1.2")
         for name in ("ingestor", "validator"):
             current["roles"][name] = {"stable_patterns": [f"agents/{name}/INSTRUCTIONS.md"]}
-        for name in ("ingestor", "validator"):
-            incomplete = json.loads(json.dumps(current))
-            del incomplete["roles"][name]
-            self.refuses(incomplete, f"omits role(s): {name}")
+        for version in ("1.2", "1.3"):
+            with self.subTest(version=version):
+                current["schema_version"] = version
+                validator.validate(current)
+                self.write_manifest(current)
+                loaded = role_context.load_manifest(self.root)
+                self.assertEqual(set(loaded["roles"]), set(role_context.WORKER_ROLES))
+                for name in ("ingestor", "validator"):
+                    incomplete = json.loads(json.dumps(current))
+                    del incomplete["roles"][name]
+                    self.assertFalse(validator.is_valid(incomplete))
+                    self.refuses(incomplete, f"omits role(s): {name}")
+                retired = json.loads(json.dumps(current))
+                retired["roles"]["dispatcher"] = {
+                    "inherit_common_patterns": False,
+                    "stable_patterns": ["README.md"],
+                }
+                self.assertFalse(validator.is_valid(retired))
+                self.refuses(retired, "retired by DEC-2026-0082")
         self.refuses(dict(current, schema_version="1.0"), "unknown role(s)")
         self.refuses(dict(current, schema_version="1.1"), "unknown role(s)")
 
@@ -635,7 +654,7 @@ class TestManifestVersionsAndInheritance(RoleContextCase):
         self.assertNotIn("unrecognized role", message)
 
     def test_an_unsupported_schema_version_fails_closed(self):
-        for version in ("1.3", "2.0", 1.0, None, ""):
+        for version in ("1.4", "2.0", 1.0, None, ""):
             with self.subTest(version=version):
                 self.refuses(
                     self.manifest_with(schema_version=version), "this verifier implements"
@@ -735,7 +754,7 @@ class TestTheRetiredRoleIsGone(unittest.TestCase):
         self.assertEqual(sorted(manifest["roles"]), sorted(role_context.ROLES))
         self.assertEqual(sorted(role_context.ROLES), sorted(role_context.WORKER_ROLES))
         self.assertNotIn(self.RETIRED, manifest["roles"])
-        self.assertEqual(manifest["schema_version"], "1.2")
+        self.assertIn(manifest["schema_version"], ("1.2", "1.3"))
         self.assertEqual(manifest["cache_format_version"], 1)
 
     def test_the_retired_role_definition_files_are_absent(self):
@@ -929,9 +948,9 @@ class TestWorkerBehaviourIsUnchanged(RoleContextCase):
 
 
 class TestBothRegisteredRulesetsResolve(unittest.TestCase):
-    """Acceptance test 4's live half: AD&D 1e and Basic D&D worker scopes."""
+    """Acceptance test 4's live half: AD&D 1e, Basic D&D and Shadowdark worker scopes."""
 
-    SCOPES = (("adnd1e", "phb"), ("basicdnd", "rc"))
+    SCOPES = (("adnd1e", "phb"), ("basicdnd", "rc"), ("shadowdark", "sd"))
 
     def test_every_worker_resolves_a_stable_set_in_each_registered_ruleset(self):
         manifest = role_context.load_manifest(REPO_ROOT)
