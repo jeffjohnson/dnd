@@ -1,6 +1,6 @@
 # Role Context Loading
 
-**Version 1.4.**
+**Version 1.5.**
 
 This contract limits repeated role-context loading without weakening the
 repository as the source of authority. It distinguishes stable governance
@@ -47,7 +47,7 @@ path/checksum set.
 
 Manifest 1.2 adds Ingestor and Validator to the five graph roles. Graph Reviewer
 uses `reviewer`. All seven roles inherit the common authority set. Manifest
-versions 1.0 and 1.1 remain readable for history. DEC-2026-0082 keeps Dispatcher
+versions 1.0 through 1.2 remain readable for history. DEC-2026-0082 keeps Dispatcher
 retired. Receipt format remains 1. Follow the manual handoff mode in AGENTS.md.
 Instruction-only reloads authorize no packet claim or corpus scan.
 
@@ -64,6 +64,34 @@ Hashing a file to verify the receipt is allowed and expected. A hash check does
 not place the file's contents in the role's working context. `record` is an
 attestation that the role loaded the stable authority set after the matching
 `verify` result; it must not be called on a miss to bypass loading.
+
+Keep a separate persistent session for each role when available. Reuse an ID
+only while that same actor retains the loaded authorities. Lost context, a
+replacement worker or a new session requires fresh verification and reading.
+Never derive an ID from a role or branch alone. Verify before every task.
+
+## Blind inventory
+
+For every new mechanical scope use a fresh zero-history reader isolated from
+all proposals, prior analysis, graph hints, branch artifacts, Git history and
+diffs. This is an independent reading step within Review, no eighth role or
+receipt. Supply only MECHANICAL_COVERAGE.md, the exact scope list and verbatim
+scoped passages from the verified release. Seal reviewer.json create-only with
+actor, time and SHA-256 before disclosure. Graph Reviewer verifies independence,
+scope and source hashes, then independently reviews the original sources and
+reconciles both inventories under the coverage contract. A contaminated read
+requires a fresh reader. A cached Reviewer cannot stand in for one.
+
+## On-demand authority
+
+Manifest 1.3 narrows startup only. Read the applicable current sections before
+acting, including WORK_QUEUES and ARTIFACT_LIFECYCLE for queue, lineage and
+publication decisions, relevant schemas for artifact work, and BATCH_WORKFLOW
+for candidate tooling. Load source, passage, identity, taxonomy, profiles,
+general rules, escalation and graph contracts whenever applicable outside the
+stable set. Preserve all schema, queue, checksum, graph and repository checks.
+Use bounded path and ID queries. Never truncate required source or validation
+coverage. Manual handoffs supersede dormant Herdr instructions.
 
 ## Always-Read Inputs
 
@@ -98,6 +126,8 @@ The role may continue only after reading the emitted stable set and recording a
 new receipt.
 
 ## Version History
+
+- **1.5 – 2026-12-23** DEC-2026-0127 scopes startup, retains live checks and isolates blind inventory work.
 
 - **1.4 – 2026-12-16** Added independent Ingestor and Validator startup under ADR-0002. Graph Reviewer retains the `reviewer` ID.
 

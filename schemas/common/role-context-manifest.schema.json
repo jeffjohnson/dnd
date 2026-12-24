@@ -6,7 +6,7 @@
   "additionalProperties": false,
   "required": ["schema_version", "cache_format_version", "common_patterns", "roles"],
   "properties": {
-    "schema_version": {"enum": ["1.0", "1.1", "1.2"]},
+    "schema_version": {"enum": ["1.0", "1.1", "1.2", "1.3"]},
     "cache_format_version": {"const": 1},
     "common_patterns": {"$ref": "#/$defs/patterns"},
     "roles": {
@@ -25,10 +25,10 @@
       }
     }
   },
-  "$comment": "ADR-0002: 1.2 adds Ingestor and Validator. Historical manifest 1.1 adds Dispatcher and its explicit opt-out. Legacy 1.0 remains a five-role manifest. Receipt format remains 1; both governance files are independently checksummed even when excluded from a role's reading list.",
+  "$comment": "DEC-2026-0127 keeps seven roles for 1.3. ADR-0002: 1.2 adds Ingestor and Validator. Historical manifest 1.1 adds Dispatcher and its explicit opt-out. Legacy 1.0 remains a five-role manifest. Receipt format remains 1; both governance files are independently checksummed even when excluded from a role's reading list.",
   "allOf": [
     {
-      "if": {"properties": {"schema_version": {"const": "1.2"}}},
+      "if": {"properties": {"schema_version": {"enum": ["1.2", "1.3"]}}},
       "then": {"properties": {"roles": {"required": ["ingestor", "validator"]}}},
       "else": {"properties": {"roles": {"not": {"anyOf": [{"required": ["ingestor"]}, {"required": ["validator"]}]}}}}
     },

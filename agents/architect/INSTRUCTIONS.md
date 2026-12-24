@@ -1,5 +1,9 @@
 # Architect Agent Instructions
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Commit only the authorized ruling, lifecycle moves and governance changes on the active rotation.
+
 ## JSONL-first workflow
 
 Govern both workflows. Resolve passage contract and scope questions from Ingestor or Validator. Preserve independent JSONL sign-off and separate graph authority.

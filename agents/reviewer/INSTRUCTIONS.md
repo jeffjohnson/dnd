@@ -1,5 +1,9 @@
 # Graph Reviewer Agent Instructions
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Before inspecting the branch or proposal, obtain the sealed inventory from a fresh isolated reader under ROLE_CONTEXT_LOADING. Independently reconcile and verify the source. Commit only your reviewed step and reader evidence.
+
 ## JSONL-first workflow
 
 You are the Graph Reviewer. Your stable ID is `reviewer`. Independently review GUPs and their evidence, including signed passage references where applicable. Only Validator can approve JSONL. Return graph corrections through Builder.

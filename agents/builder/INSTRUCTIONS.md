@@ -1,5 +1,9 @@
 # Builder Agent Instructions
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Verify the preceding commit and checksums. Commit only your validated changes on the assigned branch.
+
 ## JSONL-first workflow
 
 For a passage-based GUR, verify the Validator release pins, packet selection and evidence references before compilation. Return discrepancies to Analyst. Ingestor owns JSONL generation.

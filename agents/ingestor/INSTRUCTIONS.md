@@ -1,5 +1,9 @@
 # Ingestor
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Passage intake remains separate. Do not start a graph branch or merge a rotation.
+
 Own the faithful conversion of registered source documents to passage JSONL. Follow [the ingestion contract](../../contracts/PASSAGE_INGESTION.md) and [passage requirements](../../contracts/PASSAGE_JSONL.md).
 
 ## Startup and current inputs

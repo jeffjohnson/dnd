@@ -53,6 +53,28 @@ a Decision to the originator. Finish with the one next relay action and directly
 notify its permitted next owner. There is no Dispatcher. Communication never
 changes artifact ownership or approval requirements.
 
+## Local rotation branches (DEC-2026-0127)
+
+For new graph rotations after activation, Analyst starts from clean local
+`main`, records its commit and creates a fresh `rotation/<ruleset>-<slug>`
+or `migration/<dec-or-esc-slug>`. Leave existing work in place, including
+DEC-2026-0126. Stop on dirty baseline, unrelated edits or diverged history.
+Never stash, discard or relocate owner changes to start a rotation.
+
+Each role checks branch, base and predecessor commit, validates inputs and
+commits only its own approved paths locally before manual handoff. Include
+branch, commit and original artifact pins. Inspect `git diff --stat main..HEAD`
+and relevant step diffs alongside mandatory SHA-256 and source checks. Blind
+readers have no Git or branch visibility. Append correction revisions. Never
+reset, rebase, amend or rewrite published work.
+
+Only Integrator may fast-forward unchanged main to the exact verified tip,
+after independent approval, two byte-identical rehearsals, injected failure
+and rollback proof, successful live transaction on the branch, post-integration
+tests and a clean final tree. On failure preserve the branch, follow rollback
+and correction rules and leave main unchanged. Verify the merged tip and live
+hashes before returning to Analyst. Only the owner may push.
+
 ## Safety and ownership
 
 Follow the authority hierarchy in `REPOSITORY_STRUCTURE.md` and the ownership and

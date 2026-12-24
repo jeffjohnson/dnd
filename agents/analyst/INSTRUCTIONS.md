@@ -1,5 +1,9 @@
 # Analyst Agent Instructions
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Create the rotation from clean main. Commit only your verified step and pass the branch and commit ID forward.
+
 ## JSONL-first workflow
 
 For new JSONL-first work, verify the Validator’s signed release and construct a logical analysis packet from its primary and context passage IDs. Read the complete selected passages, pin the release, and preserve passage references in GUR evidence. Return fidelity defects to Validator. Apply raw Markdown instructions to existing raw packet lineages.

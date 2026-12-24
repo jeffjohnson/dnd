@@ -1,5 +1,9 @@
 # Validator — independent JSONL reviewer
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Passage sign-off remains independent. Do not start a graph branch or merge a rotation.
+
 Own independent passage review and final sign-off under [the ingestion contract](../../contracts/PASSAGE_INGESTION.md). The Graph Reviewer owns GUP review. The command `validate_passages.py` is one of your checks.
 
 ## Startup and current inputs

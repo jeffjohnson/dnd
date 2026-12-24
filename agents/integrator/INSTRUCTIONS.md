@@ -1,5 +1,9 @@
 # Integrator Agent Instructions
 
+## Rotation protocol (DEC-2026-0127)
+
+Follow AGENTS.md and ROLE_CONTEXT_LOADING for manual handoffs, session boundaries and on-demand checks. Verify the full branch and commit only your authorized step. You alone merge after all AGENTS.md release gates pass.
+
 ## JSONL-first workflow
 
 Keep exclusive ownership of canonical graph changes and graph integration records. Verify passage release provenance for passage-based graph updates. Validator owns passage release sign-off.

@@ -1,0 +1,318 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+id: DEC-2026-0127
+revision: 1
+supersedes: null
+status: approved
+decision_date: '2026-12-23'
+decision_authoring_contract_version: '1.1'
+escalation_id: ESC-2026-12-23T13.42.30.000Z
+question: May a single governance Decision adopt BOTH (1) ROLE_CONTEXT_MANIFEST 1.3 and ROLE_CONTEXT_LOADING
+  1.5 (~78-81% startup context reduction plus persistent per-role sessions and fresh Blind Source Readers)
+  AND (2) a Branch-per-Rotation Git Flow where Analyst creates a local branch from main, each role commits
+  its create-only work to that branch (enabling exact git diff inspection alongside SHA-256 verification),
+  and Integrator merges into main only after verified rehearsals, rollback proof, and live checks pass?
+ruling: Approve both proposals for all rulesets. Narrow mandatory startup only after independent implementation
+  approval. Preserve actor isolation, mandatory live inputs, all checks and manual role ownership. Apply local
+  branch rules on activation. The owner moved the existing uncommitted baseline to rotation/shadowdark-in-flight
+  from main c2c7f36. Preserve its existing artifacts including DEC-2026-0126 without retroactive reconstruction.
+  Use this branch for remaining work under owner direction. No remote operations.
+rationale:
+- The previous cold set included entire schema and contract collections. Resolve common governance and role-specific
+  authority first, then consult applicable references for actual work. File bytes measure startup only. Task
+  evidence and validation remain mandatory.
+- An actor who retained the loaded context can reuse a verified receipt. A new reader must have no prior exposure.
+  Keep independent source analysis separate from persistent graph review.
+- Per-step commits expose changes alongside artifact hashes. A clean fast-forward retains the tested tree.
+  A branch never authorizes broader writes or waives integration gates.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-23T13.42.30.000Z.yaml
+  checksum: sha256:ad347b75bdad33e1bfd542e04a71f5736075a5ce477b7f80d00f9eae51add22e
+  role: originating_escalation
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-23T13.33.16.000Z.yaml
+  checksum: sha256:fa050a9c5688b498d9742c8f96c48d8773a863026bd34c4dc5e2c75001932057
+  role: superseded_revision
+- path: rulesets/shadowdark/manifests/INT-20261223-001.json
+  checksum: sha256:d451ff1749c2ea364aa0cef7cce57e5db990e2ce8d4df62fce239072e10fc0d8
+  role: current_baseline
+superseded_escalation: ESC-2026-12-23T13.33.16.000Z
+escalation_return:
+  role: owner
+  transport: manual
+  reason: Both revisions resolved together. Preserve immutable historical pending-path references using the
+    archived bytes.
+migration_required: false
+migration_scope: Governance and verifier only. No graph migration, packet pause, registry or evidence rewrite.
+constitution_version_impact: None.
+affected_contracts:
+- contracts/ROLE_CONTEXT_LOADING.md
+- contracts/ROLE_CONTEXT_MANIFEST.yaml
+affected_registries: []
+affected_profiles: []
+changelog: Manifest 1.3 and ROLE_CONTEXT_LOADING 1.5 narrow startup and retain receipt format 1. AGENTS and
+  seven roles define branch handoffs. The schema and verifier preserve historical manifests.
+exact_diff:
+  agents/architect/INSTRUCTIONS.md: Apply rotation protocol. Commit only the authorized ruling, lifecycle moves
+    and governance changes on the active rotation.
+  agents/analyst/INSTRUCTIONS.md: Apply rotation protocol. Create the rotation from clean main. Commit only
+    your verified step and pass the branch and commit ID forward.
+  agents/builder/INSTRUCTIONS.md: Apply rotation protocol. Verify the preceding commit and checksums. Commit
+    only your validated changes on the assigned branch.
+  agents/reviewer/INSTRUCTIONS.md: Apply rotation protocol. Before inspecting the branch or proposal, obtain
+    the sealed inventory from a fresh isolated reader under ROLE_CONTEXT_LOADING. Independently reconcile and
+    verify the source. Commit only your reviewed step and reader evidence.
+  agents/integrator/INSTRUCTIONS.md: Apply rotation protocol. Verify the full branch and commit only your authorized
+    step. You alone merge after all AGENTS.md release gates pass.
+  agents/ingestor/INSTRUCTIONS.md: Apply rotation protocol. Passage intake remains separate. Do not start a
+    graph branch or merge a rotation.
+  agents/validator/INSTRUCTIONS.md: Apply rotation protocol. Passage sign-off remains independent. Do not start
+    a graph branch or merge a rotation.
+  contracts/ROLE_CONTEXT_MANIFEST.yaml: Adopt the embedded seven-role manifest after review.
+  schemas/common/role-context-manifest.schema.json: Accept 1.3 with the same seven required roles and receipt
+    format.
+  contracts/ROLE_CONTEXT_LOADING.md: Define persistent actor boundaries, isolated reader and on-demand authority.
+  AGENTS.md: Specify branch ownership, step commits, diff limits, isolation, rollback and merge gates.
+  tooling/common/role_context.py: Accept 1.3 in SUPPORTED_MANIFEST_SCHEMA_VERSIONS and require WORKER_ROLES
+    for both 1.2 and 1.3. Preserve verification and receipt semantics.
+  tooling/common/tests/test_role_context.py: Exercise projected 1.3, seven roles, missing roles, schema agreement,
+    historical support and transition safety.
+exact_diff_ownership:
+- path: agents/architect/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: agents/analyst/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: agents/builder/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: agents/reviewer/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: agents/integrator/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: agents/ingestor/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: agents/validator/INSTRUCTIONS.md
+  owner: architect
+  sequence_step: 1
+- path: contracts/ROLE_CONTEXT_MANIFEST.yaml
+  owner: architect
+  sequence_step: 4
+- path: schemas/common/role-context-manifest.schema.json
+  owner: architect
+  sequence_step: 1
+- path: contracts/ROLE_CONTEXT_LOADING.md
+  owner: architect
+  sequence_step: 1
+- path: AGENTS.md
+  owner: architect
+  sequence_step: 1
+- path: tooling/common/role_context.py
+  owner: builder
+  sequence_step: 2
+- path: tooling/common/tests/test_role_context.py
+  owner: builder
+  sequence_step: 2
+governance_pins:
+  agents/architect/INSTRUCTIONS.md:
+    before: sha256:5ef4ec9a02b5656c6efdf719bd26f9d6dcee91225b6e1f8ec5c3c0eeb0ebf097
+    after: sha256:57e7bff34d28514981daa850fa7af09a330776fb46c36cd77fa4415de1319520
+  agents/analyst/INSTRUCTIONS.md:
+    before: sha256:1a4b47e114e865d93703baa03523135d5ca262a6d204e80b481cf86149b50c28
+    after: sha256:128b39ecbe522679cdf3488fb87210644f180d9f7c6f6f8ba364bd7237d81657
+  agents/builder/INSTRUCTIONS.md:
+    before: sha256:05525340e4c23a4b959667635d56ff70726572de5684ae91e0727271d2e5cb75
+    after: sha256:6ab286ade0fc2cd90f807930d90f8bc8f0a23d91678a1bb36d2cfbb1d9345e2e
+  agents/reviewer/INSTRUCTIONS.md:
+    before: sha256:13264a9670985f9bca036e488dc5f372af610e764a7c2f67a7a6681273ebd321
+    after: sha256:70612e59de7f3bfc633c58f00629b0c4f06c2c4934ff669030367372e7b30302
+  agents/integrator/INSTRUCTIONS.md:
+    before: sha256:5ac85bb11ed74a8787a2968cf538e99d12c04e7035f0ec303604a3513336448a
+    after: sha256:e3ceab669e49d0b75f737069e6ec474b9c269322b5982c9704fcba258f73835a
+  agents/ingestor/INSTRUCTIONS.md:
+    before: sha256:491fd528f66689ea299fb1ec163380803736d58442147cdc91f820a750c38fb9
+    after: sha256:bc11dca65c3fd9cf6dc972582385be3f288c3b2ce36d8db82010c518f8cc6353
+  agents/validator/INSTRUCTIONS.md:
+    before: sha256:379effc1939115c6fd4895fee2b06bb2a473392def899005cc6a822f75ba33e2
+    after: sha256:59339aace1cc9a49180b1abf72ab6d4d17d490977314017652e70bcaf15201ee
+  contracts/ROLE_CONTEXT_MANIFEST.yaml:
+    before: sha256:3225d4facdcb00e0d5139aeccd5de26397ab8d618b2a2ede7734ae262a9b421a
+    after: sha256:db050d892fe8b6ed8c95fc8bfaa460cdc0263b1239350f3366d4d61a89d69e39
+  schemas/common/role-context-manifest.schema.json:
+    before: sha256:4666fee2ba446b4f226765e9e123d407168c3964d2b7137733b8dfd970ee538e
+    after: sha256:2c46e549d0bd6b093e27dc43291b45fa687096a06d1209c2152e4942b8b2131c
+  contracts/ROLE_CONTEXT_LOADING.md:
+    before: sha256:50d0088ba206b19d7ca1032852c667781d4d72e8259b644bfe8d15a7c77aeb68
+    after: sha256:4ee041f2ecbce2b390829671ff36212e269b03f74ef688c1de5421cc1841b586
+  AGENTS.md:
+    before: sha256:822ae59290f055c8677848cc37f7b4842656338ba0ed0f9ceceece594153d562
+    after: sha256:8069e91dd0796f50648191e56b46a1409ba8e25f7bc7d9c48f260c350cd20c26
+projected_manifest:
+  schema_version: '1.3'
+  cache_format_version: 1
+  common_patterns:
+  - AGENTS.md
+  - REPOSITORY_STRUCTURE.md
+  - contracts/ROLE_CONTEXT_LOADING.md
+  - contracts/ROLE_CONTEXT_MANIFEST.yaml
+  - contracts/SCOPE_AND_IDENTITY.md
+  - contracts/FILE_NAMING.md
+  roles:
+    architect:
+      stable_patterns:
+      - agents/architect/INSTRUCTIONS.md
+      - rulesets/{ruleset}/governance/constitution.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/*.yaml
+      - contracts/MECHANICAL_COVERAGE.md
+      - contracts/ESCALATION_CONTRACT.md
+    analyst:
+      stable_patterns:
+      - agents/analyst/INSTRUCTIONS.md
+      - rulesets/{ruleset}/governance/constitution.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/*.yaml
+      - contracts/MECHANICAL_COVERAGE.md
+      - contracts/ESCALATION_CONTRACT.md
+    builder:
+      stable_patterns:
+      - agents/builder/INSTRUCTIONS.md
+      - rulesets/{ruleset}/governance/constitution.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/*.yaml
+      - contracts/MECHANICAL_COVERAGE.md
+      - contracts/GRAPH_INVARIANTS.md
+    reviewer:
+      stable_patterns:
+      - agents/reviewer/INSTRUCTIONS.md
+      - rulesets/{ruleset}/governance/constitution.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/*.yaml
+      - contracts/MECHANICAL_COVERAGE.md
+      - contracts/GRAPH_INVARIANTS.md
+    integrator:
+      stable_patterns:
+      - agents/integrator/INSTRUCTIONS.md
+      - rulesets/{ruleset}/governance/constitution.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/*.yaml
+      - contracts/MECHANICAL_COVERAGE.md
+      - contracts/GRAPH_INVARIANTS.md
+    ingestor:
+      stable_patterns:
+      - agents/ingestor/INSTRUCTIONS.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/books.yaml
+      - rulesets/{ruleset}/registries/sources.yaml
+      - contracts/PASSAGE_INGESTION.md
+      - contracts/PASSAGE_JSONL.md
+      - contracts/SOURCE_MARKDOWN.md
+    validator:
+      stable_patterns:
+      - agents/validator/INSTRUCTIONS.md
+      - rulesets/{ruleset}/ruleset.yaml
+      - rulesets/{ruleset}/registries/books.yaml
+      - rulesets/{ruleset}/registries/sources.yaml
+      - contracts/PASSAGE_INGESTION.md
+      - contracts/PASSAGE_JSONL.md
+      - contracts/SOURCE_MARKDOWN.md
+manifest_encoding: UTF-8 LF, yaml.safe_dump(projected_manifest, sort_keys=False). Check governance_pins before
+  activation.
+startup_bytes:
+  scope: shadowdark/sd
+  format: Each pair lists [files, bytes] before and projected after.
+  roles:
+    architect:
+    - - 54
+      - 353249
+    - - 16
+      - 71515
+    analyst:
+    - - 45
+      - 344222
+    - - 16
+      - 74100
+    builder:
+    - - 55
+      - 357926
+    - - 16
+      - 77691
+    reviewer:
+    - - 55
+      - 361964
+    - - 16
+      - 81853
+    integrator:
+    - - 55
+      - 355656
+    - - 16
+      - 75436
+    ingestor:
+    - - 39
+      - 306091
+    - - 13
+      - 61718
+    validator:
+    - - 39
+      - 306340
+    - - 13
+      - 61972
+acceptance_tests:
+- Verify ROLE_CONTEXT_LOADING Version 1.5 or later retains actor isolation, current inputs, fresh blind inventory
+  and on-demand references. Verify AGENTS and seven instructions cover local ownership, blind isolation, checksums,
+  review and release gates.
+- In an isolated projection install the embedded manifest matching its pin. Verify schema and verifier agreement
+  for all seven roles, reject omitted ingestion roles and Dispatcher in 1.3, retain historical manifests including
+  live 1.2 transition support.
+- Run the role context suite including stale receipt, scope, session, duplicate pattern and mutable data protections.
+  Confirm distinct roles and sessions cannot borrow receipts. Test warm reuse and changed authority invalidation
+  only in isolated fixtures.
+- Resolve all registered scopes. Measure shadowdark/sd projected file counts and bytes for every role. Require
+  16 graph and 13 ingestion files, no blanket schema, queue, lifecycle, Herdr or batch reads. Validate all
+  changed artifacts and preserve the baseline release.
+acceptance_test_semantics:
+- acceptance_test_index: 1
+  kind: versioned_contract_content
+  contracts:
+  - path: contracts/ROLE_CONTEXT_LOADING.md
+    minimum_version: '1.5'
+    substantive_anchors:
+    - Only the same continuing actor can reuse a verified receipt.
+    - Current task inputs and applicable on-demand authority remain mandatory.
+    - Fresh blind inventory precedes access to proposals, hints or diffs.
+follow_up_owners:
+- builder
+- reviewer
+- architect
+sequence:
+- step: 1
+  owner: architect
+  action: Publish governance except active manifest, archive both owner revisions, pin the staged manifest
+    in this Decision.
+- step: 2
+  owner: builder
+  action: Update the two verifier paths and publish IMP-DEC-2026-0127-r01 with checksummed evidence on a projected
+    checkout. Leave live manifest at 1.2.
+- step: 3
+  owner: reviewer
+  action: Independently reproduce checks and publish implementation Review. Return defects to Builder. Notify
+    Architect upon approval.
+- step: 4
+  owner: architect
+  action: Verify approval, hashes and unchanged inputs. Install exactly the pinned manifest, validate all scopes
+    and notify owner. Require fresh verification before further tasks.
+post_implementation_requirements:
+- Only Architect activates after exact independent approval. Verify schema, receipt invalidation, sizes and
+  release pins on live files. No automatic merge or push.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Implement compatible verifier and regression tests before independent Review and Architect activation.

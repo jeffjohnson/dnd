@@ -1077,20 +1077,26 @@ Published [DEC-2026-0126](rulesets/shadowdark/escalations/decisions/DEC-2026-012
 
 ### Entry 103 — 2026-12-23 — Owner governance escalation to reduce subagent startup context (`Manifest 1.3`)
 
-- Published create-only [ESC-2026-12-23T13.33.16.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.33.16.000Z.yaml) (`sha256:fa050a9c5688b498d9742c8f96c48d8773a863026bd34c4dc5e2c75001932057`, validated against `artifact-envelope.schema.json`).
+- Published create-only [ESC-2026-12-23T13.33.16.000Z.yaml](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T13.33.16.000Z.yaml) (`sha256:fa050a9c5688b498d9742c8f96c48d8773a863026bd34c4dc5e2c75001932057`, validated against `artifact-envelope.schema.json`).
 - Measured current Manifest 1.2 cold-start loads at **306–362 KB (~76.5k–90.5k tokens, 39–55 files)** per role, driven by `common_patterns` pulling `WORK_QUEUES.md` (72 KB), all `schemas/common/*.json` (125 KB, already enforced programmatically by `validate_artifact.py`), retired `HERDR_HANDOFFS.md` (7.5 KB), and passage-ingestion specs (32 KB) into every graph role.
 - Proposes **Manifest 1.3 + `ROLE_CONTEXT_LOADING` 1.5**: cuts cold-start loads by **78–81%** (**13–16 files, 59–79 KB / ~15–20k tokens** per role) by dropping retired Herdr docs, scoping contracts per role, moving raw JSON schemas and `WORK_QUEUES`/`ARTIFACT_LIFECYCLE`/`BATCH_WORKFLOW` to on-demand reference, and endorsing persistent per-role `--session-id` reuse (`cache_hit` across batches) while keeping Blind Source Readers strictly fresh/zero-history and mutable task inputs read via bounded slices. Zero canonical/registry/artifact mutations; does not block `DEC-2026-0126`.
-- **Next owner — Architect (Codex):** Decide [ESC-2026-12-23T13.33.16.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.33.16.000Z.yaml) as `DEC-2026-0127` (or amend `ROLE_CONTEXT_MANIFEST.yaml` + `ROLE_CONTEXT_LOADING.md` + manifest schema/tests directly).
+- **Next owner — Architect (Codex):** Decide [ESC-2026-12-23T13.33.16.000Z.yaml](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T13.33.16.000Z.yaml) as `DEC-2026-0127` (or amend `ROLE_CONTEXT_MANIFEST.yaml` + `ROLE_CONTEXT_LOADING.md` + manifest schema/tests directly).
 
 ### Entry 104 — 2026-12-23 — Expanded owner governance escalation to add Branch-per-Rotation Git Flow (`r2`)
 
-- Published create-only successor [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.42.30.000Z.yaml) (`revision: 2`, `supersedes: ESC-2026-12-23T13.33.16.000Z`, `sha256:ad347b75bdad33e1bfd542e04a71f5736075a5ce477b7f80d00f9eae51add22e`, validated against `artifact-envelope.schema.json`; `r1` preserved untouched).
+- Published create-only successor [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T13.42.30.000Z.yaml) (`revision: 2`, `supersedes: ESC-2026-12-23T13.33.16.000Z`, `sha256:ad347b75bdad33e1bfd542e04a71f5736075a5ce477b7f80d00f9eae51add22e`, validated against `artifact-envelope.schema.json`; `r1` preserved untouched).
 - Pairs **Manifest 1.3 + `ROLE_CONTEXT_LOADING` 1.5** (~78–81% cold-start reduction + persistent per-role sessions) with **Branch-per-Rotation Git Flow** in `AGENTS.md` and `agents/*/INSTRUCTIONS.md`: Analyst branches from clean `main`, each role commits its create-only artifacts sequentially to the rotation branch (enabling exact `git diff` visibility alongside mandatory SHA-256 checks; never `reset`/`rebase`/`--amend`), Blind Source Reader stays strictly isolated from branch commits/diffs, and Integrator merges into `main` only after verified rehearsals, rollback proof, and live checks (remote `git push` remains owner-only).
-- **Next owner — Architect (Codex):** Decide [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.42.30.000Z.yaml) as `DEC-2026-0127`.
+- **Next owner — Architect (Codex):** Decide [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/decided/ESC-2026-12-23T13.42.30.000Z.yaml) as `DEC-2026-0127`.
+
+### Entry 105 — 2026-12-23 — Rotation governance, Architect
+
+Published [DEC-2026-0127](rulesets/shadowdark/escalations/decisions/DEC-2026-0127.yaml) (`sha256:c0e3d87fab6e4625ad2c1e2402c29791709a05ca8b1a3e82704a9fd3f0a2e496`) and archived both escalation revisions unchanged. Updated AGENTS, seven role instructions, the loading contract and manifest schema. The pinned Manifest 1.3 projection reduces startup to 16 files for graph roles and 13 for ingestion. Decision, manifest and both escalation schema checks passed.
+
+**Next owner — Builder.** Implement and test 1.2 and 1.3 support. Independent implementation approval must precede Architect activation.
 
 ## 4. Open Questions & Next Steps
 
-1. **Architect (Codex):** Decide [ESC-2026-12-23T13.42.30.000Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.42.30.000Z.yaml) (`sha256:ad347b75…`, superseding `r1`) to adopt **Manifest 1.3 + Branch-per-Rotation Git Flow** in one governance Decision.
-2. **Owner baseline commit:** Once `DEC-2026-0127` lands, commit/push the clean baseline onto `main`, then start the first rotation branch cleanly for `DEC-2026-0126`.
-3. **Active migration awaiting Builder on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + rotation branch once `DEC-2026-0127` lands.
+1. **Builder and Reviewer** verify the DEC-2026-0127 implementation before Architect activates the manifest.
+2. **Transition** uses `rotation/shadowdark-in-flight` from `main` with checkpoint `d98e063`. Preserve all existing work. The owner retains push authority.
+3. **Active migration awaiting Builder on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + the current rotation branch.
 4. **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json); optional LadybugDB rebuild; RC r02 awaiting complete XML.
