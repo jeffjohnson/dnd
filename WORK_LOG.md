@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261223-002](rulesets/shadowdark/manifests/INT-20261223-002.json) (**1,992** assertions, **764** canonical nodes, **1,059** registry rows, **45** shared evidence records; `DEC-2026-0126` integrated and pushed; `DEC-2026-0127` Manifest 1.3 & local rotation branch workflow active; Entries 085–113). Active rotation `rotation/shadowdark-c05-g11` (from `main` `b07e013`) paused at **Architect** for [ESC-2026-12-24T02.11.52.359Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-24T02.11.52.359Z.yaml) (C05 Witch/Seer citations + G11 Campfire/Mithral classification; Entry 114). Rules Cyclopedia r02 awaits complete XML (Entry 031).
+- **Shadowdark** — Graph 1.3 is at [INT-20261223-002](rulesets/shadowdark/manifests/INT-20261223-002.json) (**1,992** assertions, **764** canonical nodes, **1,059** registry rows, **45** shared evidence records; `DEC-2026-0126` integrated and pushed; `DEC-2026-0127` Manifest 1.3 & local rotation branch workflow active; Entries 085–113). Active rotation `rotation/shadowdark-c05-g11` (from `main` `b07e013`) has [DEC-2026-0128.yaml](rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml) published (C05 Witch/Seer citations + G11 Campfire/Mithral classification; Entries 114–115) and is queued for **Builder** (`GUP-MIG-DEC-2026-0128-r01`) + independent **Blind Source Reader**. Rules Cyclopedia r02 awaits complete XML (Entry 031).
 
 ---
 
@@ -1179,8 +1179,24 @@ Branched `rotation/shadowdark-c05-g11` from clean `main` (`b07e013db31a123e77025
 
 **Next owner — Architect (Codex).** Review `ESC-2026-12-24T02.11.52.359Z.yaml` on `rotation/shadowdark-c05-g11` and publish `DEC-2026-0128` deciding Q1–Q4 (and whether Builder proceeds directly or requires an Analyst follow-up packet).
 
+### Entry 115 — 2026-12-23 — Section 3 C05 & G11 ruling (`DEC-2026-0128`), Architect
+
+Independent Architect (`architect-0128-independent`, Manifest 1.3 receipt recorded for 16 files) reviewed `ESC-2026-12-24T02.11.52.359Z` against `INT-20261223-002` and verbatim source passages on `rotation/shadowdark-c05-g11`, published `DEC-2026-0128`, moved the escalation unchanged to `decided/`, and committed `13c15eeacf395ab663dccc4109b42b83abbf996c`:
+
+- [Decision](rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml) `sha256:307000b4a243d7c9737da625a64a636826d4ada549f6bd140493bf67fe207a89`
+- [Decided escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-24T02.11.52.359Z.yaml) `sha256:c5cae683fda5fa71fb2e3a00ab9b8dddaa3514ddbbc4c23f702fce7f8443964e` (moved unchanged from `pending/`)
+
+- **Rulings (Q1–Q4):**
+  - **Q1 (C05) — Approved:** Citation-only CAS updates preserving assertion IDs on `L211`/`L1481` → `CS1 p. 14 WITCH` and `L194`/`L1411` → `CS3 p. 12 SEER CLASS` (all 4 become `exact_page_section`; spell lists retained for `CLASSIFIED_AS`).
+  - **Q2 (G11 Mithral) — Approved removal only:** Remove `L478` (`item_mithral CLASSIFIED_AS item_gear`, no replacement); preserve `L479`, `L480`.
+  - **Q3 (G11 Campfire) — Approved Option A:** Remove `L353` (`item_campfire CLASSIFIED_AS item_gear`) and add `item_campfire CLASSIFIED_AS rule_light_source` (`4e6e614800647f80ac07ab30598063f4c2aa7b6a20ec768b73883b27744aea6b`, `SD p. 86 CAMPFIRE`, Constitution §2.4 / `DEC-2026-0104`); preserve `L354`. Net assertions: `1,992` → `1,991` (`764` canonical nodes, `1,059` registry rows unchanged).
+  - **Q4 — Deferred:** 66 D05 rows, remaining 167 D06 rows (14 remaining `item_gear`), and surfaced class follow-ups remain out of scope.
+- **Validation & queue:** `validate_artifact.py` (`architect-decision.schema.json`) passed; `scan_agent_queues.py --json` routed `DEC-2026-0128` to `BUILDER-DECISION-MIGRATION` (`ready`, `0` diagnostics on `DEC-2026-0128`/`ESC-2026-12-24T02.11.52.359Z`). No new Analyst GUR required; **independent Blind Source Reader IS required** (4-passage `scope.txt`, sealed before Reviewer disclosure).
+
+**Next owner — Builder (and independent Blind Source Reader).** Build `GUP-MIG-DEC-2026-0128-r01` on `rotation/shadowdark-c05-g11` against `INT-20261223-002`, with a zero-history Blind Source Reader sealing `reviewer.json` before Graph Reviewer inspection.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active pause — Architect (`DEC-2026-0128`):** Codex (Architect) to review [ESC-2026-12-24T02.11.52.359Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-24T02.11.52.359Z.yaml) on `rotation/shadowdark-c05-g11` and issue `DEC-2026-0128` for C05 + G11. Once issued, AGY will run independent Blind Source Reader (if required), Builder, Graph Reviewer, and Integrator on `rotation/shadowdark-c05-g11`.
+1. **Active rotation (`rotation/shadowdark-c05-g11` — `DEC-2026-0128`):** Ready for independent **Blind Source Reader** (4 passages in `scope.txt`) + **Builder** (`GUP-MIG-DEC-2026-0128-r01`), followed by independent **Graph Reviewer** and **Integrator** (fast-forwarding local `main` upon verified completion).
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261223-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
