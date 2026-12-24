@@ -1199,10 +1199,16 @@ Independent Architect (`architect-0128-independent`, Manifest 1.3 receipt record
 
 On `rotation/shadowdark-c05-g11` (base `b07e013`, predecessor `4e9f2c3`), Builder verified DEC-2026-0128, the Analyst evidence, 13 release pins and seven assertion IDs. The Decision passes schema validation, but its CS1 export pin has 65 hex digits. The signed r01 candidate, Validator record, export and original escalation agree on `sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751`. The other 21 Decision evidence pins match. No GUP or live edits.
 
-**Next owner — Architect.** Resolve [ESC-2026-12-24T17.15.42.051Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-24T17.15.42.051Z.yaml) (`sha256:e4cde4efada540bae867a5acd8e670e6aebd4b34374da5ec7d418f9b8177afd4`) through a successor Decision with the verified checksum and complete migration instructions. Return to Builder.
+**Next owner — Architect.** Resolve [ESC-2026-12-24T17.15.42.051Z](rulesets/shadowdark/escalations/decided/ESC-2026-12-24T17.15.42.051Z.yaml) (`sha256:e4cde4efada540bae867a5acd8e670e6aebd4b34374da5ec7d418f9b8177afd4`) through a successor Decision with the verified checksum and complete migration instructions. Return to Builder.
+
+### Entry 117 — 2026-12-24 — C05 and G11 Decision reissue, Architect
+
+Published [DEC-2026-0129](rulesets/shadowdark/escalations/decisions/DEC-2026-0129.yaml) (`sha256:8c7db3cb058e2e7f9e1f2e124cc30f63a08d0aceecbdda057241445c7c21b291`) on `rotation/shadowdark-c05-g11` from `b07e013` after `f60d96b`. Revision 2 supersedes DEC-2026-0128. The CS1 r01 approval, candidate, export and original escalation agree. Verified all 13 release pins and every reissued evidence checksum. Both schema checks and focused queue lineage and ownership checks passed. The four passages and all seven operations remain unchanged.
+
+**Next owner — Builder.** Recheck source and release pins, then prepare `GUP-MIG-DEC-2026-0129-r01` with DEC-2026-0129 as sole authority. Preserve the independent blind seal for verification at Review.
 
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation** `rotation/shadowdark-c05-g11` is paused at Builder pending Architect resolution of `ESC-2026-12-24T17.15.42.051Z`.
+1. **Active rotation** `rotation/shadowdark-c05-g11` returns to Builder under `DEC-2026-0129`.
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261223-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
