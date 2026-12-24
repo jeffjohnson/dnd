@@ -1301,8 +1301,12 @@ Verified Architect commit 0cdf5cc and [implementation report](rulesets/shadowdar
 
 Approved [REV-IMP-DEC-2026-0131-r01-r01](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0131-r01-r01.yaml) sha256:7d200b4bd74b1bdc8db0144057019592ca887fa6428095e87f2ceec70a7ba749 on feature/shadowdark-source-rag after ab39a11. Both contracts, seven anchors, schemas and scoped queue checks passed. Reproduced 82 role and 16 retrieval and importer tests, including reconstruction of 1,162 passages. All 13 release hashes matched. Integrator next verifies approval and performs DEC-2026-0131 step 4.
 
+### Entry 129 — 2026-12-24 — Integrator, local source tooling and governance
+
+Verified the approved implementation at 3724faab against main 7f3b664. Two isolated fast-forwards returned byte-identical tree, feature and source-status evidence with combined SHA-256 03d0d5b1dafca0e53b25011b3a5f777fa95d2d7dd21af35004369c0e02dbd8b2. Injected failure after checkout restored the exact baseline tree and 7,427 tracked files in isolation. All 82 role context and 16 source/importer tests passed on the branch. Graph preflight found zero citation defects and zero semantic warnings. All 13 INT-20261224-002 release hashes matched. This is a tooling and governance release only. Activation is by local fast-forward of the verified feature branch. No new packet, data migration or remote operation.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation** `rotation/shadowdark-c05-g11` records the joint integration under `DEC-2026-0130`.
+1. **Latest graph release** INT-20261224-002. No active graph packet. Follow DEC-2026-0131 for future approved source retrieval and compatible stage execution.
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261224-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
