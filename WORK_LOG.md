@@ -1261,6 +1261,12 @@ Verified both r02 leaves at `fc71ad8006fdecd279b9e9bce21fbfee9a1fa87e`. Both sea
 
 **Next owner — Integrator.** Bind both bundles to INT-20261223-002, guard against individual execution and verify both rehearsals, rollback, staged and live audits. Use `books/shadowdark/sd/artifacts/evidence/REV-DEC-2026-0130-r01/r02` for reconciliation and the parent scope.txt. Track reader follow-ups separately.
 
+### Entry 123 — 2026-12-24 — Joint packaging rejection, Integrator
+
+[INT-20261224-001](rulesets/shadowdark/reports/INT-20261224-001.rejected.json) (`sha256:3c853ab59750aee54338589bb39f8551d76e7904849253ac262542cc9681c949`) returns both approvals at `a23eb0c` to Reviewer. The DEL manifest lacks the required `authority_decisions` checksum. CSV cannot proceed alone. All 13 live hashes remain unchanged. Five migration tests and the generic dispatch guard passed.
+
+**Next owner — Reviewer.** Pin the Decision in DEL, append both companion approvals and Reviews with this rejection, then recheck the pair together.
+
 ## 4. Open Questions & Next Steps
 
 1. **Active rotation** `rotation/shadowdark-c05-g11` awaits joint integration under `DEC-2026-0130`.

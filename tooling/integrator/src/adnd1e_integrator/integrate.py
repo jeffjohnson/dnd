@@ -814,6 +814,15 @@ def integrate(
     *, shadowdark_stage=False,
 ) -> Batch:
     """Apply a batch. Raises IntegrationError -- and rolls back -- on any failure."""
+    # DEC-2026-0130 requires original line numbers for both companions.
+    # Generic direct-first dispatch would shift two citation before-images.
+    for bundle in bundles:
+        manifest = bundle.manifest or {}
+        if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0130-")
+                or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0130-")
+                or str(manifest.get("lineage_id")).startswith("MIG-DEC-2026-0130-")
+                or "DEC-2026-0130" in (manifest.get("authority") or [])):
+            raise IntegrationError("DEC-2026-0130 requires the bounded joint runner")
     paths = CanonicalPaths(root=root, ruleset_id=ruleset_id)
     # DEC-2026-0092: every vocabulary comes from the ruleset actually being
     # integrated, read before anything else so a constitution that does not
