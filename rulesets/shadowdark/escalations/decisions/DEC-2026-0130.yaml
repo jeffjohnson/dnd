@@ -1,0 +1,493 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 3
+supersedes: DEC-2026-0129
+id: DEC-2026-0130
+status: approved
+decision_authoring_contract_version: '1.1'
+decision_date: '2026-12-24'
+escalation_id: ESC-2026-12-24T17.20.04.120Z
+question: How should Builder encode all seven operations in one independently executable and reviewable migration?
+  May a narrowly authorized Shadowdark release procedure bind the exact deletions to the CSV plan, or must
+  Architect split the authority into two jointly released plans?
+ruling: Replace the single GUP instruction in DEC-2026-0129 with two mandatory companion GUPs under this sole
+  authority. Use the existing CSV and direct v1 models in one indivisible release. Preserve the verified CS1
+  correction. Approve Option A across Q1-Q4 against INT-20261223-002 under Constitution 1.9 and Mechanical
+  Coverage 1.0. (Q1 / C05) Approve compare-and-swap citation-only updates on L211, L1481 (to CS1 p. 14 WITCH)
+  and L194, L1411 (to CS3 p. 12 SEER CLASS), preserving all four assertion IDs and all non-citation fields
+  byte-for-byte while retaining spell-list passages for CLASSIFIED_AS spell membership. (Q2 / G11-Mithral)
+  Approve removal of L478 (item_mithral CLASSIFIED_AS item_gear) with no replacement, retaining L479 and L480
+  byte-for-byte. (Q3 / G11-Campfire, Option A) Approve removal of L353 (item_campfire CLASSIFIED_AS item_gear)
+  and addition of item_campfire CLASSIFIED_AS rule_light_source (aspect light source, neutral/derived, SD p.
+  86 CAMPFIRE, explicit_rule, core) under Constitution 2.4 and DEC-2026-0104, retaining L354 byte-for-byte.
+  (Q4 / D05-D06 boundary) Keep the 66 D05 Witch/Seer casting-class rows, the remaining 167 D06 equipment-category
+  rows (including 14 remaining item_gear rows), and the surfaced class-level follow-ups out of scope for separate
+  governance. Proceed directly to Builder migration (no new Analyst GUR required). Independent blind source
+  reader inventory and Graph Reviewer reconciliation remain mandatory before integration.
+rationale:
+- The CSV reader does not classify removals. Direct v1 cannot change citations or add an assertion. Combined
+  fields could silently drop two operations. Keep the existing two bundle formats and bind them at validation,
+  Review and release. Neither is independently releasable.
+- The approved CS1 r01 validation, candidate bytes, exported passages and original Analyst escalation agree.
+  Only the predecessor pin contained an extra digit. The verified four passages, original inventory, operations
+  and boundaries remain unchanged.
+- 'Q1 (C05): Verbatim source inspection confirms CS1 p. 14 WITCH (shadowdark:CS1:characters:witch lines 19
+  and 25) states Witch casting access and Charisma spellcasting checks, and CS3 p. 12 SEER CLASS (shadowdark:CS3:characters:seer-class
+  lines 15 and 19) states Seer casting access and Wisdom spellcasting checks. Moving the four citations from
+  the multi-passage spell lists (CS1 p. 24, CS3 p. 30) to their governing class passages eliminates multi_passage_shared
+  ambiguity and yields exact_page_section links without altering assertion keys or IDs. Spell-list passages
+  remain untouched for CLASSIFIED_AS spell membership.'
+- 'Q2 (G11-Mithral): Verbatim SD p. 36 ARMOR TABLE (shadowdark:SD:characters:gear:armor-table line 9) defines
+  Mithral as a metal armor material modifier (cost multiplier, gear-slot reduction, no stealth/swim penalty),
+  not generic gear. L478 is both unsupported by source prose and unauthorized by Constitution 2.4. Removing
+  L478 with no replacement leaves the operative dependencies L479 (MODIFIES rule_check) and L480 (MODIFIES
+  rule_gear_capacity) intact.'
+- 'Q3 (G11-Campfire, Option A): Verbatim SD p. 86 CAMPFIRE (shadowdark:SD:gameplay:resting:campfire lines 3
+  and 5) states a campfire cannot be moved once lit (so L353 CLASSIFIED_AS item_gear is unsupported and unauthorized
+  by Constitution 2.4), and explicitly identifies it as "a light source" casting light out to a near distance.
+  Option A therefore satisfies Constitution 2.4 and DEC-2026-0104 (item_ source, target rule_light_source,
+  exact aspect light source, derived neutral polarity, at-most-one cardinality, source-explicit identification)
+  and matches live precedents L419 (item_lantern) and L663 (item_torch). L354 (CONSUMES item_torch) remains
+  intact.'
+- 'Q4 (D05/D06 and surfaced follow-ups): Live canonical state holds 473 CLASSIFIED_AS rows: 238 authorized
+  by Constitution 2.4 (60 class_wizard, 30 class_priest, 141 rule_spell_tier_1..5, 5 rule_spell_tier, 2 rule_light_source),
+  66 D05 (46 class_witch, 20 class_seer), and 169 D06 (97 item_magic_item, 41 item_weapon, 16 item_gear [9
+  TAVERN DRINKS TABLE, 5 GEAR, 1 CAMPFIRE, 1 ARMOR TABLE], 15 item_armor). Keeping D05, the remaining 167 D06
+  rows, and surfaced class-level follow-ups out of scope preserves a tight, independently auditable remediation
+  boundary and avoids widening Constitution 2.4 without dedicated architectural review.'
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-24T02.11.52.359Z.yaml
+  checksum: sha256:c5cae683fda5fa71fb2e3a00ab9b8dddaa3514ddbbc4c23f702fce7f8443964e
+  role: original_analyst_escalation
+- path: rulesets/shadowdark/manifests/INT-20261223-002.json
+  checksum: sha256:efbbbc2234182f82a76874dc97cc469159e613724daf9a9c5733405f7f1a11a3
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:c3bb8c11e0b15b65b723315afe695160ee236fbc5b56bd44534de39bd48f8a45
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:b449f80a8c7ee5c42d2e2f3a975cc5fffd6335a03a01ee5711b37def2ef24c4b
+  role: node_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:a077934d4f0a72504c383632769e8f8d0520e6bb78696b5ebf0d120228fd295f
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:599c48bee829ff6537cac614835b79c1e945b6b82949d937349eab53b5f62829
+  role: node_registry_baseline
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:c50d176508eb01cb6a4ced51f3b9f275f7da71ec362c5c1ade6116fb79b6ff0b
+  role: cross_book_evidence_baseline
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:cec5fef3877ff0638ae35e078f43786a4c556b4e37e3eb3b722fa0a95e9b2636
+  role: governing_constitution
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0104.yaml
+  checksum: sha256:71ae65ec07591f1a1d845cb63f18d7d11c0a6f145c1974b97765a2b8bc06e664
+  role: light_source_precedent_decision
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/scope.txt
+  checksum: sha256:e091d0bfea78420c370fca38958e449aacb43f9392619bbd09875840db519016
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/analyst.json
+  checksum: sha256:90d06ff1b992c83574a4e6a532f4e92210d9a0b325a8f936c20d933f7c7b1da3
+  role: analyst_inventory
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: source_passages_cs1
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:da43a7302956ecc0eb37655b914629fe7a3fa916c9d7bb951d9a7c2748cfa63f
+  role: edge_links_cs1
+- path: books/shadowdark/cs1/jsonl/edge_link_report.json
+  checksum: sha256:f6e1755c71566b1ef472d8ed404db9cb6ecdae8cc045ce526914992a625a68c1
+  role: edge_link_report_cs1
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: source_passages_cs3
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:4847117fde55aaaccbca6fbdce29e28e01e2535f18d974a1275e7d1c1e608ff9
+  role: edge_links_cs3
+- path: books/shadowdark/cs3/jsonl/edge_link_report.json
+  checksum: sha256:f66f38c793bf80122b845a00b1be8876982b3f59befd9c7e1860a1cb790b31ac
+  role: edge_link_report_cs3
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_passages_sd
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:04eb4dac7f6233c3fa75f643d29f0afb0923a44d5cace91d0c88369835c98d5e
+  role: edge_links_sd
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:c871b11816fb076f580df8a2bc7dc1abdf1c905901e871364e9bdd5882494b78
+  role: edge_link_report_sd
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:34f852d428517efaf9db5506fddf8da4de72eb8c37abc24b002aff0a37da442b
+  role: edge_links_cs2
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:f0c4c236f194485293e5316c9b3364e9923a9dd1123893b7d62a60ce47491c26
+  role: edge_link_report_cs2
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-24T17.15.42.051Z.yaml
+  checksum: sha256:e4cde4efada540bae867a5acd8e670e6aebd4b34374da5ec7d418f9b8177afd4
+  role: checksum_escalation
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml
+  checksum: sha256:307000b4a243d7c9737da625a64a636826d4ada549f6bd140493bf67fe207a89
+  role: superseded_decision
+- path: books/shadowdark/cs1/jsonl/validations/cs1-steward-intake/r01.json
+  checksum: sha256:b550a894b31d6ac57549814fd17f4300a824f985c46d58360588955daa95a79d
+  role: validator_release
+- path: books/shadowdark/cs1/jsonl/candidates/cs1-steward-intake/r01/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: signed_candidate
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-24T17.20.04.120Z.yaml
+  checksum: sha256:65343ba2f53915a95dc103961b71ebf91a328101b76ce832ab107a12bcb30c53
+  role: originating_escalation
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0129.yaml
+  checksum: sha256:8c7db3cb058e2e7f9e1f2e124cc30f63a08d0aceecbdda057241445c7c21b291
+  role: immediate_predecessor
+- path: contracts/ARTIFACT_LIFECYCLE.md
+  checksum: sha256:4bd3798089ce8230055026798931113cb6f1265f0b55a65d7442ff666f90a380
+  role: lifecycle
+- path: contracts/WORK_QUEUES.md
+  checksum: sha256:c9d6416d783397313466d9763f55fa6d3868af42a79dfa175bc518754b10f56c
+  role: operation_models
+- path: agents/builder/INSTRUCTIONS.md
+  checksum: sha256:6ab286ade0fc2cd90f807930d90f8bc8f0a23d91678a1bb36d2cfbb1d9345e2e
+  role: builder_boundary
+- path: schemas/common/gup.schema.json
+  checksum: sha256:bba177a28c7e66b45d6b5d4ea384883f1245f83ab9414a4ebaf200a9608cb163
+  role: gup_schema
+- path: tooling/integrator/src/adnd1e_integrator/operations.py
+  checksum: sha256:6984de4f15aa3c155eb12b4bc6ca46a9a9a66297c0b91c59279142df46384c29
+  role: csv_reader
+- path: tooling/integrator/src/adnd1e_integrator/migration.py
+  checksum: sha256:ef33cde61a5809652459deb08fffe2b618b9294004b0f49a46f51fda55fbfff3
+  role: direct_reader
+baseline:
+  integration_id: INT-20261223-002
+  branch: rotation/shadowdark-c05-g11
+  base_main_commit: b07e013db31a123e77025095de763a1cb7012d7a
+  predecessor_commits:
+  - c9ea88877201efbcbff57573aef5a03e39410250
+  - a144ab628149a55f6555574ad445a44aeb7b31a8
+  - 13c15eeacf395ab663dccc4109b42b83abbf996c
+  - 4e9f2c36a7e7538c62901eae537712b26d7bbf6f
+  - f60d96bc98a534592619c78ea2c74cf38a6f3fc8
+  - 8cb66ef9ccf8527463450f6168e656983020b64b
+  - 53b329b7ce478da32a262bec8bb64e5defabb471
+  assertions: 1992
+  canonical_nodes: 764
+  registry_rows: 1059
+  shared_evidence_records: 45
+migration_required: true
+migration_scope:
+  books:
+  - sd
+  - cs1
+  - cs3
+  scope: 'Compare-and-swap citation-only updates on 4 existing C05 rows (L194, L211, L1411, L1481) preserving
+    all 4 assertion IDs; remove 2 unsupported G11 CLASSIFIED_AS item_gear rows (L353 item_campfire, L478 item_mithral);
+    add 1 DEC-2026-0104 authorized row (item_campfire CLASSIFIED_AS rule_light_source, SD p. 86 CAMPFIRE, core,
+    neutral/derived). Net assertions: 1,992 -> 1,991. Zero node registrations, retirements, schema, vocabulary,
+    redirect, or constitution changes. Preserve all other 1,986 baseline rows byte-for-byte.'
+  companions:
+  - lineage_id: MIG-DEC-2026-0130-CSV
+    initial_gup: GUP-MIG-DEC-2026-0130-CSV-r01
+    plan: Ordinary CSV decision_migration. Omit operation_model. Declare five full CSV rows and matching operation_index,
+      four citation updates in canonical_migration order and one addition. No removals, registrations or pending
+      additions.
+  - lineage_id: MIG-DEC-2026-0130-DEL
+    initial_gup: GUP-MIG-DEC-2026-0130-DEL-r01
+    plan: Direct decision_migration_v1. Only canonical_removals for 353 and 478 with exact 18-field before-images
+      and replacement_edge null. Empty node operations and canonical_changes. No CSV or CSV operation_index.
+      Campfire membership is independently authorized in the companion.
+canonical_migration:
+  citation_only_updates:
+  - csv_line: 211
+    assertion_id: 133e1e9878ce9022493ef09721faf25911b5f7a629c434eff7b66294c67372dd
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS1:characters:witch
+    projected_link_status: exact_page_section
+    before_citation:
+      book: CS1
+      page: '24'
+      section: WITCH SPELL LIST
+    after_citation:
+      book: CS1
+      page: '14'
+      section: WITCH
+  - csv_line: 1481
+    assertion_id: 31ffabbf4393718f16d8db328428ccfcea14e80fe5442af23afdcb133b2cd3a2
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS1:characters:witch
+    projected_link_status: exact_page_section
+    before_citation:
+      book: CS1
+      page: '24'
+      section: WITCH SPELL LIST
+    after_citation:
+      book: CS1
+      page: '14'
+      section: WITCH
+  - csv_line: 194
+    assertion_id: b3e0b60dd5422f025cace1624417c8aba2ded46b460389be6a9b631f46237c72
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS3:characters:seer-class
+    projected_link_status: exact_page_section
+    before_citation:
+      book: CS3
+      page: '30'
+      section: SEER SPELL LIST
+    after_citation:
+      book: CS3
+      page: '12'
+      section: SEER CLASS
+  - csv_line: 1411
+    assertion_id: ce560b7d9874495f15988fe74e9a40cd01c610b3022750bbb4c154242f6200b0
+    assertion_id_preserved: true
+    target_passage_id: shadowdark:CS3:characters:seer-class
+    projected_link_status: exact_page_section
+    before_citation:
+      book: CS3
+      page: '30'
+      section: SEER SPELL LIST
+    after_citation:
+      book: CS3
+      page: '12'
+      section: SEER CLASS
+  removals:
+  - csv_line: 353
+    assertion_id: f266a9318642734238a03e3dd068cbcd8d0e8b84f6bc01796170d4aaae11208f
+    source_id: item_campfire
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    condition: ''
+    book: SD
+    page: '86'
+    section: CAMPFIRE
+  - csv_line: 478
+    assertion_id: a590bcf34056a785b729b537b5310f29b77c40205894a14e2b3f6af35d7b9f78
+    source_id: item_mithral
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    condition: ''
+    book: SD
+    page: '36'
+    section: ARMOR TABLE
+  additions:
+  - assertion_id: 4e6e614800647f80ac07ab30598063f4c2aa7b6a20ec768b73883b27744aea6b
+    target_passage_id: shadowdark:SD:gameplay:resting:campfire
+    projected_link_status: exact_page_section
+    row:
+      source_id: item_campfire
+      source_label: Campfire
+      edge_type: CLASSIFIED_AS
+      target_id: rule_light_source
+      target_label: Light Source
+      aspect: light source
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '86'
+      section: CAMPFIRE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  preserved_neighbors:
+  - csv_line: 354
+    summary: item_campfire CONSUMES item_torch (SD p. 86 CAMPFIRE)
+  - csv_line: 479
+    summary: item_mithral MODIFIES rule_check (SD p. 36 ARMOR TABLE)
+  - csv_line: 480
+    summary: item_mithral MODIFIES rule_gear_capacity (SD p. 36 ARMOR TABLE)
+  - csv_line: 419
+    summary: item_lantern CLASSIFIED_AS rule_light_source (precedent)
+  - csv_line: 663
+    summary: item_torch CLASSIFIED_AS rule_light_source (precedent)
+  expected_registry_degree_changes:
+    item_campfire:
+      before: 2
+      after: 2
+    item_gear:
+      before: 24
+      after: 22
+    item_mithral:
+      before: 3
+      after: 2
+    rule_light_source:
+      before: 10
+      after: 11
+out_of_scope_followups:
+- id: D05
+  summary: 66 Witch/Seer casting-class CLASSIFIED_AS rows (46 class_witch, 20 class_seer) deferred for separate
+    Constitution 2.4 governance.
+- id: D06_remaining
+  summary: '167 remaining equipment-category CLASSIFIED_AS rows (including 14 remaining item_gear rows: 9 TAVERN
+    DRINKS TABLE, 5 GEAR) deferred for separate Constitution 2.4 governance.'
+- passage_id: shadowdark:CS3:characters:seer-class
+  line: 21
+  finding_id: a_seer_crit_fail_penance
+  summary: Seer natural 1 requires Seer Penance (tbl_seer_penance); L780 rule_critical_failure TRIGGERS rule_penance
+    currently carries priest-only condition.
+- passage_id: shadowdark:CS1:characters:witch
+  lines:
+  - 5
+  - 27
+  - 52
+  finding_ids:
+  - a_witch_weapons_constraint
+  - a_witch_failed_check_rest
+  - a_witch_talent_advantage
+  summary: Witch permitted weapons, failed-check rest lockout, and talent 8-9 advantage on casting.
+- passage_id: shadowdark:CS3:characters:seer-class
+  lines:
+  - 5
+  - 21
+  finding_ids:
+  - a_seer_weapons_constraint
+  - a_seer_failed_check_rest
+  summary: Seer permitted weapons and failed-check rest lockout.
+affected_release_files:
+- rulesets/shadowdark/canonical/edges_master.csv
+- rulesets/shadowdark/canonical/nodes_master.csv
+- rulesets/shadowdark/canonical/graph.json
+- rulesets/shadowdark/registries/nodes.csv
+- rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+- books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+- books/shadowdark/sd/jsonl/edge_link_report.json
+- books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+- books/shadowdark/cs1/jsonl/edge_link_report.json
+- books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+- books/shadowdark/cs2/jsonl/edge_link_report.json
+- books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+- books/shadowdark/cs3/jsonl/edge_link_report.json
+affected_contracts: []
+affected_profiles: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+constitution_version_impact: None. Retain Constitution 1.9 and graph 1.3.
+mechanical_coverage:
+  contract: contracts/MECHANICAL_COVERAGE.md
+  scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/scope.txt
+  scope_checksum: sha256:e091d0bfea78420c370fca38958e449aacb43f9392619bbd09875840db519016
+  analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-24T02.11.52.359Z/analyst.json
+  analyst_inventory_checksum: sha256:90d06ff1b992c83574a4e6a532f4e92210d9a0b325a8f936c20d933f7c7b1da3
+  blind_source_reader_required: true
+  blind_source_reader_scope: Fresh zero-history reader isolated from this Decision, graph hints, Analyst inventory,
+    GUP, Git history, and diffs. Supply only contracts/MECHANICAL_COVERAGE.md, pinned scope.txt (4 passages),
+    and verbatim source passages from CS1, CS3, and SD JSONL releases. Seal reviewer.json create-only with
+    actor, time, and SHA-256 before disclosure.
+acceptance_tests:
+- Verify all evidence pins, INT-20261223-002 baseline manifest, 4-passage scope.txt, and unchanged Analyst
+  inventory. Require an independent blind source reader to seal reviewer.json before seeing this Decision,
+  Analyst inventory, GUP, or graph hints.
+- 'Require exactly 1,991 unique assertions (net -1 from 1,992): 4 C05 compare-and-swap citation-only updates
+  (L211, L1481 -> CS1 p. 14 WITCH; L194, L1411 -> CS3 p. 12 SEER CLASS) preserving all 4 assertion IDs and
+  all non-citation columns; 2 G11 removals (L353 item_campfire -> item_gear, L478 item_mithral -> item_gear);
+  1 Option A addition (item_campfire CLASSIFIED_AS rule_light_source, assertion ID 4e6e614800647f80ac07ab30598063f4c2aa7b6a20ec768b73883b27744aea6b);
+  all other 1,986 baseline rows preserved byte-for-byte.'
+- Require 764 canonical nodes unchanged, 1,059 registry rows unchanged with exact degree updates only (item_campfire
+  2->2, item_gear 24->22, item_mithral 3->2, rule_light_source 10->11), L354/L479/L480/L419/L663 intact, and
+  zero schema, vocabulary, redirect, or constitution changes.
+- Regenerate graph.json, all four edge_passage_links.jsonl and edge_link_report.json files, nodes_master.csv
+  degrees, registries/nodes.csv degrees, and snapshot-rebound assertion_evidence.jsonl. Verify all 4 C05 rows
+  and the new item_campfire light source row resolve to exact_page_section links with zero citation defects
+  or semantic warnings.
+- Run scoped mechanical_audit.py shadowdark --scope scope.txt --check <evidence-dir> against projected, staged,
+  and live data with sealed analyst.json, independent blind reviewer.json, and reconciled resolution.json.
+  Require 100% coverage, zero unresolved candidates, unsupported exclusions, or broken paths. Verify removal
+  of L353/L478 and presence/removal test of the new item_campfire CLASSIFIED_AS rule_light_source edge.
+- Before Integrator fast-forwards main to the verified tip of rotation/shadowdark-c05-g11, require independent
+  Reviewer approval, two byte-identical rehearsals, injected failure and rollback proof, successful live transaction
+  on the branch, post-integration tests, and a clean final tree. Do not push.
+- Decode and replay both actual bundle formats. Reject each missing or mutated operation individually, duplicate
+  or extra operations, wrong order, stale or partial pair, swapped components, unapproved revisions, changed
+  before-images, standalone generic application and mismatched projection. Prove zero live changes on preflight
+  failure and complete recovery after injected transactional failure.
+exact_diff:
+  rulesets/shadowdark/escalations/pending/ESC-2026-12-24T17.20.04.120Z.yaml: Archive Builder operation escalation.
+  rulesets/shadowdark/escalations/decided/ESC-2026-12-24T17.20.04.120Z.yaml: Preserve the exact escalation.
+  rulesets/shadowdark/escalations/decisions/DEC-2026-0130.yaml: Replace the single-plan instruction with two
+    inseparable standard bundles.
+exact_diff_ownership:
+- path: rulesets/shadowdark/escalations/pending/ESC-2026-12-24T17.20.04.120Z.yaml
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-24T17.20.04.120Z.yaml
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0130.yaml
+  owner: architect
+  sequence_step: 1
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: architect
+  action: Publish DEC-2026-0130 and archive ESC-2026-12-24T17.20.04.120Z unchanged.
+- step: 2
+  owner: builder
+  prerequisite: Verify DEC-2026-0130.yaml, INT-20261223-002 baseline pins, scope.txt, and analyst.json. No
+    new Analyst GUR is required.
+  action: Prepare both migration_scope companions together with full joint_release evidence and regression
+    tests. Return both to Reviewer as one handoff.
+- step: 3
+  owner: reviewer
+  prerequisite: A fresh zero-history blind source reader receives only contracts/MECHANICAL_COVERAGE.md, scope.txt,
+    and verbatim CS1/CS3/SD passages, and seals reviewer.json create-only before exposure to this Decision,
+    Analyst inventory, GUP, or graph hints. A prior seal for this identical scope remains valid only after
+    verifying actor independence, sealing time, inventory digest and identical signed passage bytes.
+  action: Reconcile analyst.json and reviewer.json finding-by-finding, independently verify both companion
+    GUPs and the joint_release gates, assertion ID preservation, exact_page_section links, removal tests, and
+    mechanical_audit.py --check. Publish both Reviews and both Approved bundles or return defects to Builder.
+- step: 4
+  owner: integrator
+  prerequisite: Independent Reviewer approval, complete mechanical coverage evidence, and unchanged INT-20261223-002
+    baseline pins on rotation/shadowdark-c05-g11.
+  action: Implement and test the bounded pair guard and transaction under joint_release. Run two byte-identical
+    rehearsals, injected failure and rollback proof, live transactional integration on rotation/shadowdark-c05-g11,
+    post-integration mechanical_audit.py --check and repository validations, then fast-forward unchanged main
+    to the verified tip with a clean tree. Never push.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Prepare both companions on rotation/shadowdark-c05-g11. No individual release.
+escalation_return:
+  role: builder
+  transport: manual
+  reason: Resume the same assignment using DEC-2026-0130 alone. Verify both plans together before handoff.
+joint_release:
+- One assignment and one four-passage scope. Publish both complete GUPs together in sd with independent checksummed
+  validation reports. Each has artifact_kind decision_migration, authority [DEC-2026-0130], exactly its checksummed
+  Decision input, common pinned canonical and registry baselines, no GUR, own revision chain and companion
+  ID. Keep all normal schema, evidence and approval requirements.
+- Bind both plans to one immutable checksummed projection and shared mechanical coverage. Include the pair
+  of exact GUP IDs, authority digest, 13 input pins, complete ordered operation data with before-images, CSV
+  digest and projected release hashes in common evidence. Avoid circular hashes by binding final component
+  hashes in the Reviews. Never copy direct operations into the Approved manifest. Preserve the original signed
+  passages and verified independent seal.
+- Reviewer must inspect both current leaves together, reproduce the full projection independently, reconcile
+  all findings and verify both bundle shapes. Publish a separate Review and Approved bundle per GUP only if
+  both pass. Each Review pins both GUP and report digests and joint evidence. Any change requires revalidation
+  of both and current matching approvals. Append revisions under the same lineages. No partial handoff or intermediate
+  integration.
+- Integrator must guard both lineages against generic or standalone execution before any write. Permit only
+  a bounded Shadowdark runner for this pair checking exact IDs, active leaves, checksums of both approvals,
+  Reviews and every component, DEC-2026-0130, INT-20261223-002, shared projection and no extra bundles. Do
+  not relax generic readers. The ordinary direct-first order would shift citation lines. Use the reviewed CSV
+  and v1 readers on identical original baselines and compare decoded plans with all seven authorized operations
+  before replay.
+- In one isolated transaction verify all six baseline before-images by original line and assertion ID, absence
+  of the new assertion and uniqueness. Apply citation compare-and-swaps before any line shifts, append Campfire,
+  then remove lines 478 and 353 descending after exact rechecks. Rebuild all derived data once. Require exact
+  projected hashes and all acceptance gates before publishing. Bind both bundles in one integration record.
+  Roll back both and all outputs together on failure. No separate release, intermediate canonical publication
+  or independent consumption.

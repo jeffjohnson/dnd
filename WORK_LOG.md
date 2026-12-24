@@ -1211,10 +1211,16 @@ Published [DEC-2026-0129](rulesets/shadowdark/escalations/decisions/DEC-2026-012
 
 Verified all DEC-2026-0129 evidence, 13 release pins and seven assertion IDs at `8cb66ef` on `rotation/shadowdark-c05-g11` (base `b07e013`). The CSV operation reader returned four updates and one addition, omitting both exact removals in an isolated probe. Direct v1 cannot express the other five operations. No GUP or live edits.
 
-**Next owner — Architect.** Resolve [ESC-2026-12-24T17.20.04.120Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-24T17.20.04.120Z.yaml) (`sha256:65343ba2f53915a95dc103961b71ebf91a328101b76ce832ab107a12bcb30c53`) by specifying a jointly approved release or a scoped replay exception. Retain the complete seven-operation scope and return to Builder.
+**Next owner — Architect.** Resolve [ESC-2026-12-24T17.20.04.120Z](rulesets/shadowdark/escalations/decided/ESC-2026-12-24T17.20.04.120Z.yaml) (`sha256:65343ba2f53915a95dc103961b71ebf91a328101b76ce832ab107a12bcb30c53`) by specifying a jointly approved release or a scoped replay exception. Retain the complete seven-operation scope and return to Builder.
+
+### Entry 119 — 2026-12-24 — C05 and G11 joint release, Architect
+
+Published [DEC-2026-0130](rulesets/shadowdark/escalations/decisions/DEC-2026-0130.yaml) (`sha256:a2f8210c4b12ca049bb29fb85b48e0d903636843960fae578b734cdee3b2c3e5`) on `rotation/shadowdark-c05-g11` from `b07e013` after `53b329b`. Revision 3 replaces DEC-2026-0129. Preserve all seven operations and the verified scope. Require two separately approved companion plans, a common projection and one guarded transaction. Both schemas, focused three-Decision lineage and ownership checks, all evidence and 13 baseline pins passed.
+
+**Next owner — Builder.** Prepare `GUP-MIG-DEC-2026-0130-CSV-r01` and `GUP-MIG-DEC-2026-0130-DEL-r01` together under DEC-2026-0130 alone. Neither may release independently.
 
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation** `rotation/shadowdark-c05-g11` is paused at Builder pending Architect resolution of `ESC-2026-12-24T17.20.04.120Z`.
+1. **Active rotation** `rotation/shadowdark-c05-g11` returns to Builder under `DEC-2026-0130`.
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261223-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
