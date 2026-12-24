@@ -1,0 +1,86 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+decision_input:
+  id: DEC-2026-0127
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0127.yaml
+  checksum: sha256:c0e3d87fab6e4625ad2c1e2402c29791709a05ca8b1a3e82704a9fd3f0a2e496
+id: REV-IMP-DEC-2026-0127-r02-r01
+revision: 1
+supersedes: null
+artifact_kind: decision_implementation_review
+reviewed_by: reviewer
+reviewed_implementation:
+  id: IMP-DEC-2026-0127-r02
+  path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r02.yaml
+  checksum: sha256:08b17500a3db95561573ea7d67e04d7d9ce59fb909e9ae0c73ca26d072e469f6
+acceptance_dispositions:
+- acceptance_test_index: 1
+  disposition: verified_versioned_contract_content
+  evidence: Loading 1.5 retains same-actor isolation, mandatory task and on-demand evidence and fresh blind
+    inventory before proposal or Git exposure. AGENTS and seven preambles preserve step ownership, checksum
+    and release controls. Independently matched the Decision, both test indices, loading contract hash, minimum
+    and observed version 1.5 and all three substantive anchors.
+  verified_versioned_contract_content:
+    authority:
+      id: DEC-2026-0127
+      path: rulesets/shadowdark/escalations/decisions/DEC-2026-0127.yaml
+      checksum: sha256:c0e3d87fab6e4625ad2c1e2402c29791709a05ca8b1a3e82704a9fd3f0a2e496
+      authorized_acceptance_test_index: 1
+    authorized_acceptance_test_index: 1
+    contracts:
+    - path: contracts/ROLE_CONTEXT_LOADING.md
+      checksum: sha256:4ee041f2ecbce2b390829671ff36212e269b03f74ef688c1de5421cc1841b586
+      observed_version: '1.5'
+      minimum_version: '1.5'
+      anchors_present:
+      - Only the same continuing actor can reuse a verified receipt.
+      - Current task inputs and applicable on-demand authority remain mandatory.
+      - Fresh blind inventory precedes access to proposals, hints or diffs.
+- acceptance_test_index: 2
+  disposition: verified
+  evidence: Verified projected manifest digest db050d892fe8b6ed8c95fc8bfaa460cdc0263b1239350f3366d4d61a89d69e39
+    and schema. Historical support, seven roles and omitted or retired role rejection passed.
+- acceptance_test_index: 3
+  disposition: verified
+  evidence: Both runs passed all 82 tests including isolated receipt invalidation, session and role separation,
+    scope, duplicate and mutable-path checks.
+- acceptance_test_index: 4
+  disposition: verified
+  evidence: Checked all implementation and Decision evidence hashes. Resolved 77 projected scopes, matched all
+    seven SD byte counts and file counts, confirmed exclusions and preserved all 13 release pins.
+independent_validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -B tooling/common/validate_artifact.py rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r02.yaml
+      --schema schemas/common/decision-implementation.schema.json
+    exit_code: 0
+    result: passed
+    summary: Report schema passed.
+  - command: "PYTHONPATH=tooling/common .venv/bin/python -B - rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r02.yaml\
+      \ <<'PY'\nfrom pathlib import Path\nimport yaml, json, subprocess, hashlib, sys, jsonschema\np=Path(sys.argv[1])\n\
+      i=yaml.safe_load(p.read_bytes())\ndef pin(f):return 'sha256:'+hashlib.sha256(Path(f).read_bytes()).hexdigest()\n\
+      d=yaml.safe_load(Path(i['decision_input']['path']).read_bytes())\nfor e in [i['decision_input'],*i['implementation_files'],*d['evidence']]:assert\
+      \ pin(e['path'])==e['checksum']\nfor f,h in d['governance_pins'].items():\n assert pin(f)==h['before'\
+      \ if 'MANIFEST' in f else 'after']\nf='contracts/ROLE_CONTEXT_MANIFEST.yaml'\nassert pin('/tmp/dnd127/'+f)==d['governance_pins'][f]['after']\n\
+      assert yaml.safe_load(Path('/tmp/dnd127/'+f).read_bytes())==d['projected_manifest']\njsonschema.validate(d['projected_manifest'],json.loads(Path('schemas/common/role-context-manifest.schema.json').read_bytes()))\n\
+      for c in i['validation']['commands']:subprocess.run(['bash','--noprofile','--norc','-c',c['command']],check=True)\n\
+      v=i['acceptance_results'][0]['versioned_contract_content']\nassert v['authority']==dict(i['decision_input'],authorized_acceptance_test_index=1)\n\
+      assert v['authorized_acceptance_test_index']==1\na=d['acceptance_test_semantics'][0]['contracts'][0]\n\
+      assert v['contracts']==[dict(path=a['path'],checksum=pin(a['path']),observed_version='1.5',minimum_version='1.5',anchors_present=a['substantive_anchors'])]\n\
+      assert '**Version 1.5.**' in Path(a['path']).read_text()\nPY"
+    exit_code: 0
+    result: passed
+    summary: All pins, projected schema and replayed commands passed.
+status: approved
+overall_disposition: approved
+scope_assessment: Report r02 corrects the sole r01 defect. Live 1.2 and staged 1.3 match the authorized transition.
+  No graph changes.
+handoff:
+  next_role: none
+  readiness: terminal
+  blocking_ids: []
+  reason: Architect may proceed with step 4 after rechecking approval, governance and release pins.

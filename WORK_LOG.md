@@ -1112,9 +1112,15 @@ Published [IMP-DEC-2026-0127-r02](rulesets/shadowdark/decision-implementations/I
 
 **Next owner — Reviewer.** Verify r02 independently and record test 1 as verified versioned contract content if it passes.
 
+### Entry 109 — 2026-12-23 — Role context approval, Reviewer
+
+Approved [REV-IMP-DEC-2026-0127-r02-r01](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0127-r02-r01.yaml) (`sha256:9a3440bce93ca82120bfbc8635d3014963391cf5df317e08cfc2855270130936`) on `rotation/shadowdark-in-flight` after `a0902b5`. Verified all three contract anchors and structured authority, both 82-test runs, 77 scopes, 13 release pins, schemas and scoped queue checks.
+
+**Next owner — Architect.** Verify approval and unchanged pins, then follow DEC-2026-0127 step 4. Manifest 1.2 remains live pending activation.
+
 ## 4. Open Questions & Next Steps
 
-1. **Builder and Reviewer** verify the DEC-2026-0127 implementation before Architect activates the manifest.
+1. **Architect** verifies the DEC-2026-0127 approval and activates the pinned manifest.
 2. **Transition** uses `rotation/shadowdark-in-flight` from `main` with checkpoint `d98e063`. Preserve all existing work. The owner retains push authority.
 3. **Active migration awaiting Builder on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + the current rotation branch.
 4. **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json); optional LadybugDB rebuild; RC r02 awaiting complete XML.
