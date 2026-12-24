@@ -1,0 +1,64 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 1
+supersedes: null
+id: ESC-2026-12-23T13.33.16.000Z
+status: pending
+raised_by: owner
+raised_utc: '2026-12-23T13:33:16.000Z'
+question: May ROLE_CONTEXT_MANIFEST 1.3 and ROLE_CONTEXT_LOADING 1.5 trim mandatory cold-start authority loads (~78-81% byte reduction per role) by removing retired Herdr docs, scoping contracts per role, and moving programmatically enforced JSON schemas and WORK_QUEUES/ARTIFACT_LIFECYCLE reference docs to on-demand reads while endorsing persistent per-role sessions and fresh Blind Source Readers?
+originating_artifacts:
+  origin: Owner directive on 2026-12-23 to reduce subagent startup context load and token consumption across independent role runs. No packet or active DEC-2026-0126 migration suspended.
+  integration_id: INT-20261223-001
+smallest_relevant_source_excerpt: Under Manifest 1.2, every cold-start role loads 39-55 files totaling 306-362 KB (~76.5k-90.5k tokens) before reading any task input, driven primarily by common_patterns pulling contracts/WORK_QUEUES.md (72 KB), all schemas/common/*.json (125 KB, already enforced programmatically by validate_artifact.py), retired contracts/HERDR_HANDOFFS.md (7.5 KB), and passage-ingestion specs (32 KB) into every graph role.
+local_graph_neighborhood:
+  nodes: []
+  measured_loads_manifest_1_2:
+    architect: '54 files / 353,249 B (~88.3k tok)'
+    analyst: '45 files / 344,222 B (~86.1k tok)'
+    builder: '55 files / 357,926 B (~89.5k tok)'
+    reviewer: '55 files / 361,964 B (~90.5k tok)'
+    integrator: '55 files / 355,656 B (~88.9k tok)'
+    ingestor: '39 files / 306,091 B (~76.5k tok)'
+    validator: '39 files / 306,340 B (~76.6k tok)'
+  projected_loads_manifest_1_3:
+    architect: '16 files / 68,971 B (~17.2k tok, -80.5%)'
+    analyst: '16 files / 71,543 B (~17.9k tok, -79.2%)'
+    builder: '16 files / 75,143 B (~18.8k tok, -79.0%)'
+    reviewer: '16 files / 79,181 B (~19.8k tok, -78.1%)'
+    integrator: '16 files / 72,873 B (~18.2k tok, -79.5%)'
+    ingestor: '13 files / 59,190 B (~14.8k tok, -80.7%)'
+    validator: '13 files / 59,439 B (~14.9k tok, -80.6%)'
+competing_interpretations:
+- Retain Manifest 1.2 loading all 39-55 contracts and raw JSON schemas into every cold-start subagent (~76-90k tokens per role before task work).
+- Adopt Manifest 1.3 + ROLE_CONTEXT_LOADING 1.5: (a) narrow common_patterns to AGENTS.md, REPOSITORY_STRUCTURE.md, ROLE_CONTEXT_LOADING.md, ROLE_CONTEXT_MANIFEST.yaml, SCOPE_AND_IDENTITY.md, and FILE_NAMING.md; (b) drop retired HERDR_HANDOFFS.md; (c) scope ESCALATION_CONTRACT.md (architect/analyst), GRAPH_INVARIANTS.md (builder/reviewer/integrator), MECHANICAL_COVERAGE.md (graph roles), and PASSAGE_INGESTION/PASSAGE_JSONL/SOURCE_MARKDOWN (ingestor/validator) strictly to owning roles; (d) treat schemas/**/*.json, WORK_QUEUES.md, ARTIFACT_LIFECYCLE.md, and BATCH_WORKFLOW.md as on-demand reference enforced programmatically by validate_artifact.py and scan_agent_queues.py; (e) endorse persistent per-role sessions (--session-id reuse for cache_hit across batches) while keeping Blind Source Readers strictly fresh and zero-history and keeping mutable task inputs always read via bounded slices.
+downstream_migration_impact: Governance, schema/manifest, and role_context.py test update only; zero canonical graph, registry, evidence, or artifact mutations. Does not block DEC-2026-0126.
+recommendation: Adopt Manifest 1.3 and ROLE_CONTEXT_LOADING 1.5 (option 2), cutting cold-start role context by ~78-81% while preserving 100% programmatic schema/queue enforcement, stateless-evidence verification, and strict Blind Source Reader independence.
+evidence:
+- path: AGENTS.md
+  checksum: sha256:822ae59290f055c8677848cc37f7b4842656338ba0ed0f9ceceece594153d562
+  role: repository_instructions
+- path: contracts/ROLE_CONTEXT_MANIFEST.yaml
+  checksum: sha256:3225d4facdcb00e0d5139aeccd5de26397ab8d618b2a2ede7734ae262a9b421a
+  role: current_manifest_1_2
+- path: contracts/ROLE_CONTEXT_LOADING.md
+  checksum: sha256:50d0088ba206b19d7ca1032852c667781d4d72e8259b644bfe8d15a7c77aeb68
+  role: current_contract_1_4
+- path: schemas/common/role-context-manifest.schema.json
+  checksum: sha256:4666fee2ba446b4f226765e9e123d407168c3964d2b7137733b8dfd970ee538e
+  role: manifest_schema
+- path: tooling/common/role_context.py
+  checksum: sha256:f3814284081e28e77c4a8ba1373cdbf056a19f9ecbeeb2e8fc02340440c81dd0
+  role: role_context_verifier
+- path: rulesets/shadowdark/manifests/INT-20261223-001.json
+  checksum: sha256:d451ff1749c2ea364aa0cef7cce57e5db990e2ce8d4df62fce239072e10fc0d8
+  role: current_baseline
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Owner-authorized governance proposal to adopt ROLE_CONTEXT_MANIFEST 1.3 and ROLE_CONTEXT_LOADING 1.5 reducing subagent startup context by ~78-81%.
+  blocking_ids: []

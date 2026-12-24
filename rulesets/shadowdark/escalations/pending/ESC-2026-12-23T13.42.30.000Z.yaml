@@ -1,0 +1,74 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+revision: 2
+supersedes: ESC-2026-12-23T13.33.16.000Z
+id: ESC-2026-12-23T13.42.30.000Z
+status: pending
+raised_by: owner
+raised_utc: '2026-12-23T13:42:30.000Z'
+question: May a single governance Decision adopt BOTH (1) ROLE_CONTEXT_MANIFEST 1.3 and ROLE_CONTEXT_LOADING 1.5 (~78-81% startup context reduction plus persistent per-role sessions and fresh Blind Source Readers) AND (2) a Branch-per-Rotation Git Flow where Analyst creates a local branch from main, each role commits its create-only work to that branch (enabling exact git diff inspection alongside SHA-256 verification), and Integrator merges into main only after verified rehearsals, rollback proof, and live checks pass?
+originating_artifacts:
+  origin: Owner directive on 2026-12-23 expanding ESC-2026-12-23T13.33.16.000Z to pair Manifest 1.3 context reduction with a clean branch-per-rotation git workflow. No packet or active DEC-2026-0126 migration suspended.
+  integration_id: INT-20261223-001
+  supersedes_escalation: ESC-2026-12-23T13.33.16.000Z
+smallest_relevant_source_excerpt: Under Manifest 1.2, every cold-start role loads 39-55 files totaling 306-362 KB (~76.5k-90.5k tokens) before reading task inputs, and multi-release rotations currently accumulate 40-60 uncommitted files directly on main without git diff boundaries between roles.
+local_graph_neighborhood:
+  nodes: []
+  measured_loads_manifest_1_2:
+    architect: '54 files / 353,249 B (~88.3k tok)'
+    analyst: '45 files / 344,222 B (~86.1k tok)'
+    builder: '55 files / 357,926 B (~89.5k tok)'
+    reviewer: '55 files / 361,964 B (~90.5k tok)'
+    integrator: '55 files / 355,656 B (~88.9k tok)'
+    ingestor: '39 files / 306,091 B (~76.5k tok)'
+    validator: '39 files / 306,340 B (~76.6k tok)'
+  projected_loads_manifest_1_3:
+    architect: '16 files / 68,971 B (~17.2k tok, -80.5%)'
+    analyst: '16 files / 71,543 B (~17.9k tok, -79.2%)'
+    builder: '16 files / 75,143 B (~18.8k tok, -79.0%)'
+    reviewer: '16 files / 79,181 B (~19.8k tok, -78.1%)'
+    integrator: '16 files / 72,873 B (~18.2k tok, -79.5%)'
+    ingestor: '13 files / 59,190 B (~14.8k tok, -80.7%)'
+    validator: '13 files / 59,439 B (~14.9k tok, -80.6%)'
+  proposed_branch_workflow:
+    branch_naming: 'rotation/<ruleset>-<slug> or migration/<dec-or-esc-slug> created from clean main by Analyst'
+    step_commits: 'Analyst, Architect, Builder, Graph Reviewer, and Integrator commit their create-only artifacts sequentially to the active rotation branch (never git reset, rebase, or --amend published revisions; r02 commits on top of r01)'
+    diff_usage: 'Roles may inspect git diff --stat main..HEAD and prior step commits for exact change boundaries alongside mandatory SHA-256 checksum and source verification'
+    blind_reader_isolation: 'Blind Source Reader reads only MECHANICAL_COVERAGE.md, scope.txt, and verbatim passages.jsonl (on main or strictly barred from git log/diff and branch artifacts) before sealing reviewer.json'
+    merge_gate: 'Integrator merges the verified rotation branch into main only after two byte-identical rehearsals, injected rollback proof, live transactional commit, and passing post-integration tests; remote git push remains owner-only'
+competing_interpretations:
+- Retain Manifest 1.2 (306-362 KB cold-start reads) and keep all rotation artifacts uncommitted directly on main.
+- Adopt BOTH (1) Manifest 1.3 + ROLE_CONTEXT_LOADING 1.5 (~78-81% cold-start reduction: narrow common_patterns, drop retired HERDR_HANDOFFS.md, scope contracts per role, treat schemas/**/*.json and WORK_QUEUES/ARTIFACT_LIFECYCLE/BATCH_WORKFLOW as on-demand programmatically enforced references, endorse persistent per-role --session-id reuse + fresh Blind Source Readers + bounded slice queries) AND (2) Branch-per-Rotation Git Flow in AGENTS.md and role instructions (Analyst branches from main; sequential create-only commits per role; git diff for change visibility alongside SHA-256 checks; strict Blind Reader isolation; Integrator merges to main on verified completion; owner retains git push).
+downstream_migration_impact: Governance, manifest/schema, role instructions, and role_context.py test update only; zero canonical graph, registry, evidence, or artifact mutations. Does not block DEC-2026-0126.
+recommendation: Adopt Option 2 (Manifest 1.3 + ROLE_CONTEXT_LOADING 1.5 + Branch-per-Rotation Git Flow) in one governance Decision, cutting cold-start context by ~78-81% while giving every role clean git branch isolation and exact git diff handoff visibility.
+evidence:
+- path: rulesets/shadowdark/escalations/pending/ESC-2026-12-23T13.33.16.000Z.yaml
+  checksum: sha256:fa050a9c5688b498d9742c8f96c48d8773a863026bd34c4dc5e2c75001932057
+  role: superseded_escalation_r1
+- path: AGENTS.md
+  checksum: sha256:822ae59290f055c8677848cc37f7b4842656338ba0ed0f9ceceece594153d562
+  role: repository_instructions
+- path: contracts/ROLE_CONTEXT_MANIFEST.yaml
+  checksum: sha256:3225d4facdcb00e0d5139aeccd5de26397ab8d618b2a2ede7734ae262a9b421a
+  role: current_manifest_1_2
+- path: contracts/ROLE_CONTEXT_LOADING.md
+  checksum: sha256:50d0088ba206b19d7ca1032852c667781d4d72e8259b644bfe8d15a7c77aeb68
+  role: current_contract_1_4
+- path: schemas/common/role-context-manifest.schema.json
+  checksum: sha256:4666fee2ba446b4f226765e9e123d407168c3964d2b7137733b8dfd970ee538e
+  role: manifest_schema
+- path: tooling/common/role_context.py
+  checksum: sha256:f3814284081e28e77c4a8ba1373cdbf056a19f9ecbeeb2e8fc02340440c81dd0
+  role: role_context_verifier
+- path: rulesets/shadowdark/manifests/INT-20261223-001.json
+  checksum: sha256:d451ff1749c2ea364aa0cef7cce57e5db990e2ce8d4df62fce239072e10fc0d8
+  role: current_baseline
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Owner-authorized governance proposal combining Manifest 1.3 context reduction (~78-81%) with Branch-per-Rotation Git Flow.
+  blocking_ids: []
