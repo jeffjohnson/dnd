@@ -175,7 +175,9 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
         self.assertIsNone(r_fwd[0])
 
         # Treasure p. 269 uniquely resolves to exact section TREASURE (not TREASURE TABLES)
-        tr = [r for r in self.links if r["edge_csv_line"] == 817]
+        # Pin the wandering-monster treasure assertion across unrelated row removals.
+        ref = "8b8420890715c0bb5c5c6cb98df2d45363258f97a0ae8966babda9e400cba846"
+        tr = [r for r in self.links if r["assertion_id"] == ref]
         self.assertEqual(len(tr), 1)
         self.assertEqual(tr[0]["passage_id"], "shadowdark:SD:treasure:treasure-overview:treasure")
         self.assertEqual(tr[0]["match_status"], "exact_page_section")

@@ -1278,8 +1278,19 @@ Both successor Reviews reference INT-20261224-001 exactly and bind the companion
 
 **Next owner — Integrator.** Verify both r02 approvals and execute only together under DEC-2026-0130, including both rehearsals and rollback proof.
 
+### Entry 125 — 2026-12-24 — Joint C05/G11 integration, Integrator
+
+Verified the corrected pair at `2233248c226a0200f53762faa17a87beb4c5f680` on `rotation/shadowdark-c05-g11` against `b07e013db31a123e77025095de763a1cb7012d7a`. [Joint release](rulesets/shadowdark/manifests/INT-20261224-002.json) (`sha256:13dd7310d7cd0d39e8bdd17f97bd2f1030e8a47b7080348a07c81ebc3aa87979`) preserves 1,986 rows byte for byte and all four corrected assertion IDs. It adds Campfire as a light source and removes two gear classifications. All five new or corrected citations matched exact page and section.
+
+- [APPROVED-GUP-MIG-DEC-2026-0130-CSV-r02-r02](books/shadowdark/sd/artifacts/integrated/INT-20261224-002-APPROVED-GUP-MIG-DEC-2026-0130-CSV-r02-r02.json) `sha256:c30de27284f9c662dce0bdaec615035a164937af8b1f08b92cfd490e79b14cb0`
+- [APPROVED-GUP-MIG-DEC-2026-0130-DEL-r02-r02](books/shadowdark/sd/artifacts/integrated/INT-20261224-002-APPROVED-GUP-MIG-DEC-2026-0130-DEL-r02-r02.json) `sha256:f2a9a0515e09c329687b19de0ba8be3bb3b30e2e67b96fd9e77823b09c26dbb2`
+
+Two isolated rehearsals matched all 13 release hashes and five terminal records. Injected failure restored the full input inventory. Staged and live checks reconciled 181 findings across 87 lines, passed 49 removal tests and found no importer warnings or citation defects.
+
+Two older tests used pre-deletion line numbers. Both now locate the original assertions by ID. Post-integration checks passed. The owner requested a stop after local merge. No next packet selected.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation** `rotation/shadowdark-c05-g11` awaits joint integration under `DEC-2026-0130`.
+1. **Active rotation** `rotation/shadowdark-c05-g11` records the joint integration under `DEC-2026-0130`.
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
-3. Optional: rebuild a fresh local LadybugDB database from `INT-20261223-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
+3. Optional: rebuild a fresh local LadybugDB database from `INT-20261224-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.

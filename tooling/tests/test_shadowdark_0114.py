@@ -66,11 +66,15 @@ class Shadowdark0114Tests(unittest.TestCase):
     def test_live_assertion_and_link_agree(self):
         op, = self.doc["canonical_migration"]["assertion_replacements"]
         graph = CanonicalGraph.load(self.live)
-        current = graph.edges[op["canonical_row"] - 2]
-        self.assertEqual(current, op["before" if self.root == ROOT else "after"])
+        # Original line numbers only address the pinned migration baseline.
+        expected = op["before" if self.root == ROOT else "after"]
+        ref = compute_assertion_id("shadowdark", expected)
+        (line, current), = [(n, row) for n, row in enumerate(graph.edges, 2)
+                            if compute_assertion_id("shadowdark", row) == ref]
+        self.assertEqual(current, expected)
         links = ROOT / "books/shadowdark/sd/jsonl/edge_passage_links.jsonl"
         link, = [r for r in map(json.loads, links.read_text().splitlines())
-                 if r["edge_csv_line"] == op["canonical_row"]]
+                 if r["edge_csv_line"] == line]
         self.assertEqual(link["assertion_id"], compute_assertion_id("shadowdark", current))
         if self.root != ROOT:
             self.assertEqual(link["passage_id"], op["source_passage_id"])
