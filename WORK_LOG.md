@@ -1118,9 +1118,17 @@ Approved [REV-IMP-DEC-2026-0127-r02-r01](rulesets/shadowdark/decision-implementa
 
 **Next owner — Architect.** Verify approval and unchanged pins, then follow DEC-2026-0127 step 4. Manifest 1.2 remains live pending activation.
 
+### Entry 110 — 2026-12-23 — Role context activation, Architect
+
+Activated [Manifest 1.3](contracts/ROLE_CONTEXT_MANIFEST.yaml) (`sha256:db050d892fe8b6ed8c95fc8bfaa460cdc0263b1239350f3366d4d61a89d69e39`) after verifying the r02 approval, implementation, governance pins and 13 release hashes. Live schema validation, all 82 context tests and 21 role/ruleset resolutions passed. The previous Architect receipt missed on the new manifest and same-session verification hit after reload.
+
+Shadowdark/sd graph roles read 16 files (71,515–81,853 bytes) and ingestion roles read 13 (61,718–61,972 bytes). Stable startup bytes fell 77.4–79.8%. Current task evidence remains mandatory.
+
+**Next owner — Builder.** Reverify the active assignment and context before resuming DEC-2026-0126 on the transition branch. Preserve blind reader isolation.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** verifies the DEC-2026-0127 approval and activates the pinned manifest.
+1. **All roles** verify context before the next assignment. Manifest 1.3 invalidates existing receipts.
 2. **Transition** uses `rotation/shadowdark-in-flight` from `main` with checkpoint `d98e063`. Preserve all existing work. The owner retains push authority.
 3. **Active migration awaiting Builder on `INT-20261223-001` (`DEC-2026-0126`):** 21 CS2 Pit Fighting setup/NPC favor + 4 CS3 p. 61 Stuck Raft additions (`GUP-MIG-DEC-2026-0126-r01`), using persistent per-role sessions (`cache_hit`) + fresh Blind Source Reader + the current rotation branch.
 4. **Remaining plan items:** Citation worklist (`C01`–`C05`, `G11`), taxonomy audit (`A06`, `D04`), remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json); optional LadybugDB rebuild; RC r02 awaiting complete XML.
