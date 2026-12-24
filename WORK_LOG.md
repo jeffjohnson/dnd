@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261223-002](rulesets/shadowdark/manifests/INT-20261223-002.json) (**1,992** assertions, **764** canonical nodes, **1,059** registry rows, **45** shared evidence records; `DEC-2026-0126` integrated and pushed; `DEC-2026-0127` Manifest 1.3 & local rotation branch workflow active; Entries 085–113). Active rotation `rotation/shadowdark-c05-g11` (from `main` `b07e013`) has [DEC-2026-0128.yaml](rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml) published (C05 Witch/Seer citations + G11 Campfire/Mithral classification; Entries 114–115) and is paused for Architect resolution of ESC-2026-12-24T17.20.04.120Z (Entry 118). Rules Cyclopedia r02 awaits complete XML (Entry 031).
+- **Shadowdark** — Graph 1.3 is at [INT-20261223-002](rulesets/shadowdark/manifests/INT-20261223-002.json) (**1,992** assertions, **764** canonical nodes, **1,059** registry rows, **45** shared evidence records; `DEC-2026-0126` integrated and pushed; `DEC-2026-0127` Manifest 1.3 & local rotation branch workflow active; Entries 085–113). Active rotation `rotation/shadowdark-c05-g11` (from `main` `b07e013`) has [DEC-2026-0128.yaml](rulesets/shadowdark/escalations/decisions/DEC-2026-0128.yaml) published (C05 Witch/Seer citations + G11 Campfire/Mithral classification; Entries 114–115) and remains at Builder under DEC-2026-0130 (Entry 120). Rules Cyclopedia r02 awaits complete XML (Entry 031).
 
 ---
 
@@ -1219,8 +1219,25 @@ Published [DEC-2026-0130](rulesets/shadowdark/escalations/decisions/DEC-2026-013
 
 **Next owner — Builder.** Prepare `GUP-MIG-DEC-2026-0130-CSV-r01` and `GUP-MIG-DEC-2026-0130-DEL-r01` together under DEC-2026-0130 alone. Neither may release independently.
 
+### Entry 120 — 2026-12-24 — Joint C05 and G11 plans, Builder
+
+On `rotation/shadowdark-c05-g11` from `b07e013` after `9bfb944`, Builder verified DEC-2026-0130 as sole authority, all 13 baseline files, the signed sources and the Analyst inventory. Published both companion plans together.
+
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0130/r01/projection.json) `sha256:c5cf50fd76657ef1e0f8479ad0179b39ef943afdd75ab644e1b86cac551c5a64`
+- [GUP-MIG-DEC-2026-0130-CSV-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0130-CSV-r01.edges.csv) `sha256:2366973ecb04892742890cad95221a0640eccac2a17d736291f963d4367acf32`
+- [GUP-MIG-DEC-2026-0130-CSV-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0130-CSV-r01.validation.json) `sha256:6b41ba95e352a8733af87baf663c98271b1b3124631a20a7b945b8a8e4bf7310`
+- [GUP-MIG-DEC-2026-0130-CSV-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0130-CSV-r01.yaml) `sha256:89a63299526d42a3ea318448af2127e93aa8981ba9b74e57098d86922382dc4f`
+- [GUP-MIG-DEC-2026-0130-DEL-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0130-DEL-r01.validation.json) `sha256:4d103aa54c21f04b3931bb7b83398df8740e5fbbd270ea89be779e89cd569deb`
+- [GUP-MIG-DEC-2026-0130-DEL-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0130-DEL-r01.yaml) `sha256:56328aeabd5b6d76053eb00af957ba4519c330586913e72c36846f5b193e597a`
+
+The CSV and v1 readers replayed four citation changes, the Campfire addition and two exact deletions against the original baseline. All 1,986 unaffected rows retained identical bytes. The projection contains 1,991 assertions, 764 nodes, 1,059 registry entries and 45 shared evidence records. All five citations resolve to the exact page and section. All four books regenerated without citation defects or semantic warnings. Shared evidence accounts for 61 Analyst findings over 87 nonblank lines.
+
+The Builder suite ran 972 tests with 39 skips and no failures. Targeted suites ran 27 tests with four skips and no failures. Both queue lineage checks and both schema checks passed. Two historical regression checks now locate assertions independently of shifts in row numbers. No live graph changes.
+
+**Held at Builder.** A fresh process reproduced the same projection values and all 13 release hashes. Unordered node-screen keys changed the serialized evidence digest. Preserve r01 as history and append deterministic successors for both plans before handoff.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation** `rotation/shadowdark-c05-g11` returns to Builder under `DEC-2026-0130`.
+1. **Active rotation** `rotation/shadowdark-c05-g11` remains at Builder under `DEC-2026-0130`.
 2. **Subsequent remediation backlog (after C05/G11):** Citation worklist (`C01`–`C04`), taxonomy/classification debt (`A06`, `D04`, `D05`, remaining `D06`), or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261223-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.

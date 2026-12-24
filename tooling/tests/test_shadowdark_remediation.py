@@ -130,6 +130,8 @@ class TestSharedEvidence(unittest.TestCase):
         records = bouts.decision()["canonical_migration"]["additions"]
         expected = {e["assertion_id"]: e["row"] for e in records}
         live = {bouts.aid(e): e for e in self.edges}
+        xp_award, = [e for e in self.edges if e["source_id"] == "rule_awarding_xp"
+                     and e["target_id"] == "exp_xp" and e["aspect"] == "treasure award"]
         self.assertIn(len(expected.keys() & live.keys()), (0, 17))
         if not expected.keys() & live.keys():
             # Project with regenerated citations and all 15 scoped retrieval checks.
@@ -143,7 +145,17 @@ class TestSharedEvidence(unittest.TestCase):
                 folder = ROOT / "books/shadowdark" / code.lower() / "jsonl"
                 links.extend(map(json.loads, (folder / "edge_passage_links.jsonl").read_text().splitlines()))
                 passages.extend(map(json.loads, (folder / "passages.jsonl").read_text().splitlines()))
-            bouts.check_alternatives(edges, links, self.records, passages, records)
+            # Check retrieval directly so row deletions cannot shift the historical XP locator.
+            for size in range(1, 5):
+                for combo in itertools.combinations(retrieval.BOOKS, size):
+                    seen = set()
+                    for node in ("rule_pit_fighting", "tbl_pit_fight_twist", "rule_awarding_xp"):
+                        result = retrieval.scoped_node_evidence(
+                            edges, links, self.records, passages, node, combo, require_shared_duration_evidence=True)
+                        self.assertTrue(all(item["book"] in combo for item in result["items"]))
+                        seen.update(result["assertions"])
+                    self.assertEqual(seen & expected.keys(), set(expected) if "CS2" in combo else set())
+                    self.assertEqual(bouts.aid(xp_award) in seen, "SD" in combo)
         actual = {bouts.aid(e): e for e in edges}
         self.assertEqual({k: actual[k] for k in expected}, expected)
         twist = "tbl_pit_fight_twist"
@@ -153,7 +165,6 @@ class TestSharedEvidence(unittest.TestCase):
                          + (["surprise revelation"] if "rule_setting_up_a_bout" in self.labels else []))
         self.assertFalse(any(e["target_id"] == "spell_spell" for e in edges))
         self.assertIn("one level", records[13]["source_text"])
-        self.assertEqual(edges[722]["aspect"], "treasure award")
         for size in range(1, 5):
             for combo in itertools.combinations(retrieval.BOOKS, size):
                 def dependencies(rows):
@@ -166,7 +177,7 @@ class TestSharedEvidence(unittest.TestCase):
                     remaining = dependencies(e for e in edges if e != row)
                     self.assertEqual(active - remaining, dependencies([row]))
                     self.assertEqual(remaining & alternatives, alternatives - dependencies([row]))
-                xp = dependencies([records[6]["row"], edges[722]])
+                xp = dependencies([records[6]["row"], xp_award])
                 self.assertEqual(len(active & xp) == 2, {"CS2", "SD"} <= set(combo))
 
     @classmethod

@@ -52,7 +52,10 @@ class EncounterMigration(unittest.TestCase):
                     self.assertEqual(output.path.read_bytes(), output.content)
         else:
             report = json.loads((ROOT / m.REPORT).read_bytes())
-            self.assertEqual(self.graph.edges[1967:1992], [e["row"] for e in report["additions"]])
+            # Later exact removals shift offsets. Preserve every row and its relative order.
+            expected = [e["row"] for e in report["additions"]]
+            ids = set(map(m.aid, expected))
+            self.assertEqual([r for r in self.graph.edges if m.aid(r) in ids], expected)
             self.assertTrue(self.migration["nodes"].keys() <= self.registry.ids)
 
     def test_no_partial_or_fabricated_changes(self):
