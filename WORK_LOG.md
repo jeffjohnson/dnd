@@ -1100,6 +1100,12 @@ Published [IMP-DEC-2026-0127-r01](rulesets/shadowdark/decision-implementations/I
 
 **Next owner — Reviewer.** Independently verify the report, current 1.2 transition and projected 1.3 checks before Architect activation.
 
+### Entry 107 — 2026-12-23 — Role context evidence, Reviewer
+
+Published [REV-IMP-DEC-2026-0127-r01-r01](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0127-r01-r01.yaml) (`sha256:a9c7036ee2836e99cdc9cff20dce4891ae3d53649218fd09b5f6fc8bc230ca71`) after `23e8b1d` on `rotation/shadowdark-in-flight`. Both 82-test runs, 77 scopes, projected sizes and release pins passed. Test 1 lacks the structured versioned contract evidence required by WORK_QUEUES.
+
+**Next owner — Builder.** Publish report r02 with the missing test 1 evidence. Keep manifest 1.2 live.
+
 ## 4. Open Questions & Next Steps
 
 1. **Builder and Reviewer** verify the DEC-2026-0127 implementation before Architect activates the manifest.

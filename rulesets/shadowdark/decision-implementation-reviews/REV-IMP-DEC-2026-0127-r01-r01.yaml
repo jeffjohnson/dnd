@@ -1,0 +1,72 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.9'
+decision_input:
+  id: DEC-2026-0127
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0127.yaml
+  checksum: sha256:c0e3d87fab6e4625ad2c1e2402c29791709a05ca8b1a3e82704a9fd3f0a2e496
+id: REV-IMP-DEC-2026-0127-r01-r01
+revision: 1
+supersedes: null
+artifact_kind: decision_implementation_review
+reviewed_by: reviewer
+reviewed_implementation:
+  id: IMP-DEC-2026-0127-r01
+  path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r01.yaml
+  checksum: sha256:d54948f318560bdbfed630dfffac9a5857109702b5cd532d348f9d2f088587d5
+acceptance_dispositions:
+- acceptance_test_index: 1
+  disposition: failed
+  evidence: Loading 1.5 retains same-actor isolation, mandatory task and on-demand evidence and fresh blind
+    inventory before proposal or Git exposure. AGENTS and seven preambles preserve step ownership, checksum
+    and release controls. Test 1 lacks the required versioned_contract_content block under WORK_QUEUES 1.15.
+- acceptance_test_index: 2
+  disposition: verified
+  evidence: Verified projected manifest digest db050d892fe8b6ed8c95fc8bfaa460cdc0263b1239350f3366d4d61a89d69e39
+    and schema. Historical support, seven roles and omitted or retired role rejection passed.
+- acceptance_test_index: 3
+  disposition: verified
+  evidence: Both runs passed all 82 tests including isolated receipt invalidation, session and role separation,
+    scope, duplicate and mutable-path checks.
+- acceptance_test_index: 4
+  disposition: verified
+  evidence: Checked all implementation and Decision evidence hashes. Resolved 77 projected scopes, matched all
+    seven SD byte counts and file counts, confirmed exclusions and preserved all 13 release pins.
+independent_validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -B tooling/common/validate_artifact.py rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r01.yaml
+      --schema schemas/common/decision-implementation.schema.json
+    exit_code: 0
+    result: passed
+    summary: Report schema passed.
+  - command: "PYTHONPATH=tooling/common .venv/bin/python -B - rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r01.yaml\
+      \ <<'PY'\nfrom pathlib import Path\nimport yaml, json, subprocess, hashlib, sys, jsonschema\np=Path(sys.argv[1])\n\
+      i=yaml.safe_load(p.read_bytes())\ndef pin(f):return 'sha256:'+hashlib.sha256(Path(f).read_bytes()).hexdigest()\n\
+      d=yaml.safe_load(Path(i['decision_input']['path']).read_bytes())\nfor e in [i['decision_input'],*i['implementation_files'],*d['evidence']]:assert\
+      \ pin(e['path'])==e['checksum']\nfor f,h in d['governance_pins'].items():\n assert pin(f)==h['before'\
+      \ if 'MANIFEST' in f else 'after']\nf='contracts/ROLE_CONTEXT_MANIFEST.yaml'\nassert pin('/tmp/dnd127/'+f)==d['governance_pins'][f]['after']\n\
+      assert yaml.safe_load(Path('/tmp/dnd127/'+f).read_bytes())==d['projected_manifest']\njsonschema.validate(d['projected_manifest'],json.loads(Path('schemas/common/role-context-manifest.schema.json').read_bytes()))\n\
+      for c in i['validation']['commands']:subprocess.run(['bash','--noprofile','--norc','-c',c['command']],check=True)\n\
+      PY"
+    exit_code: 0
+    result: passed
+    summary: All pins, projected schema and replayed commands passed.
+status: revision_required
+overall_disposition: revision_required
+required_corrections:
+- path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0127-r01.yaml
+  instruction: Publish r02 with test 1 versioned_contract_content, Decision authority, both authorized index
+    fields set to 1, current loading contract checksum, observed version 1.5 and all three anchors. Keep live
+    manifest 1.2.
+scope_assessment: Correction limited to report evidence. No code or graph change required.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Publish r02 with test 1 versioned_contract_content, Decision authority, both authorized index fields
+    set to 1, current loading contract checksum, observed version 1.5 and all three anchors. Keep live manifest
+    1.2.
