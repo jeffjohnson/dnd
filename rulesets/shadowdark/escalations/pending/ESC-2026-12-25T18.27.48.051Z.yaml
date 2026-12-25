@@ -1,0 +1,383 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T18.27.48.051Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-25T18.27.48.051Z'
+question: >-
+  Against live baseline INT-20261225-003 (2,031 assertions, 767 canonical nodes, 1,060 registry rows,
+  269 paired evidence records) on rotation/shadowdark-sd-p14-starting-level (base main
+  ee56dfc1e701a2780b361044051b9178b67541f7), executing the queued SD p. 14 multi_passage_shared
+  citations follow-up (the sole remaining 2 multi_passage_shared links across all 4 Shadowdark books;
+  CS1-CS3 verified 0, SD exact_page_entity_match 0; currently blocking unrestricted retrieval in
+  retrieval.scoped_node_evidence() for abil_constitution, rule_hit_points, exp_level_zero, and
+  exp_level_one as flagged in Entries 166-167):
+  (Q1 / L20 abil_constitution FEEDS_INTO rule_hit_points, e08df1b8...) CSV line 20 currently asserts
+  unconditioned abil_constitution FEEDS_INTO rule_hit_points (aspect 'hit point value', condition '',
+  SD p. 14 'STARTING LEVEL'), which links as multi_passage_shared with passage_id=null across both
+  0-LEVEL CHARACTERS and 1ST-LEVEL CHARACTERS because '## STARTING LEVEL {#p14}' is an empty container
+  heading. Verbatim SD text proves Constitution modifier feeds HP ONLY at 0-level ('Hit points equal
+  to their Constitution modifier (minimum 1)') and 1st-level ('Hit points equal to one roll of their
+  class's hit points die + their Constitution modifier (minimum 1)'), and NOT on subsequent level-ups
+  (SD p. 39 INCREASED HP: 'Roll your class's hit points die and add it to your maximum HP'). Should
+  Architect authorize Option 1A (recommended: remove overbroad unconditioned L20 e08df1b8... and add two
+  distinct level-conditioned assertions matching L1512's phrasing — abil_constitution FEEDS_INTO
+  rule_hit_points aspect 'hit point value', condition 'at zero level', SD p. 14 '0-LEVEL CHARACTERS'
+  [fefbb63d...] and condition 'at first level', SD p. 14 '1ST-LEVEL CHARACTERS' [aff5eef6...], both
+  linking exact_page_section; net +1 assertion, abil_constitution 27->28, rule_hit_points 56->57),
+  vs Option 1B (preserve ID e08df1b8... by updating L20 section to '1ST-LEVEL CHARACTERS' while
+  leaving condition '' overbroad and 0-LEVEL CHARACTERS uncited), vs Option 1C (keep multi_passage_shared
+  in canonical data and modify retrieval.py to resolve candidate_passage_ids)?
+  (Q2 / L284 exp_level_zero ALTERNATIVE_TO exp_level_one, 48f7eb05...) CSV line 284 currently asserts
+  exp_level_zero ALTERNATIVE_TO exp_level_one (aspect 'starting level', condition '', SD p. 14
+  'STARTING LEVEL'), producing the second multi_passage_shared link. Shadowdark Constitution Section 4
+  excludes page and section from assertion identity, and SD p. 12 OVERVIEW (### LEVEL,
+  shadowdark:SD:characters:overview — already cited with exact_page_section by 12 existing edges
+  including L289 exp_xp FEEDS_INTO exp_level on the very next sentence) explicitly states in one
+  sentence: 'You start at either 0 or 1st level.' Should Architect authorize Option 2A (recommended:
+  in-place citation update of L284 from SD p. 14 'STARTING LEVEL' to SD p. 12 'OVERVIEW', preserving
+  exact assertion ID 48f7eb052c92a1fef4bfb3ed2365f3483487376d17973a44f580370d0d63257f untouched and
+  resolving uniquely via exact_page_section), vs Option 2B (in-place update of L284 section to SD p. 14
+  '1ST-LEVEL CHARACTERS', also preserving ID 48f7eb05...), vs Option 2C (tooling-only multi-passage
+  support, paired with Option 1C)?
+  (Q3 / Operative Gaps Surfaced Across Packet 003 Scope) Complete Mechanical Coverage 1.0 audit of all
+  3 passages of packet 003-character-overview-and-starting-level.md (58 nonblank lines, 64 atomic
+  Analyst findings) surfaced two unmodeled operative mechanics using only existing registered nodes
+  (0 new node registrations, 0 degree-0 activations):
+  (a) SD p. 14 1ST-LEVEL CHARACTERS line 13: '; these replace the hit points the character had at level
+  0' -> exp_level_one OVERRIDES rule_hit_points (aspect 'zero-level hit points', condition 'upon
+  reaching first level', neutral/derived, SD p. 14 '1ST-LEVEL CHARACTERS', ID 8a411617..., zero
+  collision; distinguishes 1st-level HP replacement from 2nd+ level additive HP);
+  (b) SD p. 13 OVERVIEW line 51 (### ATTACKS): 'You can wield the weapons listed for your class.' ->
+  sys_class CONSTRAINS item_weapon (aspect 'wieldable types', condition '', governs/read, SD p. 13
+  'OVERVIEW', ID e28ababd..., zero collision; exact class-level counterpart to L1511 sys_class
+  CONSTRAINS item_armor four lines above on SD p. 13 OVERVIEW).
+  Should Architect include both operative additions in this migration (Option 3A recommended: zero
+  revisit of packet 003; under 1A+2A+3A total assertions 2,031 - 1 + 4 = 2,034, canonical nodes 767,
+  registry rows 1,060), vs include only (a) 1st-level HP replacement (Option 3B: 2,033 assertions), vs
+  defer both and restrict this rotation strictly to resolving L20 and L284 (Option 3C: 2,032 assertions)?
+  (Q4 / Packaging, Integrator-Owned Guards & Regression Coverage) Under Option 1A + 2A (+ optional
+  3A/3B), because L20 removal precedes L284 update in original line space (identical to DEC-2026-0130),
+  confirm two mandatory companion GUPs under one sole Architect Decision (DEL decision_migration_v1 for
+  L20 removal + CSV GUP for L284 citation update + 2-4 ordinary additions, standalone_release: false,
+  0 new node registrations, 0 activations, 269 evidence records rebound only), and assign Integrator
+  exact_diff_ownership for: (1) tooling/integrator/src/adnd1e_integrator/integrate.py (standalone
+  dispatch guard for the new companion pair), (2) tooling/reviewer/tests/test_november6_audit_regressions.py
+  (release-aware partial-state guard), and (3) tooling/tests/test_shadowdark_edge_links.py (line 156
+  currently asserts len(shared) == 2 on live SD links; update for 0 live multi_passage_shared while
+  preserving the synthetic order-independence test on _match_on_candidates and adding unrestricted
+  scoped_node_evidence retrieval regression coverage for abil_constitution, rule_hit_points,
+  exp_level_zero, and exp_level_one across all 15 book scopes).
+originating_artifacts:
+  origin: >-
+    Analyst audit of queued Shadowdark follow-up (2 SD p. 14 multi_passage_shared citations and packet
+    003-character-overview-and-starting-level.md) against INT-20261225-003 under Constitution 1.11,
+    Mechanical Coverage 1.0, and Source Retrieval 1.0.
+  rotation_branch: rotation/shadowdark-sd-p14-starting-level
+  base_main_commit: ee56dfc1e701a2780b361044051b9178b67541f7
+  integration_id: INT-20261225-003
+  integration_checksum: sha256:cee32523a1adbb5c2d1af3394ee1689b91cd30f72ff68bca9e07f34125b55f03
+  source_retrieval_1_0:
+    mcp_server: shadowdark_source
+    service_snapshot: 7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92
+    verified_book_digests_match_approved_exports: true
+    cross_book_multi_passage_shared_counts:
+      SD: 2
+      CS1: 0
+      CS2: 0
+      CS3: 0
+  mechanical_coverage_1_0:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T18.27.48.051Z/scope.txt
+    scope_checksum: sha256:26045815d3b693d2f6b77e5a218b97c88e83faf018984e1cc31ea0387b6422d7
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T18.27.48.051Z/analyst.json
+    analyst_inventory_checksum: sha256:0f8e7a5b18b607c42a86c25fcb32653884a70271c0103f79237cace5a735c90a
+    actor: primary-agy-1210c262
+    source_snapshot: 24ac926fc31977d07efa6707736a8201bde4dd2f93f267109c0540d68c5f17f8
+    audit_snapshot: b92ab02da320d2a421978663316cee5f747607f2c160f0b29a33c6ede0fa47da
+    scoped_passages: 3
+    nonblank_lines: 58
+    candidate_lines: 45
+    findings_count: 64
+    citation_failures: 0
+    primary_passages:
+    - shadowdark:SD:characters:overview
+    - shadowdark:SD:characters:starting-level:0-level-characters
+    - shadowdark:SD:characters:starting-level:1st-level-characters
+    context_only:
+    - shadowdark:SD:characters:stats
+    - shadowdark:SD:characters:level-advancement:leveling-up
+    - shadowdark:SD:characters:level-advancement:increased-hp
+    - shadowdark:SD:characters:starting-gear-ac:starting-gear
+    - shadowdark:SD:characters:starting-gear-ac:armor-class
+    - shadowdark:SD:the-game-master:the-gauntlet:the-gauntlet
+smallest_relevant_source_excerpt: >-
+  SD p. 12 OVERVIEW (shadowdark:SD:characters:overview, ### LEVEL):
+  "You start at either 0 or 1st level. You gain levels by earning XP."
+  SD p. 13 OVERVIEW (### AC / ### ATTACKS):
+  "Your class determines the type of armor you can wear." |
+  "You can wield the weapons listed for your class."
+  SD p. 14 0-LEVEL CHARACTERS (shadowdark:SD:characters:starting-level:0-level-characters):
+  "Some games begin with 0-level characters — weak peasants who have not yet attained the skill required
+  to be adventurers. ... Because 0-level characters have beginner's luck, they can wield all gear until
+  1st level. 0-level characters start with: ... - Hit points equal to their Constitution modifier
+  (minimum 1) ... 0-level characters reach 1st level after surviving their first adventure (see pg. 39)."
+  SD p. 14 1ST-LEVEL CHARACTERS (shadowdark:SD:characters:starting-level:1st-level-characters):
+  "Some games begin with 1st-level characters — fledgling heroes who are ready to go on dangerous
+  adventures. These characters are tougher than their 0-level counterparts ... 1st-level characters
+  start with: ... - Choice of class, pg. 20-24 - One class talent roll - Hit points equal to one roll of
+  their class's hit points die + their Constitution modifier (minimum 1); these replace the hit points
+  the character had at level 0 ... - Title, pg. 30".
+  Context SD p. 39 INCREASED HP: "Roll your class's hit points die and add it to your maximum HP."
+local_graph_neighborhood:
+  baseline_summary:
+    integration_id: INT-20261225-003
+    assertions: 2031
+    canonical_nodes: 767
+    registry_rows: 1060
+    assertion_evidence_records: 269
+    sd_multi_passage_shared_links: 2
+    corpus_exact_page_entity_match_links: 0
+    baseline_files:
+      rulesets/shadowdark/canonical/edges_master.csv: sha256:8f19406bef470676c5a18621dcedc6e47ca3af15749ba82303583e40378adf5e
+      rulesets/shadowdark/canonical/nodes_master.csv: sha256:77c1dbdcdfa17ece2448de755691f7d9cb0ad9b0a1b1bf55c9979f38e498839b
+      rulesets/shadowdark/canonical/graph.json: sha256:c1882d6d972d9f64e40d170b3fb37235d1e8dd94b6f4ac7bae5cce48a73d8bb7
+      rulesets/shadowdark/registries/nodes.csv: sha256:7f9346401f3100450a06322228c1030e0f23f12d6b3c219952fbc105cb0aec5b
+      rulesets/shadowdark/cross-book/assertion_evidence.jsonl: sha256:1f029837b095ccd13e256264a89871655712760c3b423e32cad34eca6c6f9588
+      books/shadowdark/sd/jsonl/passages.jsonl: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+      books/shadowdark/sd/jsonl/edge_passage_links.jsonl: sha256:f8073beef164f4e15840543d4cc331bbb64c00ae591f592b00c08e7e4c0c1ab1
+  multi_passage_shared_rows:
+  - csv_line: 20
+    assertion_id: e08df1b804f18d663ee22c6bd9d27d8f9eac72da679bf468f53257aea3e845f7
+    in_assertion_evidence_jsonl: false
+    blocks_unrestricted_retrieval_for:
+    - abil_constitution
+    - rule_hit_points
+    before:
+      source_id: abil_constitution
+      source_label: Constitution
+      edge_type: FEEDS_INTO
+      target_id: rule_hit_points
+      target_label: Hit Points
+      aspect: hit point value
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '14'
+      section: STARTING LEVEL
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 284
+    assertion_id: 48f7eb052c92a1fef4bfb3ed2365f3483487376d17973a44f580370d0d63257f
+    in_assertion_evidence_jsonl: false
+    blocks_unrestricted_retrieval_for:
+    - exp_level_zero
+    - exp_level_one
+    before:
+      source_id: exp_level_zero
+      source_label: 0-Level Character
+      edge_type: ALTERNATIVE_TO
+      target_id: exp_level_one
+      target_label: 1st-Level Character
+      aspect: starting level
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '14'
+      section: STARTING LEVEL
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  proposed_changes_recommended_1a_2a_3a:
+    removals:
+    - csv_line: 20
+      assertion_id: e08df1b804f18d663ee22c6bd9d27d8f9eac72da679bf468f53257aea3e845f7
+      reason: Replaced by exact level-conditioned 0-level and 1st-level HP rows on their defining SD p. 14 subsections.
+    updates_preserving_id:
+    - csv_line: 284
+      assertion_id: 48f7eb052c92a1fef4bfb3ed2365f3483487376d17973a44f580370d0d63257f
+      changes:
+        page:
+          from: '14'
+          to: '12'
+        section:
+          from: STARTING LEVEL
+          to: OVERVIEW
+      target_passage_id: shadowdark:SD:characters:overview
+      projected_match_status: exact_page_section
+    additions:
+    - assertion_id: fefbb63d2c23e28bda38eea94de63f23ffc1e67a205bd8910084b9c059e828ff
+      collision: false
+      source_id: abil_constitution
+      source_label: Constitution
+      edge_type: FEEDS_INTO
+      target_id: rule_hit_points
+      target_label: Hit Points
+      aspect: hit point value
+      condition: at zero level
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '14'
+      section: 0-LEVEL CHARACTERS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      target_passage_id: shadowdark:SD:characters:starting-level:0-level-characters
+      source_line: 13
+    - assertion_id: aff5eef6d3318a3f494b42d0e4ccc1d2ed0d21de3e405aec7a191858e77000bc
+      collision: false
+      source_id: abil_constitution
+      source_label: Constitution
+      edge_type: FEEDS_INTO
+      target_id: rule_hit_points
+      target_label: Hit Points
+      aspect: hit point value
+      condition: at first level
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '14'
+      section: 1ST-LEVEL CHARACTERS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      target_passage_id: shadowdark:SD:characters:starting-level:1st-level-characters
+      source_line: 13
+    - assertion_id: 8a4116175ddba5cb82890b7054d42adf5e64863a0628b011ba14b44fadcc60c4
+      collision: false
+      optional_q3a_or_q3b: true
+      source_id: exp_level_one
+      source_label: 1st-Level Character
+      edge_type: OVERRIDES
+      target_id: rule_hit_points
+      target_label: Hit Points
+      aspect: zero-level hit points
+      condition: upon reaching first level
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '14'
+      section: 1ST-LEVEL CHARACTERS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      target_passage_id: shadowdark:SD:characters:starting-level:1st-level-characters
+      source_line: 13
+    - assertion_id: e28ababd11b9ecc6138824319c264f282f534392e9cad0f72914887882ad10f3
+      collision: false
+      optional_q3a_only: true
+      source_id: sys_class
+      source_label: Class
+      edge_type: CONSTRAINS
+      target_id: item_weapon
+      target_label: Weapons
+      aspect: wieldable types
+      condition: ''
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '13'
+      section: OVERVIEW
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      target_passage_id: shadowdark:SD:characters:overview
+      source_line: 51
+  current_node_degrees:
+    abil_constitution: 27
+    rule_hit_points: 56
+    exp_level_zero: 5
+    exp_level_one: 8
+    sys_class: 8
+    item_weapon: 42
+  preserved_packet_003_edges:
+  - L82 abil_strength FEEDS_INTO rule_gear_capacity (SD p. 13 OVERVIEW)
+  - L254 exp_level FEEDS_INTO rule_title (SD p. 12 OVERVIEW)
+  - L281 exp_level_one GATES rule_talent_roll (SD p. 14 1ST-LEVEL CHARACTERS)
+  - L282 exp_level_one GATES rule_title (SD p. 14 1ST-LEVEL CHARACTERS)
+  - L283 exp_level_one GATES sys_class (SD p. 14 1ST-LEVEL CHARACTERS)
+  - L285 exp_level_zero FEEDS_INTO exp_level_one (SD p. 14 0-LEVEL CHARACTERS)
+  - L288 exp_level_zero GATES rule_beginners_luck (SD p. 14 0-LEVEL CHARACTERS)
+  - L289 exp_xp FEEDS_INTO exp_level (SD p. 12 OVERVIEW)
+  - L298 item_armor FEEDS_INTO cbt_armor_class (SD p. 13 OVERVIEW)
+  - L718 rule_beginners_luck OVERRIDES sys_class (SD p. 14 0-LEVEL CHARACTERS)
+  - L875 rule_gear_capacity CONSTRAINS item_gear (SD p. 13 OVERVIEW)
+  - L966 rule_resting MODIFIES rule_hit_points (SD p. 12 OVERVIEW)
+  - L1042 rule_talent_roll FEEDS_INTO rule_talents (SD p. 13 OVERVIEW)
+  - L1489 sys_alignment FEEDS_INTO rule_title (SD p. 12 OVERVIEW)
+  - L1507 sys_ancestry FEEDS_INTO rule_talents (SD p. 13 OVERVIEW)
+  - L1511 sys_class CONSTRAINS item_armor (SD p. 13 OVERVIEW)
+  - L1512 sys_class FEEDS_INTO rule_hit_points (SD p. 14 1ST-LEVEL CHARACTERS)
+  - L1513 sys_class FEEDS_INTO rule_talents (SD p. 13 OVERVIEW)
+  - L1514 sys_class FEEDS_INTO rule_title (SD p. 12 OVERVIEW)
+  affected_tooling_tests_flagged_for_architect_ownership:
+  - tooling/integrator/src/adnd1e_integrator/integrate.py
+  - tooling/reviewer/tests/test_november6_audit_regressions.py
+  - tooling/tests/test_shadowdark_edge_links.py
+options:
+- id: 1A_2A_3A
+  label: >-
+    Recommended — Split L20 into at-zero-level & at-first-level HP rows, re-cite L284 to SD p. 12 OVERVIEW
+    (preserving ID 48f7eb05...), and add both operative packet 003 gaps (1st-level HP replacement +
+    sys_class CONSTRAINS item_weapon) via paired DEL + CSV companions (2,034 assertions, 767 nodes, 1,060
+    registry rows, 0 multi_passage_shared corpus-wide)
+  summary: >-
+    Clears both remaining multi_passage_shared citations (unblocking unrestricted retrieval for
+    abil_constitution, rule_hit_points, exp_level_zero, and exp_level_one), fixes Constitution-to-HP
+    level scope accuracy, preserves L284's ID, and completes packet 003 mechanical coverage in one
+    atomic paired migration (0 new registrations, 0 activations, 269 evidence records rebound only).
+- id: 1A_2A_3B
+  label: >-
+    Split L20, re-cite L284 to SD p. 12 OVERVIEW, and add only 1st-level HP replacement (2,033 assertions,
+    deferring sys_class CONSTRAINS item_weapon)
+  summary: >-
+    Resolves both SD p. 14 shared citations and the 1st-level HP replacement clause on the same line,
+    leaving OVERVIEW weapon-wielding constraint deferred.
+- id: 1A_2A_3C
+  label: >-
+    Split L20 and re-cite L284 to SD p. 12 OVERVIEW only (2,032 assertions, deferring both Q3 gaps)
+  summary: >-
+    Strictly minimal canonical remediation of the 2 multi_passage_shared citations with 0 extra edges.
+- id: 1B_2A_or_2B
+  label: >-
+    Preserve L20 ID (e08df1b8...) and L284 ID (48f7eb05...) via citation-only CSV update (2,031 assertions)
+  summary: >-
+    Single CSV GUP with 2 citation updates and 0 removals, but leaves L20 unconditioned across levels
+    and leaves 0-LEVEL CHARACTERS Constitution-to-HP uncited.
+- id: 1C_2C
+  label: >-
+    Tooling-only multi-passage retrieval support (no canonical graph edits; 2,031 assertions)
+  summary: >-
+    Preserves both multi_passage_shared citations unchanged and updates retrieval.scoped_node_evidence()
+    to resolve candidate_passage_ids.
+recommendation: >-
+  Approve Options 1A + 2A + 3A (paired DEL + CSV companions under one sole Architect Decision,
+  standalone_release: false, 2,034 assertions, 767 canonical nodes, 1,060 registry rows, 0 new node
+  registrations, 0 multi_passage_shared links corpus-wide, unblocking unrestricted retrieval for
+  abil_constitution, rule_hit_points, exp_level_zero, and exp_level_one, with Integrator exact_diff_ownership
+  for integrate.py, test_november6_audit_regressions.py, and test_shadowdark_edge_links.py). Return
+  Decision to originating Analyst for immediate Builder relay on rotation/shadowdark-sd-p14-starting-level.
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: >-
+    Rule on ESC-2026-12-25T18.27.48.051Z (Q1-Q4: SD p. 14 multi_passage_shared citations L20 & L284,
+    packet 003 operative gaps, companion packaging, and Integrator exact_diff_ownership for integrate.py,
+    test_november6_audit_regressions.py, and test_shadowdark_edge_links.py) and return Decision to
+    originating Analyst for immediate Builder relay.
