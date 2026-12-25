@@ -247,6 +247,75 @@ def _validate_dec_0139_tavern_drinks_state(nodes_map, edges, authority=None):
     return True
 
 
+DEC_0140_FIELDS = (
+    "source_id", "edge_type", "target_id", "aspect", "condition",
+    "book", "page", "section", "polarity", "polarity_basis", "status",
+    "supersession_basis", "general_rule_id",
+)
+DEC_0140_OLD_L20 = (
+    "abil_constitution", "FEEDS_INTO", "rule_hit_points", "hit point value", "",
+    "SD", "14", "STARTING LEVEL", "neutral", "derived", "core", "", "",
+)
+DEC_0140_OLD_L284 = (
+    "exp_level_zero", "ALTERNATIVE_TO", "exp_level_one", "starting level", "",
+    "SD", "14", "STARTING LEVEL", "neutral", "derived", "core", "", "",
+)
+DEC_0140_NEW_L284 = (
+    "exp_level_zero", "ALTERNATIVE_TO", "exp_level_one", "starting level", "",
+    "SD", "12", "OVERVIEW", "neutral", "derived", "core", "", "",
+)
+DEC_0140_NEW_ADDITIONS = frozenset({
+    ("abil_constitution", "FEEDS_INTO", "rule_hit_points", "hit point value", "at zero level",
+     "SD", "14", "0-LEVEL CHARACTERS", "neutral", "derived", "core", "", ""),
+    ("abil_constitution", "FEEDS_INTO", "rule_hit_points", "hit point value", "at first level",
+     "SD", "14", "1ST-LEVEL CHARACTERS", "neutral", "derived", "core", "", ""),
+    ("exp_level_one", "OVERRIDES", "rule_hit_points", "zero-level hit points", "upon reaching first level",
+     "SD", "14", "1ST-LEVEL CHARACTERS", "neutral", "derived", "core", "explicit_replacement", ""),
+    ("sys_class", "CONSTRAINS", "item_weapon", "wieldable types", "",
+     "SD", "13", "OVERVIEW", "governs", "read", "core", "", ""),
+})
+
+
+def _dec_0140_tuple(e):
+    return tuple(str(e.get(k, "") or "") for k in DEC_0140_FIELDS)
+
+
+def _is_dec_0140_scope_edge(e):
+    src, etype, tgt = e["source_id"], e["edge_type"], e["target_id"]
+    if src == "abil_constitution" and etype == "FEEDS_INTO" and tgt == "rule_hit_points":
+        return True
+    if src == "exp_level_zero" and etype == "ALTERNATIVE_TO" and tgt == "exp_level_one":
+        return True
+    if src == "exp_level_one" and etype == "OVERRIDES" and tgt == "rule_hit_points":
+        return True
+    if src == "sys_class" and etype == "CONSTRAINS" and tgt == "item_weapon":
+        return True
+    return False
+
+
+def _validate_dec_0140_packet_003_state(nodes_map, edges, authority=None):
+    """Guard complete INT-20261225-003 baseline vs exact DEC-2026-0140 packet 003 joint release."""
+    scoped = [_dec_0140_tuple(e) for e in edges if _is_dec_0140_scope_edge(e)]
+    base_expected = {DEC_0140_OLD_L20, DEC_0140_OLD_L284}
+    post_expected = {DEC_0140_NEW_L284} | DEC_0140_NEW_ADDITIONS
+
+    # Complete pre-0140 baseline (INT-20261225-003)
+    if len(scoped) == 2 and set(scoped) == base_expected:
+        if authority is not None and "DEC-2026-0140" in authority:
+            raise ValueError("Partial DEC-2026-0140 release: missing packet 003 migration under integrated authority")
+        return False
+
+    # Complete post-0140 release
+    if len(scoped) == 5 and set(scoped) == post_expected:
+        if authority is not None and "DEC-2026-0140" not in authority:
+            raise ValueError("Partial DEC-2026-0140 release: packet 003 migration present without DEC-2026-0140 authority")
+        return True
+
+    raise ValueError(
+        f"Partial DEC-2026-0140 release: invalid packet 003 state (scoped_count={len(scoped)})"
+    )
+
+
 def _is_dec_0137_scope_edge(e):
     """Identify any edge belonging to the DEC-2026-0137 mode/reach/distance/CS3-table/Core-slot domains."""
     src, etype, tgt = e["source_id"], e["edge_type"], e["target_id"]
@@ -466,6 +535,8 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
                 expected_counts = (765, 2036)
                 if _validate_dec_0139_tavern_drinks_state(nodes_map, edges, authority=authority):
                     expected_counts = (767, 2031)
+                    if _validate_dec_0140_packet_003_state(nodes_map, edges, authority=authority):
+                        expected_counts = (767, 2034)
     return expected_counts
 
 
@@ -881,11 +952,13 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0137_0138_weapon_modes_reach_table_and_slot_partial_guard(self):
         """Reject partial DEC-2026-0137/0138 mode, reach, distance, CS3 table, slot, or authority states."""
-        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139", "DEC-2026-0140"}
         joint_auth = prior_auth | {"DEC-2026-0137", "DEC-2026-0138"}
         only_0137_auth = prior_auth | {"DEC-2026-0137"}
         pre_0139_nodes = {k: v for k, v in self.nodes_map.items() if k not in DEC_0139_ACTIVATED_NODES}
-        pre_0139_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e)]
+        pre_0139_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e) and not _is_dec_0140_scope_edge(e)]
+        pre_0139_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)))
+        pre_0139_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)))
         existing_drink_gear = {
             e["source_id"] for e in pre_0139_edges
             if e["source_id"] in DEC_0139_REMOVED_DRINKS and e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear"
@@ -950,15 +1023,17 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0139_tavern_drinks_joint_release_and_partial_guard(self):
         """Recognize complete DEC-2026-0139 state, preserve prior identities, and reject partial removals/additions/activations."""
-        if self.expected_counts not in ((765, 2036), (767, 2031)):
-            self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139 release")
+        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034)):
+            self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139+ release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0139"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0139", "DEC-2026-0140"}
         new_auth = prior_auth | {"DEC-2026-0139"}
 
         # Construct pure pre-0139 baseline (765, 2036) and complete post-0139 successor (767, 2031)
         base_nodes = {k: v for k, v in self.nodes_map.items() if k not in DEC_0139_ACTIVATED_NODES}
-        base_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e)]
+        base_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e) and not _is_dec_0140_scope_edge(e)]
+        base_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)))
+        base_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)))
         existing_drink_gear = {
             e["source_id"] for e in base_edges
             if e["source_id"] in DEC_0139_REMOVED_DRINKS and e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear"
@@ -998,7 +1073,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         ))
 
         if "DEC-2026-0139" in self.release_authority:
-            self.assertEqual(self.expected_counts, (767, 2031))
+            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034)))
             self.assertEqual(self.nodes_map["item_gear"]["degree"], 13)
             self.assertEqual(self.nodes_map["item_clear_spirits"]["degree"], 1)
             self.assertEqual(self.nodes_map["item_autumn_mead"]["degree"], 1)
@@ -1049,6 +1124,80 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
             _expected_counts_for_graph(with_house_ale, post_edges, authority=new_auth)
 
+    def test_dec_0140_packet_003_joint_release_and_partial_guard(self):
+        """Recognize complete INT-20261225-003 baseline vs exact DEC-2026-0140 release and reject all partial states."""
+        if self.expected_counts not in ((767, 2031), (767, 2034)):
+            self.skipTest("Requires DEC-2026-0139 baseline or DEC-2026-0140 release")
+
+        prior_auth = set(self.release_authority) - {"DEC-2026-0140"}
+        new_auth = prior_auth | {"DEC-2026-0140"}
+
+        stripped = [dict(e) for e in self.edges if not _is_dec_0140_scope_edge(e)]
+        base_edges = stripped + [
+            dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)),
+            dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)),
+        ]
+        post_edges = stripped + [dict(zip(DEC_0140_FIELDS, DEC_0140_NEW_L284))] + [
+            dict(zip(DEC_0140_FIELDS, k)) for k in sorted(DEC_0140_NEW_ADDITIONS)
+        ]
+
+        self.assertEqual(_expected_counts_for_graph(self.nodes_map, base_edges, authority=prior_auth), (767, 2031))
+        self.assertEqual(_expected_counts_for_graph(self.nodes_map, post_edges, authority=new_auth), (767, 2034))
+
+        if "DEC-2026-0140" in self.release_authority:
+            self.assertEqual(self.expected_counts, (767, 2034))
+            self.assertEqual(self.nodes_map["abil_constitution"]["degree"], 28)
+            self.assertEqual(self.nodes_map["rule_hit_points"]["degree"], 58)
+            self.assertEqual(self.nodes_map["exp_level_one"]["degree"], 9)
+            self.assertEqual(self.nodes_map["sys_class"]["degree"], 9)
+            self.assertEqual(self.nodes_map["item_weapon"]["degree"], 43)
+
+        # 1. Authority mismatches rejected
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, base_edges, authority=new_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, post_edges, authority=prior_auth)
+
+        # 2. Citation-only drift (L284 updated without L20 split, or L284 left on p.14)
+        l284_only = stripped + [
+            dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)),
+            dict(zip(DEC_0140_FIELDS, DEC_0140_NEW_L284)),
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, l284_only, authority=new_auth)
+
+        stale_l284 = stripped + [dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284))] + [
+            dict(zip(DEC_0140_FIELDS, k)) for k in sorted(DEC_0140_NEW_ADDITIONS)
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, stale_l284, authority=new_auth)
+
+        # 3. Retained broad L20 input alongside new rows
+        retained_broad = post_edges + [dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20))]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, retained_broad, authority=new_auth)
+
+        # 4. Missing any single addition
+        for drop_key in sorted(DEC_0140_NEW_ADDITIONS):
+            dropped = [e for e in post_edges if _dec_0140_tuple(e) != drop_key]
+            with self.subTest(dropped=drop_key[:5]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+                _expected_counts_for_graph(self.nodes_map, dropped, authority=new_auth)
+
+        # 5. Misconditioned row and wrong OVERRIDES supersession_basis
+        bad_cond = [
+            (dict(e, condition="at level 0") if _dec_0140_tuple(e)[:5] == ("abil_constitution", "FEEDS_INTO", "rule_hit_points", "hit point value", "at zero level") else e)
+            for e in post_edges
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, bad_cond, authority=new_auth)
+
+        bad_basis = [
+            (dict(e, supersession_basis="") if e["source_id"] == "exp_level_one" and e["edge_type"] == "OVERRIDES" else e)
+            for e in post_edges
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
+            _expected_counts_for_graph(self.nodes_map, bad_basis, authority=new_auth)
+
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
                     for key in DEC_0122_REWARD_KEYS | DEC_0123_BOUT_KEYS]
@@ -1086,7 +1235,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))

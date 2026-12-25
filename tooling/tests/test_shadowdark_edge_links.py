@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import itertools
 import json
 import subprocess
 import sys
@@ -12,9 +13,23 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO_ROOT / "tooling" / "common"))
 sys.path.insert(0, str(REPO_ROOT / "tooling" / "common" / "shadowdark" / "jsonl"))
 
 import link_edges  # noqa: E402
+from shadowdark import retrieval  # noqa: E402
+from shadowdark.assertions import compute_assertion_id  # noqa: E402
+
+
+def _has_integrated_dec_0140() -> bool:
+    manifests = sorted((REPO_ROOT / "rulesets/shadowdark/manifests").glob("INT-????????-???.json"))
+    for path in manifests:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("status") != "integrated":
+            continue
+        if "DEC-2026-0140" in (doc.get("architect_decisions") or []) or "DEC-2026-0140" in ((doc.get("release") or {}).get("authority") or []):
+            return True
+    return False
 
 EDGES_CSV = REPO_ROOT / "rulesets" / "shadowdark" / "canonical" / "edges_master.csv"
 PASSAGES_JSONL = REPO_ROOT / "books" / "shadowdark" / "sd" / "jsonl" / "passages.jsonl"
@@ -154,16 +169,20 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
 
     def test_shared_multi_passage_links_are_order_independent_and_treasure_is_unique(self):
         shared = [r for r in self.links if r["match_status"] == "multi_passage_shared"]
-        self.assertEqual(len(shared), 2)
-        for rec in shared:
-            self.assertIsNone(rec["passage_id"])
-            self.assertEqual(
-                rec["candidate_passage_ids"],
-                [
-                    "shadowdark:SD:characters:starting-level:0-level-characters",
-                    "shadowdark:SD:characters:starting-level:1st-level-characters",
-                ],
-            )
+        if _has_integrated_dec_0140():
+            self.assertEqual(len(shared), 0, f"DEC-2026-0140 requires zero shared live citations, found {len(shared)}")
+            self.assertEqual(self.report["summary"]["multi_passage_shared_edges"], 0)
+        else:
+            self.assertEqual(len(shared), 2)
+            for rec in shared:
+                self.assertIsNone(rec["passage_id"])
+                self.assertEqual(
+                    rec["candidate_passage_ids"],
+                    [
+                        "shadowdark:SD:characters:starting-level:0-level-characters",
+                        "shadowdark:SD:characters:starting-level:1st-level-characters",
+                    ],
+                )
 
         # Reversing candidate order must produce the identical match decision
         p_0 = next(p for p in self.passages if p["passage_id"] == "shadowdark:SD:characters:starting-level:0-level-characters")
@@ -181,6 +200,41 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
         self.assertEqual(len(tr), 1)
         self.assertEqual(tr[0]["passage_id"], "shadowdark:SD:treasure:treasure-overview:treasure")
         self.assertEqual(tr[0]["match_status"], "exact_page_section")
+
+    def test_dec_0140_unrestricted_scoped_node_evidence_across_15_book_sets(self):
+        if not _has_integrated_dec_0140():
+            self.skipTest("Unrestricted retrieval regression requires integrated DEC-2026-0140")
+        edges, evidence = retrieval.verified_snapshot()
+        all_links, all_passages = [], []
+        for code in retrieval.BOOKS:
+            book_dir = REPO_ROOT / "books/shadowdark" / code.lower() / "jsonl"
+            all_links.extend(
+                json.loads(l) for l in (book_dir / "edge_passage_links.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()
+            )
+            all_passages.extend(
+                json.loads(l) for l in (book_dir / "passages.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()
+            )
+        self.assertFalse(any(r["match_status"] == "multi_passage_shared" for r in all_links))
+        retired_l20 = "e08df1b804f18d663ee22c6bd9d27d8f9eac72da679bf468f53257aea3e845f7"
+        queries = 0
+        for nid in ("abil_constitution", "rule_hit_points", "exp_level_zero", "exp_level_one", "sys_class", "item_weapon"):
+            sd_ids = {
+                compute_assertion_id("shadowdark", e)
+                for e in edges
+                if e["book"] == "SD" and nid in (e["source_id"], e["target_id"])
+            }
+            self.assertNotIn(retired_l20, sd_ids)
+            for r in range(1, 5):
+                for combo in itertools.combinations(retrieval.BOOKS, r):
+                    res = retrieval.scoped_node_evidence(edges, all_links, evidence, all_passages, nid, combo)
+                    queries += 1
+                    got = set(res["assertions"])
+                    self.assertNotIn(retired_l20, got)
+                    for item in res["items"]:
+                        self.assertIn(item["book"], combo)
+                    if "SD" in combo:
+                        self.assertTrue(sd_ids.issubset(got))
+        self.assertEqual(queries, 90)
 
     def test_assertion_id_preserves_parenthetical_condition_qualifiers(self):
         base = {"source_id": "rule_a", "edge_type": "TRIGGERS", "target_id": "rule_b", "aspect": "effect"}
