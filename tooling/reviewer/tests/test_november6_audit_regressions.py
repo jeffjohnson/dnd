@@ -116,6 +116,96 @@ DEC_0136_OLD_AID = "f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683
 DEC_0136_NEW_AID = "d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1"
 DEC_0136_CONTACT_AID = "52259be4dca4412e77891495804707f9b113d2b34b9b9255fdda67dec3bb2c2d"
 
+DEC_0137_NODE = "tbl_new_gear_weapons"
+DEC_0137_FIELDS = (
+    "source_id", "edge_type", "target_id", "aspect", "condition",
+    "book", "page", "section", "polarity", "polarity_basis", "status",
+)
+DEC_0137_KEYS = frozenset({
+    ("weapon_bastard_sword", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_club", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_crossbow", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_dagger", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_dagger", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_greataxe", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_greatsword", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_javelin", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_javelin", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_longbow", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_longsword", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_mace", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_shortbow", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_shortsword", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_spear", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_spear", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_staff", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_warhammer", "GATES", "cbt_melee_attack", "melee attack mode", "", "SD", "37", "WEAPONS TABLE", "enables", "derived", "core"),
+    ("weapon_blowgun", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_bolas", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_morningstar", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_pike", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_razor_chain", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_razor_chain", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_scimitar", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_shuriken", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_sling", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_whip", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_whip", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS2", "17", "NEW WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_handaxe", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS3", "20", "WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_handaxe", "GATES", "cbt_ranged_attack", "ranged attack mode", "", "CS3", "20", "WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_stave", "GATES", "cbt_melee_attack", "melee attack mode", "", "CS3", "20", "WEAPONS TABLE", "enables", "derived", "optional"),
+    ("weapon_pike", "MODIFIES", "cbt_melee_attack", "extended melee reach", "", "CS2", "17", "NEW WEAPONS TABLE", "improves", "read", "optional"),
+    ("rule_distance", "FEEDS_INTO", "tbl_weapons", "range distance bands", "", "SD", "37", "WEAPONS TABLE", "neutral", "derived", "core"),
+    ("weapon_bastard_sword", "FEEDS_INTO", "rule_gear_capacity", "gear slot cost", "", "SD", "37", "WEAPONS TABLE", "neutral", "derived", "core"),
+    ("weapon_greataxe", "FEEDS_INTO", "rule_gear_capacity", "gear slot cost", "", "SD", "37", "WEAPONS TABLE", "neutral", "derived", "core"),
+    ("weapon_greatsword", "FEEDS_INTO", "rule_gear_capacity", "gear slot cost", "", "SD", "37", "WEAPONS TABLE", "neutral", "derived", "core"),
+    ("tbl_new_gear_weapons", "CONSTRAINS", "cbt_attack_roll", "weapon range", "", "CS3", "20", "WEAPONS TABLE", "governs", "read", "optional"),
+})
+
+
+def _is_dec_0137_scope_edge(e):
+    """Identify any edge belonging to the DEC-2026-0137 mode/reach/distance/CS3-table/Core-slot domains."""
+    src, etype, tgt = e["source_id"], e["edge_type"], e["target_id"]
+    if src.startswith("weapon_") and etype == "GATES" and tgt in ("cbt_melee_attack", "cbt_ranged_attack"):
+        return True
+    if src == "weapon_pike" and etype == "MODIFIES" and tgt == "cbt_melee_attack":
+        return True
+    if src == "rule_distance" and etype == "FEEDS_INTO" and tgt == "tbl_weapons":
+        return True
+    if src == DEC_0137_NODE or tgt == DEC_0137_NODE:
+        return True
+    if src in ("weapon_bastard_sword", "weapon_greataxe", "weapon_greatsword") and etype == "FEEDS_INTO" and tgt == "rule_gear_capacity":
+        return True
+    return False
+
+
+def _validate_dec_0137_weapon_state(nodes_map, edges, authority=None):
+    """Guard complete INT-20261225-001 baseline vs complete DEC-2026-0137/0138 successor."""
+    has_node = DEC_0137_NODE in nodes_map
+    scoped = [e for e in edges if _is_dec_0137_scope_edge(e)]
+    present_keys = [
+        tuple(str(e.get(k, "") or "") for k in DEC_0137_FIELDS)
+        for e in scoped
+    ]
+    if not has_node and not scoped:
+        if authority is not None and ("DEC-2026-0137" in authority or "DEC-2026-0138" in authority):
+            raise ValueError("Partial DEC-2026-0137 release: missing weapon migration under integrated authority")
+        return False
+
+    if not has_node:
+        raise ValueError("Partial DEC-2026-0137 release: missing tbl_new_gear_weapons node")
+    if len(present_keys) != len(DEC_0137_KEYS) or set(present_keys) != DEC_0137_KEYS:
+        raise ValueError(
+            f"Partial DEC-2026-0137 release: expected exact 38 mode/reach/distance/table/slot edges, got {len(present_keys)}"
+        )
+    if authority is not None:
+        has_both = {"DEC-2026-0137", "DEC-2026-0138"}.issubset(authority)
+        if not has_both:
+            raise ValueError(
+                "Partial DEC-2026-0137 release: weapon migration present without joint DEC-2026-0137 + DEC-2026-0138 authority"
+            )
+    return True
+
 
 def _integrated_shadowdark_authority(root=ROOT):
     """Collect integrated Shadowdark Decision IDs and return (authority_set, latest_manifest_dict)."""
@@ -288,6 +378,8 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
                 raise ValueError("Partial DEC-2026-0135 release")
             _validate_dec_0136_shuriken_state(edges, authority=authority)
             expected_counts = (764, 1998)
+            if _validate_dec_0137_weapon_state(nodes_map, edges, authority=authority):
+                expected_counts = (765, 2036)
     return expected_counts
 
 
@@ -701,6 +793,63 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "successor shuriken speed ID"):
             _expected_counts_for_graph(self.nodes_map, successor_edges, authority=prior_auth)
 
+    def test_dec_0137_0138_weapon_modes_reach_table_and_slot_partial_guard(self):
+        """Reject partial DEC-2026-0137/0138 mode, reach, distance, CS3 table, slot, or authority states."""
+        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138"}
+        joint_auth = prior_auth | {"DEC-2026-0137", "DEC-2026-0138"}
+        only_0137_auth = prior_auth | {"DEC-2026-0137"}
+        base_nodes = {k: v for k, v in self.nodes_map.items() if k != DEC_0137_NODE}
+        base_edges = [dict(e) for e in self.edges if not _is_dec_0137_scope_edge(e)]
+        added_edges = [dict(zip(DEC_0137_FIELDS, key)) for key in sorted(DEC_0137_KEYS)]
+        full_nodes = dict(base_nodes, **{DEC_0137_NODE: {"id": DEC_0137_NODE, "label": "New Gear Weapons Table", "kind": "tbl"}})
+        full_edges = base_edges + added_edges
+
+        # Complete pre-0137 baseline and complete post-0137/0138 successor both pass with matching authority
+        self.assertEqual(_expected_counts_for_graph(base_nodes, base_edges, authority=prior_auth), (764, 1998))
+        self.assertEqual(_expected_counts_for_graph(full_nodes, full_edges, authority=joint_auth), (765, 2036))
+
+        # 1. Authority mismatches: missing release under 0137/0138 authority, or release under prior/incomplete authority
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
+            _expected_counts_for_graph(base_nodes, base_edges, authority=joint_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
+            _expected_counts_for_graph(full_nodes, full_edges, authority=prior_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
+            _expected_counts_for_graph(full_nodes, full_edges, authority=only_0137_auth)
+
+        # 2. Missing tbl_new_gear_weapons node or node-only without edges
+        with self.assertRaisesRegex(ValueError, "missing tbl_new_gear_weapons"):
+            _expected_counts_for_graph(base_nodes, full_edges, authority=joint_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
+            _expected_counts_for_graph(full_nodes, base_edges, authority=joint_auth)
+
+        # 3. Missing any single category (mode, pike reach, distance, CS3 table, Core 2-slot cost)
+        for sample_drop in (
+            ("weapon_bastard_sword", "GATES", "cbt_melee_attack"),
+            ("weapon_bolas", "GATES", "cbt_ranged_attack"),
+            ("weapon_stave", "GATES", "cbt_melee_attack"),
+            ("weapon_pike", "MODIFIES", "cbt_melee_attack"),
+            ("rule_distance", "FEEDS_INTO", "tbl_weapons"),
+            ("tbl_new_gear_weapons", "CONSTRAINS", "cbt_attack_roll"),
+            ("weapon_bastard_sword", "FEEDS_INTO", "rule_gear_capacity"),
+            ("weapon_greataxe", "FEEDS_INTO", "rule_gear_capacity"),
+            ("weapon_greatsword", "FEEDS_INTO", "rule_gear_capacity"),
+        ):
+            dropped = [
+                e for e in full_edges
+                if (e["source_id"], e["edge_type"], e["target_id"]) != sample_drop
+            ]
+            with self.subTest(dropped=sample_drop), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
+                _expected_counts_for_graph(full_nodes, dropped, authority=joint_auth)
+
+        # 4. Extra unauthorized mode (e.g. Bolas melee or Stave ranged) rejected
+        extra_bolas_melee = full_edges + [dict(
+            source_id="weapon_bolas", edge_type="GATES", target_id="cbt_melee_attack",
+            aspect="melee attack mode", condition="", book="CS2", page="17",
+            section="NEW WEAPONS TABLE", polarity="enables", polarity_basis="derived", status="optional",
+        )]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
+            _expected_counts_for_graph(full_nodes, extra_bolas_melee, authority=joint_auth)
+
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
                     for key in DEC_0122_REWARD_KEYS | DEC_0123_BOUT_KEYS]
@@ -738,7 +887,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
