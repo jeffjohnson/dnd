@@ -1,0 +1,230 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T06.03.10.603Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-25T06:03:10.603Z'
+question: >-
+  On rotation/shadowdark-weapon-modes-reach (head e7bc3143eedba5b059225f35cae5b6acb20cbacb,
+  Builder predecessor c269317c748a78dde2dd7f8cdbe0b988d208aeb0, main 9882b2cbfd115c07253139fa191ef09a39321517,
+  baseline INT-20261225-001 unchanged), Independent Graph Review REV-GUP-MIG-DEC-2026-0137-r01-r01
+  verified all 324 reconciled findings, all 138 removal paths across 15 scopes (4,140 checks),
+  all 38 source-supported assertions, and the single CS3 node tbl_new_gear_weapons, but returned
+  revision_required due to a direct ordering/classification conflict between DEC-2026-0137 and
+  unchanged Integrator transaction semantics: (1) DEC-2026-0137 migration_scope mandates standard
+  node registration for tbl_new_gear_weapons AND appending the exact 38 rows in Decision order
+  1..38, where tbl_new_gear_weapons CONSTRAINS cbt_attack_roll (4feca639c899b4db04535870bcf589bbce41b532216b4974b19d3a2be75d97ec)
+  sits at csv_row 35 ahead of the 3 Core 2-slot rows (csv_row 36..38, which do not depend on
+  tbl_new_gear_weapons); (2) Integrator verify_bundle (integrate.py:242-254) rejects row 35 in
+  ordinary operation_index.additions whenever tbl_new_gear_weapons is registered by the batch
+  (16/17 passed, 1 blocking: "row references ['tbl_new_gear_weapons'], which this batch registers;
+  it belongs in pending_additions"); and (3) Operations.added_rows (operations.py:80-81) is defined
+  as self.additions + self.pending_additions, so moving only row 35 to pending_additions causes
+  Integrator to append row 35 LAST ([1..34, 36, 37, 38, 35]), changing the Decision-mandated append
+  order and canonical edges_master.csv SHA-256 (fe333776... -> 85133f7f...), while moving rows
+  36..38 to pending_additions would misclassify rows independent of tbl_new_gear_weapons.
+  (Q1) Which resolution governs GUP-MIG-DEC-2026-0137-r02: Option A1 (Recommended: reorder the 38
+  additions so the 37 ordinary additions occupy CSV rows 1..37 [shifting the 3 Core 2-slot rows to
+  35..37] and the single tbl_new_gear_weapons edge occupies CSV row 38 in pending_additions,
+  matching prior Shadowdark migrations DEC-2026-0119 and DEC-2026-0120 with zero Integrator code
+  changes and monotonic 1..38 CSV/append order), Option A2 (keep the r01 CSV bytes unchanged, move
+  row 35 to pending_additions, and authorize Integrator append order [1..34, 36, 37, 38, 35],
+  yielding the same canonical edges_master.csv SHA-256 as A1 with zero Integrator code changes),
+  or Option B (modify shared operations.py so added_rows applies sorted CSV order across additions
+  and pending_additions, preserving [1..38] and fe333776... under IMP/REV-IMP qualification)?
+  (Q2) Confirm authority pinning for GUP-MIG-DEC-2026-0137-r02 (joint authority [DEC-2026-0137,
+  DEC-2026-0138] vs superseding Decision) and confirm Builder's end-to-end staged verify_bundle +
+  real-registration apply byte-match test requirement from REV-GUP-MIG-DEC-2026-0137-r01-r01.
+  (Q3) Confirm whether REV-GUP-MIG-DEC-2026-0137-r01-r01's already-sealed independent blind
+  inventory (blind_fresh_137, sha256:42404692..., 324 reconciled findings, 138 paths) may be
+  carried forward unchanged into the successor Review of r02 since source passages, assertion IDs,
+  node identity, and coverage scope are unchanged.
+originating_artifacts:
+  origin: >-
+    Builder consumption of Graph Review REV-GUP-MIG-DEC-2026-0137-r01-r01 (revision_required,
+    blocking finding cs3-registration-order) on rotation/shadowdark-weapon-modes-reach.
+  rotation_branch: rotation/shadowdark-weapon-modes-reach
+  base_main_commit: 9882b2cbfd115c07253139fa191ef09a39321517
+  reviewer_commit: e7bc3143eedba5b059225f35cae5b6acb20cbacb
+  builder_predecessor_commit: c269317c748a78dde2dd7f8cdbe0b988d208aeb0
+  integration_id: INT-20261225-001
+  integration_checksum: sha256:db9be90206f35c91d6404865e20ef644f9d4067439b96baed3ce247eea6066cf
+  decision_id: DEC-2026-0137
+  decision_checksum: sha256:f018674e9141e55d512b0cae7838c60fd380c493aa968c5142ae75012354e71b
+  reviewed_gup_id: GUP-MIG-DEC-2026-0137-r01
+  reviewed_gup_checksum: sha256:752a23166f21823edbafe82ead31fc21e20d8de33c020939ffc5d2618403a0e2
+  review_id: REV-GUP-MIG-DEC-2026-0137-r01-r01
+  review_checksum: sha256:4b04ccfb12d188fb963d427fefdfd1d9f48361a65f4c55174e064617d3de9148
+  blocking_finding_id: cs3-registration-order
+  scanner_note: >-
+    Per Reviewer handoff, scan_agent_queues.py omits the revision_required Builder job; manual
+    handoff protocol applies. No successor GUP-MIG-DEC-2026-0137-r02 published prior to Architect
+    ruling.
+smallest_relevant_source_excerpt: >-
+  DEC-2026-0137 migration_scope: "Append the exact 38 rows in order. Register the single table
+  through the standard node operation. Preserve every baseline row and assertion ID."
+  tooling/integrator/src/adnd1e_integrator/integrate.py lines 242-254: "registered = {r.node_id
+  for r in verification.operations.registrations}; if registered: for csv_row in
+  verification.operations.additions: ... needed = registered & {row['source_id'], row['target_id']};
+  if needed: add(Precondition(..., False, f'row references {sorted(needed)}, which this batch
+  registers; it belongs in pending_additions'))".
+  tooling/integrator/src/adnd1e_integrator/operations.py lines 79-81: "def added_rows(self) ->
+  list[int]: return self.additions + self.pending_additions".
+  tooling/integrator/src/adnd1e_integrator/integrate.py line 1076: "for csv_row in
+  verification.operations.added_rows: ... graph.edges.append(edge)".
+local_graph_neighborhood:
+  live_baseline: INT-20261225-001 (1,998 assertions, 764 canonical nodes, 1,059 registry rows, 269 paired evidence records; unchanged)
+  conflicting_row:
+    csv_row: 35
+    assertion_id: 4feca639c899b4db04535870bcf589bbce41b532216b4974b19d3a2be75d97ec
+    source_id: tbl_new_gear_weapons
+    edge_type: CONSTRAINS
+    target_id: cbt_attack_roll
+    aspect: weapon range
+    book: CS3
+    page: '20'
+    section: WEAPONS TABLE
+    depends_on_new_node: tbl_new_gear_weapons
+  subsequent_independent_rows:
+  - csv_row: 36
+    assertion_id: c278edab3dd0330aa84aa59606e6d45bb14ed3d9b7fd467a30431d1a680b033e
+    source_id: weapon_bastard_sword
+    edge_type: FEEDS_INTO
+    target_id: rule_gear_capacity
+    book: SD
+  - csv_row: 37
+    assertion_id: bf75f7f21586c0290aab23be7fc124aed6403ea368a34478e95dd950a3301f9c
+    source_id: weapon_greataxe
+    edge_type: FEEDS_INTO
+    target_id: rule_gear_capacity
+    book: SD
+  - csv_row: 38
+    assertion_id: fc1bba96a3c49d0a14b7b3aabd6e8ff876dafc2052afd61993cef10abc652764
+    source_id: weapon_greatsword
+    edge_type: FEEDS_INTO
+    target_id: rule_gear_capacity
+    book: SD
+  prior_shadowdark_precedent:
+    GUP-MIG-DEC-2026-0119-r01: additions=[1..41], pending_additions=[42..56] (all pending rows placed after ordinary additions)
+    GUP-MIG-DEC-2026-0120-r01: updates=[1..6], additions=[7..25], pending_additions=[26..28] (all pending rows placed after ordinary additions)
+  builder_counterfactual_verification:
+    r01_edges_csv_sha256: sha256:e503884adc1cbaf117aacb352e076e14b26d07533582e51ab4b2b8a35bb40428
+    r01_projected_edges_master_sha256: sha256:fe333776b1ee31df7680cc28ee2c872684f16d9634422d020e1b5b591a618a53
+    r01_verify_bundle_with_real_registration: FAIL at row 35 (16/17 in Reviewer staged check; 1 blocking failure on tbl_new_gear_weapons in additions)
+    option_a1_reordered_csv_sha256: sha256:ec736ff5bcc6542f30a0c190dfbf116db70a07c32500b7510463108b1b6047d2
+    option_a1_operation_index: additions=[1..37], pending_additions=[38], updates=[]
+    option_a1_verify_bundle_with_real_registration: PASS (0 failures; added_rows=[1..38])
+    option_a2_unchanged_csv_sha256: sha256:e503884adc1cbaf117aacb352e076e14b26d07533582e51ab4b2b8a35bb40428
+    option_a2_operation_index: additions=[1..34, 36, 37, 38], pending_additions=[35], updates=[]
+    option_a2_verify_bundle_with_real_registration: PASS (0 failures; added_rows=[1..34, 36, 37, 38, 35])
+    option_a1_and_a2_projected_edges_master_sha256: sha256:85133f7f1b4dbb0c15806834b268bb2a7d6e56ea09cbfd3fbadd2c64a0cbd77c
+    semantic_invariance: >-
+      All 3 options produce the exact same set of 2,036 assertion IDs (all 1,998 baseline rows
+      preserved byte-for-byte in exact order + identical 38 new assertion IDs), 765 canonical nodes,
+      1,060 registry rows, 33 derived endpoint degree deltas, 269 evidence records, 38 exact_page_section
+      links, 324 reconciled coverage findings, and 138 removal paths across all 15 book selections.
+affected_canonical_ids:
+- tbl_new_gear_weapons
+- cbt_attack_roll
+- weapon_bastard_sword
+- weapon_greataxe
+- weapon_greatsword
+- rule_gear_capacity
+evidence:
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.yaml
+  checksum: sha256:4b04ccfb12d188fb963d427fefdfd1d9f48361a65f4c55174e064617d3de9148
+  role: blocking_review
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0137.yaml
+  checksum: sha256:f018674e9141e55d512b0cae7838c60fd380c493aa968c5142ae75012354e71b
+  role: authorizing_decision
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0137-r01.yaml
+  checksum: sha256:752a23166f21823edbafe82ead31fc21e20d8de33c020939ffc5d2618403a0e2
+  role: reviewed_gup
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0137-r01.edges.csv
+  checksum: sha256:e503884adc1cbaf117aacb352e076e14b26d07533582e51ab4b2b8a35bb40428
+  role: reviewed_gup_csv
+- path: build/reports/GUP-MIG-DEC-2026-0137-r01.validation.json
+  checksum: sha256:c4ebd3916c64501e8c160eeba959593f5f0dc3e1efe4ff9969d060ff44047225
+  role: reviewed_gup_validation
+- path: books/shadowdark/sd/artifacts/evidence/DEC-2026-0137/r01/projection.json
+  checksum: sha256:290e6e707c8926ab91178afa1ed092495eaacfeb29371addb4aa4291cc0d6b39
+  role: reviewed_gup_projection
+- path: rulesets/shadowdark/manifests/INT-20261225-001.json
+  checksum: sha256:db9be90206f35c91d6404865e20ef644f9d4067439b96baed3ce247eea6066cf
+  role: integrated_baseline
+- path: tooling/integrator/src/adnd1e_integrator/integrate.py
+  checksum: sha256:53e02a8799881f1da931a92b6923a80b4bd80af797c2a8f16fc227fe38729b7a
+  role: integrator_verify_bundle_and_apply
+- path: tooling/integrator/src/adnd1e_integrator/operations.py
+  checksum: sha256:6984de4f15aa3c155eb12b4bc6ca46a9a9a66297c0b91c59279142df46384c29
+  role: integrator_operations_order
+- path: tooling/builder/src/adnd1e_builder/shadowdark_0137.py
+  checksum: sha256:fdae0ab4ec09769d66e732ad0b9a5c77305c737011cc929bf82aaee5bd5b4dce
+  role: builder_generator
+- path: tooling/tests/test_shadowdark_0137.py
+  checksum: sha256:600a3d936cc4d32df81da1f3bb1458481f126cbe04390430dbbd54716346163d
+  role: builder_tests
+options_considered:
+- id: Option A1 (Recommended)
+  summary: >-
+    Keep integrate.py and operations.py unchanged. Authorize GUP-MIG-DEC-2026-0137-r02 (superseding
+    r01 under MIG-DEC-2026-0137) to place the 37 ordinary additions at CSV rows 1..37 (rows 1..34
+    unchanged; the 3 Core 2-slot rows at CSV rows 35..37) and the single tbl_new_gear_weapons
+    edge (4feca639...) at CSV row 38 in operation_index.pending_additions (matching prior
+    Shadowdark node-registration migrations DEC-2026-0119 and DEC-2026-0120). Operations.added_rows
+    equals [1..38] monotonically, verify_bundle passes with real node_operations.count == 1 (0
+    failures), projected edges_master.csv SHA-256 is 85133f7f1b4dbb0c15806834b268bb2a7d6e56ea09cbfd3fbadd2c64a0cbd77c,
+    and no Integrator code/IMP/REV-IMP changes are needed.
+- id: Option A2
+  summary: >-
+    Keep integrate.py, operations.py, and the r01 CSV bytes unchanged (csv_sha256 e503884a...).
+    Authorize GUP-MIG-DEC-2026-0137-r02 to classify additions=[1..34, 36, 37, 38] and
+    pending_additions=[35], explicitly authorizing Integrator's standard additions + pending_additions
+    canonical append order [1..34, 36, 37, 38, 35]. Passes verify_bundle cleanly with zero Integrator
+    code changes and yields the identical canonical edges_master.csv SHA-256 (85133f7f...) as Option
+    A1, at the minor cost of CSV row 35 appending after rows 36..38.
+- id: Option B
+  summary: >-
+    Modify shared tooling/integrator/src/adnd1e_integrator/operations.py so Operations.added_rows
+    returns sorted(self.additions + self.pending_additions) (valid because step 4 registers all
+    approved nodes before step 6 appends edges). Preserves the exact DEC-2026-0137 [1..38] append
+    order and projected edges_master.csv SHA-256 (fe333776...) while keeping row 35 in
+    pending_additions, but changes shared cross-ruleset Integrator semantics and requires IMP +
+    independent REV-IMP qualification before integration.
+recommended_resolution: >-
+  Approve Option A1 in a concise supplemental Decision (DEC-2026-0138) paired with DEC-2026-0137:
+  place the 37 ordinary additions at CSV rows 1..37 and the single tbl_new_gear_weapons edge
+  (4feca639...) at CSV row 38 in pending_additions (matching DEC-2026-0119/0120 precedent, zero
+  Integrator code changes, monotonic 1..38 CSV and append order, canonical edges_master.csv
+  sha256:85133f7f1b4dbb0c15806834b268bb2a7d6e56ea09cbfd3fbadd2c64a0cbd77c). Require Builder in
+  GUP-MIG-DEC-2026-0137-r02 to add an end-to-end staged verify_bundle + isolated apply byte-match
+  test with real node_operations.count == 1 (tbl_new_gear_weapons) and confirm whether
+  REV-GUP-MIG-DEC-2026-0137-r01-r01's sealed blind inventory (blind_fresh_137, 324 findings, 138
+  paths) carries forward unchanged.
+expected_migration_impact:
+  canonical_data_impact: None from this escalation (zero live graph, registry, or passage changes).
+  successor_gup_impact: >-
+    GUP-MIG-DEC-2026-0137-r02 (superseding GUP-MIG-DEC-2026-0137-r01) will preserve all 38
+    source-supported assertion IDs, 1 new table node (tbl_new_gear_weapons), 1,998 baseline rows,
+    33 endpoint degree deltas, and 269 evidence records, changing only operation_index classification
+    and (under Option A1/A2) the append position of assertion 4feca639... from position 35 to 38.
+governance_impact:
+  constitution_changes: None (retain Constitution 1.11).
+  schema_changes: None.
+  registry_or_profile_changes: None (tbl_new_gear_weapons already authorized by DEC-2026-0137).
+  integrator_code_changes: None under Option A1 or A2; shared operations.py change + IMP/REV-IMP required under Option B.
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: >-
+    Rule on the DEC-2026-0137 row-35 registration/ordering conflict surfaced by
+    REV-GUP-MIG-DEC-2026-0137-r01-r01 (Option A1 recommended vs A2 vs B), confirm authority pinning
+    and blind-seal carry-forward, and return control to Builder on rotation/shadowdark-weapon-modes-reach
+    to publish GUP-MIG-DEC-2026-0137-r02.
+  blocking_ids: []
