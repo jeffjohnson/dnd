@@ -1,6 +1,6 @@
 # Graph Constitution - Shadowdark Mechanical Relationship Graph
 
-**Version 1.11.** Authorities: DEC-2026-0135, DEC-2026-0132, DEC-2026-0083, DEC-2026-0087, DEC-2026-0089, DEC-2026-0093, DEC-2026-0098, DEC-2026-0100, DEC-2026-0103, DEC-2026-0104, DEC-2026-0105, DEC-2026-0115. Applies only to `shadowdark`.
+**Version 1.12.** Authorities: DEC-2026-0143, DEC-2026-0135, DEC-2026-0132, DEC-2026-0083, DEC-2026-0087, DEC-2026-0089, DEC-2026-0093, DEC-2026-0098, DEC-2026-0100, DEC-2026-0103, DEC-2026-0104, DEC-2026-0105, DEC-2026-0115. Applies only to `shadowdark`.
 This bootstrap defines representation, not facts about an unread source book.
 No AD&D or Basic D&D identities, mechanics, Decisions, or graph rows are inherited.
 
@@ -210,7 +210,7 @@ substitute for a shared prefix. An individual points to its classification.
 The classification target must be an existing or ordinarily proposed identity,
 not a `sys_` axis or an invented grouping identity.
 
-DEC-2026-0103, DEC-2026-0104, DEC-2026-0132 and DEC-2026-0135 authorize only these source-backed
+DEC-2026-0103, DEC-2026-0104, DEC-2026-0132, DEC-2026-0135 and DEC-2026-0143 authorize only these source-backed
 classifications:
 
 | Individual | Classification target | Aspect | Cardinality |
@@ -220,7 +220,7 @@ classifications:
 | `rule_spell_tier_1` through `rule_spell_tier_5` | `rule_spell_tier` | spell tier category | exactly one |
 | `item_` | `rule_light_source` | light source | at most one |
 | `weapon_` | `item_weapon` | equipment category | at most one |
-| `item_` | `item_weapon`, `item_armor`, `item_gear`, or `item_magic_item` | equipment category | at most one per supported target |
+| `item_` | `item_weapon`, `item_armor`, `item_gear`, `item_magic_item`, or `item_wand` | equipment category | at most one per supported target |
 
 For equipment, require an individual source entry that establishes the category
 and a named rule that uses it, such as a weapon permission, armor class,
@@ -231,6 +231,13 @@ magical weapon or suit of armor can have both its physical category and
 `item_magic_item`. Never infer gear membership from portability or apply every
 property of a category to its members. Require a Decision for other combinations
 of multiple equipment categories or any new category target.
+
+An individual expressly identified as a wand may carry both `item_wand`
+and `item_magic_item`. The wand rules on SD p. 49 govern casting failure,
+restoration and destruction. Keep each curse and its recovery separate.
+An item that only functions as a wand retains its functional relationship.
+A reference to a wand or access to the same spells cannot establish membership.
+This exception does not authorize category-to-category links.
 
 Use the exact aspect `equipment category`, an empty condition, source-explicit
 evidence and derived neutral polarity. Retain the source book and optionality.
@@ -378,8 +385,8 @@ constitution does not import system-specific rulings from another ruleset.
 Historical Shadowdark GURs declaring a version listed in
 `rulesets/shadowdark/ruleset.yaml` under
 `historical_gur_constitution_versions` remain admissible only with full
-revalidation under the current Constitution. That list is 1.0 through 1.10 at
-this amendment. New GURs and GUPs declare the current version (1.11 at this
+revalidation under the current Constitution. That list is 1.0 through 1.11 at
+this amendment. New GURs and GUPs declare the current version (1.12 at this
 amendment); historical acceptance does not authorize new output at an earlier
 version. Unknown or future versions fail.
 Do not rewrite immutable GURs or packet manifests merely for this additive bump.
@@ -387,6 +394,8 @@ Ancestry GUP publication requires the independent implementation approval named
 in DEC-2026-0087; no canonical initialization or registration is authorized here.
 
 ## Version History
+
+- **1.12 - 2026-12-25:** DEC-2026-0143 permits individual wand membership alongside magic item membership under section 2.4.
 
 - **1.11 - 2026-12-24:** DEC-2026-0135 defines four equipment categories, their source requirements and permitted overlap.
 
