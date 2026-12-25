@@ -162,6 +162,90 @@ DEC_0137_KEYS = frozenset({
     ("tbl_new_gear_weapons", "CONSTRAINS", "cbt_attack_roll", "weapon range", "", "CS3", "20", "WEAPONS TABLE", "governs", "read", "optional"),
 })
 
+DEC_0139_REMOVED_DRINKS = frozenset({
+    "item_aged_royal_wine",
+    "item_barnacle_grog",
+    "item_dwarvish_gold_ale",
+    "item_elvish_brandy",
+    "item_halfling_summer_wine",
+    "item_stale_ale",
+    "item_van_dinkle_whiskey",
+    "item_vinegary_wine",
+    "item_watered_down_swill",
+})
+DEC_0139_ACTIVATED_NODES = frozenset({"item_clear_spirits", "item_autumn_mead"})
+DEC_0139_FIELDS = (
+    "source_id", "edge_type", "target_id", "aspect", "condition",
+    "book", "page", "section", "polarity", "polarity_basis", "status",
+)
+DEC_0139_ADDITION_KEYS = frozenset({
+    ("abil_constitution", "FEEDS_INTO", "item_barnacle_grog", "resist blindness check", "", "SD", "137", "TAVERN DRINKS TABLE", "neutral", "derived", "core"),
+    ("item_barnacle_grog", "MODIFIES", "rule_check", "lost sense", "on failed Constitution check", "SD", "137", "TAVERN DRINKS TABLE", "worsens", "read", "core"),
+    ("item_clear_spirits", "MODIFIES", "tbl_tavern_drinks", "negative drink effect", "when ending another drink effect", "SD", "137", "TAVERN DRINKS TABLE", "negates", "read", "core"),
+    ("item_autumn_mead", "MODIFIES", "tbl_tavern_drinks", "next drink effect", "on next drink", "SD", "137", "TAVERN DRINKS TABLE", "neutral", "read", "core"),
+})
+DEC_0139_PRESERVED_CORE_GEAR_SOURCES = frozenset({
+    "item_backpack", "item_caltrops", "item_crowbar", "item_oil_flask", "item_rations",
+})
+
+
+def _is_dec_0139_addition_scope_edge(e):
+    src, etype, tgt = e["source_id"], e["edge_type"], e["target_id"]
+    if src == "abil_constitution" and etype == "FEEDS_INTO" and tgt == "item_barnacle_grog":
+        return True
+    if src == "item_barnacle_grog" and etype == "MODIFIES" and tgt == "rule_check":
+        return True
+    if src in ("item_clear_spirits", "item_autumn_mead", "item_house_ale") and tgt == "tbl_tavern_drinks":
+        return True
+    if src == "item_house_ale" or tgt == "item_house_ale":
+        return True
+    return False
+
+
+def _validate_dec_0139_tavern_drinks_state(nodes_map, edges, authority=None):
+    """Guard complete INT-20261225-002 baseline vs complete DEC-2026-0139 joint release."""
+    old_gear = [
+        e for e in edges
+        if e["source_id"] in DEC_0139_REMOVED_DRINKS
+        and e["edge_type"] == "CLASSIFIED_AS"
+        and e["target_id"] == "item_gear"
+    ]
+    scoped_add = [e for e in edges if _is_dec_0139_addition_scope_edge(e)]
+    present_add_keys = [
+        tuple(str(e.get(k, "") or "") for k in DEC_0139_FIELDS)
+        for e in scoped_add
+    ]
+    activated = DEC_0139_ACTIVATED_NODES & set(nodes_map)
+    has_house_ale = "item_house_ale" in nodes_map
+
+    if has_house_ale:
+        raise ValueError("Partial DEC-2026-0139 release: item_house_ale must remain degree-0 (not activated)")
+
+    # Complete pre-0139 baseline (INT-20261225-002)
+    if len(old_gear) == 9 and not scoped_add and not activated:
+        if authority is not None and "DEC-2026-0139" in authority:
+            raise ValueError("Partial DEC-2026-0139 release: missing tavern drinks migration under integrated authority")
+        return False
+
+    # Reject any partial removal, missing/altered addition, partial activation, or missing authority
+    if old_gear:
+        raise ValueError(
+            f"Partial DEC-2026-0139 release: {len(old_gear)} unsupported tavern drink item_gear classification(s) still present"
+        )
+    if len(present_add_keys) != len(DEC_0139_ADDITION_KEYS) or set(present_add_keys) != DEC_0139_ADDITION_KEYS:
+        raise ValueError(
+            f"Partial DEC-2026-0139 release: expected exact 4 tavern drink additions, got {len(present_add_keys)}"
+        )
+    if activated != DEC_0139_ACTIVATED_NODES:
+        raise ValueError(
+            f"Partial DEC-2026-0139 release: expected both registered activations {sorted(DEC_0139_ACTIVATED_NODES)}, got {sorted(activated)}"
+        )
+    if authority is not None and "DEC-2026-0139" not in authority:
+        raise ValueError(
+            "Partial DEC-2026-0139 release: tavern drinks migration present without DEC-2026-0139 authority"
+        )
+    return True
+
 
 def _is_dec_0137_scope_edge(e):
     """Identify any edge belonging to the DEC-2026-0137 mode/reach/distance/CS3-table/Core-slot domains."""
@@ -380,6 +464,8 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
             expected_counts = (764, 1998)
             if _validate_dec_0137_weapon_state(nodes_map, edges, authority=authority):
                 expected_counts = (765, 2036)
+                if _validate_dec_0139_tavern_drinks_state(nodes_map, edges, authority=authority):
+                    expected_counts = (767, 2031)
     return expected_counts
 
 
@@ -795,11 +881,23 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0137_0138_weapon_modes_reach_table_and_slot_partial_guard(self):
         """Reject partial DEC-2026-0137/0138 mode, reach, distance, CS3 table, slot, or authority states."""
-        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139"}
         joint_auth = prior_auth | {"DEC-2026-0137", "DEC-2026-0138"}
         only_0137_auth = prior_auth | {"DEC-2026-0137"}
-        base_nodes = {k: v for k, v in self.nodes_map.items() if k != DEC_0137_NODE}
-        base_edges = [dict(e) for e in self.edges if not _is_dec_0137_scope_edge(e)]
+        pre_0139_nodes = {k: v for k, v in self.nodes_map.items() if k not in DEC_0139_ACTIVATED_NODES}
+        pre_0139_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e)]
+        existing_drink_gear = {
+            e["source_id"] for e in pre_0139_edges
+            if e["source_id"] in DEC_0139_REMOVED_DRINKS and e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear"
+        }
+        for drink_id in sorted(DEC_0139_REMOVED_DRINKS - existing_drink_gear):
+            pre_0139_edges.append(dict(
+                source_id=drink_id, edge_type="CLASSIFIED_AS", target_id="item_gear",
+                aspect="equipment category", condition="", book="SD", page="137",
+                section="TAVERN DRINKS TABLE", polarity="governs", polarity_basis="derived", status="core",
+            ))
+        base_nodes = {k: v for k, v in pre_0139_nodes.items() if k != DEC_0137_NODE}
+        base_edges = [dict(e) for e in pre_0139_edges if not _is_dec_0137_scope_edge(e)]
         added_edges = [dict(zip(DEC_0137_FIELDS, key)) for key in sorted(DEC_0137_KEYS)]
         full_nodes = dict(base_nodes, **{DEC_0137_NODE: {"id": DEC_0137_NODE, "label": "New Gear Weapons Table", "kind": "tbl"}})
         full_edges = base_edges + added_edges
@@ -850,6 +948,107 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0137"):
             _expected_counts_for_graph(full_nodes, extra_bolas_melee, authority=joint_auth)
 
+    def test_dec_0139_tavern_drinks_joint_release_and_partial_guard(self):
+        """Recognize complete DEC-2026-0139 state, preserve prior identities, and reject partial removals/additions/activations."""
+        if self.expected_counts not in ((765, 2036), (767, 2031)):
+            self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139 release")
+
+        prior_auth = set(self.release_authority) - {"DEC-2026-0139"}
+        new_auth = prior_auth | {"DEC-2026-0139"}
+
+        # Construct pure pre-0139 baseline (765, 2036) and complete post-0139 successor (767, 2031)
+        base_nodes = {k: v for k, v in self.nodes_map.items() if k not in DEC_0139_ACTIVATED_NODES}
+        base_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e)]
+        existing_drink_gear = {
+            e["source_id"] for e in base_edges
+            if e["source_id"] in DEC_0139_REMOVED_DRINKS and e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear"
+        }
+        for drink_id in sorted(DEC_0139_REMOVED_DRINKS - existing_drink_gear):
+            base_edges.append(dict(
+                source_id=drink_id, edge_type="CLASSIFIED_AS", target_id="item_gear",
+                aspect="equipment category", condition="", book="SD", page="137",
+                section="TAVERN DRINKS TABLE", polarity="governs", polarity_basis="derived", status="core",
+            ))
+
+        post_nodes = dict(
+            base_nodes,
+            item_clear_spirits={"id": "item_clear_spirits", "label": "Clear Spirits", "kind": "item", "subtype": ""},
+            item_autumn_mead={"id": "item_autumn_mead", "label": "Autumn Mead", "kind": "item", "subtype": ""},
+        )
+        post_edges = [
+            dict(e) for e in base_edges
+            if not (e["source_id"] in DEC_0139_REMOVED_DRINKS and e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear")
+        ] + [dict(zip(DEC_0139_FIELDS, key)) for key in sorted(DEC_0139_ADDITION_KEYS)]
+
+        # Complete pre-0139 baseline and complete post-0139 successor both pass with matching authority
+        self.assertEqual(_expected_counts_for_graph(base_nodes, base_edges, authority=prior_auth), (765, 2036))
+        self.assertEqual(_expected_counts_for_graph(post_nodes, post_edges, authority=new_auth), (767, 2031))
+
+        # Verify live preserved SD p.34 core gear classifications and tavern encounter link by stable identity
+        core_gear_sources = {
+            e["source_id"] for e in self.edges
+            if e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear" and e.get("book") == "SD" and str(e.get("page")) == "34"
+        }
+        self.assertTrue(DEC_0139_PRESERVED_CORE_GEAR_SOURCES.issubset(core_gear_sources))
+        self.assertTrue(any(
+            e["source_id"] == "tbl_tavern_encounters"
+            and e["edge_type"] == "CROSS_REFERENCES"
+            and e["target_id"] == "item_van_dinkle_whiskey"
+            for e in self.edges
+        ))
+
+        if "DEC-2026-0139" in self.release_authority:
+            self.assertEqual(self.expected_counts, (767, 2031))
+            self.assertEqual(self.nodes_map["item_gear"]["degree"], 13)
+            self.assertEqual(self.nodes_map["item_clear_spirits"]["degree"], 1)
+            self.assertEqual(self.nodes_map["item_autumn_mead"]["degree"], 1)
+            self.assertNotIn("item_house_ale", self.nodes_map)
+            # All 9 drink nodes remain active via their surviving operative drink-effect siblings
+            for drink_id in DEC_0139_REMOVED_DRINKS:
+                self.assertIn(drink_id, self.nodes_map)
+                self.assertGreaterEqual(self.nodes_map[drink_id]["degree"], 1)
+
+        # 1. Authority mismatches rejected
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+            _expected_counts_for_graph(base_nodes, base_edges, authority=new_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+            _expected_counts_for_graph(post_nodes, post_edges, authority=prior_auth)
+
+        # 2. Partial removals (1 of 9 left behind, or 1 of 9 removed without additions) rejected
+        one_left = post_edges + [dict(
+            source_id="item_aged_royal_wine", edge_type="CLASSIFIED_AS", target_id="item_gear",
+            aspect="equipment category", condition="", book="SD", page="137",
+            section="TAVERN DRINKS TABLE", polarity="governs", polarity_basis="derived", status="core",
+        )]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+            _expected_counts_for_graph(post_nodes, one_left, authority=new_auth)
+
+        one_removed_only = [
+            e for e in base_edges
+            if not (e["source_id"] == "item_barnacle_grog" and e["edge_type"] == "CLASSIFIED_AS" and e["target_id"] == "item_gear")
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+            _expected_counts_for_graph(base_nodes, one_removed_only, authority=prior_auth)
+
+        # 3. Missing any of the 4 added effects rejected
+        for key in sorted(DEC_0139_ADDITION_KEYS):
+            dropped = [
+                e for e in post_edges
+                if tuple(str(e.get(k, "") or "") for k in DEC_0139_FIELDS) != key
+            ]
+            with self.subTest(dropped=key[:4]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+                _expected_counts_for_graph(post_nodes, dropped, authority=new_auth)
+
+        # 4. Partial activations (missing either Clear Spirits or Autumn Mead) or unauthorized House Ale activation rejected
+        for missing_node in sorted(DEC_0139_ACTIVATED_NODES):
+            partial_nodes = {k: v for k, v in post_nodes.items() if k != missing_node}
+            with self.subTest(missing_node=missing_node), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+                _expected_counts_for_graph(partial_nodes, post_edges, authority=new_auth)
+
+        with_house_ale = dict(post_nodes, item_house_ale={"id": "item_house_ale", "label": "House Ale", "kind": "item", "subtype": ""})
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0139"):
+            _expected_counts_for_graph(with_house_ale, post_edges, authority=new_auth)
+
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
                     for key in DEC_0122_REWARD_KEYS | DEC_0123_BOUT_KEYS]
@@ -887,7 +1086,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
