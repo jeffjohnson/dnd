@@ -1305,6 +1305,15 @@ Approved [REV-IMP-DEC-2026-0131-r01-r01](rulesets/shadowdark/decision-implementa
 
 Verified the approved implementation at 3724faab against main 7f3b664. Two isolated fast-forwards returned byte-identical tree, feature and source-status evidence with combined SHA-256 03d0d5b1dafca0e53b25011b3a5f777fa95d2d7dd21af35004369c0e02dbd8b2. Injected failure after checkout restored the exact baseline tree and 7,427 tracked files in isolation. All 82 role context and 16 source/importer tests passed on the branch. Graph preflight found zero citation defects and zero semantic warnings. All 13 INT-20261224-002 release hashes matched. This is a tooling and governance release only. Activation is by local fast-forward of the verified feature branch. No new packet, data migration or remote operation.
 
+### Entry 130 — 2026-12-24 — Integrator, restricted blind source tools
+
+Independent Reviewer reviewed feature commits 18a5ad1 and ebe7e15. The
+Reviewer identified a coverage snapshot mismatch, verified its correction and
+reported no remaining findings. All 17 source and importer tests passed. The
+AGY handoff documents preparation, checksums and the required client isolation.
+The restricted server alone does not establish reader isolation. This tooling
+change makes no graph or approved source changes.
+
 ## 4. Open Questions & Next Steps
 
 1. **Latest graph release** INT-20261224-002. No active graph packet. Follow DEC-2026-0131 for future approved source retrieval and compatible stage execution.
