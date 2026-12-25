@@ -1,0 +1,127 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T23.08.37.688Z
+status: pending
+raised_by: builder
+raised_utc: 2026-12-25T23.08.37.688Z
+question: 'Builder pre-build invariant verification of DEC-2026-0143 (rulesets/shadowdark/escalations/decisions/DEC-2026-0143.yaml
+  sha256:ff7d37035420ca008c4f815d9cfb6da4756b127ff747f2aafc636ffc1e663a31) on rotation/shadowdark-sd-magic-items-s-w
+  (commit 472ae4b9a3c4f8e7624c0852e9f06552cf7ae262, baseline INT-20261225-006) detected a hard conflict
+  between DEC-2026-0143 rows 1-2 / expected_edges_checksum and Constitution 1.12 Section 5 + Graph Invariant
+  17:
+
+  - DEC-2026-0143 CSV row 1 (rule_resting GATES item_wand_of_unlife, 0511f6ade0a3e7117a3d19531f733b6e220cb778635e2a3a653a99324787976a)
+  and CSV row 2 (rule_resting GATES item_wand_of_warding, 560272d348a7b0a63150a6da07cd23e2adc9dd5ad1d33d95d1157c881d34383c)
+  both specify polarity: neutral and polarity_basis: derived, and expected_edges_checksum is pinned to
+  sha256:cfd0f9fb75e3b23e984e0b911f90963bb90ed0a73fa82faa3e372086dd685dff (computed with neutral/derived).
+
+  - Constitution 1.12 Section 5 (Derived polarity table: GATES -> enables) and adnd1e_integrator.invariants
+  Invariant 17 (''derived polarity matches the derivation table'') strictly reject both rows with: ''GATES
+  must be enables/derived, found neutral/derived'' (rows 2061 and 2062). Both rows were originally proposed
+  as enables/derived in ESC-2026-12-25T22.59.49.802Z.
+
+  - All 12 assertion_ids, labels, citations, exact_page_section passage links (1,481/1,481 SD links, 0
+  defects), and 16 registry degree deltas are otherwise clean. Switching ONLY polarity on rows 1 and 2
+  from neutral to enables (enables/derived) resolves both Invariant 17 failures (0 findings), preserves
+  all 12 exact assertion_ids, and produces CanonicalGraph.save() edges_master.csv sha256:fbcee8352c6fb9a03ed2639cb4227fb7ecd640e459b2dd3e0942520e6a8c3b89.
+
+  Should Architect issue a narrow supplemental Decision (Option A1 recommended) correcting rows 1 and
+  2 to enables/derived, updating expected_edges_checksum to sha256:fbcee8352c6fb9a03ed2639cb4227fb7ecd640e459b2dd3e0942520e6a8c3b89,
+  and authorizing Builder to publish GUP-MIG-DEC-2026-0143-r01 under joint authority [DEC-2026-0143, <supplemental_DEC>]?'
+originating_artifacts:
+  origin: Builder pre-build invariant verification of DEC-2026-0143 under Constitution 1.12.
+  rotation_branch: rotation/shadowdark-sd-magic-items-s-w
+  base_main_commit: 3d209cf1b7dd94db756d9946bd3ec66a63175e06
+  architect_commit: 472ae4b9a3c4f8e7624c0852e9f06552cf7ae262
+  analyst_commit: bbd53e2a82cc3de014fa69f3b73889ed6af2e6e7
+  decision_id: DEC-2026-0143
+  decision_checksum: sha256:ff7d37035420ca008c4f815d9cfb6da4756b127ff747f2aafc636ffc1e663a31
+  integration_id: INT-20261225-006
+  integration_checksum: sha256:ac1d6b543c4cf422194bb1919485323dbf55c98eb18d1596b6f3074573f6b6b3
+smallest_relevant_source_excerpt: 'Constitution 1.12 Section 5 (rulesets/shadowdark/governance/constitution.md):
+  ''Builder derives polarity for the following types; workers do not author it: | GATES | enables |''.
+  adnd1e_integrator.invariants.check() Invariant 17 findings on DEC-2026-0143 as written: row 2061 (rule_resting
+  GATES item_wand_of_unlife): ''GATES must be enables/derived, found neutral/derived''; row 2062 (rule_resting
+  GATES item_wand_of_warding): ''GATES must be enables/derived, found neutral/derived''.'
+local_graph_neighborhood:
+  conflicting_rows:
+  - csv_row: 1
+    canonical_line_after: 2061
+    assertion_id: 0511f6ade0a3e7117a3d19531f733b6e220cb778635e2a3a653a99324787976a
+    edge: rule_resting GATES item_wand_of_unlife
+    decision_polarity: neutral
+    required_polarity: enables
+    polarity_basis: derived
+  - csv_row: 2
+    canonical_line_after: 2062
+    assertion_id: 560272d348a7b0a63150a6da07cd23e2adc9dd5ad1d33d95d1157c881d34383c
+    edge: rule_resting GATES item_wand_of_warding
+    decision_polarity: neutral
+    required_polarity: enables
+    polarity_basis: derived
+  edges_checksum_as_written_neutral: sha256:cfd0f9fb75e3b23e984e0b911f90963bb90ed0a73fa82faa3e372086dd685dff
+  edges_checksum_with_enables_derived: sha256:fbcee8352c6fb9a03ed2639cb4227fb7ecd640e459b2dd3e0942520e6a8c3b89
+  other_10_rows_verified_clean: true
+  all_12_assertion_ids_unchanged: true
+affected_canonical_ids:
+- rule_resting
+- item_wand_of_unlife
+- item_wand_of_warding
+evidence:
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0143.yaml
+  checksum: sha256:ff7d37035420ca008c4f815d9cfb6da4756b127ff747f2aafc636ffc1e663a31
+  role: conflicting_decision
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-25T22.59.49.802Z.yaml
+  checksum: sha256:4f97d38999a8ccdd390c064933be408b8c34fbf1613295c87fc8dc8428c9ef0c
+  role: originating_analyst_escalation
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+  role: governing_constitution_1_12
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:b80a4ac801861be07c4b82280b1de01284a07d4a0c1ff8d1d97b59bf64e3b759
+  role: ruleset_manifest_1_12
+- path: rulesets/shadowdark/manifests/INT-20261225-006.json
+  checksum: sha256:ac1d6b543c4cf422194bb1919485323dbf55c98eb18d1596b6f3074573f6b6b3
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:ab768b743cee92b16f291ec5410ed2d3e02cbd47dca5e5a185dfa60a463942d0
+  role: edges_baseline
+- path: tooling/integrator/src/adnd1e_integrator/invariants.py
+  checksum: sha256:3dc111b646cd5fc0c634923132b979c4d22b19f5c00965cad85cfcec88685340
+  role: invariant_17_enforcer
+options_considered:
+- id: Option A1 (Recommended)
+  summary: Issue a narrow supplemental Decision amending ONLY polarity on DEC-2026-0143 rows 1 and 2 from
+    neutral to enables (enables/derived per Constitution 1.12 Section 5 and Invariant 17), updating expected_edges_checksum
+    to sha256:fbcee8352c6fb9a03ed2639cb4227fb7ecd640e459b2dd3e0942520e6a8c3b89, and authorizing GUP-MIG-DEC-2026-0143-r01
+    under joint authority [DEC-2026-0143, <supplemental_DEC>]. All 12 assertion_ids, all 16 degree deltas,
+    Constitution 1.12, and all acceptance tests remain unchanged.
+- id: Option A2
+  summary: Change edge_type on rows 1 and 2 from GATES to CONSTRAINS (governs/read) instead of correcting
+    polarity to enables/derived — would change assertion_ids and deviate from DEC-2026-0143 Q1 and L962/L1875.
+recommended_resolution: Approve Option A1 in a narrow supplemental Decision correcting rows 1 and 2 to
+  enables/derived and updating expected_edges_checksum to sha256:fbcee8352c6fb9a03ed2639cb4227fb7ecd640e459b2dd3e0942520e6a8c3b89,
+  returning to Builder to build and publish GUP-MIG-DEC-2026-0143-r01 under joint authority.
+expected_migration_impact:
+  canonical_data_impact: None from this escalation (zero live graph, registry, or passage edits; no GUP
+    published yet).
+  projected_migration_impact: 'Under Option A1: identical 12 ordinary additions, identical 12 assertion_ids,
+    2,071 assertions, 780 nodes, 1,071 registry rows, 269 evidence records, 0 invariant findings, projected
+    edges_master.csv sha256:fbcee8352c6fb9a03ed2639cb4227fb7ecd640e459b2dd3e0942520e6a8c3b89.'
+governance_impact:
+  constitution_changes: None (Constitution 1.12 Section 5 already requires GATES -> enables/derived).
+  schema_changes: None.
+  registry_or_profile_changes: None.
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Resolve Invariant 17 / Constitution 1.12 Section 5 polarity conflict on DEC-2026-0143 rows 1-2
+    (GATES neutral/derived vs enables/derived) and expected_edges_checksum (Option A1 recommended) and
+    return supplemental Decision directly to Builder on rotation/shadowdark-sd-magic-items-s-w.
+  blocking_ids: []
