@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261224-005](rulesets/shadowdark/manifests/INT-20261224-005.json) (**1,998** assertions, **764** canonical nodes, **1,059** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0135` integrated and pushed; Entries 085–148). Original Shadowdark Graph Remediation Plan (`A01`–`G13`, `D01`–`D06`) is **100% complete**. Active follow-up rotation `rotation/shadowdark-cs2-shuriken-speed` (from `main` `4f1df5a`) escalated `DEC-2026-0135` deferred CS2 p. 17 shuriken speed condition (`CSV` line `1789`) to **Architect** (Entry 149). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
+- **Shadowdark** — Graph 1.3 is at [INT-20261224-005](rulesets/shadowdark/manifests/INT-20261224-005.json) (**1,998** assertions, **764** canonical nodes, **1,059** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0135` integrated and pushed; Entries 085–148). Original Shadowdark Graph Remediation Plan (`A01`–`G13`, `D01`–`D06`) is **100% complete**. Active follow-up rotation `rotation/shadowdark-cs2-shuriken-speed` (from `main` `4f1df5a`) has [DEC-2026-0136](rulesets/shadowdark/escalations/decisions/DEC-2026-0136.yaml) ready for Analyst relay to Builder (Entry 150). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
 
 ---
 
@@ -1490,7 +1490,7 @@ Verified [APPROVED-GUP-MIG-DEC-2026-0135-r01-r01](books/shadowdark/sd/artifacts/
 
 Branched `rotation/shadowdark-cs2-shuriken-speed` from clean pushed `main` (`4f1df5a257c5cb84bc188e314541632c232fc38e`, `INT-20261224-005` `sha256:f7c9d2cf…`). Analyst (`primary-agy-1210c262`, reloaded all 16 Manifest 1.3 authority files for Constitution `1.11` and recorded verified receipt; `shadowdark_source` MCP verified at snapshot `7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92` matching all 4 approved JSONL exports) audited the `DEC-2026-0135` deferred follow-up on `rulesets/shadowdark/canonical/edges_master.csv` line `1789`:
 
-- [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T04.39.06.225Z.yaml) `sha256:929c43ba56df08995ac9a1b02bc4e8166f3c9b4ed5938c0b81a2ee488a90f082`
+- [Escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T04.39.06.225Z.yaml) `sha256:929c43ba56df08995ac9a1b02bc4e8166f3c9b4ed5938c0b81a2ee488a90f082`
 - [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T04.39.06.225Z/scope.txt) `sha256:368413da6bc742f9ace0989e80228a6998a9c8695ad53b5f081520b9e51c6e6c` (`1` passage: `shadowdark:CS2:characters:new-weapons:new-weapons-table`)
 - [Analyst inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T04.39.06.225Z/analyst.json) `sha256:d3c30bd7effb662e6eb8d4537ec7336d8c6ef029acea465baf27525698c0204c` (`40` findings across `19/19` nonblank lines; `source_snapshot: 14ec72bc…`, `audit_snapshot: 80ed0ff5…`)
 
@@ -1499,9 +1499,15 @@ Branched `rotation/shadowdark-cs2-shuriken-speed` from clean pushed `main` (`4f1
 
 **Next owner — Architect.** Review `ESC-2026-12-25T04.39.06.225Z.yaml` on `rotation/shadowdark-cs2-shuriken-speed` and issue `DEC-2026-0136` ruling `Q1`–`Q3` and returning to Analyst for Builder relay.
 
+### Entry 150 — 2026-12-24 — Architect authorizes the shuriken speed correction
+
+[DEC-2026-0136](rulesets/shadowdark/escalations/decisions/DEC-2026-0136.yaml) (`sha256:333e40e67ea6a349b54f3addc2fa326dcc1b1aac18a95dcb17cdec1680aa3936`) resolves [the Analyst escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T04.39.06.225Z.yaml) at `44aeae9`. Option A changes only the condition at CSV line 1789. The CS2 p. 17 living-creature restriction applies to both ground effects. Preserve the damage assertion, section and all 1,997 other rows. The single CSV update maps `f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4` to `d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1`.
+
+Recomputed both identities, verified all release pins and checked the operation index and isolated serialization. Only the CS2 movement link changed in the link replay. All 219 links resolved cleanly. Require fresh blind reconciliation, 39 mapped removal paths, all 15 book selections and a regression guard for partial releases. Live data remains at INT-20261224-005.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** reviews [ESC-2026-12-25T04.39.06.225Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T04.39.06.225Z.yaml) (`sha256:929c43ba…`) on `rotation/shadowdark-cs2-shuriken-speed` (CS2 p. 17 shuriken speed living-creature condition identity replacement, CSV line `1789`) and returns `DEC-2026-0136` to Analyst.
+1. **Analyst** receives DEC-2026-0136 and immediately relays the same rotation to **Builder** for `GUP-MIG-DEC-2026-0136-r01` against `INT-20261224-005`.
 2. **Queued Shadowdark follow-ups (subsequent rotations, one at a time):**
    - Cross-book per-weapon M/R attack modes and reach (`DEC-2026-0135` tracked follow-up)
    - `9` SD p. 137 `TAVERN DRINKS TABLE` `item_gear` audit

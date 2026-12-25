@@ -1,0 +1,338 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+question: 'Against live baseline INT-20261224-005 (1,998 assertions, 764 canonical nodes, 1,059 registry rows, 269
+  paired evidence records) on rotation/shadowdark-cs2-shuriken-speed (base main 4f1df5a257c5cb84bc188e314541632c232fc38e),
+  executing the DEC-2026-0135 deferred follow-up for CS2 p. 17 CSV line 1789: (Q1 / Identity Replacement & Section
+  Field) Should Architect authorize a single in-place 1-for-1 assertion identity replacement at rulesets/shadowdark/canonical/edges_master.csv
+  line 1789 replacing legacy weapon_shuriken MODIFIES ex_movement (old ID f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4,
+  condition ''when stepped on in ground'') with condition ''when a living creature steps on it in the ground'' (new
+  ID d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1, matching sibling CS2 p. 17 contact damage
+  assertion 52259be4dca4412e77891495804707f9b113d2b34b9b9255fdda67dec3bb2c2d on CSV line 1999), keeping aspect ''caltrop
+  speed reduction'', polarity ''worsens''/''read'', and all other 1,997 rows (including CSV line 1999) byte-for-byte
+  unchanged? Confirm whether section on line 1789 remains ''NEW WEAPONS'' (Option A, minimal single-field diff;
+  already resolves exact_page_section to shadowdark:CS2:characters:new-weapons:new-weapons-table matching sibling
+  line 1738) or aligns to ''NEW WEAPONS TABLE'' (Option B, same new assertion ID). (Q2 / Migration Route, Dependent
+  References & Tests) Confirm the exact GUP packaging route for this single in-place identity replacement (retiring
+  only f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4; net edges 1,998 -> 1,998; 0 node/registry/degree
+  changes; 269 assertion_evidence.jsonl records preserved with snapshot_sha256 rebinding only since 0 evidence records
+  reference f4a1688c...; CS2 links 136 exact_page_section + 83 exact_page_embedded = 219, 0 corpus exact_page_entity_match,
+  0 defects; no constitution/schema/vocabulary/registry changes), and confirm whether tooling/reviewer/tests/test_november6_audit_regressions.py
+  should add a partial-state guard for this replacement while keeping test_shadowdark_0135.py baseline-gated. (Q3
+  / Mechanical Coverage 1.0 Scope & Deferred Backlog) Confirm scoping Mechanical Coverage 1.0 to shadowdark:CS2:characters:new-weapons:new-weapons-table
+  (bounded to the shuriken living-creature speed condition repair, preserving all 39 passage removal tests with
+  f4a1688c... replaced by d01c7d07..., testing all 15 nonempty book selections and living vs nonliving applicability,
+  with fresh isolated blind reading under ROLE_CONTEXT_LOADING 1.6), leaving all other queued Shadowdark follow-ups
+  (including SD p. 34 item_caltrops wording, per-weapon M/R attack modes/reach, SD p. 137 Tavern Drinks, unclassified
+  magic items/Basic Gear, and SD p. 14 shared citations) untouched for subsequent rotations.'
+id: DEC-2026-0136
+decision_date: '2026-12-24'
+decision_authoring_contract_version: '1.1'
+status: approved
+escalation_id: ESC-2026-12-25T04.39.06.225Z
+ruling: Approve Option A. Replace the movement assertion in place by changing condition alone. Retain NEW WEAPONS
+  and the independent damage assertion. Return to Analyst for immediate Builder relay.
+rulings:
+  Q1: At canonical CSV line 1789 apply the exact before and after rows below. The living-creature restriction governs
+    both consequences of stepping on a grounded shuriken. Preserve aspect, worsens/read, CS2 optionality, page and
+    section. Leave line 1999 and all other rows byte-identical.
+  Q2: Use a CSV-backed decision_migration GUP-MIG-DEC-2026-0136-r01, lineage MIG-DEC-2026-0136, revision 1, supersedes
+    null, authority [DEC-2026-0136] with matching pinned decision_inputs. Use one update, zero additions, zero physical
+    deletions and no direct operation_model. Pin the full before-image, exact after-image, operation index and ID
+    mapping. Require partial-state regression checks. Retain the historical DEC-2026-0135 projection tests on their
+    original baseline.
+  Q3: One primary passage, CS2 page 17, bounded to line 27 movement applicability. Read all 19 nonblank lines, obtain
+    a fresh isolated blind seal and reconcile the 40 Analyst findings with every independent finding. Carry forward
+    all 39 prior removal tests with the single reference substitution. Keep the five reprint paths and all 15 book
+    selections. No broader passage or corpus certification.
+rationale:
+- The approved CS2 table assigns the movement penalty and contact damage to living creatures that step on the grounded
+  weapon. A nonliving target does not meet that trigger. Ordinary thrown damage is a separate rule.
+- Constitution section 4 includes condition in the assertion key. Exactly one ID must change. The existing parent
+  heading resolves uniquely to the table. A second citation edit would add no coverage.
+- The retired ID occurs once among the thirteen release files, in the CS2 selected link. It also occurs in immutable
+  prior audit evidence. Use fresh bound evidence for the new release. Counts alone cannot detect a mixed release.
+evidence:
+- role: originating_escalation
+  path: rulesets/shadowdark/escalations/decided/ESC-2026-12-25T04.39.06.225Z.yaml
+  checksum: sha256:929c43ba56df08995ac9a1b02bc4e8166f3c9b4ed5938c0b81a2ee488a90f082
+- path: rulesets/shadowdark/manifests/INT-20261224-005.json
+  checksum: sha256:f7c9d2cf73ca94582c2f6aef35df797a42ea1a2a05db7e6af8d21ac091d7c3b4
+  role: pinned_input
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0135.yaml
+  checksum: sha256:4e64375e731eb0f8075ef3ee468ac7c0cd7386aaebcb8670da45c8c42528e1e7
+  role: pinned_input
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+  role: pinned_input
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:4ee55bc4e7796a66181561eb5363eac21e93c4f9942a86e8398728fdc1468dd4
+  role: pinned_input
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:cc099f98ef651cadcbdc3a680bcfdb63ab5b36c119009afb8f3fefbab6d0fa23
+  role: pinned_input
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:649dcdf5db7f6fb89e1cce74c4110158939aa53fc8e81332411931e493730210
+  role: pinned_input
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:d3106738dcf1215f9e7c1a4a0d9aeb4f4ed63a999f90e8880e7823231bedab62
+  role: pinned_input
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:1459f5cbd5eeb8972f967ffc7022f331798a485aaa7480cb22ed56dfe3f5a1b7
+  role: pinned_input
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:e823856b315dbef047f89705ca2a70d52af134bd55e16e1b8e155a8baef533e1
+  role: pinned_input
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: pinned_input
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:a23038f626c43a2a9980de03a6afdf99473be456c04081e376b7bb4a7dda0326
+  role: pinned_input
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:b364b37cd0f1e7d921fde238cccd455f6645718776ae9ee9105ddaf722baa6ce
+  role: pinned_input
+- path: books/shadowdark/cs2/jsonl/validations/cs2-steward-intake/r01.json
+  checksum: sha256:9f904377ca2d9f5c74da93982c6929fac7f83a9ac5cff2ad578eae9bbf17bfd3
+  role: pinned_input
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: pinned_input
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: pinned_input
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0135-r01-r01.evidence/resolution.json
+  checksum: sha256:3bb3d0e8c8cbd4c4c73a666187da28a77a8331eef2f1f68d9cf4b1a98b1cafc4
+  role: prior_resolution
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T04.39.06.225Z/scope.txt
+  checksum: sha256:368413da6bc742f9ace0989e80228a6998a9c8695ad53b5f081520b9e51c6e6c
+  role: pinned_input
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T04.39.06.225Z/analyst.json
+  checksum: sha256:d3c30bd7effb662e6eb8d4537ec7336d8c6ef029acea465baf27525698c0204c
+  role: pinned_input
+prior_constitution_checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+constitution_version_impact: None. Retain 1.11.
+affected_contracts: []
+affected_registries: []
+affected_profiles: []
+changelog: Authorize the previously deferred shuriken speed applicability repair and release-state regression coverage.
+migration_required: true
+migration_scope: One condition-only compare-and-swap on INT-20261224-005. Retire and replace one assertion ID, preserve
+  the other 1,997 and the graph cardinality. No schema, vocabulary, node, degree, role, profile or registry changes.
+canonical_migration:
+  baseline_manifest: rulesets/shadowdark/manifests/INT-20261224-005.json
+  baseline_checksum: sha256:f7c9d2cf73ca94582c2f6aef35df797a42ea1a2a05db7e6af8d21ac091d7c3b4
+  updates:
+  - csv_line: 1789
+    canonical_row: 1789
+    csv_row: 1
+    ref: f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4
+    successor_ref: d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1
+    retired_assertion_id: f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4
+    replacement_assertion_id: d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1
+    before:
+      source_id: weapon_shuriken
+      source_label: Shuriken
+      edge_type: MODIFIES
+      target_id: ex_movement
+      target_label: Movement
+      aspect: caltrop speed reduction
+      condition: when stepped on in ground
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_shuriken
+      source_label: Shuriken
+      edge_type: MODIFIES
+      target_id: ex_movement
+      target_label: Movement
+      aspect: caltrop speed reduction
+      condition: when a living creature steps on it in the ground
+      polarity: worsens
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    projected_link_status: exact_page_section
+    changes:
+      condition:
+        canonical: when stepped on in ground
+        patch: when a living creature steps on it in the ground
+  additions: []
+  removals: []
+  before_after_id_map:
+    f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4: d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1
+  preserve_contact_damage_id: 52259be4dca4412e77891495804707f9b113d2b34b9b9255fdda67dec3bb2c2d
+  expected_edges_checksum: sha256:6606c13636a74817b1c269722d0343ae8597435d8ca1704f41d33a554ea7f646
+  counts:
+    assertions_before: 1998
+    assertions_after: 1998
+    assertions_replaced: 1
+    assertions_retired: 1
+    assertions_preserved_byte_for_byte: 1997
+    canonical_nodes_before: 764
+    canonical_nodes_after: 764
+    registry_rows_before: 1059
+    registry_rows_after: 1059
+    node_degree_deltas: 0
+    assertion_evidence_before: 269
+    assertion_evidence_after: 269
+    assertion_evidence_references_to_retired_id: 0
+    cs2_exact_page_section: 136
+    cs2_exact_page_embedded: 83
+    corpus_exact_page_entity_match: 0
+    citation_defects: 0
+packaging:
+  operation_index:
+    updates:
+    - csv_row: 1
+      canonical_row: 1789
+      ref: f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4
+      successor_ref: d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1
+      changes:
+        condition:
+          canonical: when stepped on in ground
+          patch: when a living creature steps on it in the ground
+    additions: []
+    pending_additions: []
+  requirements: Review votes on the old ref and records successor_ref. Pin both IDs through GUP, report, Review,
+    Approved operation index and integration lineage. Review must include approval_ready true. Approved components
+    are the exact one-row edge CSV and validation report. Verify the bundle on disk.
+coverage:
+  contract: contracts/MECHANICAL_COVERAGE.md
+  scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T04.39.06.225Z/scope.txt
+  scope_checksum: sha256:368413da6bc742f9ace0989e80228a6998a9c8695ad53b5f081520b9e51c6e6c
+  analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T04.39.06.225Z/analyst.json
+  analyst_inventory_checksum: sha256:d3c30bd7effb662e6eb8d4537ec7336d8c6ef029acea465baf27525698c0204c
+  actor: primary-agy-1210c262
+  source_snapshot: 14ec72bc562bb90d43bcaf98f8c6204f692be9b6bfc4903c28ce7bd79ca6a432
+  audit_snapshot: 80ed0ff5346d4d0237f087d5cdd323af2eb8eb668186c0f493a17296ebebf184
+  scoped_passages: 1
+  nonblank_lines: 19
+  candidate_lines: 18
+  findings_count: 40
+  citation_failures: 0
+  scope_rationale: Complete passage shadowdark:CS2:characters:new-weapons:new-weapons-table (CS2 p. 17, 19 nonblank
+    lines), bounded explicitly to replacing the missing living-creature condition on legacy CSV line 1789 (weapon_shuriken
+    MODIFIES ex_movement) while preserving CSV line 1999 (weapon_shuriken TRIGGERS rule_damage) and all other 1,997
+    canonical assertions unchanged.
+  blind_reader_required: true
+  prior_resolution: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0135-r01-r01.evidence/resolution.json
+  prior_resolution_checksum: sha256:3bb3d0e8c8cbd4c4c73a666187da28a77a8331eef2f1f68d9cf4b1a98b1cafc4
+  reprint_paths:
+  - remove: weapon_morningstar
+    affected: cbt_damage_roll
+    property: rule_versatile
+    references:
+    - c49cab5960ad190485853467d3debe804762a338daf73c7f0e461143e82e3e19
+    - 2ebf611fef849f7b38b2271f63fa509dd1f42ebc131d56d37efead6cae0c4a0c
+  - remove: weapon_pike
+    affected: cbt_attack_roll
+    property: rule_two_handed
+    references:
+    - 7751841793e973cb5e0f0817161b6e8ab6d73b1ee94ba8b0cdab3401f9a19be0
+    - 7c5a1141f95f0944807bcbe8e36958ff9ac4471558bf8d90389780f9b8ae3e88
+  - remove: weapon_razor_chain
+    affected: cbt_attack_roll
+    property: rule_finesse
+    references:
+    - 40311647df43c1bef2abf499840243a3eac00ac5b4074dd7fece7cddab6ff1d6
+    - aa4fd516686e6485e0e2c108661eea67047122b77780642717938406a2971fb1
+  - remove: weapon_scimitar
+    affected: cbt_attack_roll
+    property: rule_finesse
+    references:
+    - e666b2bd158ea2bbea765b062e9a9a6c3334c1f292dd669511b1852fa68e639d
+    - aa4fd516686e6485e0e2c108661eea67047122b77780642717938406a2971fb1
+  - remove: weapon_whip
+    affected: cbt_attack_roll
+    property: rule_finesse
+    references:
+    - c5b2674f99bd02630fde04a9fcf2d346d5cc470e07863ef8d5f4589b5086ea9e
+    - aa4fd516686e6485e0e2c108661eea67047122b77780642717938406a2971fb1
+  context_only: shadowdark:SD:characters:gear:weapons-table
+  boundary: Replace the previous speed applicability deferral with a verified finding. Preserve separately scoped
+    exclusions and recheck all references. Never reuse the old seal for this rotation.
+deferred_follow_up:
+- Cross-book weapon attack modes and reach
+- SD p.137 Tavern Drinks gear claims
+- Unclassified magic items and Basic Gear
+- SD p.14 shared citations
+- SD p.34 caltrops applicability at lines 351 and 352
+- Remaining dependency-screen candidates
+exact_diff:
+  tooling/reviewer/tests/test_november6_audit_regressions.py: Add a release-aware assertion identity guard and negative
+    tests. Keep the 0135 baseline and previous release checks intact.
+exact_diff_ownership:
+- path: tooling/reviewer/tests/test_november6_audit_regressions.py
+  owner: integrator
+  sequence_step: 3
+acceptance_tests:
+- Verify escalation, Decision, release, signed source, baseline and coverage pins. Recompute both IDs. Reject stale
+  before-images, colliding successor keys, reordered or changed siblings and unrelated deltas. Exact one-field replacement
+  must reproduce expected_edges_checksum.
+- Rebuild graph and selected links. Preserve all 1,998 passage selections under the mapping. Only the CS2 movement
+  link changes ID and condition. Require 136 section and 83 embedded matches there, zero entity fallback, unresolved
+  links, defects, conflicts or semantic warnings. Keep node and registry bytes identical. Verify 269 sidecar records
+  unchanged except snapshot rebinding.
+- Check both ground effects for a living creature stepping on the placed weapon. Exclude both for a nonliving stepper,
+  no step or ordinary attack. Preserve ordinary damage and independent trigger and movement paths. With CS2 disabled
+  expose neither ground effect. Retain the original property visibility behavior for each book subset.
+- Run mechanical_audit.py --check against the isolated projection and staged and live releases with original scope,
+  fresh resolution and all prior paths mapped. Require independent source and code review, zero unresolved in-scope
+  effects and no stale active references. Preserve earlier artifacts, manifests, reports and backups unchanged.
+- Guard the complete INT-20261224-005 baseline and complete successor separately using release authority and explicit
+  staged expectation. Reject both IDs present, neither present, duplicate or mismatched condition, missing or altered
+  damage sibling, retired ID under new authority, and successor under prior authority. Verify link and evidence
+  consistency in release checks. Preserve older historical states.
+- Require applicable schemas, graph, retrieval, importer and regression suites. Rehearse twice byte-identically,
+  prove injected rollback including links and sidecar, then apply transactionally and verify post-merge hashes under
+  normal branch rules.
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Return to the originator for immediate relay to Builder on this same rotation. No new packet or GUR.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: builder
+  action: After Analyst relay build the exact CSV migration and isolated projection with mapping, coverage and negative
+    controls.
+- step: 2
+  owner: reviewer
+  action: Obtain fresh blind seal before proposal access, verify all changes independently and publish only after
+    successful checks.
+- step: 3
+  owner: integrator
+  action: Add release-state regression coverage, verify the Approved bundle, rehearse, prove rollback and integrate
+    only after all gates pass.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: After the originating Analyst receives this Decision, verify INT-20261224-005 and all pins on rotation/shadowdark-cs2-shuriken-speed
+    and build GUP-MIG-DEC-2026-0136-r01.
