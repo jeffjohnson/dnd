@@ -1,0 +1,363 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T22.07.24.158Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-25T22.07.24.158Z'
+question: >-
+  Against live baseline INT-20261225-005 (2,037 assertions, 769 canonical nodes, 1,060 registry rows,
+  269 paired evidence records, 2,037/2,037 uniquely selected citations, 0 multi_passage_shared, 0
+  exact_page_entity_match) on rotation/shadowdark-sd-basic-gear-caltrops (base main
+  30630004684033273fcfa081514f736b84c6f53d), auditing the single passage shadowdark:SD:characters:gear
+  (SD pp. 34-35: GEAR, all 18 item entries, BASIC GEAR TABLE, and GEAR SLOTS; 43 nonblank lines, 52
+  atomic Analyst findings):
+  (Q1 / Queued Caltrops Living-Creature Condition Repairs at Current CSV Lines 348-349) Verbatim SD
+  p. 34 GEAR (line 7) states: "Living creatures who step on caltrops take 1 damage and can only move
+  at half speed for 10 rounds." Legacy L348 (item_caltrops MODIFIES ex_movement, 2b1fbab2…, formerly
+  L351) and L349 (item_caltrops TRIGGERS rule_damage, 29eca3bf…, formerly L352) both carry condition
+  "for a creature that steps on them", omitting "living". Mirroring DEC-2026-0136 (CS2 p. 17 shuriken
+  living-creature repair), should Architect authorize updating ONLY the condition column on BOTH L348
+  and L349 to "for a living creature that steps on them" (Option 1A recommended: identity-changing CSV
+  updates recording old_ref -> successor_ref c69ea287… and ff8608b1…, preserving all 17 other columns
+  and L347 item_caltrops CLASSIFIED_AS item_gear), vs leaving L348-L349 unchanged (Option 1B)?
+  (Q2 / Operative Mechanical Gaps on SD pp. 34-35: Ammunition, Flint & Steel, and Backpack/Coin Slot
+  Exceptions) Complete line-by-line review surfaced four operative gaps on the same passage:
+  (a) Arrows (L3, L43): register item_arrows ("Arrows", kind item) and add item_arrows CLASSIFIED_AS
+  item_gear, weapon_shortbow CONSUMES item_arrows (aspect "ammunition"), and weapon_longbow CONSUMES
+  item_arrows (aspect "ammunition"), mirroring L413 item_lantern CONSUMES item_oil_flask;
+  (b) Crossbow bolts (L11, L47): register item_crossbow_bolts ("Crossbow Bolts", kind item) and add
+  item_crossbow_bolts CLASSIFIED_AS item_gear and weapon_crossbow CONSUMES item_crossbow_bolts
+  (aspect "ammunition");
+  (c) Flint and steel (L17, L50: "With it, routine attempts to light a fire always succeed"): register
+  item_flint_and_steel ("Flint and Steel", kind item) and add item_flint_and_steel CLASSIFIED_AS
+  item_gear and item_flint_and_steel MODIFIES rule_check (aspect "automatic check success", condition
+  "for routine attempts to light a fire", improves/read, mirroring L487 item_nightcloak_armor and L364
+  item_crowbar);
+  (d) Free-carry slot exceptions (L44, L46): tighten legacy L310 (item_backpack EXCLUDED_FROM
+  rule_gear_capacity, 8f29e4d5…, currently empty condition) to condition "for the first backpack
+  carried" (successor 0b83cebf…) so additional backpacks occupy 1 slot per BASIC GEAR TABLE, AND add
+  the missing parallel exclusion item_coin EXCLUDED_FROM rule_gear_capacity (aspect "slot occupancy",
+  condition "for the first 100 coins carried", negates/derived, SD p. 35 BASIC GEAR TABLE) for
+  already-registered item_coin.
+  Should Architect approve all four operative gaps together (Option 2A recommended), vs ammunition
+  only (Option 2B)?
+  (Q3 / Basic Gear CLASSIFIED_AS item_gear Completeness across All 18 Entries) Of the 18 entries in
+  GEAR / BASIC GEAR TABLE, 5 already have CLASSIFIED_AS item_gear (item_backpack, item_caltrops,
+  item_crowbar, item_oil_flask, item_rations), 3 are already registered without CLASSIFIED_AS
+  item_gear (item_coin [deg 7], item_lantern [deg 2, also CLASSIFIED_AS rule_light_source], item_torch
+  [deg 3, also CLASSIFIED_AS rule_light_source]), 3 are newly proposed operative items in Q2
+  (item_arrows, item_crossbow_bolts, item_flint_and_steel), and 7 are purely descriptive unregistered
+  entries (Flask or bottle -> item_flask_or_bottle, Gem -> item_gem, Grappling hook ->
+  item_grappling_hook, Iron spikes -> item_iron_spikes, Mirror -> item_mirror, Pole -> item_pole,
+  Rope -> item_rope). All 18 are individually declared under GEAR and governed by L874
+  rule_gear_capacity CONSTRAINS item_gear, L1529 tbl_basic_gear CONSTRAINS item_gear, and L285
+  exp_level_zero FEEDS_INTO item_gear (Constitution 1.11 Section 2.4; note item_lantern/item_torch
+  are carried gear filling 1 slot each, distinct from immovable item_campfire removed in DEC-2026-0130,
+  and rule_light_source is a separate classification target from item_gear). Should Architect classify
+  the 3 existing items AND register + classify all 7 remaining Basic Gear items for 18/18 Basic Gear
+  parity (Option 3A recommended: 10 total new item_* registrations, 18 additions + 3 updates -> 2,055
+  assertions, 779 nodes, 1,070 registry rows), vs classifying only the 3 existing + 3 operative new
+  items and leaving the 7 descriptive items unregistered at table level (Option 3B: 3 new
+  registrations, 11 additions + 3 updates -> 2,048 assertions, 772 nodes, 1,063 registry rows)?
+  (Q4 / Single-GUP Packaging, Ordering, and Bounded Scope) Confirm a single CSV-backed
+  decision_migration GUP (no DEL companion) placing identity-changing CSV updates (L310, L348, L349)
+  and ordinary additions (existing endpoints: item_coin/item_lantern/item_torch CLASSIFIED_AS
+  item_gear + item_coin EXCLUDED_FROM rule_gear_capacity) BEFORE pending_additions (rows referencing
+  newly registered item_* nodes, monotonic order per DEC-2026-0138), bounded to the single primary
+  passage shadowdark:SD:characters:gear (43 nonblank lines, 52 Analyst findings, fresh isolated blind
+  reading at Graph Review; SD p. 33 STARTING GEAR, SD p. 36 CRAWLING KIT TABLE, SD p. 37 WEAPONS
+  TABLE, SD p. 84 LIGHT SOURCES, SD p. 269 DEALING WITH LOOT as context only), leaving remaining
+  dependency-screen candidates for subsequent rotations.
+originating_artifacts:
+  origin: >-
+    Analyst audit of queued Shadowdark follow-ups (remaining Core Basic Gear SD pp. 34-35 including
+    ammunition + SD p. 34 item_caltrops living-creature condition at current L348-L349) against
+    INT-20261225-005 under Constitution 1.11, Mechanical Coverage 1.0, and Source Retrieval 1.0.
+  rotation_branch: rotation/shadowdark-sd-basic-gear-caltrops
+  base_main_commit: 30630004684033273fcfa081514f736b84c6f53d
+  integration_id: INT-20261225-005
+  integration_checksum: sha256:4dbc6373ee7725d9a6c6c72f40aac0c19b7f2034c3a8bc9b5757c79c446b942e
+  source_retrieval_1_0:
+    mcp_server: shadowdark_source
+    service_snapshot: 7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92
+    verified_book_digests_match_approved_exports: true
+    basic_gear_entries_audited: 18
+  mechanical_coverage_1_0:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.07.24.158Z/scope.txt
+    scope_checksum: sha256:66dd746c99773aa7c9d7aa17dd797d644d4fd5b67d4cabf78328a3119fa81147
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.07.24.158Z/analyst.json
+    analyst_inventory_checksum: sha256:4e02a0bc0b575bfd84a03946cdb109fa1be96e3236c69a141c330d07957e2e9f
+    actor: primary-agy-1210c262
+    source_snapshot: 9a8fe7baa2e852462fa1d787ab4bf5e8d97d36f872ee8c112154cc6ef44019f5
+    audit_snapshot: 05837dc7711e03caa19a35354d285019ee0a88d5fdd64b72f43aa9db45a14a89
+    scoped_passages: 1
+    nonblank_lines: 43
+    candidate_lines: 26
+    findings_count: 52
+    citation_failures: 0
+    primary_passages:
+    - shadowdark:SD:characters:gear
+    context_only:
+    - shadowdark:SD:characters:starting-gear-ac:starting-gear
+    - shadowdark:SD:characters:gear:crawling-kit-table
+    - shadowdark:SD:characters:gear:weapons-table
+    - shadowdark:SD:gameplay:crawling:light-sources
+    - shadowdark:SD:treasure:treasure-overview:dealing-with-loot
+smallest_relevant_source_excerpt: >-
+  SD pp. 34-35 GEAR (shadowdark:SD:characters:gear):
+  L3: "**Arrows.** Ammunition for shortbows or longbows." |
+  L7: "**Caltrops.** Tiny, triangle-shaped iron spikes. Living creatures who step on caltrops take 1
+  damage and can only move at half speed for 10 rounds." |
+  L11: "**Crossbow bolts.** Ammunition for crossbows." |
+  L17: "**Flint and steel.** A small fire starter. With it, routine attempts to light a fire always succeed." |
+  L25: "**Lantern.** Casts light up to a double near distance (see Light, pg. 84). Requires oil. Has a shutter to hide the light." |
+  L37: "**Torch.** Sheds light to a near distance (see Light Sources, pg. 84). Burns for one hour of real time." |
+  L43-L60 BASIC GEAR TABLE: 18 entries with Cost and Quantity Per Gear Slot, including
+  L44 "Backpack | 2 gp | 1 (first one free to carry)" and L46 "Coin | Varies | 100 (first 100 free to carry)". |
+  L64-L66 GEAR SLOTS: "You can carry a number of items equal to your Strength stat or 10, whichever is higher.
+  Unless noted, all gear besides typical clothing fills one **gear slot**. Gear that is hard to transport
+  might fill more than one slot."
+local_graph_neighborhood:
+  baseline_summary:
+    integration_id: INT-20261225-005
+    assertions: 2037
+    canonical_nodes: 769
+    registry_rows: 1060
+    assertion_evidence_records: 269
+    item_gear_degree: 13
+    rule_gear_capacity_degree: 18
+  existing_sd_p34_35_linked_rows: 12
+  existing_classified_as_item_gear_5:
+  - L309: item_backpack CLASSIFIED_AS item_gear
+  - L347: item_caltrops CLASSIFIED_AS item_gear
+  - L363: item_crowbar CLASSIFIED_AS item_gear
+  - L493: item_oil_flask CLASSIFIED_AS item_gear
+  - L535: item_rations CLASSIFIED_AS item_gear
+  proposed_identity_changing_updates:
+  - csv_line: 310
+    old_ref: 8f29e4d5993a012558a9594e168046ee0cc89f8b9ad1de3b947d6b82b7ed928f
+    successor_ref: 0b83cebf9c6a4b67ee5852dd6086ce975456dfee1054ea1c7ded8f0829b304ed
+    change: condition '' -> 'for the first backpack carried'
+    edge: item_backpack EXCLUDED_FROM rule_gear_capacity (slot occupancy, SD p.35 BASIC GEAR TABLE)
+  - csv_line: 348
+    old_ref: 2b1fbab27848572ca32ceeb200056aacddc4428b1a0bdcc8758d0eb5aa3e6139
+    successor_ref: c69ea2877d991d732c834649e58546d2c44a73e01ceef23a37d9a23a7494d27d
+    change: condition 'for a creature that steps on them' -> 'for a living creature that steps on them'
+    edge: item_caltrops MODIFIES ex_movement (reduced speed, worsens/read, SD p.34 GEAR)
+  - csv_line: 349
+    old_ref: 29eca3bf228ab081b387bb30f644ccfe3865133436bc945e15b2502cd76b4aa7
+    successor_ref: ff8608b18c2bbaa489ccf1068013e4aa8dbabb02adfe76d188dd1ba165ea3410
+    change: condition 'for a creature that steps on them' -> 'for a living creature that steps on them'
+    edge: item_caltrops TRIGGERS rule_damage (contact damage, inflicts/read, SD p.34 GEAR)
+  proposed_ordinary_additions_existing_nodes:
+  - assertion_id: b51d58ace4bc1f8704bf660ffc216fe8a8a22df83d6e863dfe291b4074fc5d27
+    edge: item_coin CLASSIFIED_AS item_gear (equipment category, neutral/derived, SD p.34 GEAR)
+  - assertion_id: dbf4af403651939482cb1c40b7fe2200bd8113b903cf39d345c4f4674c669d57
+    edge: item_lantern CLASSIFIED_AS item_gear (equipment category, neutral/derived, SD p.34 GEAR)
+  - assertion_id: 921701081ada4d0d3426030cf2809280f436d871883db67c7906c78a85f20bcf
+    edge: item_torch CLASSIFIED_AS item_gear (equipment category, neutral/derived, SD p.34 GEAR)
+  - assertion_id: fc00d4c7854eb5b01449fd11ad475d15311812a894ef1efd57d248372a1c21fa
+    edge: item_coin EXCLUDED_FROM rule_gear_capacity (slot occupancy, condition 'for the first 100 coins carried', negates/derived, SD p.35 BASIC GEAR TABLE)
+  proposed_new_registrations_collision_free:
+    operative_3:
+    - id: item_arrows
+      label: Arrows
+      kind: item
+      edges:
+      - 9a6029797eecc1b8cde8b3ac769c409917809ede528b7b1cec6a26510ec2d326 (item_arrows CLASSIFIED_AS item_gear)
+      - 687c3d7ba113924e277bb0a136eec537a49727c9cc34a1a1598d4551e026b1bf (weapon_shortbow CONSUMES item_arrows, ammunition)
+      - a7d6133cb26adc040cbfac05c69bd24d830963f1996b2aeac8ed2a6306175f7b (weapon_longbow CONSUMES item_arrows, ammunition)
+    - id: item_crossbow_bolts
+      label: Crossbow Bolts
+      kind: item
+      edges:
+      - 5c0af0942212098bdaabe0b04b6af9b4015366fb6f581411d5f285aceea0fc92 (item_crossbow_bolts CLASSIFIED_AS item_gear)
+      - c175012a2ef5d6d740a743c70e0c41f18e06f8520b90b875cf09fa173f07b378 (weapon_crossbow CONSUMES item_crossbow_bolts, ammunition)
+    - id: item_flint_and_steel
+      label: Flint and Steel
+      kind: item
+      edges:
+      - 8bc4138c3d1dcbd6df4bb1d32dc1eccc768600a0b3e2e00b93eb4b18532a3074 (item_flint_and_steel CLASSIFIED_AS item_gear)
+      - 5a78860551f3862d91550816c6e82e7e385d7d4308a6d8b59ed3c2ac51396957 (item_flint_and_steel MODIFIES rule_check, automatic check success, 'for routine attempts to light a fire', improves/read)
+    descriptive_7_option_3a:
+    - id: item_flask_or_bottle
+      label: Flask or Bottle
+      kind: item
+      edge: 5a842cb49e7bbb98c4d76ca902cb3c70e88cd3ac3752b5988d5eda001a0c6c7f (CLASSIFIED_AS item_gear)
+    - id: item_gem
+      label: Gem
+      kind: item
+      edge: a8f82bb3f665527d2284ae1634e9296cf6273698b87687f67ca025aed42ac2a7 (CLASSIFIED_AS item_gear)
+    - id: item_grappling_hook
+      label: Grappling Hook
+      kind: item
+      edge: 55aba2e28d3b135cfe6b0553a4d94e4925196d53b97f52cb20eb42a904885177 (CLASSIFIED_AS item_gear)
+    - id: item_iron_spikes
+      label: Iron Spikes
+      kind: item
+      edge: 2319b3fedaea58a89b75ed292410480e03e32f117eac1cc892c816278f2ba855 (CLASSIFIED_AS item_gear)
+    - id: item_mirror
+      label: Mirror
+      kind: item
+      edge: 83a57fe3cf3ca767a0853c421a54a81c167d72eaedd737fbc0aaf664866e14ff (CLASSIFIED_AS item_gear)
+    - id: item_pole
+      label: Pole
+      kind: item
+      edge: adebfbb8a11d1255e3471da92d912c49d81bdd1fa6d567ff7bba8c4bf9c59f0d (CLASSIFIED_AS item_gear)
+    - id: item_rope
+      label: Rope
+      kind: item
+      edge: 40eff05f3356c25f6e107e00c611205793b0254ee0602b376bc2f8f77c85ae11 (CLASSIFIED_AS item_gear)
+  projected_totals:
+    option_1a_2a_3a:
+      updates: 3
+      ordinary_additions: 4
+      pending_additions: 14
+      new_node_registrations: 10
+      assertions: 2055
+      canonical_nodes: 779
+      registry_rows: 1070
+      item_gear_degree: 26
+      basic_gear_classified: '18/18'
+    option_1a_2a_3b:
+      updates: 3
+      ordinary_additions: 4
+      pending_additions: 7
+      new_node_registrations: 3
+      assertions: 2048
+      canonical_nodes: 772
+      registry_rows: 1063
+      item_gear_degree: 19
+      basic_gear_classified: '11/18'
+affected_canonical_ids:
+- item_gear
+- rule_gear_capacity
+- item_backpack
+- item_caltrops
+- ex_movement
+- rule_damage
+- item_coin
+- item_lantern
+- item_torch
+- weapon_shortbow
+- weapon_longbow
+- weapon_crossbow
+- rule_check
+evidence:
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.07.24.158Z/scope.txt
+  checksum: sha256:66dd746c99773aa7c9d7aa17dd797d644d4fd5b67d4cabf78328a3119fa81147
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.07.24.158Z/analyst.json
+  checksum: sha256:4e02a0bc0b575bfd84a03946cdb109fa1be96e3236c69a141c330d07957e2e9f
+  role: analyst_inventory
+- path: rulesets/shadowdark/manifests/INT-20261225-005.json
+  checksum: sha256:4dbc6373ee7725d9a6c6c72f40aac0c19b7f2034c3a8bc9b5757c79c446b942e
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:1515e2f13c6c8d68058472175415019c164ddc20eacbc5f856b8640ea357bae9
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:e7d13f8bfa938d626c12ecb2d6484eb63504039721c4a24b748911b603fddeef
+  role: nodes_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:e85a999f55847d545f298858948453beb72ce5147d801b16425929421972d082
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:ef19479da3241eb7ba4258974a38cba8f991afbcc38ce0eeb4a201dad25c9946
+  role: registry_baseline
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:aa4fec1bfded4680e3b1eec76f2d22ef3596aa7ed7613d0a70021c5ac1a3ed3b
+  role: cross_book_evidence_baseline
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+  role: governing_constitution_1_11
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:4ee55bc4e7796a66181561eb5363eac21e93c4f9942a86e8398728fdc1468dd4
+  role: ruleset_manifest_1_11
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_passages_sd
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:de8184b8b3d0f1158a2fef55aa2f53372a29c3dc5f7e7851fcf3446dfc0d3502
+  role: edge_links_sd
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:5e51947aafafa08df727d231cb3ce43a0aa66acc5239197d133d4a0045635b14
+  role: edge_link_report_sd
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: validated_source_release_sd
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0130.yaml
+  checksum: sha256:a2f8210c4b12ca049bb29fb85b48e0d903636843960fae578b734cdee3b2c3e5
+  role: light_source_and_item_gear_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0135.yaml
+  checksum: sha256:4e64375e731eb0f8075ef3ee468ac7c0cd7386aaebcb8670da45c8c42528e1e7
+  role: equipment_category_governance_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0136.yaml
+  checksum: sha256:333e40e67ea6a349b54f3addc2fa326dcc1b1aac18a95dcb17cdec1680aa3936
+  role: living_creature_condition_update_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0138.yaml
+  checksum: sha256:9392232c21f92589f6f4b9842da734f356217bf0bdd926ec1763938fa051f0ea
+  role: pending_additions_ordering_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0141.yaml
+  checksum: sha256:ccda4b172b4e6eba011e4b6b886276a887e52e3662b28a8c53b094749864e0a5
+  role: core_magic_item_parity_precedent
+options_considered:
+- id: Option 1A + 2A + 3A (Recommended)
+  summary: >-
+    Repair L348-L349 caltrops living-creature conditions AND L310 backpack first-one-free condition
+    (3 identity-changing CSV updates), add 4 ordinary additions on existing nodes (item_coin,
+    item_lantern, item_torch CLASSIFIED_AS item_gear + item_coin EXCLUDED_FROM rule_gear_capacity for
+    first 100 coins), register all 10 remaining Basic Gear items (3 operative: item_arrows,
+    item_crossbow_bolts, item_flint_and_steel; 7 descriptive: item_flask_or_bottle, item_gem,
+    item_grappling_hook, item_iron_spikes, item_mirror, item_pole, item_rope), and append 14
+    pending_additions (3 bow/crossbow CONSUMES ammunition, 1 flint-and-steel automatic fire-lighting
+    MODIFIES rule_check, 10 CLASSIFIED_AS item_gear). Closes SD pp. 34-35 completely in one CSV GUP
+    (18/18 Basic Gear classified, 2,055 assertions, 779 nodes, 1,070 registry rows).
+- id: Option 1A + 2A + 3B
+  summary: >-
+    Same caltrops, backpack, coin, lantern, torch, ammunition, and flint-and-steel updates/additions
+    as Option 1A + 2A + 3A, but register ONLY the 3 operative unregistered items (item_arrows,
+    item_crossbow_bolts, item_flint_and_steel; 3 new registrations, 11 additions + 3 updates -> 2,048
+    assertions, 772 nodes, 1,063 registry rows, 11/18 Basic Gear individually classified) and keep
+    the 7 descriptive items at table level under L1529 tbl_basic_gear CONSTRAINS item_gear.
+- id: Option 1A + 2B + 3B
+  summary: >-
+    Minimal scope: repair L348-L349 caltrops living-creature conditions + register item_arrows and
+    item_crossbow_bolts with CONSUMES ammunition + classify item_coin/item_lantern/item_torch,
+    deferring flint-and-steel and backpack/coin free-carry slot exclusions.
+recommended_resolution: >-
+  Approve Option 1A + 2A + 3A under one sole Architect Decision (DEC-2026-0142) with a single
+  CSV-backed decision_migration GUP (GUP-MIG-DEC-2026-0142-r01; 3 identity-changing updates, 4
+  ordinary additions, 14 pending additions ordered monotonically after ordinary additions per
+  DEC-2026-0138, 10 new item_* registrations), bounded to shadowdark:SD:characters:gear (43 nonblank
+  lines, 52 atomic Analyst findings, fresh isolated blind reading at Graph Review), returning to
+  Analyst for immediate Builder relay.
+expected_migration_impact:
+  canonical_data_impact: None from this escalation (zero live graph, registry, or passage changes).
+  projected_migration_impact: >-
+    Under Option 1A + 2A + 3A: 3 identity-changing CSV updates (L310, L348, L349) + 18 additions
+    (4 ordinary + 14 pending) + 10 new item_* node registrations -> 2,055 assertions, 779 canonical
+    nodes, 1,070 registry rows, item_gear degree 13 -> 26, 18/18 Core Basic Gear classified, 269
+    unchanged evidence records. Under Option 1A + 2A + 3B: 3 updates + 11 additions + 3 registrations
+    -> 2,048 assertions, 772 nodes, 1,063 registry rows.
+governance_impact:
+  constitution_changes: None (retain Constitution 1.11; item_ -> item_gear is explicitly authorized in Section 2.4).
+  schema_changes: None.
+  registry_or_profile_changes: >-
+    10 new item_* registrations in registries/nodes.csv under Option 3A (or 3 under Option 3B), all
+    verified collision-free against nodes.csv and identity_redirects.yaml.
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: >-
+    Rule on Q1-Q4 for SD pp. 34-35 Core Basic Gear, ammunition, flint & steel, free-carry slot
+    exceptions, and caltrops living-creature condition repairs (Option 1A + 2A + 3A recommended vs
+    1A + 2A + 3B) on rotation/shadowdark-sd-basic-gear-caltrops and return Decision to Analyst for
+    immediate Builder relay.
+  blocking_ids: []
