@@ -26,6 +26,10 @@ class BlindTest(unittest.IsolatedAsyncioTestCase):
             cmd = [sys.executable, str(HERE / "prepare_blind_source.py"), str(scope), str(bundle)]
             result = json.loads(subprocess.check_output(cmd))
             pin = result["bundle_sha256"]
+            sys.path.insert(0, str(HERE.parent / "tooling/common"))
+            from mechanical_audit import scan
+            expected, _ = scan(HERE.parent, "shadowdark", only={KEY}, blind=True)
+            self.assertEqual(result["coverage_source_snapshot"], expected["source_snapshot"])
             self.assertEqual(pin, hashlib.sha256(bundle.read_bytes()).hexdigest())
             with self.assertRaises(subprocess.CalledProcessError):
                 subprocess.run(cmd, check=True, capture_output=True)

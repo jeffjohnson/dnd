@@ -87,8 +87,6 @@ arbitrary file access tool or SQL interface. The inventory audit stays local
 to avoid sending large ID lists through the model. The CLI rebuilds the small
 index per process. The server reuses it.
 
-## Validation and measurement
-
 ## Blind reader access
 
 A trusted preparer verifies the assigned release and writes a file of the exact
@@ -98,7 +96,8 @@ ordered passage IDs, one per line. Create a new bundle with
 local-rag/.venv/bin/python -B local-rag/prepare_blind_source.py /path/to/scope.txt /path/to/new-bundle.json
 ```
 
-Record the printed scope, bundle and source snapshot hashes with the assignment.
+Record the printed scope, bundle, service snapshot and coverage source snapshot
+hashes with the assignment. The inventory uses `coverage_source_snapshot`.
 The preparer must check the scope against the assignment and source release.
 The bundle contains complete original records. The output path is create-only.
 Configure a separate MCP session with the bundle and its printed SHA-256
@@ -118,9 +117,11 @@ other files, network, graph, branch history, or prior findings. Preserve the
 reader's create-only inventory seal and have the Reviewer verify its hashes.
 Never give the reader the preparer's full repository access.
 
+## Validation and measurement
+
 ```bash
 cd local-rag
-.venv/bin/python -B -m unittest test_source_rag test_importer
+.venv/bin/python -B -m unittest test_blind_source test_source_rag test_importer
 .venv/bin/python -B benchmark_source.py
 ```
 

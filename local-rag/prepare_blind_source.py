@@ -3,8 +3,12 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import sys
 
-from source_rag import Sources
+from source_rag import ROOT, Sources
+
+sys.path.insert(0, str(ROOT / "tooling/common"))
+from mechanical_audit import scan
 
 parser = argparse.ArgumentParser()
 parser.add_argument("scope", type=Path, help="Ordered passage IDs, one per line")
@@ -17,6 +21,7 @@ if not scope or any(not x or x != x.strip() for x in scope) or len(scope) != len
 sources = Sources()
 try:
     rows = [sources.lookup(key) for key in scope]
+    coverage, _ = scan(ROOT, "shadowdark", only=set(scope), blind=True)
     payload = json.dumps({"scope": scope, "passages": rows}, ensure_ascii=False,
                          separators=(",", ":")).encode("utf-8")
     sources.check()
@@ -24,6 +29,8 @@ try:
         output.write(payload)
     print(json.dumps({"bundle_sha256": hashlib.sha256(payload).hexdigest(),
                       "scope_sha256": hashlib.sha256(raw).hexdigest(),
-                      "source_snapshot": sources.snapshot, "passages": len(rows)}))
+                      "service_snapshot": sources.snapshot,
+                      "coverage_source_snapshot": coverage["source_snapshot"],
+                      "passages": len(rows)}))
 finally:
     sources.close()
