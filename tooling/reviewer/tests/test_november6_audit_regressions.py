@@ -403,6 +403,186 @@ def _validate_dec_0141_magic_items_state(nodes_map, edges, authority=None):
     return True
 
 
+DEC_0142_NEW_NODE_DEGREES = {
+    "item_arrows": 3,
+    "item_crossbow_bolts": 2,
+    "item_flint_and_steel": 2,
+    "item_flask_or_bottle": 1,
+    "item_gem": 1,
+    "item_grappling_hook": 1,
+    "item_iron_spikes": 2,
+    "item_mirror": 1,
+    "item_pole": 1,
+    "item_rope": 1,
+    "item_typical_clothing": 1,
+}
+DEC_0142_NEW_NODES = frozenset(DEC_0142_NEW_NODE_DEGREES)
+DEC_0142_NEW_LABELS = {
+    "item_arrows": "Arrows",
+    "item_crossbow_bolts": "Crossbow Bolts",
+    "item_flint_and_steel": "Flint and Steel",
+    "item_flask_or_bottle": "Flask or Bottle",
+    "item_gem": "Gem",
+    "item_grappling_hook": "Grappling Hook",
+    "item_iron_spikes": "Iron Spikes",
+    "item_mirror": "Mirror",
+    "item_pole": "Pole",
+    "item_rope": "Rope",
+    "item_typical_clothing": "Typical Clothing",
+}
+DEC_0142_FIELDS = (
+    "source_id", "edge_type", "target_id", "aspect", "condition",
+    "book", "page", "section", "polarity", "polarity_basis", "status",
+)
+DEC_0142_OLD_UPDATES = frozenset({
+    ("item_backpack", "EXCLUDED_FROM", "rule_gear_capacity", "slot occupancy", "",
+     "SD", "35", "BASIC GEAR TABLE", "negates", "derived", "core"),
+    ("item_caltrops", "MODIFIES", "ex_movement", "reduced speed", "for a creature that steps on them",
+     "SD", "34", "GEAR", "worsens", "read", "core"),
+    ("item_caltrops", "TRIGGERS", "rule_damage", "contact damage", "for a creature that steps on them",
+     "SD", "34", "GEAR", "inflicts", "read", "core"),
+})
+DEC_0142_NEW_UPDATES = frozenset({
+    ("item_backpack", "EXCLUDED_FROM", "rule_gear_capacity", "slot occupancy", "for the first backpack carried",
+     "SD", "35", "BASIC GEAR TABLE", "negates", "derived", "core"),
+    ("item_caltrops", "MODIFIES", "ex_movement", "reduced speed", "for a living creature that steps on them",
+     "SD", "34", "GEAR", "worsens", "read", "core"),
+    ("item_caltrops", "TRIGGERS", "rule_damage", "contact damage", "for a living creature that steps on them",
+     "SD", "34", "GEAR", "inflicts", "read", "core"),
+})
+DEC_0142_RETIRED_IDS = frozenset({
+    "8f29e4d5993a012558a9594e168046ee0cc89f8b9ad1de3b947d6b82b7ed928f",
+    "2b1fbab27848572ca32ceeb200056aacddc4428b1a0bdcc8758d0eb5aa3e6139",
+    "29eca3bf228ab081b387bb30f644ccfe3865133436bc945e15b2502cd76b4aa7",
+})
+DEC_0142_NEW_ADDITIONS = frozenset({
+    ("item_coin", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_lantern", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_torch", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_coin", "EXCLUDED_FROM", "rule_gear_capacity", "slot occupancy", "within the initial free coin allowance", "SD", "35", "BASIC GEAR TABLE", "negates", "derived", "core"),
+    ("rule_advantage", "FEEDS_INTO", "item_crowbar", "prying advantage", "when prying open stuck objects", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_lantern", "EXCLUDES", "rule_light_source", "visible light", "when the shutter hides the light", "SD", "34", "GEAR", "negates", "derived", "core"),
+    ("item_arrows", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_crossbow_bolts", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_flint_and_steel", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_flask_or_bottle", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_gem", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_grappling_hook", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_iron_spikes", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_mirror", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_pole", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_rope", "CLASSIFIED_AS", "item_gear", "equipment category", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("weapon_shortbow", "CONSUMES", "item_arrows", "ammunition", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("weapon_longbow", "CONSUMES", "item_arrows", "ammunition", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("weapon_crossbow", "CONSUMES", "item_crossbow_bolts", "ammunition", "", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_flint_and_steel", "MODIFIES", "rule_check", "automatic check success", "for routine attempts to light a fire", "SD", "34", "GEAR", "improves", "read", "core"),
+    ("item_iron_spikes", "ALTERNATIVE_TO", "item_weapon", "hammering tool", "when driving another iron spike", "SD", "34", "GEAR", "neutral", "derived", "core"),
+    ("item_typical_clothing", "EXCLUDED_FROM", "rule_gear_capacity", "slot occupancy", "", "SD", "35", "GEAR SLOTS", "negates", "derived", "core"),
+})
+DEC_0142_EXPECTED_IDS = frozenset({
+    "0b83cebf9c6a4b67ee5852dd6086ce975456dfee1054ea1c7ded8f0829b304ed",
+    "c69ea2877d991d732c834649e58546d2c44a73e01ceef23a37d9a23a7494d27d",
+    "ff8608b18c2bbaa489ccf1068013e4aa8dbabb02adfe76d188dd1ba165ea3410",
+    "b51d58ace4bc1f8704bf660ffc216fe8a8a22df83d6e863dfe291b4074fc5d27",
+    "dbf4af403651939482cb1c40b7fe2200bd8113b903cf39d345c4f4674c669d57",
+    "921701081ada4d0d3426030cf2809280f436d871883db67c7906c78a85f20bcf",
+    "68977648bcf020fe06d4613bcedd25cc8b5476f14a15c571888454d27758b475",
+    "64ae0cf82530fb81dfe0ad509236a96c42792d4edd9086c2223c74259e9f9d79",
+    "0d69fc0dc7a1553bca40ca1c70998bfac31b8342f1aecf1fa14a600bcd3a2cac",
+    "9a6029797eecc1b8cde8b3ac769c409917809ede528b7b1cec6a26510ec2d326",
+    "5c0af0942212098bdaabe0b04b6af9b4015366fb6f581411d5f285aceea0fc92",
+    "8bc4138c3d1dcbd6df4bb1d32dc1eccc768600a0b3e2e00b93eb4b18532a3074",
+    "5a842cb49e7bbb98c4d76ca902cb3c70e88cd3ac3752b5988d5eda001a0c6c7f",
+    "a8f82bb3f665527d2284ae1634e9296cf6273698b87687f67ca025aed42ac2a7",
+    "55aba2e28d3b135cfe6b0553a4d94e4925196d53b97f52cb20eb42a904885177",
+    "2319b3fedaea58a89b75ed292410480e03e32f117eac1cc892c816278f2ba855",
+    "83a57fe3cf3ca767a0853c421a54a81c167d72eaedd737fbc0aaf664866e14ff",
+    "adebfbb8a11d1255e3471da92d912c49d81bdd1fa6d567ff7bba8c4bf9c59f0d",
+    "40eff05f3356c25f6e107e00c611205793b0254ee0602b376bc2f8f77c85ae11",
+    "687c3d7ba113924e277bb0a136eec537a49727c9cc34a1a1598d4551e026b1bf",
+    "a7d6133cb26adc040cbfac05c69bd24d830963f1996b2aeac8ed2a6306175f7b",
+    "c175012a2ef5d6d740a743c70e0c41f18e06f8520b90b875cf09fa173f07b378",
+    "5a78860551f3862d91550816c6e82e7e385d7d4308a6d8b59ed3c2ac51396957",
+    "368118201c2334e00636a3a7bf1bb8cce0cf22127207419196bd3fa065b80a10",
+    "8d98f6dea9d51118296401231b343b8de46c49c857edd141ce9b1bf392759323",
+})
+
+
+def _dec_0142_tuple(e):
+    return tuple(str(e.get(k, "") or "") for k in DEC_0142_FIELDS)
+
+
+def _is_dec_0142_scope_edge(e):
+    src, etype, tgt = e.get("source_id"), e.get("edge_type"), e.get("target_id")
+    if src in DEC_0142_NEW_NODES or tgt in DEC_0142_NEW_NODES:
+        return True
+    if (src, etype, tgt) in (
+        ("item_backpack", "EXCLUDED_FROM", "rule_gear_capacity"),
+        ("item_caltrops", "MODIFIES", "ex_movement"),
+        ("item_caltrops", "TRIGGERS", "rule_damage"),
+        ("item_coin", "CLASSIFIED_AS", "item_gear"),
+        ("item_lantern", "CLASSIFIED_AS", "item_gear"),
+        ("item_torch", "CLASSIFIED_AS", "item_gear"),
+        ("item_coin", "EXCLUDED_FROM", "rule_gear_capacity"),
+        ("rule_advantage", "FEEDS_INTO", "item_crowbar"),
+        ("item_lantern", "EXCLUDES", "rule_light_source"),
+    ):
+        return True
+    return False
+
+
+def _validate_dec_0142_basic_gear_state(nodes_map, edges, authority=None):
+    """Guard complete INT-20261225-005 baseline vs exact DEC-2026-0142 Basic Gear & caltrops release."""
+    present_nodes = DEC_0142_NEW_NODES.intersection(nodes_map)
+    scoped_edges = [e for e in edges if _is_dec_0142_scope_edge(e)]
+    scoped_tuples = [_dec_0142_tuple(e) for e in scoped_edges]
+    scoped_ids = [_dec_0141_assertion_id(e) for e in scoped_edges]
+
+    # Complete pre-0142 baseline (INT-20261225-005)
+    if (
+        not present_nodes
+        and len(scoped_edges) == 3
+        and set(scoped_tuples) == DEC_0142_OLD_UPDATES
+        and set(scoped_ids) == DEC_0142_RETIRED_IDS
+    ):
+        if authority is not None and "DEC-2026-0142" in authority:
+            raise ValueError("Partial DEC-2026-0142 release: missing Basic Gear migration under integrated authority")
+        return False
+
+    if present_nodes != DEC_0142_NEW_NODES:
+        raise ValueError(
+            f"Partial DEC-2026-0142 release: missing registrations ({sorted(DEC_0142_NEW_NODES - present_nodes)})"
+        )
+    if "item_house_ale" in nodes_map:
+        raise ValueError("Partial DEC-2026-0142 release: item_house_ale must remain at degree 0")
+
+    expected_tuples = DEC_0142_NEW_UPDATES | DEC_0142_NEW_ADDITIONS
+    if (
+        DEC_0142_RETIRED_IDS.intersection(scoped_ids)
+        or len(scoped_edges) != 25
+        or set(scoped_tuples) != expected_tuples
+        or set(scoped_ids) != DEC_0142_EXPECTED_IDS
+    ):
+        raise ValueError(
+            f"Partial DEC-2026-0142 release: expected exact 3 CAS updates + 22 additions (25 scoped assertions), got {len(scoped_edges)}"
+        )
+
+    for nid, exp_deg in DEC_0142_NEW_NODE_DEGREES.items():
+        got_deg = nodes_map[nid].get("degree")
+        if got_deg is not None and int(got_deg) != exp_deg:
+            raise ValueError(f"Partial DEC-2026-0142 release: wrong {nid} degree {got_deg!r} (expected {exp_deg})")
+    gear_deg = (nodes_map.get("item_gear") or {}).get("degree")
+    if gear_deg is not None and int(gear_deg) != 26:
+        raise ValueError(f"Partial DEC-2026-0142 release: wrong item_gear degree {gear_deg!r} (expected 26)")
+    weapon_deg = (nodes_map.get("item_weapon") or {}).get("degree")
+    if weapon_deg is not None and int(weapon_deg) != 44:
+        raise ValueError(f"Partial DEC-2026-0142 release: wrong item_weapon degree {weapon_deg!r} (expected 44)")
+
+    if authority is not None and "DEC-2026-0142" not in authority:
+        raise ValueError("Partial DEC-2026-0142 release: Basic Gear migration present without DEC-2026-0142 authority")
+    return True
+
+
 def _is_dec_0137_scope_edge(e):
     """Identify any edge belonging to the DEC-2026-0137 mode/reach/distance/CS3-table/Core-slot domains."""
     src, etype, tgt = e["source_id"], e["edge_type"], e["target_id"]
@@ -626,6 +806,8 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
                         expected_counts = (767, 2034)
                         if _validate_dec_0141_magic_items_state(nodes_map, edges, authority=authority):
                             expected_counts = (769, 2037)
+                            if _validate_dec_0142_basic_gear_state(nodes_map, edges, authority=authority):
+                                expected_counts = (780, 2059)
     return expected_counts
 
 
@@ -1041,19 +1223,21 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0137_0138_weapon_modes_reach_table_and_slot_partial_guard(self):
         """Reject partial DEC-2026-0137/0138 mode, reach, distance, CS3 table, slot, or authority states."""
-        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142"}
         joint_auth = prior_auth | {"DEC-2026-0137", "DEC-2026-0138"}
         only_0137_auth = prior_auth | {"DEC-2026-0137"}
         pre_0139_nodes = {
             k: v for k, v in self.nodes_map.items()
-            if k not in DEC_0139_ACTIVATED_NODES and k not in DEC_0141_ACTIVATED_NODES
+            if k not in DEC_0139_ACTIVATED_NODES and k not in DEC_0141_ACTIVATED_NODES and k not in DEC_0142_NEW_NODES
         }
         pre_0139_edges = [
             dict(e) for e in self.edges
             if not _is_dec_0139_addition_scope_edge(e)
             and not _is_dec_0140_scope_edge(e)
             and not _is_dec_0141_scope_edge(e)
+            and not _is_dec_0142_scope_edge(e)
         ]
+        pre_0139_edges.extend(dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_OLD_UPDATES))
         pre_0139_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)))
         pre_0139_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)))
         existing_drink_gear = {
@@ -1120,23 +1304,25 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0139_tavern_drinks_joint_release_and_partial_guard(self):
         """Recognize complete DEC-2026-0139 state, preserve prior identities, and reject partial removals/additions/activations."""
-        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037)):
+        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059)):
             self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139+ release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142"}
         new_auth = prior_auth | {"DEC-2026-0139"}
 
         # Construct pure pre-0139 baseline (765, 2036) and complete post-0139 successor (767, 2031)
         base_nodes = {
             k: v for k, v in self.nodes_map.items()
-            if k not in DEC_0139_ACTIVATED_NODES and k not in DEC_0141_ACTIVATED_NODES
+            if k not in DEC_0139_ACTIVATED_NODES and k not in DEC_0141_ACTIVATED_NODES and k not in DEC_0142_NEW_NODES
         }
         base_edges = [
             dict(e) for e in self.edges
             if not _is_dec_0139_addition_scope_edge(e)
             and not _is_dec_0140_scope_edge(e)
             and not _is_dec_0141_scope_edge(e)
+            and not _is_dec_0142_scope_edge(e)
         ]
+        base_edges.extend(dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_OLD_UPDATES))
         base_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)))
         base_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)))
         existing_drink_gear = {
@@ -1178,8 +1364,9 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         ))
 
         if "DEC-2026-0139" in self.release_authority:
-            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037)))
-            self.assertEqual(self.nodes_map["item_gear"]["degree"], 13)
+            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037), (780, 2059)))
+            expected_gear_deg = 26 if "DEC-2026-0142" in self.release_authority else 13
+            self.assertEqual(self.nodes_map["item_gear"]["degree"], expected_gear_deg)
             self.assertEqual(self.nodes_map["item_clear_spirits"]["degree"], 1)
             self.assertEqual(self.nodes_map["item_autumn_mead"]["degree"], 1)
             self.assertNotIn("item_house_ale", self.nodes_map)
@@ -1231,17 +1418,22 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0140_packet_003_joint_release_and_partial_guard(self):
         """Recognize complete INT-20261225-003 baseline vs exact DEC-2026-0140 release and reject all partial states."""
-        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037)):
+        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037), (780, 2059)):
             self.skipTest("Requires DEC-2026-0139 baseline or DEC-2026-0140+ release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0140", "DEC-2026-0141"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142"}
         new_auth = prior_auth | {"DEC-2026-0140"}
 
-        nodes_0140 = {k: v for k, v in self.nodes_map.items() if k not in DEC_0141_ACTIVATED_NODES}
+        nodes_0140 = {
+            k: v for k, v in self.nodes_map.items()
+            if k not in DEC_0141_ACTIVATED_NODES and k not in DEC_0142_NEW_NODES
+        }
         stripped = [
             dict(e) for e in self.edges
-            if not _is_dec_0140_scope_edge(e) and not _is_dec_0141_scope_edge(e)
-        ]
+            if not _is_dec_0140_scope_edge(e)
+            and not _is_dec_0141_scope_edge(e)
+            and not _is_dec_0142_scope_edge(e)
+        ] + [dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_OLD_UPDATES)]
         base_edges = stripped + [
             dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)),
             dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)),
@@ -1260,7 +1452,8 @@ class TestNovember6AuditRegressions(unittest.TestCase):
             self.assertEqual(self.nodes_map["rule_hit_points"]["degree"], 58)
             self.assertEqual(self.nodes_map["exp_level_one"]["degree"], 9)
             self.assertEqual(self.nodes_map["sys_class"]["degree"], 9)
-            self.assertEqual(self.nodes_map["item_weapon"]["degree"], 43)
+            expected_weapon_deg = 44 if "DEC-2026-0142" in self.release_authority else 43
+            self.assertEqual(self.nodes_map["item_weapon"]["degree"], expected_weapon_deg)
 
         # 1. Authority mismatches rejected
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
@@ -1310,16 +1503,22 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0141_magic_items_activation_and_partial_guard(self):
         """Accept only complete INT-20261225-004 baseline or complete DEC-2026-0141 release; reject partial/overbroad states."""
-        if self.expected_counts not in ((767, 2034), (769, 2037)):
-            self.skipTest("Requires DEC-2026-0140 baseline or DEC-2026-0141 release")
+        if self.expected_counts not in ((767, 2034), (769, 2037), (780, 2059)):
+            self.skipTest("Requires DEC-2026-0140 baseline or DEC-2026-0141+ release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0141"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0141", "DEC-2026-0142"}
         new_auth = prior_auth | {"DEC-2026-0141"}
 
-        base_nodes = {k: dict(v) for k, v in self.nodes_map.items() if k not in DEC_0141_ACTIVATED_NODES}
+        base_nodes = {
+            k: dict(v) for k, v in self.nodes_map.items()
+            if k not in DEC_0141_ACTIVATED_NODES and k not in DEC_0142_NEW_NODES
+        }
         if "item_magic_item" in base_nodes:
             base_nodes["item_magic_item"]["degree"] = 137
-        base_edges = [dict(e) for e in self.edges if not _is_dec_0141_scope_edge(e)]
+        base_edges = [
+            dict(e) for e in self.edges
+            if not _is_dec_0141_scope_edge(e) and not _is_dec_0142_scope_edge(e)
+        ] + [dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_OLD_UPDATES)]
 
         post_nodes = {k: dict(v) for k, v in base_nodes.items()}
         post_nodes["item_mirror_of_mischief"] = {"id": "item_mirror_of_mischief", "label": "Mirror of Mischief", "kind": "item", "subtype": "", "degree": 2}
@@ -1331,7 +1530,8 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         self.assertEqual(_expected_counts_for_graph(post_nodes, post_edges, authority=new_auth), (769, 2037))
 
         if "DEC-2026-0141" in self.release_authority:
-            self.assertEqual(self.expected_counts, (769, 2037))
+            if "DEC-2026-0142" not in self.release_authority:
+                self.assertEqual(self.expected_counts, (769, 2037))
             self.assertEqual(self.nodes_map["item_mirror_of_mischief"]["degree"], 2)
             self.assertEqual(self.nodes_map["item_potion_of_forgetfulness"]["degree"], 1)
             self.assertEqual(self.nodes_map["item_magic_item"]["degree"], 140)
@@ -1377,6 +1577,113 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
             _expected_counts_for_graph(post_nodes, overbroad, authority=new_auth)
 
+    def test_dec_0142_basic_gear_caltrops_and_partial_guard(self):
+        """Accept only complete INT-20261225-005 baseline or complete DEC-2026-0142 release; reject all partial states."""
+        if self.expected_counts not in ((769, 2037), (780, 2059)):
+            self.skipTest("Requires DEC-2026-0141 baseline or DEC-2026-0142 release")
+
+        prior_auth = set(self.release_authority) - {"DEC-2026-0142"}
+        new_auth = prior_auth | {"DEC-2026-0142"}
+
+        base_nodes = {k: dict(v) for k, v in self.nodes_map.items() if k not in DEC_0142_NEW_NODES}
+        if "item_gear" in base_nodes:
+            base_nodes["item_gear"]["degree"] = 13
+        if "item_weapon" in base_nodes:
+            base_nodes["item_weapon"]["degree"] = 43
+        stripped_edges = [dict(e) for e in self.edges if not _is_dec_0142_scope_edge(e)]
+        base_edges = stripped_edges + [dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_OLD_UPDATES)]
+
+        post_nodes = {k: dict(v) for k, v in base_nodes.items()}
+        for nid, deg in DEC_0142_NEW_NODE_DEGREES.items():
+            post_nodes[nid] = {
+                "id": nid, "label": DEC_0142_NEW_LABELS[nid],
+                "kind": "item", "subtype": "", "degree": deg,
+            }
+        post_nodes["item_gear"]["degree"] = 26
+        post_nodes["item_weapon"]["degree"] = 44
+        post_edges = stripped_edges + [
+            dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_NEW_UPDATES | DEC_0142_NEW_ADDITIONS)
+        ]
+
+        self.assertEqual(_expected_counts_for_graph(base_nodes, base_edges, authority=prior_auth), (769, 2037))
+        self.assertEqual(_expected_counts_for_graph(post_nodes, post_edges, authority=new_auth), (780, 2059))
+
+        if "DEC-2026-0142" in self.release_authority:
+            self.assertEqual(self.expected_counts, (780, 2059))
+            self.assertEqual(self.nodes_map["item_gear"]["degree"], 26)
+            self.assertEqual(self.nodes_map["item_weapon"]["degree"], 44)
+            self.assertEqual(self.nodes_map["item_magic_item"]["degree"], 140)
+            self.assertNotIn("item_house_ale", self.nodes_map)
+            for nid, deg in DEC_0142_NEW_NODE_DEGREES.items():
+                self.assertIn(nid, self.nodes_map)
+                self.assertEqual(self.nodes_map[nid]["degree"], deg)
+            live_scoped_ids = {_dec_0141_assertion_id(e) for e in self.edges if _is_dec_0142_scope_edge(e)}
+            self.assertEqual(live_scoped_ids, DEC_0142_EXPECTED_IDS)
+            self.assertFalse(DEC_0142_RETIRED_IDS.intersection(live_scoped_ids))
+
+        # 1. Authority mismatches rejected
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+            _expected_counts_for_graph(base_nodes, base_edges, authority=new_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+            _expected_counts_for_graph(post_nodes, post_edges, authority=prior_auth)
+
+        # 2. Missing any of the 11 new registrations rejected
+        for missing_node in sorted(DEC_0142_NEW_NODES):
+            partial_nodes = {k: v for k, v in post_nodes.items() if k != missing_node}
+            with self.subTest(missing_node=missing_node), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+                _expected_counts_for_graph(partial_nodes, post_edges, authority=new_auth)
+
+        # 3. Any stale pre-CAS update (backpack or either caltrop row) rejected
+        for old_tup, new_tup in (
+            (
+                ("item_backpack", "EXCLUDED_FROM", "rule_gear_capacity", "slot occupancy", "", "SD", "35", "BASIC GEAR TABLE", "negates", "derived", "core"),
+                ("item_backpack", "EXCLUDED_FROM", "rule_gear_capacity", "slot occupancy", "for the first backpack carried", "SD", "35", "BASIC GEAR TABLE", "negates", "derived", "core"),
+            ),
+            (
+                ("item_caltrops", "MODIFIES", "ex_movement", "reduced speed", "for a creature that steps on them", "SD", "34", "GEAR", "worsens", "read", "core"),
+                ("item_caltrops", "MODIFIES", "ex_movement", "reduced speed", "for a living creature that steps on them", "SD", "34", "GEAR", "worsens", "read", "core"),
+            ),
+            (
+                ("item_caltrops", "TRIGGERS", "rule_damage", "contact damage", "for a creature that steps on them", "SD", "34", "GEAR", "inflicts", "read", "core"),
+                ("item_caltrops", "TRIGGERS", "rule_damage", "contact damage", "for a living creature that steps on them", "SD", "34", "GEAR", "inflicts", "read", "core"),
+            ),
+        ):
+            stale = [
+                (dict(zip(DEC_0142_FIELDS, old_tup)) if _dec_0142_tuple(e) == new_tup else e)
+                for e in post_edges
+            ]
+            with self.subTest(stale=old_tup[:3]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+                _expected_counts_for_graph(post_nodes, stale, authority=new_auth)
+
+        # 4. Missing any single new addition rejected
+        for drop_key in sorted(DEC_0142_NEW_ADDITIONS):
+            dropped = [e for e in post_edges if _dec_0142_tuple(e) != drop_key]
+            with self.subTest(dropped=drop_key[:4]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+                _expected_counts_for_graph(post_nodes, dropped, authority=new_auth)
+
+        # 5. Numeric coin threshold regression & Typical Clothing misclassification rejected
+        numeric_coin = [
+            (dict(e, condition="for the first 100 coins carried") if e["source_id"] == "item_coin" and e["edge_type"] == "EXCLUDED_FROM" else e)
+            for e in post_edges
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+            _expected_counts_for_graph(post_nodes, numeric_coin, authority=new_auth)
+
+        misclassified_clothing = post_edges + [dict(
+            source_id="item_typical_clothing", edge_type="CLASSIFIED_AS", target_id="item_gear",
+            aspect="equipment category", condition="", book="SD", page="35", section="GEAR SLOTS",
+            polarity="neutral", polarity_basis="derived", status="core",
+        )]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+            _expected_counts_for_graph(post_nodes, misclassified_clothing, authority=new_auth)
+
+        # 6. Wrong degrees on item_gear, item_weapon, or item_arrows rejected
+        for nid, bad_deg in (("item_gear", 25), ("item_weapon", 43), ("item_arrows", 2)):
+            bad_nodes = {k: dict(v) for k, v in post_nodes.items()}
+            bad_nodes[nid]["degree"] = bad_deg
+            with self.subTest(wrong_degree=(nid, bad_deg)), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0142"):
+                _expected_counts_for_graph(bad_nodes, post_edges, authority=new_auth)
+
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
                     for key in DEC_0122_REWARD_KEYS | DEC_0123_BOUT_KEYS]
@@ -1414,7 +1721,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
