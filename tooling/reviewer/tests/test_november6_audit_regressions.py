@@ -110,8 +110,84 @@ DEC_0126_KEYS = frozenset({
 })
 
 
-def _expected_counts_for_graph(nodes_map, edges):
-    """Derive exact expected (nodes, edges) counts and reject partial DEC-2026-0122 states."""
+DEC_0136_OLD_CONDITION = "when stepped on in ground"
+DEC_0136_NEW_CONDITION = "when a living creature steps on it in the ground"
+DEC_0136_OLD_AID = "f4a1688c23505712c25a2a36685ccc38a0d83b9fdb287a5992065c121683f5f4"
+DEC_0136_NEW_AID = "d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1"
+DEC_0136_CONTACT_AID = "52259be4dca4412e77891495804707f9b113d2b34b9b9255fdda67dec3bb2c2d"
+
+
+def _integrated_shadowdark_authority(root=ROOT):
+    """Collect integrated Shadowdark Decision IDs and return (authority_set, latest_manifest_dict)."""
+    manifests_dir = root / "rulesets" / "shadowdark" / "manifests"
+    manifests = sorted(manifests_dir.glob("INT-????????-???.json"))
+    if not manifests:
+        return set(), None
+    authority = set()
+    latest = None
+    for path in manifests:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        if doc.get("status") != "integrated":
+            continue
+        authority.update(doc.get("architect_decisions") or [])
+        authority.update((doc.get("release") or {}).get("authority") or [])
+        latest = doc
+    return authority, latest
+
+
+def _validate_dec_0136_shuriken_state(edges, authority=None):
+    """Guard complete INT-20261224-005 baseline vs complete DEC-2026-0136 successor."""
+    speed_rows = [
+        e for e in edges
+        if e["source_id"] == "weapon_shuriken"
+        and e["edge_type"] == "MODIFIES"
+        and e["target_id"] == "ex_movement"
+        and e.get("aspect", "") == "caltrop speed reduction"
+        and e.get("book", "") == "CS2"
+        and str(e.get("page", "")) == "17"
+    ]
+    if len(speed_rows) == 0:
+        raise ValueError("Partial DEC-2026-0136 release: neither shuriken speed assertion present")
+    if len(speed_rows) > 1:
+        raise ValueError(
+            f"Partial DEC-2026-0136 release: duplicate or mixed shuriken speed assertions ({len(speed_rows)})"
+        )
+    speed = speed_rows[0]
+    cond = speed.get("condition", "")
+    if cond not in (DEC_0136_OLD_CONDITION, DEC_0136_NEW_CONDITION):
+        raise ValueError(f"Partial DEC-2026-0136 release: mismatched shuriken speed condition {cond!r}")
+    if speed.get("section", "") != "NEW WEAPONS" or (speed.get("polarity", ""), speed.get("polarity_basis", "")) != ("worsens", "read"):
+        raise ValueError("Partial DEC-2026-0136 release: altered shuriken speed metadata")
+
+    damage_rows = [
+        e for e in edges
+        if e["source_id"] == "weapon_shuriken"
+        and e["edge_type"] == "TRIGGERS"
+        and e["target_id"] == "rule_damage"
+        and e.get("aspect", "") == "contact damage"
+        and e.get("book", "") == "CS2"
+        and str(e.get("page", "")) == "17"
+    ]
+    if len(damage_rows) != 1:
+        raise ValueError("Partial DEC-2026-0136 release: missing or duplicate shuriken contact damage sibling")
+    dmg = damage_rows[0]
+    if (
+        dmg.get("condition", "") != DEC_0136_NEW_CONDITION
+        or dmg.get("section", "") != "NEW WEAPONS TABLE"
+        or (dmg.get("polarity", ""), dmg.get("polarity_basis", "")) != ("inflicts", "read")
+    ):
+        raise ValueError("Partial DEC-2026-0136 release: altered shuriken contact damage sibling")
+
+    if authority is not None:
+        has_0136 = "DEC-2026-0136" in authority
+        if has_0136 and cond != DEC_0136_NEW_CONDITION:
+            raise ValueError("Partial DEC-2026-0136 release: retired shuriken speed ID under DEC-2026-0136 authority")
+        if not has_0136 and cond != DEC_0136_OLD_CONDITION:
+            raise ValueError("Partial DEC-2026-0136 release: successor shuriken speed ID under prior authority")
+
+
+def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
+    """Derive exact expected (nodes, edges) counts and reject partial DEC-2026-0122 through DEC-2026-0136 states."""
     expected_counts = (737, 1809)
     if "rule_luck_token_transfer" in nodes_map:
         expected_counts = (744, 1825)
@@ -210,6 +286,7 @@ def _expected_counts_for_graph(nodes_map, edges):
         if present_0135 or repaired_0135:
             if present_0135 != dec_0135_additions or len(repaired_0135) != 9 or stale_0135:
                 raise ValueError("Partial DEC-2026-0135 release")
+            _validate_dec_0136_shuriken_state(edges, authority=authority)
             expected_counts = (764, 1998)
     return expected_counts
 
@@ -228,7 +305,10 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
         cls.nodes_map = {n["id"]: n for n in cls.graph["nodes"]}
         cls.edges = cls.graph["edges"]
-        cls.expected_counts = _expected_counts_for_graph(cls.nodes_map, cls.edges)
+        cls.release_authority, cls.latest_manifest = _integrated_shadowdark_authority(ROOT)
+        cls.expected_counts = _expected_counts_for_graph(
+            cls.nodes_map, cls.edges, authority=cls.release_authority
+        )
         cls.resolver = IdentityRedirectResolver(str(cls.redirects_path))
         cls.live_engine = RulesRetrievalEngine(str(cls.graph_path))
         cls.empty_engine = RulesRetrievalEngine()
@@ -513,6 +593,113 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         ]
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0135"):
             _expected_counts_for_graph(self.nodes_map, stale_heading)
+
+    def test_dec_0136_release_aware_shuriken_identity_guard(self):
+        """Guard complete INT-20261224-005 baseline vs complete DEC-2026-0136 successor and reject all mixed/partial states."""
+        if self.expected_counts != (764, 1998):
+            self.skipTest("Requires the DEC-2026-0135 baseline or DEC-2026-0136 release")
+
+        has_0136 = "DEC-2026-0136" in self.release_authority
+        expected_cond = DEC_0136_NEW_CONDITION if has_0136 else DEC_0136_OLD_CONDITION
+        expected_aid = DEC_0136_NEW_AID if has_0136 else DEC_0136_OLD_AID
+        other_aid = DEC_0136_OLD_AID if has_0136 else DEC_0136_NEW_AID
+
+        # Live/staged release authority matches exact expected state
+        self.assertEqual(
+            _expected_counts_for_graph(self.nodes_map, self.edges, authority=self.release_authority),
+            (764, 1998),
+        )
+
+        # Link and evidence consistency for active release state
+        cs2_links_path = ROOT / "books" / "shadowdark" / "cs2" / "jsonl" / "edge_passage_links.jsonl"
+        cs2_links = [
+            json.loads(line) for line in cs2_links_path.read_text(encoding="utf-8").splitlines() if line.strip()
+        ]
+        cs2_ids = {rec["assertion_id"]: rec for rec in cs2_links}
+        self.assertIn(expected_aid, cs2_ids)
+        self.assertNotIn(other_aid, cs2_ids)
+        self.assertIn(DEC_0136_CONTACT_AID, cs2_ids)
+        self.assertEqual(cs2_ids[expected_aid]["condition"], expected_cond)
+        self.assertEqual(
+            cs2_ids[expected_aid]["passage_id"],
+            "shadowdark:CS2:characters:new-weapons:new-weapons-table",
+        )
+        self.assertEqual(cs2_ids[expected_aid]["match_status"], "exact_page_section")
+
+        ev_path = ROOT / "rulesets" / "shadowdark" / "cross-book" / "assertion_evidence.jsonl"
+        ev_rows = [json.loads(line) for line in ev_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(ev_rows), 269)
+        self.assertFalse(any(r["assertion_id"] in (DEC_0136_OLD_AID, DEC_0136_NEW_AID) for r in ev_rows))
+        if self.latest_manifest is not None:
+            snap = self.latest_manifest["release"]["snapshot_after"]
+            self.assertTrue(all(r["snapshot_sha256"] == snap for r in ev_rows))
+
+        # Construct canonical baseline (0135) and successor (0136) edge lists for exhaustive negative tests
+        speed_idx = next(
+            i for i, e in enumerate(self.edges)
+            if e["source_id"] == "weapon_shuriken" and e["edge_type"] == "MODIFIES" and e["target_id"] == "ex_movement"
+        )
+        old_speed = dict(self.edges[speed_idx], condition=DEC_0136_OLD_CONDITION)
+        new_speed = dict(self.edges[speed_idx], condition=DEC_0136_NEW_CONDITION)
+        baseline_edges = [dict(e) for e in self.edges]
+        baseline_edges[speed_idx] = old_speed
+        successor_edges = [dict(e) for e in self.edges]
+        successor_edges[speed_idx] = new_speed
+
+        prior_auth = {"DEC-2026-0135"}
+        new_auth = {"DEC-2026-0135", "DEC-2026-0136"}
+
+        # Complete baseline passes under prior authority; complete successor passes under new authority
+        self.assertEqual(_expected_counts_for_graph(self.nodes_map, baseline_edges, authority=prior_auth), (764, 1998))
+        self.assertEqual(_expected_counts_for_graph(self.nodes_map, successor_edges, authority=new_auth), (764, 1998))
+
+        # 1. Reject both IDs present
+        both_present = list(successor_edges) + [old_speed]
+        with self.assertRaisesRegex(ValueError, "duplicate or mixed"):
+            _expected_counts_for_graph(self.nodes_map, both_present, authority=new_auth)
+
+        # 2. Reject neither present
+        neither_present = [e for i, e in enumerate(successor_edges) if i != speed_idx]
+        with self.assertRaisesRegex(ValueError, "neither shuriken speed"):
+            _expected_counts_for_graph(self.nodes_map, neither_present, authority=new_auth)
+
+        # 3. Reject duplicate successor and mismatched condition / altered metadata
+        dup_new = list(successor_edges) + [dict(new_speed)]
+        with self.assertRaisesRegex(ValueError, "duplicate or mixed"):
+            _expected_counts_for_graph(self.nodes_map, dup_new, authority=new_auth)
+
+        bad_cond = [dict(e) for e in successor_edges]
+        bad_cond[speed_idx]["condition"] = "when stepped on"
+        with self.assertRaisesRegex(ValueError, "mismatched shuriken speed condition"):
+            _expected_counts_for_graph(self.nodes_map, bad_cond, authority=new_auth)
+
+        bad_sec = [dict(e) for e in successor_edges]
+        bad_sec[speed_idx]["section"] = "NEW WEAPONS TABLE"
+        with self.assertRaisesRegex(ValueError, "altered shuriken speed metadata"):
+            _expected_counts_for_graph(self.nodes_map, bad_sec, authority=new_auth)
+
+        # 4. Reject missing or altered damage sibling
+        missing_dmg = [
+            e for e in successor_edges
+            if not (e["source_id"] == "weapon_shuriken" and e["edge_type"] == "TRIGGERS" and e["target_id"] == "rule_damage")
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0135"):
+            _expected_counts_for_graph(self.nodes_map, missing_dmg, authority=new_auth)
+
+        altered_dmg = [
+            (dict(e, polarity="worsens") if e["source_id"] == "weapon_shuriken" and e["edge_type"] == "TRIGGERS" and e["target_id"] == "rule_damage" else e)
+            for e in successor_edges
+        ]
+        with self.assertRaisesRegex(ValueError, "altered shuriken contact damage sibling"):
+            _expected_counts_for_graph(self.nodes_map, altered_dmg, authority=new_auth)
+
+        # 5. Reject retired ID under DEC-2026-0136 authority
+        with self.assertRaisesRegex(ValueError, "retired shuriken speed ID"):
+            _expected_counts_for_graph(self.nodes_map, baseline_edges, authority=new_auth)
+
+        # 6. Reject successor ID under prior authority
+        with self.assertRaisesRegex(ValueError, "successor shuriken speed ID"):
+            _expected_counts_for_graph(self.nodes_map, successor_edges, authority=prior_auth)
 
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
