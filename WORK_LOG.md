@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261225-003](rulesets/shadowdark/manifests/INT-20261225-003.json) (**2,031** assertions, **767** canonical nodes, **1,060** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0139` integrated on local `main`; Entries 085–167). Active follow-up rotation `rotation/shadowdark-sd-p14-starting-level` (from `main` `ee56dfc`) has Analyst escalation [ESC-2026-12-25T18.27.48.051Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T18.27.48.051Z.yaml) queued for Architect (Entry 168). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
+- **Shadowdark** — Graph 1.3 is at [INT-20261225-003](rulesets/shadowdark/manifests/INT-20261225-003.json) (**2,031** assertions, **767** canonical nodes, **1,060** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0139` integrated on local `main`; Entries 085–167). Active follow-up rotation `rotation/shadowdark-sd-p14-starting-level` (from `main` `ee56dfc`) has [DEC-2026-0140](rulesets/shadowdark/escalations/decisions/DEC-2026-0140.yaml) ready for Analyst relay to Builder (Entry 169). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
 
 ---
 
@@ -1695,7 +1695,7 @@ Integrated both mandatory [DEC-2026-0139](rulesets/shadowdark/escalations/decisi
 
 Branched `rotation/shadowdark-sd-p14-starting-level` from clean pushed `main` (`ee56dfc1e701a2780b361044051b9178b67541f7`, [INT-20261225-003](rulesets/shadowdark/manifests/INT-20261225-003.json) `sha256:cee32523…`). Analyst (`primary-agy-1210c262`, Constitution `1.11` context `cache_hit`; `shadowdark_source` MCP verified at snapshot `7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92` matching all 4 approved JSONL exports) audited the sole remaining `2` `multi_passage_shared` citations across the entire 4-book Shadowdark corpus (`SD`: 2, `CS1`–`CS3`: 0) and all `3` passages of packet `003-character-overview-and-starting-level.md` (`SD pp. 12–14`):
 
-- [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T18.27.48.051Z.yaml) `sha256:08407da9179068834975b1ea76f1d2bb8075ba124be6d69335c466a38500f27f`
+- [Escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T18.27.48.051Z.yaml) `sha256:08407da9179068834975b1ea76f1d2bb8075ba124be6d69335c466a38500f27f`
 - [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T18.27.48.051Z/scope.txt) `sha256:26045815d3b693d2f6b77e5a218b97c88e83faf018984e1cc31ea0387b6422d7` (`3` passages, `58` nonblank lines)
 - [Analyst inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T18.27.48.051Z/analyst.json) `sha256:0f8e7a5b18b607c42a86c25fcb32653884a70271c0103f79237cace5a735c90a` (`64` atomic findings across `58/58` nonblank lines; `source_snapshot: 24ac926f…`, `audit_snapshot: b92ab02d…`)
 
@@ -1708,9 +1708,15 @@ Branched `rotation/shadowdark-sd-p14-starting-level` from clean pushed `main` (`
 
 **Next owner — Architect.** Rule on `ESC-2026-12-25T18.27.48.051Z.yaml` on `rotation/shadowdark-sd-p14-starting-level` (`Q1`–`Q4`) and return Decision to Analyst for immediate Builder relay.
 
+### Entry 169 — 2026-12-25 — Architect resolves starting-level citations
+
+[DEC-2026-0140](rulesets/shadowdark/escalations/decisions/DEC-2026-0140.yaml) (`sha256:28e1661c0eaad290763d08e36a9defb27edff8e6e9251d7f69e64b96e6c88cfa`) answers [the Analyst escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T18.27.48.051Z.yaml) at `39f61fa`. Options 1A, 2A and 3A split the Constitution input by starting level, preserve the alternative ID at SD p.12 OVERVIEW, and add the explicit HP replacement and class weapon constraint. The override requires `supersession_basis: explicit_replacement` under section 7. Apply the original L284 citation update before removing L20.
+
+Verified all 13 baseline files and the three-passage inventory. Isolated replay produced 2,034 assertions, 767 nodes and zero shared or entity fallback citations. Unrestricted retrieval passed 90 checks across six nodes and 15 book scopes. Projected edge checksum `sha256:7e08633963182d4e0aeba955a6fe9e4f559dd472ad00251aabe4d0a12a4c2365`. Live graph unchanged.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** rules on [ESC-2026-12-25T18.27.48.051Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T18.27.48.051Z.yaml) (`Q1`–`Q4`, SD p. 14 `multi_passage_shared` citations & packet 003 audit) on `rotation/shadowdark-sd-p14-starting-level` against [INT-20261225-003](rulesets/shadowdark/manifests/INT-20261225-003.json) and returns Decision to Analyst for immediate Builder relay.
+1. **Analyst** verifies DEC-2026-0140 and relays the mandatory DEL and CSV companions together to **Builder** against INT-20261225-003.
 2. **Queued Shadowdark follow-ups (subsequent rotations, one at a time):**
    - `2` unclassified SD magic items (`mirror-of-mischief`, `potion-of-forgetfulness`) & remaining SD Basic Gear (including ammunition `item_arrows`/`item_crossbow_bolts`)
    - SD p. 34 `item_caltrops` living-creature condition observation (`CSV` lines `351`–`352`, surfaced during Entry 149 context check)
