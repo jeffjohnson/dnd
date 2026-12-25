@@ -1,23 +1,17 @@
-"""Build DEC-2026-0137 r01 (cross-book per-weapon M/R attack modes, pike reach, range/distance linkage, CS3 weapons table, and Core 2-slot costs).
+"""Build DEC-2026-0137 / DEC-2026-0138 r02 (cross-book per-weapon M/R attack modes, pike reach, range/distance linkage, CS3 weapons table, and Core 2-slot costs).
 
-Generates and publishes deterministic create-only bundle `GUP-MIG-DEC-2026-0137-r01` against
-`INT-20261225-001` under Constitution 1.11:
+Generates and publishes deterministic create-only successor bundle `GUP-MIG-DEC-2026-0137-r02`
+(revision 2, superseding `GUP-MIG-DEC-2026-0137-r01` and consuming `REV-GUP-MIG-DEC-2026-0137-r01-r01`)
+under joint authority `[DEC-2026-0137, DEC-2026-0138]` against `INT-20261225-001` under Constitution 1.11:
 - Registers 1 new CS3 table node: `tbl_new_gear_weapons` (`New Gear Weapons Table`, kind `tbl`, blank subtype).
-- Appends exact 38 Decision-authorized additive assertions in exact order (`1,998 -> 2,036` assertions,
-  `764 -> 765` canonical nodes, `1,059 -> 1,060` registry rows, all `1,998` prior IDs and rows preserved
-  byte-for-byte in relative order):
-  - 32 per-weapon `GATES` attack-mode edges across 26 canonical weapons (SD: 12 melee / 6 ranged;
-    CS2: 5 melee / 6 ranged; CS3: 2 melee / 1 ranged; CS1: 0/0; 6 dual-mode M/R weapons).
-  - 1 extended melee reach exception: `weapon_pike MODIFIES cbt_melee_attack` (`extended melee reach`, CS2 p. 17).
-  - 1 distance linkage: `rule_distance FEEDS_INTO tbl_weapons` (`range distance bands`, SD p. 37).
-  - 1 CS3 table constraint: `tbl_new_gear_weapons CONSTRAINS cbt_attack_roll` (`weapon range`, CS3 p. 20).
-  - 3 Core 2-slot gear capacity costs: `weapon_bastard_sword`, `weapon_greataxe`, `weapon_greatsword`
-    `FEEDS_INTO rule_gear_capacity` (`gear slot cost`, SD p. 37; Q4 Option 4B resolving sd07, sd17, sd20).
-- Preserves all 269 `assertion_evidence.jsonl` records with only `snapshot_sha256` rebinding,
-  verifies 38 new `exact_page_section` links (`0` corpus `exact_page_entity_match`, `0` defects),
-  expands grouped Analyst observations into individual direct 1-step checks, carries forward all 39 prior
-  CS2 paths (including 5 Core reprints), verifies all 15 nonempty book combinations and negative controls,
-  and validates staged `local-rag` importer projection (`2,036` Assertions, `765` Entities, `269` EVIDENCE).
+- Applies Option A1 row permutation (`1..34` unchanged, Core 2-slot costs `sd07`/`sd17`/`sd20` at CSV rows
+  `35..37` as ordinary additions, and sole `tbl_new_gear_weapons` constraint at CSV row `38` as
+  `pending_additions: [38]`), yielding monotonic `1..38` append order (`37` ordinary + `1` pending),
+  `2,036` assertions (`1,998` preserved byte-for-byte), `765` canonical nodes, `1,060` registry rows,
+  `33` exact derived endpoint degree deltas, and `269` snapshot-rebound evidence records.
+- Verifies real end-to-end staged `adnd1e_integrator.integrate.verify_bundle` and isolated
+  `adnd1e_integrator.integrate.integrate` with `node_operations.count == 1` (`tbl_new_gear_weapons`)
+  matching projected canonical/registry release bytes identically without modifying Integrator code.
 """
 import argparse
 from collections import Counter
@@ -38,8 +32,10 @@ import yaml
 from artifact_io import Output, artifact_schemas, digest, json_bytes, publish, validate_outputs, verify_inputs
 import mechanical_audit as ma
 from adnd1e_integrator import invariants, vocabulary
+from adnd1e_integrator.bundles import Bundle
 from adnd1e_integrator.canonical import CanonicalGraph, CanonicalPaths, Registry
 from adnd1e_integrator.derive import rebuild_nodes
+from adnd1e_integrator.integrate import integrate as run_integrate, verify_bundle as run_verify_bundle
 from adnd1e_integrator.operations import read_operations
 from shadowdark import retrieval
 from shadowdark.jsonl import link_edges
@@ -49,18 +45,34 @@ from .shadowdark_0122 import ROOT, SD, BOOKS, IDENTITY_REDIRECTS, IDENTITY_REDIR
 from .shadowdark_0135 import verify_constitution_1_11, verify_historical_releases
 
 KEY = "DEC-2026-0137"
+KEY_SUPP = "DEC-2026-0138"
 DEC = SD / f"escalations/decisions/{KEY}.yaml"
+DEC_SUPP = SD / f"escalations/decisions/{KEY_SUPP}.yaml"
 PIN = "sha256:f018674e9141e55d512b0cae7838c60fd380c493aa968c5142ae75012354e71b"
+PIN_SUPP = "sha256:9392232c21f92589f6f4b9842da734f356217bf0bdd926ec1763938fa051f0ea"
 BASE = SD / "manifests/INT-20261225-001.json"
 ART = BOOKS / "sd/artifacts"
 
-GID = f"GUP-MIG-{KEY}-r01"
+REV_ID = f"REV-GUP-MIG-{KEY}-r01-r01"
+REV_PATH = ART / f"reviews/{REV_ID}.yaml"
+REV_PIN = "sha256:4b04ccfb12d188fb963d427fefdfd1d9f48361a65f4c55174e064617d3de9148"
+
+GID_R01 = f"GUP-MIG-{KEY}-r01"
+R01_PINS = {
+    str(ART / f"evidence/{KEY}/r01/projection.json"): "sha256:290e6e707c8926ab91178afa1ed092495eaacfeb29371addb4aa4291cc0d6b39",
+    str(ART / f"gup/{GID_R01}.edges.csv"): "sha256:e503884adc1cbaf117aacb352e076e14b26d07533582e51ab4b2b8a35bb40428",
+    str(Path(f"build/reports/{GID_R01}.validation.json")): "sha256:c4ebd3916c64501e8c160eeba959593f5f0dc3e1efe4ff9969d060ff44047225",
+    str(ART / f"gup/{GID_R01}.yaml"): "sha256:752a23166f21823edbafe82ead31fc21e20d8de33c020939ffc5d2618403a0e2",
+}
+
+GID = f"GUP-MIG-{KEY}-r02"
 GUP = ART / f"gup/{GID}.yaml"
 CSV = GUP.with_suffix(".edges.csv")
 REPORT = Path(f"build/reports/{GID}.validation.json")
-PROJECTION = ART / f"evidence/{KEY}/r01/projection.json"
+PROJECTION = ART / f"evidence/{KEY}/r02/projection.json"
 EDGE = str(SD / "canonical/edges_master.csv")
 NODES = str(SD / "canonical/nodes_master.csv")
+GRAPH_JSON = str(SD / "canonical/graph.json")
 REG = str(SD / "registries/nodes.csv")
 
 SD_PID = "shadowdark:SD:characters:gear:weapons-table"
@@ -70,21 +82,45 @@ PRIMARY_PIDS = [SD_PID, CS2_PID, CS3_PID]
 
 NEW_NODE_ID = "tbl_new_gear_weapons"
 NEW_NODE_LABEL = "New Gear Weapons Table"
+PENDING_AID = "4feca639c899b4db04535870bcf589bbce41b532216b4974b19d3a2be75d97ec"
 SHURIKEN_SPEED_AID = "d01c7d07ffdffe0bdda5d2b6829328610d6754b7d8c9df224db68c2ed6a19ac1"
 SHURIKEN_DAMAGE_AID = "52259be4dca4412e77891495804707f9b113d2b34b9b9255fdda67dec3bb2c2d"
 THROWN_MOD_AID = "30f8af81d3394f4dd8a96b59a148c328ad2ac73c68f6f270e2660f3028204af1"
 
 
 def inputs():
-    """Verify Decision, INT-20261225-001 baseline, Constitution 1.11, 4 signed releases, and coverage pins."""
-    require(digest((ROOT / DEC).read_bytes()) == PIN, "Decision drift")
+    """Verify DEC-2026-0137, DEC-2026-0138, REV-0137-r01-r01, r01 immutability, INT-20261225-001, Constitution 1.11, and coverage pins."""
+    require(digest((ROOT / DEC).read_bytes()) == PIN, "DEC-2026-0137 drift")
+    require(digest((ROOT / DEC_SUPP).read_bytes()) == PIN_SUPP, "DEC-2026-0138 drift")
+    require(digest((ROOT / REV_PATH).read_bytes()) == REV_PIN, "REV-0137-r01-r01 drift")
     doc = yaml.safe_load((ROOT / DEC).read_bytes())
+    doc_supp = yaml.safe_load((ROOT / DEC_SUPP).read_bytes())
+    rev = yaml.safe_load((ROOT / REV_PATH).read_bytes())
     require(
         doc["id"] == KEY
         and doc["status"] == "approved"
         and doc["constitution_version"] == "1.11"
         and doc["escalation_id"] == "ESC-2026-12-25T05.26.40.154Z",
-        "Decision metadata drift",
+        "DEC-2026-0137 metadata drift",
+    )
+    require(
+        doc_supp["id"] == KEY_SUPP
+        and doc_supp["status"] == "approved"
+        and doc_supp["constitution_version"] == "1.11"
+        and doc_supp["escalation_id"] == "ESC-2026-12-25T06.03.10.603Z"
+        and doc_supp["authority"] == [KEY, KEY_SUPP]
+        and doc_supp["successor"]["id"] == GID
+        and doc_supp["successor"]["revision"] == 2
+        and doc_supp["successor"]["supersedes"] == GID_R01
+        and doc_supp["successor"]["consumes_review"] == REV_ID,
+        "DEC-2026-0138 metadata drift",
+    )
+    require(
+        rev["id"] == REV_ID
+        and rev["overall_disposition"] == "revision_required"
+        and rev["reviewed_gup"]["id"] == GID_R01
+        and any(b["id"] == "cs3-registration-order" for b in rev.get("blocking_findings") or []),
+        "REV-0137-r01-r01 metadata drift",
     )
     verify_constitution_1_11(ROOT)
     verify_historical_releases(ROOT)
@@ -100,8 +136,20 @@ def inputs():
         "Baseline INT-20261225-001 drift",
     )
 
-    pins = {str(DEC): PIN, str(IDENTITY_REDIRECTS): IDENTITY_REDIRECTS_PIN}
+    builder_owned = set(doc_supp.get("exact_diff") or {})
+    pins = {
+        str(DEC): PIN,
+        str(DEC_SUPP): PIN_SUPP,
+        str(REV_PATH): REV_PIN,
+        str(IDENTITY_REDIRECTS): IDENTITY_REDIRECTS_PIN,
+    }
+    pins.update(R01_PINS)
     pins.update({item["path"]: item["checksum"] for item in doc["evidence"]})
+    for item in doc_supp["evidence"]:
+        if item["path"] in builder_owned:
+            continue
+        require(pins.get(item["path"], item["checksum"]) == item["checksum"], ("Supp pin conflict", item["path"]))
+        pins[item["path"]] = item["checksum"]
     for path, sha in release.items():
         require(pins.get(path, sha) == sha, ("Pin conflict", path))
         pins[path] = sha
@@ -123,18 +171,54 @@ def inputs():
         and snapshot["snapshot"] == cov["audit_snapshot"],
         "Baseline mechanical audit drift",
     )
-    return doc, pins, release, inv, snapshot
+    return doc, doc_supp, pins, release, inv, snapshot
 
 
-def plan(doc, edges, registry, lookup):
-    """Validate the single new CS3 table node and all 38 Decision-authorized additive assertions."""
+def _registration_review_stub(node_proposals):
+    """Minimal Review node_registry_decisions structure for registration-aware read_operations checks."""
+    return {
+        "node_registry_decisions": [
+            {
+                "proposed_id": p["proposed_id"],
+                "submitted_label": p["proposed_label"],
+                "kind": p["kind"],
+                "subtype": p["subtype"],
+                "disposition": "approved",
+                "basis": p["why_needed"],
+                "edges_depending_on_it": list(p["edges_depending_on_it"]),
+            }
+            for p in node_proposals
+        ]
+    }
+
+
+def validate_row_classification(rows, index, registered_nodes):
+    """Enforce exact ordinary vs pending_additions partition: only rows referencing a registered node may be pending."""
+    reg = set(registered_nodes)
+    for entry in index.get("additions") or []:
+        row = rows[entry["csv_row"] - 1]
+        needed = reg & {row["source_id"], row["target_id"]}
+        require(not needed, ("Ordinary row depends on registered node", entry["csv_row"], sorted(needed)))
+    for entry in index.get("pending_additions") or []:
+        row = rows[entry["csv_row"] - 1]
+        needed = reg & {row["source_id"], row["target_id"]}
+        require(bool(needed), ("False pending dependency: row does not reference a registered node", entry["csv_row"], row))
+
+
+def plan(doc, doc_supp, edges, registry, lookup):
+    """Validate tbl_new_gear_weapons and all 38 additions in DEC-2026-0138 Option A1 order (1..37 ordinary, 38 pending)."""
     mig = doc["canonical_migration"]
+    succ = doc_supp["successor"]
+    expected_perm = list(range(1, 35)) + [36, 37, 38, 35]
     require(
         not mig["updates"]
         and not mig["removals"]
         and len(mig["additions"]) == 38
-        and mig["new_nodes"] == [{"id": NEW_NODE_ID, "label": NEW_NODE_LABEL, "kind": "tbl", "subtype": ""}],
-        "Decision canonical_migration shape drift",
+        and mig["new_nodes"] == [{"id": NEW_NODE_ID, "label": NEW_NODE_LABEL, "kind": "tbl", "subtype": ""}]
+        and succ["r01_csv_rows_in_r02_order"] == expected_perm
+        and succ["registration"] == NEW_NODE_ID
+        and succ["pending_assertion_id"] == PENDING_AID,
+        "Decision canonical_migration / successor shape drift",
     )
 
     norm = lambda s: re.sub(r"[^a-z0-9]", "", s.lower())
@@ -151,35 +235,52 @@ def plan(doc, edges, registry, lookup):
     require(len(existing_ids) == len(edges), "Baseline duplicate assertion")
     vocab = vocabulary.load_vocabulary(ROOT, "shadowdark")
 
+    by_r01_row = {item["csv_row"]: item for item in mig["additions"]}
+    require(set(by_r01_row) == set(range(1, 39)), "DEC-2026-0137 row numbering drift")
+
     additions, rows = [], []
     seen_new = set()
-    for idx, item in enumerate(mig["additions"], 1):
-        require(item["csv_row"] == idx, ("CSV row numbering drift", idx, item["csv_row"]))
+    for r02_idx, r01_row in enumerate(succ["r01_csv_rows_in_r02_order"], 1):
+        item = by_r01_row[r01_row]
         row = dict(item["row"])
         ref = aid(row)
-        require(ref == item["assertion_id"], ("Computed ID mismatch", idx, ref, item["assertion_id"]))
-        require(ref not in existing_ids and ref not in seen_new, ("Assertion collision", idx, ref))
+        require(ref == item["assertion_id"], ("Computed ID mismatch", r02_idx, ref, item["assertion_id"]))
+        require(ref not in existing_ids and ref not in seen_new, ("Assertion collision", r02_idx, ref))
         seen_new.add(ref)
-        require(row["source_id"] in allowed_nodes and row["target_id"] in allowed_nodes, ("Unknown endpoint", idx, row))
+        require(row["source_id"] in allowed_nodes and row["target_id"] in allowed_nodes, ("Unknown endpoint", r02_idx, row))
         pid = item["target_passage_id"]
-        require(pid in lookup and lookup[pid]["citation_code"] == row["book"], ("Book/passage mismatch", idx, pid, row["book"]))
+        require(pid in lookup and lookup[pid]["citation_code"] == row["book"], ("Book/passage mismatch", r02_idx, pid, row["book"]))
         lines = lookup[pid]["text"].splitlines()
         ln = item["source_line"]
-        require(1 <= ln <= len(lines) and lines[ln - 1].strip(), ("Invalid source line", idx, pid, ln))
+        require(1 <= ln <= len(lines) and lines[ln - 1].strip(), ("Invalid source line", r02_idx, pid, ln))
         derived = vocab.polarity_for(row["edge_type"])
         if derived:
-            require((row["polarity"], row["polarity_basis"]) == derived, ("Derived polarity mismatch", idx, row))
+            require((row["polarity"], row["polarity_basis"]) == derived, ("Derived polarity mismatch", r02_idx, row))
         else:
-            require(row["polarity_basis"] == "read" and bool(row["polarity"]), ("Authored polarity mismatch", idx, row))
+            require(row["polarity_basis"] == "read" and bool(row["polarity"]), ("Authored polarity mismatch", r02_idx, row))
         additions.append(dict(
-            csv_row=idx,
+            csv_row=r02_idx,
+            r01_csv_row=r01_row,
             ref=ref,
             source_line=ln,
             target_passage_id=pid,
             mode=item.get("mode"),
+            pending_on_registration=(NEW_NODE_ID in (row["source_id"], row["target_id"])),
             row=row,
         ))
         rows.append(row)
+
+    # Confirm exact A1 positions: 35..37 are Core 2-slot costs (sd07, sd17, sd20); 38 is sole CS3 table constraint
+    require(
+        [additions[i]["row"]["source_id"] for i in (34, 35, 36)]
+        == ["weapon_bastard_sword", "weapon_greataxe", "weapon_greatsword"]
+        and all(additions[i]["row"]["target_id"] == "rule_gear_capacity" for i in (34, 35, 36))
+        and additions[37]["ref"] == PENDING_AID
+        and additions[37]["row"]["source_id"] == NEW_NODE_ID
+        and additions[37]["pending_on_registration"] is True
+        and all(not a["pending_on_registration"] for a in additions[:37]),
+        "DEC-2026-0138 Option A1 row positions drift",
+    )
 
     # Confirm exact per-book counts: SD 22 (18 modes + 1 distance + 3 slots), CS2 12 (11 modes + 1 reach), CS3 4 (3 modes + 1 table)
     require(Counter(r["book"] for r in rows) == {"SD": 22, "CS2": 12, "CS3": 4}, Counter(r["book"] for r in rows))
@@ -210,12 +311,16 @@ def plan(doc, edges, registry, lookup):
     )
 
     index = dict(
-        additions=[dict(csv_row=a["csv_row"], ref=a["ref"]) for a in additions],
-        pending_additions=[],
+        additions=[dict(csv_row=a["csv_row"], ref=a["ref"]) for a in additions if not a["pending_on_registration"]],
+        pending_additions=[dict(csv_row=a["csv_row"], ref=a["ref"]) for a in additions if a["pending_on_registration"]],
         updates=[],
     )
-    parsed = read_operations({"operation_index": index, "node_operations": {"count": 0}}, {}, len(rows))
-    require(parsed.added_rows == list(range(1, 39)) and not parsed.updates, parsed.summary())
+    validate_row_classification(rows, index, {NEW_NODE_ID})
+
+    oi_sha = digest(json.dumps(index, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    csv_sha = digest(_rows_csv(rows).encode())
+    require(oi_sha == succ["operation_index_checksum"], ("operation_index_checksum mismatch", oi_sha, succ["operation_index_checksum"]))
+    require(csv_sha == succ["expected_csv_checksum"], ("CSV checksum mismatch", csv_sha, succ["expected_csv_checksum"]))
 
     node_proposals = [
         dict(
@@ -224,10 +329,24 @@ def plan(doc, edges, registry, lookup):
             kind="tbl",
             subtype="",
             already_canonical=False,
-            why_needed=f"{KEY} registers CS3 p. 20 NEW GEAR > WEAPONS TABLE as a distinct range-constraining table.",
-            edges_depending_on_it=[a["ref"] for a in additions if NEW_NODE_ID in (a["row"]["source_id"], a["row"]["target_id"])],
+            why_needed=f"{KEY} / {KEY_SUPP} registers CS3 p. 20 NEW GEAR > WEAPONS TABLE as a distinct range-constraining table.",
+            edges_depending_on_it=[a["ref"] for a in additions if a["pending_on_registration"]],
         )
     ]
+    parsed = read_operations(
+        {"operation_index": index, "node_operations": {"count": 1}},
+        _registration_review_stub(node_proposals),
+        len(rows),
+    )
+    require(
+        parsed.additions == list(range(1, 38))
+        and parsed.pending_additions == [38]
+        and parsed.added_rows == list(range(1, 39))
+        and not parsed.updates
+        and len(parsed.registrations) == 1
+        and parsed.registrations[0].node_id == NEW_NODE_ID,
+        parsed.summary(),
+    )
     return dict(
         updates=[],
         additions=additions,
@@ -239,18 +358,31 @@ def plan(doc, edges, registry, lookup):
 
 
 def replay(edges, ops, index, csv_rows):
-    """Append the 38 reviewed additions in exact CSV order, preserving all 1,998 baseline rows byte-for-byte."""
-    parsed = read_operations({"operation_index": index, "node_operations": {"count": 0}}, {}, len(csv_rows))
-    require(parsed.added_rows == list(range(1, 39)) and not parsed.updates, parsed.summary())
+    """Append the 37 ordinary additions then 1 pending addition in exact monotonic order, preserving all 1,998 baseline rows."""
+    validate_row_classification(csv_rows, index, {NEW_NODE_ID})
+    parsed = read_operations(
+        {"operation_index": index, "node_operations": {"count": 1}},
+        _registration_review_stub(ops["node_proposals"]),
+        len(csv_rows),
+    )
+    require(
+        parsed.additions == list(range(1, 38))
+        and parsed.pending_additions == [38]
+        and parsed.added_rows == list(range(1, 39))
+        and not parsed.updates
+        and len(parsed.registrations) == 1,
+        parsed.summary(),
+    )
     require(len(csv_rows) == 38 and csv_rows == ops["rows"], "CSV rows drift")
-    out = [dict(r) for r in edges] + [dict(r) for r in csv_rows]
+    ordered = [dict(csv_rows[i - 1]) for i in parsed.added_rows]
+    out = [dict(r) for r in edges] + ordered
     require(len(out) == 2036 and len({aid(r) for r in out}) == 2036, len(out))
     require(out[:1998] == edges, "Baseline row drift")
     return out
 
 
 def rebuild(graph, registry, doc):
-    """Register tbl_new_gear_weapons, recompute derived degrees, and verify exact 33 endpoint degree deltas."""
+    """Register tbl_new_gear_weapons, recompute derived degrees (matching unchanged integrate.integrate order), and verify exact 33 deltas."""
     old = {n["id"]: dict(n) for n in graph.nodes}
     require(len(old) == 764 and len(registry.rows) == 1059, (len(old), len(registry.rows)))
     require(NEW_NODE_ID not in registry.ids, "tbl_new_gear_weapons already registered")
@@ -266,7 +398,8 @@ def rebuild(graph, registry, doc):
     )
     after_nodes = {n["id"]: dict(n, subtype=old.get(n["id"], meta[n["id"]])["subtype"]) for n in rebuilt}
     require(set(after_nodes) == set(old) | {NEW_NODE_ID} and len(after_nodes) == 765, "Canonical node set drift")
-    graph.nodes = [after_nodes[i] for i in list(old) + [NEW_NODE_ID]]
+    # Preserve rebuild_nodes() deterministic alphabetical order so unchanged adnd1e_integrator.integrate.integrate() matches byte-for-byte
+    graph.nodes = [after_nodes[n["id"]] for n in rebuilt]
 
     deltas = {}
     for nid, node in after_nodes.items():
@@ -869,26 +1002,32 @@ def stage(graph, registry, release, ops, doc, inv, lookup):
 
 
 def project():
-    doc, pins, release, inv, snapshot = inputs()
+    doc, doc_supp, pins, release, inv, snapshot = inputs()
     sources, _, lookup, _, _ = validate_exports(pins)
     paths = CanonicalPaths(ROOT, "shadowdark")
     graph, registry = CanonicalGraph.load(paths), Registry.load(paths.registry)
     baseline = graph.edges
-    ops = plan(doc, baseline, registry, lookup)
+    ops = plan(doc, doc_supp, baseline, registry, lookup)
     graph.edges = replay(baseline, ops, ops["index"], ops["rows"])
     degrees = rebuild(graph, registry, doc)
     (
         hashes, stats, audit, links, publication,
         ev_count, scope_summary, importer_summary, findings, removal_tests,
     ) = stage(graph, registry, release, ops, doc, inv, lookup)
+    require(hashes[EDGE] == doc_supp["successor"]["expected_edges_checksum"], ("Projected edges hash mismatch", hashes[EDGE]))
     require(audit["source_snapshot"] == inv["source_snapshot"], "Projected source drift")
     verify_inputs(ROOT, pins)
     csv_sha = digest(_rows_csv(ops["rows"]).encode())
+    require(csv_sha == doc_supp["successor"]["expected_csv_checksum"], ("CSV hash mismatch", csv_sha))
     return dict(
         gup_id=GID,
-        revision=1,
-        supersedes=None,
-        decision_input=dict(id=KEY, path=str(DEC), checksum=PIN),
+        revision=2,
+        supersedes=GID_R01,
+        review_consumed=dict(id=REV_ID, path=str(REV_PATH), checksum=REV_PIN),
+        decision_inputs=[
+            dict(id=KEY, path=str(DEC), checksum=PIN),
+            dict(id=KEY_SUPP, path=str(DEC_SUPP), checksum=PIN_SUPP),
+        ],
         inputs=pins,
         baseline=str(BASE),
         baseline_files=release,
@@ -899,7 +1038,9 @@ def project():
         affected_endpoints=degrees,
         projected_assertions=2036,
         preserved_assertions=1998,
-        direct_additions=38,
+        direct_additions=37,
+        pending_additions=1,
+        total_additions=38,
         projected_nodes=765,
         projected_registry=1060,
         new_nodes=ops["new_nodes"],
@@ -915,7 +1056,10 @@ def project():
         scope_adjustment_note=(
             "Per DEC-2026-0137 Q4 Option 4B, sealed Analyst findings sd07, sd17, and sd20 "
             "(Bastard Sword, Greataxe, Greatsword 2-slot costs) are promoted in-scope and mapped to "
-            "proposed FEEDS_INTO rule_gear_capacity assertions while preserving the sealed Analyst inventory."
+            "proposed FEEDS_INTO rule_gear_capacity assertions while preserving the sealed Analyst inventory. "
+            "Per DEC-2026-0138 Option A1 (consuming REV-GUP-MIG-DEC-2026-0137-r01-r01), r02 places the 37 "
+            "ordinary additions at CSV rows 1..37 (sd07/sd17/sd20 at 35..37) and the sole tbl_new_gear_weapons "
+            "constraint (4feca639...) at CSV row 38 in pending_additions for monotonic 1..38 append order."
         ),
         mechanical_coverage=findings,
         expected_removal_tests=removal_tests,
@@ -939,15 +1083,16 @@ def csv_fields(ops):
             updates=[],
             additions=[dict(e, row=ops["rows"][e["csv_row"] - 1]) for e in index["additions"]],
             removals=[],
-            pending_additions=[],
+            pending_additions=[dict(e, row=ops["rows"][e["csv_row"] - 1]) for e in index["pending_additions"]],
         ),
         counts=dict(
-            additions=38,
+            additions=37,
+            pending_additions=1,
             updates=0,
             rows_removed=0,
             edge_field_updates=0,
             canonical_row_net_change=38,
-            decisions=1,
+            decisions=2,
             nodes_added=1,
             nodes_retired=0,
             assertion_evidence_records=269,
@@ -971,14 +1116,17 @@ def outputs(projection, tests):
         source_id="sd-steward-intake",
         packet_id="cross-packet",
         constitution_version="1.11",
-        revision=1,
-        supersedes=None,
+        revision=2,
+        supersedes=GID_R01,
     )
     prov = dict(
         builder_tool=TOOL_NAME,
         builder_version=TOOL_VERSION,
         test_result=tests,
-        decision_inputs=[projection["decision_input"]],
+        review_id=REV_ID,
+        review_path=str(REV_PATH),
+        review_checksum=REV_PIN,
+        decision_inputs=projection["decision_inputs"],
         integrated_baseline=str(BASE),
         integrated_baseline_checksum=pins[str(BASE)],
         canonical_source=EDGE,
@@ -1016,7 +1164,7 @@ def outputs(projection, tests):
         artifact_kind="decision_migration",
         status="proposed",
         lineage_id=f"MIG-{KEY}",
-        authority=[KEY],
+        authority=[KEY, KEY_SUPP],
         provenance=prov,
         approval_ready=True,
         validation_report=str(REPORT),
@@ -1039,11 +1187,11 @@ def outputs(projection, tests):
             readiness="ready",
             blocking_ids=[],
             reason=(
-                "Obtain a fresh isolated blind inventory for the 3 weapon-table passages "
-                "(SD p.37, CS2 p.17, CS3 p.20; 49 nonblank lines), reconcile all 88 Analyst findings "
-                "(including sd07/sd17/sd20 promoted in-scope by DEC-2026-0137 Q4 Option 4B) and expanded "
-                "individual direct checks, carry forward all 39 prior CS2 paths, verify 1 new node "
-                "(tbl_new_gear_weapons) + 38 exact additions across all 15 book selections, and publish "
+                "Under DEC-2026-0137 + DEC-2026-0138 (Option A1, consuming REV-GUP-MIG-DEC-2026-0137-r01-r01), "
+                "verify r02 (37 ordinary additions at rows 1..37 with sd07/sd17/sd20 at 35..37, and sole "
+                "tbl_new_gear_weapons constraint at row 38 in pending_additions), verify real registration "
+                "verify_bundle and isolated apply byte match, carry forward blind_fresh_137 seal per Q3 "
+                "with fresh reconciliation bound to r02 snapshot across 138 paths and 15 scopes, and publish "
                 "Review (approval_ready: true) + Approved bundle."
             ),
         ),
@@ -1057,6 +1205,153 @@ def outputs(projection, tests):
     ]
 
 
+def verify_integrator_e2e(
+    gup_bytes,
+    csv_bytes,
+    projection,
+    *,
+    override_index=None,
+    override_node_decisions=None,
+    override_node_count=None,
+    run_apply=True,
+):
+    """Run real adnd1e_integrator verify_bundle + isolated integrate() in a temporary workspace (never published)."""
+    gup_doc = yaml.safe_load(gup_bytes)
+    ops = projection["operations"]
+    oi = ops["index"] if override_index is None else override_index
+    oi_sha = digest(json.dumps(oi, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode())
+    node_decisions = (
+        _registration_review_stub(ops["node_proposals"])["node_registry_decisions"]
+        if override_node_decisions is None
+        else override_node_decisions
+    )
+    node_count = len(node_decisions) if override_node_count is None else override_node_count
+
+    with TemporaryDirectory(prefix="sd0137-e2e-") as td:
+        temp = Path(td)
+        shutil.copytree(ROOT / SD, temp / SD)
+        shutil.copytree(ROOT / "schemas", temp / "schemas")
+        (temp / "build/snapshots").mkdir(parents=True)
+        gup_dir = temp / ART / "gup"
+        rev_dir = temp / ART / "reviews"
+        app_dir = temp / ART / "approved"
+        gup_dir.mkdir(parents=True)
+        rev_dir.mkdir(parents=True)
+        app_dir.mkdir(parents=True)
+
+        gpath = gup_dir / f"{GID}.yaml"
+        gpath.write_bytes(gup_bytes)
+        cpath = app_dir / f"APPROVED-{GID}-r01.edges.csv"
+        cpath.write_bytes(csv_bytes)
+
+        row_decisions = [
+            dict(
+                csv_row=a["csv_row"],
+                ref=a["ref"],
+                disposition="approved",
+                source_ref=a["target_passage_id"],
+                source_line=a["source_line"],
+                page=a["row"]["page"],
+                section=a["row"]["section"],
+                basis=f"Temporary test fixture decision for row {a['csv_row']}",
+            )
+            for a in ops["additions"]
+        ]
+        rev_id = f"REV-{GID}-r01"
+        rdict = dict(
+            schema_version="1.0",
+            ruleset_id="shadowdark",
+            book_id="sd",
+            source_id="sd-steward-intake",
+            packet_id="cross-packet",
+            constitution_version="1.11",
+            revision=1,
+            supersedes=None,
+            id=rev_id,
+            status="approved",
+            approval_ready=True,
+            overall_disposition="approved",
+            review_contract_version="1.3",
+            reviewed_gup=dict(
+                id=GID,
+                path=str(gpath.relative_to(temp)),
+                checksum=digest(gup_bytes),
+                operation_index_checksum=oi_sha,
+            ),
+            authority=[KEY, KEY_SUPP],
+            row_decisions=row_decisions,
+            node_registry_decisions=node_decisions,
+            rejected_edges=[],
+            architectural_escalations=[],
+            handoff=dict(next_role="integrator", readiness="ready", blocking_ids=[], reason="temporary e2e test"),
+        )
+        rpath = rev_dir / f"{rev_id}.yaml"
+        rpath.write_text(yaml.safe_dump(rdict, sort_keys=False), encoding="utf-8")
+        rbytes = rpath.read_bytes()
+
+        bid = f"APPROVED-{GID}-r01"
+        manifest = dict(
+            schema_version="1.0",
+            ruleset_id="shadowdark",
+            book_id="sd",
+            source_id="sd-steward-intake",
+            packet_id="cross-packet",
+            constitution_version="1.11",
+            revision=1,
+            supersedes=None,
+            id=bid,
+            status="approved",
+            lineage_id=f"MIG-{KEY}",
+            authority=[KEY, KEY_SUPP],
+            approves=dict(
+                review_id=rev_id,
+                review_checksum=digest(rbytes),
+                gup_id=GID,
+                gup_checksum=digest(gup_bytes),
+            ),
+            components=[dict(kind="edges", path=str(cpath.relative_to(temp)), checksum=digest(csv_bytes))],
+            edge_csv_checksum=digest(csv_bytes),
+            operation_index=oi,
+            operation_index_checksum=oi_sha,
+            node_operations=dict(count=node_count),
+            reviewer_checklist=dict(
+                canonical_files_modified=False,
+                registry_files_modified=False,
+                source_files_modified=False,
+            ),
+        )
+        mpath = app_dir / f"{bid}.yaml"
+        mpath.write_text(yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8")
+
+        bundle = Bundle(
+            bundle_id=bid,
+            book_id="sd",
+            manifest_path=mpath,
+            edges_path=cpath,
+            review_id=rev_id,
+            review_path=rpath,
+            gup_id=GID,
+            gur_id=None,
+            packet_id="cross-packet",
+            constitution_version="1.11",
+            manifest=manifest,
+            review=rdict,
+        )
+        verification = run_verify_bundle(bundle, temp)
+        if not run_apply:
+            return verification, None, {}
+
+        batch = run_integrate(temp, "shadowdark", [bundle], integration_id="INT-TEST-0137", dry_run=False)
+        p = CanonicalPaths(temp, "shadowdark")
+        actual_hashes = {
+            EDGE: digest(p.edges.read_bytes()),
+            NODES: digest(p.nodes.read_bytes()),
+            GRAPH_JSON: digest(p.graph_json.read_bytes()),
+            REG: digest(p.registry.read_bytes()),
+        }
+        return verification, batch, actual_hashes
+
+
 def verify_bundle(files, projection, tests):
     require(len(files) == 4, "Expected 4 bundle components")
     expected_paths = {PROJECTION, CSV, REPORT, GUP}
@@ -1066,14 +1361,20 @@ def verify_bundle(files, projection, tests):
     require(
         gup_doc["id"] == GID
         and gup_doc["lineage_id"] == f"MIG-{KEY}"
-        and gup_doc["revision"] == 1
-        and gup_doc["supersedes"] is None
+        and gup_doc["revision"] == 2
+        and gup_doc["supersedes"] == GID_R01
         and gup_doc["constitution_version"] == "1.11"
-        and gup_doc["authority"] == [KEY]
+        and gup_doc["authority"] == [KEY, KEY_SUPP]
+        and gup_doc["provenance"]["review_id"] == REV_ID
+        and gup_doc["provenance"]["review_checksum"] == REV_PIN
+        and [d["id"] for d in gup_doc["provenance"]["decision_inputs"]] == [KEY, KEY_SUPP]
         and "operation_model" not in gup_doc
+        and len(gup_doc["operation_index"]["additions"]) == 37
+        and gup_doc["operation_index"]["pending_additions"] == [dict(csv_row=38, ref=PENDING_AID)]
+        and not gup_doc["operation_index"]["updates"]
         and len(gup_doc["node_changes"]["additions_proposed"]) == 1
         and gup_doc["node_changes"]["additions_proposed"][0]["proposed_id"] == NEW_NODE_ID,
-        "GUP shape/authority/node drift",
+        "GUP r02 shape/authority/node drift",
     )
     require(digest(data[CSV]) == projection["edge_csv_checksum"], "CSV checksum mismatch")
     rows = list(csv.DictReader(io.StringIO(data[CSV].decode("utf-8"))))
@@ -1086,6 +1387,31 @@ def verify_bundle(files, projection, tests):
         sp = CanonicalPaths(Path(tmp), "shadowdark")
         graph.save(sp)
         require(digest(sp.edges.read_bytes()) == projection["projected_files"][EDGE], "Replay hash mismatch")
+
+    # End-to-end verification against unchanged Integrator verify_bundle + isolated integrate() with real registration
+    verification, batch, applied_hashes = verify_integrator_e2e(data[GUP], data[CSV], projection)
+    require(
+        all(c.passed for c in verification.checks)
+        and not verification.blocking_failures
+        and len(verification.operations.registrations) == 1
+        and verification.operations.registrations[0].node_id == NEW_NODE_ID
+        and verification.operations.additions == list(range(1, 38))
+        and verification.operations.pending_additions == [38]
+        and verification.operations.added_rows == list(range(1, 39)),
+        [(c.name, c.detail) for c in verification.checks if not c.passed],
+    )
+    require(
+        len(batch.registrations) == 1
+        and batch.registrations[0]["id"] == NEW_NODE_ID
+        and len(batch.added) == 38
+        and batch.added[-1]["pending_on_registration"] is True
+        and all(not x["pending_on_registration"] for x in batch.added[:-1])
+        and batch.after["findings"] == 0,
+        (batch.registrations, batch.after),
+    )
+    for rel, sha in applied_hashes.items():
+        require(sha == projection["projected_files"][rel], ("Isolated integrate() byte mismatch", rel, sha, projection["projected_files"][rel]))
+
     for f in outputs(projection, tests):
         require(f.content == data[f.path.relative_to(ROOT)], f"Nondeterministic component {f.path}")
 
