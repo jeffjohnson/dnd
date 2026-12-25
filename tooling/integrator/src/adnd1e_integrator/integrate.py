@@ -804,6 +804,67 @@ class Batch:
     release: dict = field(default_factory=dict)
 
 
+DEC_0141_EXPECTED_ACTIVATIONS = (
+    (
+        "item_mirror_of_mischief",
+        "Mirror of Mischief",
+        "item",
+        "",
+        (
+            "5d95d9712773eca1abc4d32307995528b25549d65076e20b297f350a6c9deda3",
+            "31164106f56734fea297edec19894771852d3396b9b70f6aab0029eea531d565",
+        ),
+    ),
+    (
+        "item_potion_of_forgetfulness",
+        "Potion of Forgetfulness",
+        "item",
+        "",
+        (
+            "5ae24f275f7f69a33b9dc1a43c07fbdde0ab94ea0083dd0fd3ee3c8b997fd819",
+        ),
+    ),
+)
+
+
+def validate_dec_0141_activations(registry, manifest: dict, review: dict) -> None:
+    """Validate the exact two approved degree-0 registry activations for DEC-2026-0141 before any write."""
+    reg_by_id = {entry.values["id"]: entry.values for entry in registry.rows}
+    for source_name, doc in (("manifest", manifest), ("review", review)):
+        acts = doc.get("registered_activations_verified")
+        if not isinstance(acts, list) or len(acts) != len(DEC_0141_EXPECTED_ACTIVATIONS):
+            raise IntegrationError(
+                f"DEC-2026-0141 {source_name} requires exactly 2 registered_activations_verified entries"
+            )
+        seen = set()
+        for act, (exp_id, exp_label, exp_kind, exp_sub, exp_refs) in zip(acts, DEC_0141_EXPECTED_ACTIVATIONS):
+            if act.get("id") in seen:
+                raise IntegrationError(f"DEC-2026-0141 duplicate activation {act.get('id')!r}")
+            seen.add(act.get("id"))
+            if (
+                act.get("id") != exp_id
+                or act.get("label") != exp_label
+                or act.get("kind") != exp_kind
+                or act.get("subtype", "") != exp_sub
+                or act.get("baseline_registry_degree") != 0
+                or tuple(act.get("edges_depending_on_it") or ()) != exp_refs
+            ):
+                raise IntegrationError(f"DEC-2026-0141 {source_name} activation mismatch for {exp_id}")
+            cur = reg_by_id.get(exp_id)
+            if cur is None:
+                raise IntegrationError(f"DEC-2026-0141 activation {exp_id} missing from registry")
+            if (
+                cur.get("label") != exp_label
+                or cur.get("kind") != exp_kind
+                or cur.get("subtype", "") != exp_sub
+                or str(cur.get("degree", "")) != "0"
+                or cur.get("roles", "") != ""
+            ):
+                raise IntegrationError(f"DEC-2026-0141 registry entry {exp_id} is not at baseline degree 0: {cur}")
+    if str((reg_by_id.get("item_house_ale") or {}).get("degree", "")) != "0":
+        raise IntegrationError("DEC-2026-0141 requires item_house_ale to remain at registry degree 0")
+
+
 def integrate(
     root: Path,
     ruleset_id: str,
@@ -814,8 +875,8 @@ def integrate(
     *, shadowdark_stage=False,
 ) -> Batch:
     """Apply a batch. Raises IntegrationError -- and rolls back -- on any failure."""
-    # DEC-2026-0130, DEC-2026-0139, and DEC-2026-0140 require bounded joint companion execution.
-    # Generic standalone or direct-first dispatch would violate atomic pairing.
+    # DEC-2026-0130, DEC-2026-0139, DEC-2026-0140, and DEC-2026-0141 require bounded runners.
+    # Generic standalone or unguarded dispatch would violate atomic pairing or activation guards.
     for bundle in bundles:
         manifest = bundle.manifest or {}
         if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0130-")
@@ -833,6 +894,11 @@ def integrate(
                 or str(manifest.get("lineage_id")).startswith("MIG-DEC-2026-0140-")
                 or "DEC-2026-0140" in (manifest.get("authority") or [])):
             raise IntegrationError("DEC-2026-0140 requires the bounded joint runner")
+        if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0141-")
+                or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0141-")
+                or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0141"
+                or "DEC-2026-0141" in (manifest.get("authority") or [])):
+            raise IntegrationError("DEC-2026-0141 requires the bounded activation runner")
     paths = CanonicalPaths(root=root, ruleset_id=ruleset_id)
     # DEC-2026-0092: every vocabulary comes from the ruleset actually being
     # integrated, read before anything else so a constitution that does not

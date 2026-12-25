@@ -316,6 +316,93 @@ def _validate_dec_0140_packet_003_state(nodes_map, edges, authority=None):
     )
 
 
+DEC_0141_ACTIVATED_NODES = frozenset({
+    "item_mirror_of_mischief",
+    "item_potion_of_forgetfulness",
+})
+DEC_0141_FIELDS = (
+    "source_id", "edge_type", "target_id", "aspect", "condition",
+    "book", "page", "section", "polarity", "polarity_basis", "status",
+)
+DEC_0141_MIRROR_CLS_ID = "5d95d9712773eca1abc4d32307995528b25549d65076e20b297f350a6c9deda3"
+DEC_0141_POTION_CLS_ID = "5ae24f275f7f69a33b9dc1a43c07fbdde0ab94ea0083dd0fd3ee3c8b997fd819"
+DEC_0141_MIRROR_EXC_ID = "31164106f56734fea297edec19894771852d3396b9b70f6aab0029eea531d565"
+DEC_0141_EXPECTED_IDS = frozenset({
+    DEC_0141_MIRROR_CLS_ID,
+    DEC_0141_POTION_CLS_ID,
+    DEC_0141_MIRROR_EXC_ID,
+})
+DEC_0141_NEW_ADDITIONS = frozenset({
+    ("item_mirror_of_mischief", "CLASSIFIED_AS", "item_magic_item", "equipment category", "",
+     "SD", "307", "MIRROR OF MISCHIEF", "neutral", "derived", "core"),
+    ("item_potion_of_forgetfulness", "CLASSIFIED_AS", "item_magic_item", "equipment category", "",
+     "SD", "310", "POTION OF FORGETFULNESS", "neutral", "derived", "core"),
+    ("item_mirror_of_mischief", "EXCLUDES", "item_magic_item", "copied gear magic",
+     "when the duplicate copies magical gear", "SD", "307", "MIRROR OF MISCHIEF", "negates", "derived", "core"),
+})
+
+
+def _dec_0141_tuple(e):
+    return tuple(str(e.get(k, "") or "") for k in DEC_0141_FIELDS)
+
+
+def _dec_0141_assertion_id(e):
+    from shadowdark.assertions import compute_assertion_id
+    return compute_assertion_id("shadowdark", e)
+
+
+def _is_dec_0141_scope_edge(e):
+    return (
+        e.get("source_id") in DEC_0141_ACTIVATED_NODES
+        or e.get("target_id") in DEC_0141_ACTIVATED_NODES
+    )
+
+
+def _validate_dec_0141_magic_items_state(nodes_map, edges, authority=None):
+    """Guard complete INT-20261225-004 baseline vs exact DEC-2026-0141 magic items release."""
+    present_nodes = DEC_0141_ACTIVATED_NODES.intersection(nodes_map)
+    scoped_edges = [e for e in edges if _is_dec_0141_scope_edge(e)]
+
+    # Complete pre-0141 baseline (INT-20261225-004)
+    if not present_nodes and not scoped_edges:
+        if authority is not None and "DEC-2026-0141" in authority:
+            raise ValueError("Partial DEC-2026-0141 release: missing magic items migration under integrated authority")
+        return False
+
+    if present_nodes != DEC_0141_ACTIVATED_NODES:
+        raise ValueError(
+            f"Partial DEC-2026-0141 release: missing activation ({sorted(DEC_0141_ACTIVATED_NODES - present_nodes)})"
+        )
+    if "item_house_ale" in nodes_map:
+        raise ValueError("Partial DEC-2026-0141 release: item_house_ale must remain at degree 0")
+
+    scoped_tuples = [_dec_0141_tuple(e) for e in scoped_edges]
+    scoped_ids = [_dec_0141_assertion_id(e) for e in scoped_edges]
+    if (
+        len(scoped_edges) != 3
+        or set(scoped_tuples) != DEC_0141_NEW_ADDITIONS
+        or set(scoped_ids) != DEC_0141_EXPECTED_IDS
+    ):
+        raise ValueError(
+            f"Partial DEC-2026-0141 release: expected exact 3 magic item assertions (2 CLASSIFIED_AS + 1 conditional EXCLUDES), got {len(scoped_edges)}"
+        )
+
+    # Check explicit node degrees when present on canonical node records
+    mirror_deg = nodes_map["item_mirror_of_mischief"].get("degree")
+    potion_deg = nodes_map["item_potion_of_forgetfulness"].get("degree")
+    magic_deg = (nodes_map.get("item_magic_item") or {}).get("degree")
+    if mirror_deg is not None and int(mirror_deg) != 2:
+        raise ValueError(f"Partial DEC-2026-0141 release: wrong item_mirror_of_mischief degree {mirror_deg!r}")
+    if potion_deg is not None and int(potion_deg) != 1:
+        raise ValueError(f"Partial DEC-2026-0141 release: wrong item_potion_of_forgetfulness degree {potion_deg!r}")
+    if magic_deg is not None and int(magic_deg) != 140:
+        raise ValueError(f"Partial DEC-2026-0141 release: wrong item_magic_item degree {magic_deg!r}")
+
+    if authority is not None and "DEC-2026-0141" not in authority:
+        raise ValueError("Partial DEC-2026-0141 release: magic items migration present without DEC-2026-0141 authority")
+    return True
+
+
 def _is_dec_0137_scope_edge(e):
     """Identify any edge belonging to the DEC-2026-0137 mode/reach/distance/CS3-table/Core-slot domains."""
     src, etype, tgt = e["source_id"], e["edge_type"], e["target_id"]
@@ -537,6 +624,8 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
                     expected_counts = (767, 2031)
                     if _validate_dec_0140_packet_003_state(nodes_map, edges, authority=authority):
                         expected_counts = (767, 2034)
+                        if _validate_dec_0141_magic_items_state(nodes_map, edges, authority=authority):
+                            expected_counts = (769, 2037)
     return expected_counts
 
 
@@ -952,11 +1041,19 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0137_0138_weapon_modes_reach_table_and_slot_partial_guard(self):
         """Reject partial DEC-2026-0137/0138 mode, reach, distance, CS3 table, slot, or authority states."""
-        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139", "DEC-2026-0140"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0137", "DEC-2026-0138", "DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141"}
         joint_auth = prior_auth | {"DEC-2026-0137", "DEC-2026-0138"}
         only_0137_auth = prior_auth | {"DEC-2026-0137"}
-        pre_0139_nodes = {k: v for k, v in self.nodes_map.items() if k not in DEC_0139_ACTIVATED_NODES}
-        pre_0139_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e) and not _is_dec_0140_scope_edge(e)]
+        pre_0139_nodes = {
+            k: v for k, v in self.nodes_map.items()
+            if k not in DEC_0139_ACTIVATED_NODES and k not in DEC_0141_ACTIVATED_NODES
+        }
+        pre_0139_edges = [
+            dict(e) for e in self.edges
+            if not _is_dec_0139_addition_scope_edge(e)
+            and not _is_dec_0140_scope_edge(e)
+            and not _is_dec_0141_scope_edge(e)
+        ]
         pre_0139_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)))
         pre_0139_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)))
         existing_drink_gear = {
@@ -1023,15 +1120,23 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0139_tavern_drinks_joint_release_and_partial_guard(self):
         """Recognize complete DEC-2026-0139 state, preserve prior identities, and reject partial removals/additions/activations."""
-        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034)):
+        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037)):
             self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139+ release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0139", "DEC-2026-0140"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141"}
         new_auth = prior_auth | {"DEC-2026-0139"}
 
         # Construct pure pre-0139 baseline (765, 2036) and complete post-0139 successor (767, 2031)
-        base_nodes = {k: v for k, v in self.nodes_map.items() if k not in DEC_0139_ACTIVATED_NODES}
-        base_edges = [dict(e) for e in self.edges if not _is_dec_0139_addition_scope_edge(e) and not _is_dec_0140_scope_edge(e)]
+        base_nodes = {
+            k: v for k, v in self.nodes_map.items()
+            if k not in DEC_0139_ACTIVATED_NODES and k not in DEC_0141_ACTIVATED_NODES
+        }
+        base_edges = [
+            dict(e) for e in self.edges
+            if not _is_dec_0139_addition_scope_edge(e)
+            and not _is_dec_0140_scope_edge(e)
+            and not _is_dec_0141_scope_edge(e)
+        ]
         base_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)))
         base_edges.append(dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)))
         existing_drink_gear = {
@@ -1073,7 +1178,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         ))
 
         if "DEC-2026-0139" in self.release_authority:
-            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034)))
+            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037)))
             self.assertEqual(self.nodes_map["item_gear"]["degree"], 13)
             self.assertEqual(self.nodes_map["item_clear_spirits"]["degree"], 1)
             self.assertEqual(self.nodes_map["item_autumn_mead"]["degree"], 1)
@@ -1126,13 +1231,17 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0140_packet_003_joint_release_and_partial_guard(self):
         """Recognize complete INT-20261225-003 baseline vs exact DEC-2026-0140 release and reject all partial states."""
-        if self.expected_counts not in ((767, 2031), (767, 2034)):
-            self.skipTest("Requires DEC-2026-0139 baseline or DEC-2026-0140 release")
+        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037)):
+            self.skipTest("Requires DEC-2026-0139 baseline or DEC-2026-0140+ release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0140"}
+        prior_auth = set(self.release_authority) - {"DEC-2026-0140", "DEC-2026-0141"}
         new_auth = prior_auth | {"DEC-2026-0140"}
 
-        stripped = [dict(e) for e in self.edges if not _is_dec_0140_scope_edge(e)]
+        nodes_0140 = {k: v for k, v in self.nodes_map.items() if k not in DEC_0141_ACTIVATED_NODES}
+        stripped = [
+            dict(e) for e in self.edges
+            if not _is_dec_0140_scope_edge(e) and not _is_dec_0141_scope_edge(e)
+        ]
         base_edges = stripped + [
             dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20)),
             dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284)),
@@ -1141,11 +1250,12 @@ class TestNovember6AuditRegressions(unittest.TestCase):
             dict(zip(DEC_0140_FIELDS, k)) for k in sorted(DEC_0140_NEW_ADDITIONS)
         ]
 
-        self.assertEqual(_expected_counts_for_graph(self.nodes_map, base_edges, authority=prior_auth), (767, 2031))
-        self.assertEqual(_expected_counts_for_graph(self.nodes_map, post_edges, authority=new_auth), (767, 2034))
+        self.assertEqual(_expected_counts_for_graph(nodes_0140, base_edges, authority=prior_auth), (767, 2031))
+        self.assertEqual(_expected_counts_for_graph(nodes_0140, post_edges, authority=new_auth), (767, 2034))
 
         if "DEC-2026-0140" in self.release_authority:
-            self.assertEqual(self.expected_counts, (767, 2034))
+            if "DEC-2026-0141" not in self.release_authority:
+                self.assertEqual(self.expected_counts, (767, 2034))
             self.assertEqual(self.nodes_map["abil_constitution"]["degree"], 28)
             self.assertEqual(self.nodes_map["rule_hit_points"]["degree"], 58)
             self.assertEqual(self.nodes_map["exp_level_one"]["degree"], 9)
@@ -1154,9 +1264,9 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
         # 1. Authority mismatches rejected
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, base_edges, authority=new_auth)
+            _expected_counts_for_graph(nodes_0140, base_edges, authority=new_auth)
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, post_edges, authority=prior_auth)
+            _expected_counts_for_graph(nodes_0140, post_edges, authority=prior_auth)
 
         # 2. Citation-only drift (L284 updated without L20 split, or L284 left on p.14)
         l284_only = stripped + [
@@ -1164,24 +1274,24 @@ class TestNovember6AuditRegressions(unittest.TestCase):
             dict(zip(DEC_0140_FIELDS, DEC_0140_NEW_L284)),
         ]
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, l284_only, authority=new_auth)
+            _expected_counts_for_graph(nodes_0140, l284_only, authority=new_auth)
 
         stale_l284 = stripped + [dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L284))] + [
             dict(zip(DEC_0140_FIELDS, k)) for k in sorted(DEC_0140_NEW_ADDITIONS)
         ]
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, stale_l284, authority=new_auth)
+            _expected_counts_for_graph(nodes_0140, stale_l284, authority=new_auth)
 
         # 3. Retained broad L20 input alongside new rows
         retained_broad = post_edges + [dict(zip(DEC_0140_FIELDS, DEC_0140_OLD_L20))]
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, retained_broad, authority=new_auth)
+            _expected_counts_for_graph(nodes_0140, retained_broad, authority=new_auth)
 
         # 4. Missing any single addition
         for drop_key in sorted(DEC_0140_NEW_ADDITIONS):
             dropped = [e for e in post_edges if _dec_0140_tuple(e) != drop_key]
             with self.subTest(dropped=drop_key[:5]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-                _expected_counts_for_graph(self.nodes_map, dropped, authority=new_auth)
+                _expected_counts_for_graph(nodes_0140, dropped, authority=new_auth)
 
         # 5. Misconditioned row and wrong OVERRIDES supersession_basis
         bad_cond = [
@@ -1189,14 +1299,83 @@ class TestNovember6AuditRegressions(unittest.TestCase):
             for e in post_edges
         ]
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, bad_cond, authority=new_auth)
+            _expected_counts_for_graph(nodes_0140, bad_cond, authority=new_auth)
 
         bad_basis = [
             (dict(e, supersession_basis="") if e["source_id"] == "exp_level_one" and e["edge_type"] == "OVERRIDES" else e)
             for e in post_edges
         ]
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0140"):
-            _expected_counts_for_graph(self.nodes_map, bad_basis, authority=new_auth)
+            _expected_counts_for_graph(nodes_0140, bad_basis, authority=new_auth)
+
+    def test_dec_0141_magic_items_activation_and_partial_guard(self):
+        """Accept only complete INT-20261225-004 baseline or complete DEC-2026-0141 release; reject partial/overbroad states."""
+        if self.expected_counts not in ((767, 2034), (769, 2037)):
+            self.skipTest("Requires DEC-2026-0140 baseline or DEC-2026-0141 release")
+
+        prior_auth = set(self.release_authority) - {"DEC-2026-0141"}
+        new_auth = prior_auth | {"DEC-2026-0141"}
+
+        base_nodes = {k: dict(v) for k, v in self.nodes_map.items() if k not in DEC_0141_ACTIVATED_NODES}
+        if "item_magic_item" in base_nodes:
+            base_nodes["item_magic_item"]["degree"] = 137
+        base_edges = [dict(e) for e in self.edges if not _is_dec_0141_scope_edge(e)]
+
+        post_nodes = {k: dict(v) for k, v in base_nodes.items()}
+        post_nodes["item_mirror_of_mischief"] = {"id": "item_mirror_of_mischief", "label": "Mirror of Mischief", "kind": "item", "subtype": "", "degree": 2}
+        post_nodes["item_potion_of_forgetfulness"] = {"id": "item_potion_of_forgetfulness", "label": "Potion of Forgetfulness", "kind": "item", "subtype": "", "degree": 1}
+        post_nodes["item_magic_item"]["degree"] = 140
+        post_edges = base_edges + [dict(zip(DEC_0141_FIELDS, k)) for k in sorted(DEC_0141_NEW_ADDITIONS)]
+
+        self.assertEqual(_expected_counts_for_graph(base_nodes, base_edges, authority=prior_auth), (767, 2034))
+        self.assertEqual(_expected_counts_for_graph(post_nodes, post_edges, authority=new_auth), (769, 2037))
+
+        if "DEC-2026-0141" in self.release_authority:
+            self.assertEqual(self.expected_counts, (769, 2037))
+            self.assertEqual(self.nodes_map["item_mirror_of_mischief"]["degree"], 2)
+            self.assertEqual(self.nodes_map["item_potion_of_forgetfulness"]["degree"], 1)
+            self.assertEqual(self.nodes_map["item_magic_item"]["degree"], 140)
+            self.assertNotIn("item_house_ale", self.nodes_map)
+            live_scoped_ids = {_dec_0141_assertion_id(e) for e in self.edges if _is_dec_0141_scope_edge(e)}
+            self.assertEqual(live_scoped_ids, DEC_0141_EXPECTED_IDS)
+
+        # 1. Authority mismatches rejected
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+            _expected_counts_for_graph(base_nodes, base_edges, authority=new_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+            _expected_counts_for_graph(post_nodes, post_edges, authority=prior_auth)
+
+        # 2. Missing either activation or unauthorized House Ale activation rejected
+        for missing_node in sorted(DEC_0141_ACTIVATED_NODES):
+            partial_nodes = {k: v for k, v in post_nodes.items() if k != missing_node}
+            with self.subTest(missing_node=missing_node), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+                _expected_counts_for_graph(partial_nodes, post_edges, authority=new_auth)
+        with_house_ale = dict(post_nodes, item_house_ale={"id": "item_house_ale", "label": "House Ale", "kind": "item", "subtype": "", "degree": 1})
+        with self.assertRaisesRegex(ValueError, "item_house_ale"):
+            _expected_counts_for_graph(with_house_ale, post_edges, authority=new_auth)
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+            _validate_dec_0141_magic_items_state(with_house_ale, post_edges, authority=new_auth)
+
+        # 3. Wrong degree on Mirror, Potion, or Magic Item rejected
+        for nid, bad_deg in (("item_mirror_of_mischief", 1), ("item_potion_of_forgetfulness", 2), ("item_magic_item", 139)):
+            bad_nodes = {k: dict(v) for k, v in post_nodes.items()}
+            bad_nodes[nid]["degree"] = bad_deg
+            with self.subTest(wrong_degree=(nid, bad_deg)), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+                _expected_counts_for_graph(bad_nodes, post_edges, authority=new_auth)
+
+        # 4. Missing any single assertion (either classification or mirror exclusion) rejected
+        for drop_key in sorted(DEC_0141_NEW_ADDITIONS):
+            dropped = [e for e in post_edges if _dec_0141_tuple(e) != drop_key]
+            with self.subTest(dropped=drop_key[:4]), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+                _expected_counts_for_graph(post_nodes, dropped, authority=new_auth)
+
+        # 5. Overbroad/unconditioned mirror exclusion rejected
+        overbroad = [
+            (dict(e, condition="") if e["source_id"] == "item_mirror_of_mischief" and e["edge_type"] == "EXCLUDES" else e)
+            for e in post_edges
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0141"):
+            _expected_counts_for_graph(post_nodes, overbroad, authority=new_auth)
 
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
@@ -1235,7 +1414,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
