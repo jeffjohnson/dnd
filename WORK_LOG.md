@@ -1396,8 +1396,14 @@ On `rotation/shadowdark-d05-cs1-headings` (base `7ed07d3`, predecessor `dad3367`
 
 **Next owner — Independent Graph Reviewer.** Independently verify `retrieval.py`, `GUP-MIG-DEC-2026-0133-r02` (consuming `REV-GUP-MIG-DEC-2026-0133-r01-r01` under `[DEC-2026-0133, DEC-2026-0134]`), the 269-record projection, all 15 book scopes, and `mechanical_audit.py --check` across all 132 direct removal paths reusing the unchanged sealed blind inventory.
 
+### Entry 140 — 2026-12-24 — Independent Graph Review approves D05 r02
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r02-r01.yaml) (`sha256:5699ba9527b3fd5ffb5a7f8c6d1ace3b09b7f4f318803bbded46eaa425e4a842`) of Builder commit `bb9f4cf` approves all 46 CS1 heading corrections. Four releases replayed, the four outputs reproduced byte for byte and seven migration tests passed. All 1,991 assertion IDs and selected citations remain intact. The 112 missing assertions now have paired evidence. The live baseline verifies at 45 records and the isolated projection verifies at 269 with integrated authority.
+
+[Mechanical audit](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r02-r01.evidence/check.json) reconciled 208 findings with the original sealed inventory. All 132 direct paths passed. Independent visibility checks covered every path under all 15 nonempty book selections. No integration performed.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation (`rotation/shadowdark-d05-cs1-headings`):** Independent **Graph Reviewer** (`codex`) to review `GUP-MIG-DEC-2026-0133-r02` (`sha256:e9bf62e5…`) under `DEC-2026-0133` + `DEC-2026-0134` and publish Approved bundle for Integrator.
+1. **Integrator** receives the [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0133-r02-r01.yaml) (`sha256:655a93cd1d3389784a3a65cba7ec46c7829c328c407cbed41f83f694de6e6055`) on `rotation/shadowdark-d05-cs1-headings`. Verify both Decisions and baseline, rehearse twice, prove rollback, apply transactionally with links and evidence, repeat coverage and release checks, then follow merge gates.
 2. **Subsequent remediation backlog:** D06 (`167` equipment-category `CLASSIFIED_AS` rows + `9` CS2 `NEW WEAPONS TABLE` headings), 2 SD p. 14 `multi_passage_shared` citations, or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0 + Source Retrieval 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261224-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
