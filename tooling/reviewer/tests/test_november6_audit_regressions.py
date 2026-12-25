@@ -179,6 +179,38 @@ def _expected_counts_for_graph(nodes_map, edges):
             expected_counts = (764, 1991)
         elif len(edges) >= 1990 and len(gear) != 2:
             raise ValueError("Partial DEC-2026-0130 deletions")
+    if expected_counts == (764, 1991):
+        dec_0135_additions = {
+            ("weapon_pike", "FEEDS_INTO", "rule_gear_capacity", "gear slot cost", "", "CS2", "17", "NEW WEAPONS TABLE"),
+            ("rule_lash", "MODIFIES", "cbt_ranged_attack", "weapon retention", "", "CS2", "17", "NEW WEAPONS TABLE"),
+            ("weapon_blowgun", "MODIFIES", "rule_hiding_and_sneaking", "position concealment", "when firing from hiding", "CS2", "17", "NEW WEAPONS TABLE"),
+            ("weapon_bolas", "TRIGGERS", "rule_check", "escape check", "when the hit target attempts to free itself from the speed reduction", "CS2", "17", "NEW WEAPONS TABLE"),
+            ("abil_strength", "FEEDS_INTO", "weapon_bolas", "escape check", "when the affected target chooses this ability to free itself", "CS2", "17", "NEW WEAPONS TABLE"),
+            ("abil_dexterity", "FEEDS_INTO", "weapon_bolas", "escape check", "when the affected target chooses this ability to free itself", "CS2", "17", "NEW WEAPONS TABLE"),
+            ("weapon_shuriken", "TRIGGERS", "rule_damage", "contact damage", "when a living creature steps on it in the ground", "CS2", "17", "NEW WEAPONS TABLE"),
+        }
+        present_0135 = {
+            (
+                e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""),
+                e.get("condition", ""), e.get("book", ""), str(e.get("page", "")), e.get("section", ""),
+            )
+            for e in edges
+        } & dec_0135_additions
+        repaired_0135 = [
+            e for e in edges
+            if e.get("book") == "CS2" and str(e.get("page", "")) == "17"
+            and e.get("edge_type") == "CLASSIFIED_AS" and e.get("target_id") == "item_weapon"
+            and e.get("section") == "NEW WEAPONS TABLE"
+        ]
+        stale_0135 = [
+            e for e in edges
+            if e.get("book") == "CS2" and str(e.get("page", "")) == "17"
+            and e.get("section") == "WEAPONS"
+        ]
+        if present_0135 or repaired_0135:
+            if present_0135 != dec_0135_additions or len(repaired_0135) != 9 or stale_0135:
+                raise ValueError("Partial DEC-2026-0135 release")
+            expected_counts = (764, 1998)
     return expected_counts
 
 
@@ -459,12 +491,28 @@ class TestNovember6AuditRegressions(unittest.TestCase):
     def test_dec_0130_rejects_one_sided_publication(self):
         if self.expected_counts == (764, 1992):
             partial = [e for e in self.edges if (e["source_id"], e["target_id"]) != ("item_mithral", "item_gear")]
-        elif self.expected_counts == (764, 1991):
+        elif self.expected_counts in ((764, 1991), (764, 1998)):
             partial = [e for e in self.edges if (e["source_id"], e["target_id"]) != ("item_campfire", "rule_light_source")]
         else:
             self.skipTest("Requires the DEC-2026-0130 baseline or release")
         with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0130"):
             _expected_counts_for_graph(self.nodes_map, partial)
+
+    def test_dec_0135_requires_complete_migration(self):
+        if self.expected_counts != (764, 1998):
+            self.skipTest("Requires the DEC-2026-0135 release")
+        missing_addition = [
+            e for e in self.edges
+            if not (e["source_id"] == "weapon_shuriken" and e["target_id"] == "rule_damage")
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0135"):
+            _expected_counts_for_graph(self.nodes_map, missing_addition)
+        stale_heading = [
+            (dict(e, section="WEAPONS") if e["source_id"] == "weapon_blowgun" and e["target_id"] == "item_weapon" else e)
+            for e in self.edges
+        ]
+        with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0135"):
+            _expected_counts_for_graph(self.nodes_map, stale_heading)
 
     def test_dec_0126_requires_complete_migration(self):
         baseline = [dict(zip(DEC_0126_FIELDS, key), book="CS2")
@@ -503,7 +551,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
