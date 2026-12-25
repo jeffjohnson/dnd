@@ -1,0 +1,634 @@
+{
+  "snapshot": "4941fbd99dea6cd9bbc9c2a6dba4897d74f6188aacc0531d83a084551e5037fa",
+  "inventories": {
+    "analyst": "d8502e897820c75cf7aefa54060c29a6972648b90eaf4889420c850358a9498e",
+    "reviewer": "92d5deefa0f1ee68459a7621502f93f0a9c6535cbb98f28eb50a1b4784a00d27"
+  },
+  "decisions": [
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td01",
+        "reviewer/r001"
+      ],
+      "effect": "Section heading for Tavern Drinks Table (nonmechanical structural heading)",
+      "basis": "The row text supports this finding. Exclude nonmechanical table heading identifying the subject.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td02",
+        "reviewer/r002",
+        "reviewer/r005",
+        "reviewer/r011",
+        "reviewer/r017",
+        "reviewer/r023",
+        "reviewer/r029",
+        "reviewer/r036",
+        "reviewer/r041",
+        "reviewer/r047",
+        "reviewer/r053",
+        "reviewer/r059",
+        "reviewer/r065",
+        "reviewer/r071"
+      ],
+      "effect": "Taverns resolve drink selection via Tavern Drinks Table (existing L1066 rule_taverns RESOLVED_BY tbl_tavern_drinks)",
+      "basis": "All twelve result mappings use the single selection relation. The printed die labels the table. Tavern quality determines the actual roll and available selections.",
+      "disposition": "represented",
+      "references": [
+        "c2b79ca74866465fd8af9215df3db589e6489f9b771d5341cb66d4e5c2a06db9"
+      ],
+      "remove": "rule_taverns",
+      "affected": "tbl_tavern_drinks",
+      "impact": "Recheck drink selection for Taverns if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td03",
+        "reviewer/r003"
+      ],
+      "effect": "Table header row naming d12 roll column and Details column (structural/die-size parameter)",
+      "basis": "The row text supports this finding. Exclude nonmechanical Details column label.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td04",
+        "reviewer/r004"
+      ],
+      "effect": "Markdown table separator row (nonmechanical formatting)",
+      "basis": "The row text supports this finding. Exclude nonmechanical Markdown alignment marks.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td05",
+        "reviewer/r006",
+        "reviewer/r008",
+        "reviewer/r010"
+      ],
+      "effect": "Barnacle grog numeric sale price (1 cp), difficulty class (DC 9), and duration (1 hour) (numeric parameters)",
+      "basis": "The row text supports this finding. Barnacle grog costs 1 cp. Barnacle grog — Check difficulty is DC 9 (numeric). Barnacle grog — Blindness lasts one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td06",
+        "reviewer/r007"
+      ],
+      "effect": "Barnacle grog triggers a check on consumption (existing L320 item_barnacle_grog TRIGGERS rule_check)",
+      "basis": "The reader groups the check and its ability. Consumption triggers the check separately from the Constitution input tested at td07.",
+      "disposition": "represented",
+      "references": [
+        "5b16ac17b232a80c4bf045413e466624b2ce33b01e4fd12ce2edca083789f6b5"
+      ],
+      "remove": "item_barnacle_grog",
+      "affected": "rule_check",
+      "impact": "Recheck drink resolution for Barnacle Grog if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td07"
+      ],
+      "effect": "Barnacle grog check uses Constitution (proposed missing abil_constitution FEEDS_INTO item_barnacle_grog)",
+      "basis": "Reader finding r007 includes Constitution. Analyst separates the named ability input from the trigger. Changing Constitution affects the resistance roll.",
+      "disposition": "represented",
+      "references": [
+        "4939638e5b1ee0f48ff38007fea2430216b561c7211e22159f6a167c7b8da0e2"
+      ],
+      "remove": "abil_constitution",
+      "affected": "item_barnacle_grog",
+      "impact": "Recheck resist blindness check for Constitution if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td08",
+        "reviewer/r009"
+      ],
+      "effect": "Failed Constitution check on Barnacle grog blinds the drinker, impairing sight-based checks (proposed missing item_barnacle_grog MODIFIES rule_check, lost sense, worsens/read)",
+      "basis": "Failure blinds the drinker. SD p.85 limits the disadvantage to sight-dependent tasks. Success does not blind. The resistance roll does not penalize itself.",
+      "disposition": "represented",
+      "references": [
+        "1863c6bac922fa76e1ab5a7940252d916eccba6cc3a68430c89ca8417d7570eb"
+      ],
+      "remove": "item_barnacle_grog",
+      "affected": "rule_check",
+      "impact": "Recheck lost sense for Barnacle Grog if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td09"
+      ],
+      "effect": "Legacy L319 item_barnacle_grog CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 319. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of bef354a0c5c8d045b1d654f5f302757ae89b849b96a1ed411d93b33a124806de.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td10",
+        "reviewer/r012",
+        "reviewer/r015",
+        "reviewer/r016"
+      ],
+      "effect": "Watered-down swill numeric sale price (3 cp), penalty magnitude (-1), duration (1 hour), and flavor descriptor (toxic)",
+      "basis": "The row text supports this finding. Watered-down swill costs 3 cp. Watered-down swill — Modifier magnitude is one point (numeric). Watered-down swill — Modifier expires after one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td11",
+        "reviewer/r014"
+      ],
+      "effect": "Watered-down swill imposes a temporary Constitution penalty (existing L700 item_watered_down_swill MODIFIES abil_constitution)",
+      "basis": "The row text supports this finding. Watered-down swill — Penalizes Constitution.",
+      "disposition": "represented",
+      "references": [
+        "22f0d797ef877811b3f92651a66f3fa33dc042b6b3198ecee71e1c1772c7f237"
+      ],
+      "remove": "item_watered_down_swill",
+      "affected": "abil_constitution",
+      "impact": "Recheck stat penalty for Watered-Down Swill if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td12"
+      ],
+      "effect": "Legacy L699 item_watered_down_swill CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 699. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of 58790f694827ecfb1b3355ece3c61767b3b457482f97f12c6b707deedc810767.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td13",
+        "reviewer/r018",
+        "reviewer/r021",
+        "reviewer/r022"
+      ],
+      "effect": "Vinegary wine numeric sale price (5 cp), penalty magnitude (-1), duration (1 hour), and cosmetic flavor (stains teeth purple)",
+      "basis": "The row text supports this finding. Vinegary wine costs 5 cp. Vinegary wine — Modifier magnitude is one point (numeric). Vinegary wine — Modifier expires after one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td14",
+        "reviewer/r020"
+      ],
+      "effect": "Vinegary wine imposes a temporary Charisma penalty (existing L676 item_vinegary_wine MODIFIES abil_charisma)",
+      "basis": "The row text supports this finding. Vinegary wine — Penalizes Charisma.",
+      "disposition": "represented",
+      "references": [
+        "bdedef46fd44194c02924a5eebe3cdf5e8a8361acd12dee1b434b1c29c2cd15c"
+      ],
+      "remove": "item_vinegary_wine",
+      "affected": "abil_charisma",
+      "impact": "Recheck stat penalty for Vinegary Wine if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td15"
+      ],
+      "effect": "Legacy L675 item_vinegary_wine CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 675. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of a0b92e922125c77bb32ee9601f0c0dada5e0c02c73cb20cb3b2d60437a6c814d.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td16",
+        "reviewer/r024",
+        "reviewer/r027",
+        "reviewer/r028"
+      ],
+      "effect": "Stale ale numeric sale price (5 cp), penalty magnitude (-1), duration (1 hour), and flavor descriptor (dulls the senses)",
+      "basis": "The row text supports this finding. Stale ale costs 5 cp. Stale ale — Modifier magnitude is one point (numeric). Stale ale — Modifier expires after one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td17",
+        "reviewer/r026"
+      ],
+      "effect": "Stale ale imposes a temporary Wisdom penalty (existing L633 item_stale_ale MODIFIES abil_wisdom)",
+      "basis": "The row text supports this finding. Stale ale — Penalizes Wisdom.",
+      "disposition": "represented",
+      "references": [
+        "6d8bcc17a794c2f90e8e9cb9f6ca431c5f7c9fcbb11be362faddf902980e80b3"
+      ],
+      "remove": "item_stale_ale",
+      "affected": "abil_wisdom",
+      "impact": "Recheck stat penalty for Stale Ale if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td18"
+      ],
+      "effect": "Legacy L632 item_stale_ale CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 632. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of 3b017c9908e8d68eb60b0df88b5e63a4948aa8b5ee80cb1cff62ff99acf6eb70.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td19",
+        "reviewer/r030",
+        "reviewer/r035"
+      ],
+      "effect": "Clear spirits numeric sale price (1 sp), effect count (1), and sensory flavor (burns)",
+      "basis": "The row text supports this finding. Clear spirits costs 1 sp. Clear spirits — Ends one qualifying effect (numeric limit).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td20",
+        "reviewer/r032",
+        "reviewer/r033",
+        "reviewer/r034"
+      ],
+      "effect": "Clear spirits ends a negative effect of another tavern drink (proposed missing item_clear_spirits MODIFIES tbl_tavern_drinks, negates/read; activates registered degree-0 item_clear_spirits)",
+      "basis": "Only one existing bad effect of another drink ends. A benefit or no bad effect supplies no eligible target. Selection and availability are unchanged.",
+      "disposition": "represented",
+      "references": [
+        "a5fc0ad5c15e95f648e378123d4f40aeedad1672c3e1a160b1c19c957c317e5d"
+      ],
+      "remove": "item_clear_spirits",
+      "affected": "tbl_tavern_drinks",
+      "impact": "Recheck negative drink effect for Clear Spirits if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td21",
+        "reviewer/r037",
+        "reviewer/r039",
+        "reviewer/r040"
+      ],
+      "effect": "House ale numeric sale price (2 sp), sensory flavor (crisp and clean), and tavern pricing note (first mug is free; pricing/flavor only, item_house_ale stays degree 0)",
+      "basis": "The reader separates the first-mug waiver. DEC-2026-0139 Q2 retains the zero first price and subsequent listed price in prose. No independent gear or check rule.",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td22",
+        "reviewer/r042",
+        "reviewer/r046"
+      ],
+      "effect": "Autumn mead numeric sale price (3 sp), multiplier magnitude (doubles), and sensory flavor (floral)",
+      "basis": "The row text supports this finding. Autumn mead costs 3 sp. Autumn mead — Multiplier is two (numeric).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td23",
+        "reviewer/r044",
+        "reviewer/r045"
+      ],
+      "effect": "Autumn mead amplifies the effect of the next tavern drink (proposed missing item_autumn_mead MODIFIES tbl_tavern_drinks, neutral/read; activates registered degree-0 item_autumn_mead)",
+      "basis": "Double the immediately following drink effect whether beneficial or harmful. No effect on later drinks or selection odds.",
+      "disposition": "represented",
+      "references": [
+        "653ec2ef361da7f4ed772b8b79990dc825affd72e74d449c748d5fcab60e111c"
+      ],
+      "remove": "item_autumn_mead",
+      "affected": "tbl_tavern_drinks",
+      "impact": "Recheck next drink effect for Autumn Mead if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td24",
+        "reviewer/r048",
+        "reviewer/r051",
+        "reviewer/r052"
+      ],
+      "effect": "Halfling summer wine numeric sale price (5 sp), bonus magnitude (+1), duration (1 hour), and flavor (sparkling)",
+      "basis": "The row text supports this finding. Halfling summer wine costs 5 sp. Halfling summer wine — Modifier magnitude is one point (numeric). Halfling summer wine — Modifier expires after one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td25",
+        "reviewer/r050"
+      ],
+      "effect": "Halfling summer wine grants a temporary Charisma bonus (existing L398 item_halfling_summer_wine MODIFIES abil_charisma)",
+      "basis": "The row text supports this finding. Halfling summer wine — Boosts Charisma.",
+      "disposition": "represented",
+      "references": [
+        "e5d1aaafe3285c23abaf62fb309e6fb04ceb30731549df58ea4f6cef0ea49ac8"
+      ],
+      "remove": "item_halfling_summer_wine",
+      "affected": "abil_charisma",
+      "impact": "Recheck stat bonus for Halfling Summer Wine if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td26"
+      ],
+      "effect": "Legacy L397 item_halfling_summer_wine CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 397. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of dc65b4d7d36ba1a18680bdf1f3f44d1940388d8d1677f83de6505dab2bfb587e.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td27",
+        "reviewer/r054",
+        "reviewer/r057",
+        "reviewer/r058"
+      ],
+      "effect": "Elvish brandy numeric sale price (5 sp), bonus magnitude (+1), duration (1 hour), and flavor (spiced)",
+      "basis": "The row text supports this finding. Elvish brandy costs 5 sp. Elvish brandy — Modifier magnitude is one point (numeric). Elvish brandy — Modifier expires after one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td28",
+        "reviewer/r056"
+      ],
+      "effect": "Elvish brandy grants a temporary Intelligence bonus (existing L378 item_elvish_brandy MODIFIES abil_intelligence)",
+      "basis": "The row text supports this finding. Elvish brandy — Boosts Intelligence.",
+      "disposition": "represented",
+      "references": [
+        "b0ef288303780886cd4a1589f083ff9d0c632890dfabb8e29978e01ba49778f4"
+      ],
+      "remove": "item_elvish_brandy",
+      "affected": "abil_intelligence",
+      "impact": "Recheck stat bonus for Elvish Brandy if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td29"
+      ],
+      "effect": "Legacy L377 item_elvish_brandy CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 377. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of 8aaea3b9a04c965c2e319255bd751d12b8e1aabc0b005440cf6a3de96375d215.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td30",
+        "reviewer/r060",
+        "reviewer/r063"
+      ],
+      "effect": "Dwarvish gold ale numeric sale price (5 sp), healing die (1d4), serving unit (per mug), and flavor (icy cold)",
+      "basis": "The row text supports this finding. Dwarvish gold ale costs 5 sp. Dwarvish gold ale — Roll 1d4 for the amount restored.",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td31",
+        "reviewer/r062",
+        "reviewer/r064"
+      ],
+      "effect": "Dwarvish gold ale restores Hit Points when consumed (existing L374 item_dwarvish_gold_ale MODIFIES rule_hit_points)",
+      "basis": "Each mug restores HP. The die remains a source parameter.",
+      "disposition": "represented",
+      "references": [
+        "f6c72822ec76df3fd646d539bb11b5f35f54a3870cc3aaffcd7da9b16c3d48b8"
+      ],
+      "remove": "item_dwarvish_gold_ale",
+      "affected": "rule_hit_points",
+      "impact": "Recheck drink recovery for Dwarvish Gold Ale if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td32"
+      ],
+      "effect": "Legacy L373 item_dwarvish_gold_ale CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 373. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of 52c7e947d2e9e016a6b46b34cdadd801a6f191a15e60acf05d5ff7e7b30cc0bf.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td33",
+        "reviewer/r066",
+        "reviewer/r069",
+        "reviewer/r070"
+      ],
+      "effect": "Aged royal wine numeric sale price (2 gp), bonus magnitude (+1), duration (1 hour), and flavor (smooth and rich)",
+      "basis": "The row text supports this finding. Aged royal wine costs 2 gp. Aged royal wine — Modifier magnitude is one point (numeric). Aged royal wine — Modifier expires after one hour (numeric duration).",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td34",
+        "reviewer/r068"
+      ],
+      "effect": "Aged royal wine grants a temporary Wisdom bonus (existing L292 item_aged_royal_wine MODIFIES abil_wisdom)",
+      "basis": "The row text supports this finding. Aged royal wine — Boosts Wisdom.",
+      "disposition": "represented",
+      "references": [
+        "1580bdbf8ad772fed5022a0a0cf03056e390a0031d674aedbf1273863bd6e357"
+      ],
+      "remove": "item_aged_royal_wine",
+      "affected": "abil_wisdom",
+      "impact": "Recheck stat bonus for Aged Royal Wine if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td35"
+      ],
+      "effect": "Legacy L291 item_aged_royal_wine CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 291. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of e9ad0182775e4e61aa6ace1d787d397ba2ff4f8a227a8958cf139ed51b3f0466.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td36",
+        "reviewer/r072",
+        "reviewer/r073"
+      ],
+      "effect": "Van Dinkle whiskey numeric sale price (20 gp a sip), scarcity lore (only 5 bottles made), and numeric XP magnitude (+1)",
+      "basis": "The row text supports this finding. Van Dinkle whiskey costs 20 gp a sip. Van Dinkle whiskey — Price applies per sip.",
+      "disposition": "excluded",
+      "reason": "numeric"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td37",
+        "reviewer/r075",
+        "reviewer/r076"
+      ],
+      "effect": "Van Dinkle whiskey grants an XP award when consumed (existing L674 item_van_dinkle_whiskey MODIFIES exp_xp)",
+      "basis": "One XP is the numeric value of the award. Price per sip does not independently specify award frequency.",
+      "disposition": "represented",
+      "references": [
+        "ace5be991839308bfd5c8d719c93667d7a747878372fc90626ad8426940a4f44"
+      ],
+      "remove": "item_van_dinkle_whiskey",
+      "affected": "exp_xp",
+      "impact": "Recheck drink award for Van Dinkle Whiskey if the cited rule changes."
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "analyst/td38"
+      ],
+      "effect": "Legacy L673 item_van_dinkle_whiskey CLASSIFIED_AS item_gear is unsupported by source prose under Constitution 2.4 (proposed removal)",
+      "basis": "Analyst identified legacy line 673. The independent reader finds a drink and price only as to classification. Neither the table nor Basic Gear assigns the gear category or applies a gear procedure. Verified removal of 8badc4a2990f65b98c49981c45771e486a906558a898975979cfbd6258a2e99d.",
+      "disposition": "excluded",
+      "reason": "mention_only"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r013"
+      ],
+      "effect": "Watered-down swill — Exclude descriptive detail “toxic” as nonmechanical beyond the stated modifier. No separate rule is specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r019"
+      ],
+      "effect": "Vinegary wine — Exclude descriptive detail “stains teeth purple” as nonmechanical beyond the stated modifier. No separate rule is specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r025"
+      ],
+      "effect": "Stale ale — Exclude descriptive detail “dulls the senses” as nonmechanical beyond the stated modifier. No separate rule is specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r031"
+      ],
+      "effect": "Clear spirits — Exclude burning sensation as nonmechanical. No damage rule specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r038"
+      ],
+      "effect": "House ale — Exclude crisp and clean as nonmechanical tasting notes.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r043"
+      ],
+      "effect": "Autumn mead — Exclude floral tasting note as nonmechanical.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r049"
+      ],
+      "effect": "Halfling summer wine — Exclude descriptive detail “sparkling” as nonmechanical beyond the stated modifier. No separate rule is specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r055"
+      ],
+      "effect": "Elvish brandy — Exclude descriptive detail “spiced” as nonmechanical beyond the stated modifier. No separate rule is specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r061"
+      ],
+      "effect": "Dwarvish gold ale — Exclude icy cold as nonmechanical serving detail.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r067"
+      ],
+      "effect": "Aged royal wine — Exclude descriptive detail “smooth and rich” as nonmechanical beyond the stated modifier. No separate rule is specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    },
+    {
+      "source_ref": "shadowdark:SD:the-game-master:taverns:tavern-drinks-table",
+      "findings": [
+        "reviewer/r074"
+      ],
+      "effect": "Van Dinkle whiskey — Exclude five bottles made as a production detail. No availability procedure specified.",
+      "basis": "Reader distinguishes this description from the operative or pricing text on the same line. No independent mechanical procedure is specified.",
+      "disposition": "excluded",
+      "reason": "nonmechanical"
+    }
+  ]
+}
