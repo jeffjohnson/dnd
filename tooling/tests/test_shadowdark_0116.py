@@ -348,7 +348,7 @@ class ReleasedFocusCoverage(unittest.TestCase):
             return
         self.assertTrue(retrieval.has_integrated_shared_duration())
         _, evidence = retrieval.verified_snapshot()
-        self.assertEqual(len(evidence), 45)
+        self.assertEqual(len(evidence), 269 if retrieval.has_integrated_supplement_spell_lists() else 45)
         self.assertGreaterEqual(len(graph.edges), 1850)
         self.assertGreaterEqual(len(graph.nodes), 744)
         self.assertGreaterEqual(len(Registry.load(paths.registry).rows), 1045)

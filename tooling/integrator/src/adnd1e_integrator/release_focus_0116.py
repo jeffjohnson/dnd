@@ -130,15 +130,31 @@ def check_projection(root, backup, graph, batch, data):
 
 
 def check_coverage(root, graph, evidence):
-    tier_ev = [r for r in evidence if r["edge_type"] == "CLASSIFIED_AS"]
+    tier_ev = [
+        r for r in evidence
+        if r["edge_type"] == "CLASSIFIED_AS" and r["target_node_id"].startswith("rule_spell_tier_")
+    ]
     dur_ev = [r for r in evidence if r["edge_type"] == "FEEDS_INTO"]
-    require(
-        len(evidence) == 45 and len(tier_ev) == 41 and len(dur_ev) == 4
-        and all(r["role"] == "support" for r in evidence),
-        f"Expected 45 support evidence rows (41 tier + 4 duration), got {len(evidence)}",
-    )
-    tier_spells = {r["source_node_id"] for r in tier_ev}
-    require(len(tier_spells) == 10, "Missing shared tier spell")
+    if retrieval.has_integrated_supplement_spell_lists():
+        require(
+            len(evidence) == 269 and len(dur_ev) == 4
+            and all(r["role"] == "support" for r in evidence),
+            f"Expected 269 support evidence rows (with 4 duration), got {len(evidence)}",
+        )
+        tier_spells = {
+            r["source_node_id"] for r in tier_ev
+            if any(x["source_node_id"] == r["source_node_id"] and x["book"] == "SD" for x in tier_ev)
+            and any(x["source_node_id"] == r["source_node_id"] and x["book"] == "CS1" for x in tier_ev)
+        }
+        require(len(tier_spells) == 10, "Missing shared tier spell")
+    else:
+        require(
+            len(evidence) == 45 and len(tier_ev) == 41 and len(dur_ev) == 4
+            and all(r["role"] == "support" for r in evidence),
+            f"Expected 45 support evidence rows (41 tier + 4 duration), got {len(evidence)}",
+        )
+        tier_spells = {r["source_node_id"] for r in tier_ev}
+        require(len(tier_spells) == 10, "Missing shared tier spell")
     for spell in sorted(tier_spells):
         for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
             ans = retrieval.lookup_tier(evidence, spell, scope)

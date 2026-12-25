@@ -186,7 +186,8 @@ class TestSharedEvidence(unittest.TestCase):
         with (CANONICAL / "nodes_master.csv").open() as f:
             cls.labels = {n["id"]: n["label"] for n in csv.DictReader(f)}
         cls.passages = []
-        for book in ("sd", "cs1"):
+        books = ("sd", "cs1", "cs3") if retrieval.has_integrated_supplement_spell_lists() else ("sd", "cs1")
+        for book in books:
             path = ROOT / "books/shadowdark" / book / "jsonl/passages.jsonl"
             cls.passages.extend(map(json.loads, path.read_text().splitlines()))
 
@@ -208,8 +209,14 @@ class TestSharedEvidence(unittest.TestCase):
                 self.assertEqual(generated.read_bytes(), (published / generated.name).read_bytes())
 
     def test_thirty_tier_lookups_and_conflict_isolation(self):
-        tier_records = [r for r in self.records if r["edge_type"] == "CLASSIFIED_AS"]
-        self.assertEqual({r["source_node_id"] for r in tier_records}, {"spell_" + name for name in SHARED})
+        tier_records = [
+            r for r in self.records
+            if r["edge_type"] == "CLASSIFIED_AS" and r["target_node_id"].startswith("rule_spell_tier_")
+        ]
+        if retrieval.has_integrated_supplement_spell_lists():
+            self.assertTrue({"spell_" + name for name in SHARED} <= {r["source_node_id"] for r in tier_records})
+        else:
+            self.assertEqual({r["source_node_id"] for r in tier_records}, {"spell_" + name for name in SHARED})
         for name, expected in SHARED.items():
             node = "spell_" + name
             ids = set()
@@ -237,9 +244,11 @@ class TestSharedEvidence(unittest.TestCase):
 
     def test_evidence_is_order_independent_and_rejects_missing_support(self):
         include_dur = retrieval.has_integrated_shared_duration()
+        include_supp = retrieval.has_integrated_supplement_spell_lists()
         projected = retrieval.build_evidence(
             reversed(self.edges), self.labels, reversed(self.passages),
             include_shared_duration=include_dur,
+            include_supplement_spell_lists=include_supp,
         )
         self.assertEqual(projected, [{k: v for k, v in r.items() if k not in {"snapshot_sha256", "schema_version"}}
                                      for r in self.records])

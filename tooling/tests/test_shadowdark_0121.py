@@ -623,7 +623,7 @@ class ReleasedDec0121Coverage(unittest.TestCase):
         self.assertTrue(set(mig0121.RETIRED_TABLES).isdisjoint(graph.node_ids))
         self.assertTrue(set(mig0121.RETIRED_TABLES).isdisjoint(reg.ids))
         _, evidence = retrieval.verified_snapshot()
-        self.assertEqual(len(evidence), 45)
+        self.assertEqual(len(evidence), 269 if retrieval.has_integrated_supplement_spell_lists() else 45)
         nodes_map = {n["id"]: n for n in graph.nodes}
         for nid, spec in mig0121.NEW_TABLES.items():
             self.assertGreaterEqual(int(nodes_map[nid]["degree"]), spec["degree"], nid)

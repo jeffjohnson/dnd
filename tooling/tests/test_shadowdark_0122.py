@@ -551,7 +551,7 @@ class ReleasedDec0122Coverage(unittest.TestCase):
         self.assertGreaterEqual(len(graph.nodes), 762)
         self.assertTrue(expected_aids <= live_aids)
         _, evidence = retrieval.verified_snapshot()
-        self.assertEqual(len(evidence), 45)
+        self.assertEqual(len(evidence), 269 if retrieval.has_integrated_supplement_spell_lists() else 45)
         nodes_map = {n["id"]: n for n in graph.nodes}
         for nid, spec in mig0122.EXPECTED_ENDPOINT_DEGREES.items():
             self.assertGreaterEqual(int(nodes_map[nid]["degree"]), spec["after"][0], nid)
