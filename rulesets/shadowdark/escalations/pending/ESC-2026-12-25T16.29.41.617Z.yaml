@@ -1,0 +1,429 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T16.29.41.617Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-25T16:29:41.617Z'
+question: >-
+  Against live baseline INT-20261225-002 (2,036 assertions, 765 canonical nodes, 1,060 registry rows,
+  269 paired evidence records) on rotation/shadowdark-tavern-drinks-audit (base main
+  74fcfdc8c4f8e9a090d4691de3e9ce276dc1ffbb), executing the queued SD p. 137 TAVERN DRINKS TABLE
+  item_gear audit (the sole tavern drinks table across all 4 Shadowdark books; CS1-CS3 verified 0):
+  (Q1 / 9 Unsupported CLASSIFIED_AS item_gear Rows) Under Constitution 1.11 Section 2.4 (DEC-2026-0135),
+  equipment classification requires an individual source entry establishing the category and a named
+  rule using it ("A sale price, a table location or an ID prefix alone never establishes membership").
+  Nine of the 12 drinks on SD p. 137 TAVERN DRINKS TABLE currently carry legacy CLASSIFIED_AS item_gear
+  edges (L291 item_aged_royal_wine, L319 item_barnacle_grog, L373 item_dwarvish_gold_ale, L377
+  item_elvish_brandy, L397 item_halfling_summer_wine, L632 item_stale_ale, L673 item_van_dinkle_whiskey,
+  L675 item_vinegary_wine, L699 item_watered_down_swill), even though SD p. 137 is a GM tavern table
+  outside SD pp. 34-35 GEAR / BASIC GEAR TABLE with no gear-slot assignment or gear rule citing them
+  (and the other 3 drinks already sit registered at degree 0 without CLASSIFIED_AS item_gear). Should
+  Architect authorize removing all 9 unsupported CLASSIFIED_AS item_gear rows (Option 1A recommended,
+  following DEC-2026-0130 L353/L478 removals; all 9 drink nodes remain active via their operative drink
+  effects; item_gear degree 22 -> 13; 0 nodes retired; 0 evidence rows affected), vs retaining them
+  (Option 1B)?
+  (Q2 / 4 Operative Mechanical Gaps Surfaced on the Same 15-Line Passage) Complete Mechanical Coverage
+  1.0 inspection of all 15 nonblank lines of SD p. 137 TAVERN DRINKS TABLE surfaced 4 unmodeled
+  operative drink mechanics using only existing registered nodes (0 new node registrations):
+  (a) Barnacle grog (line 5, "DC 9 Constitution check or blind 1 hour"): abil_constitution FEEDS_INTO
+  item_barnacle_grog (aspect "resist blindness check", neutral/derived) and item_barnacle_grog MODIFIES
+  rule_check (aspect "lost sense", condition "on failed Constitution check", worsens/read, mirroring
+  L1153 spell_blind_deafen MODIFIES rule_check and SD p. 85 CONDITIONS);
+  (b) Clear spirits (line 9, "ends 1 bad effect of another drink", item_clear_spirits already registered
+  at degree 0): item_clear_spirits MODIFIES tbl_tavern_drinks (aspect "negative drink effect", condition
+  "when ending another drink effect", negates/read; activates degree-0 item_clear_spirits);
+  (c) Autumn mead (line 11, "doubles effect of next drink", item_autumn_mead already registered at
+  degree 0): item_autumn_mead MODIFIES tbl_tavern_drinks (aspect "next drink effect", condition "on next
+  drink", neutral/read; activates degree-0 item_autumn_mead); while House ale (line 10, "first mug is
+  free") is pure pricing/flavor so item_house_ale stays registered at degree 0.
+  Should Architect include these 4 operative additions + 2 registered degree-0 activations in the same
+  indivisible migration (Option 2A recommended: 2,036 - 9 + 4 = 2,031 assertions, 765 -> 767 canonical
+  nodes, 1,060 registry rows, zero revisit of SD p. 137), vs executing removals-only now and deferring
+  the 4 drink gaps (Option 2B: 2,036 -> 2,027 assertions, 765 canonical nodes, 1,060 registry rows)?
+  (Q3 / Packaging Model) Confirm migration packaging: under Option 2A, two mandatory companion GUPs
+  under one sole Architect Decision following DEC-2026-0130 precedent (direct decision_migration_v1 for
+  the 9 exact removals + CSV GUP for the 4 ordinary additions [1..4] and 2 degree-0 registered
+  activations, 0 new node registrations, released atomically); under Option 2B, a single direct
+  decision_migration_v1 GUP for the 9 exact removals.
+  (Q4 / Bounded Scope & Preservation) Confirm bounding Mechanical Coverage 1.0 to the single passage
+  shadowdark:SD:the-game-master:taverns:tavern-drinks-table (15 nonblank lines, 38 atomic Analyst
+  findings, fresh isolated blind reading, SD pp. 136-137 TAVERNS / SD pp. 34-35 GEAR / SD p. 85
+  CONDITIONS / SD pp. 178-179 TAVERN ENCOUNTERS TABLE as context only), preserving all 9 existing
+  operative drink-effect rows, L1066 rule_taverns RESOLVED_BY tbl_tavern_drinks, L1685
+  tbl_tavern_encounters CROSS_REFERENCES item_van_dinkle_whiskey, all 5 SD p. 34 GEAR CLASSIFIED_AS
+  item_gear rows, and all other queued WORK_LOG.md follow-ups untouched.
+originating_artifacts:
+  origin: >-
+    Analyst audit of queued Shadowdark follow-up (9 SD p. 137 TAVERN DRINKS TABLE item_gear rows)
+    against INT-20261225-002 under Constitution 1.11, Mechanical Coverage 1.0, and Source Retrieval 1.0.
+  rotation_branch: rotation/shadowdark-tavern-drinks-audit
+  base_main_commit: 74fcfdc8c4f8e9a090d4691de3e9ce276dc1ffbb
+  integration_id: INT-20261225-002
+  integration_checksum: sha256:63b507667125f7c264c7e436fadafe6bdd4a5fc7e6ff998c9100031da765a409
+  source_retrieval_1_0:
+    mcp_server: shadowdark_source
+    service_snapshot: 7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92
+    verified_book_digests_match_approved_exports: true
+    cross_book_tavern_drink_tables_checked:
+      SD: 1
+      CS1: 0
+      CS2: 0
+      CS3: 0
+  mechanical_coverage_1_0:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T16.29.41.617Z/scope.txt
+    scope_checksum: sha256:4b638f02cdf392bb7a68d1f16c9b324a600d7eea7930f6d99dcc6f13782cb0c8
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T16.29.41.617Z/analyst.json
+    analyst_inventory_checksum: sha256:d8502e897820c75cf7aefa54060c29a6972648b90eaf4889420c850358a9498e
+    actor: primary-agy-1210c262
+    source_snapshot: a00c8f6bf406ed1877144e57c060cd6a89c5c63d4f82a9c218797873c0cbedda
+    audit_snapshot: a7bfee6cc5f0162cce2e617d1d14322548afee23d2a60b3e12c76d4bba5c9101
+    scoped_passages: 1
+    nonblank_lines: 15
+    candidate_lines: 12
+    findings_count: 38
+    citation_failures: 0
+    primary_passages:
+    - shadowdark:SD:the-game-master:taverns:tavern-drinks-table
+    context_only:
+    - shadowdark:SD:the-game-master:taverns
+    - shadowdark:SD:characters:gear
+    - shadowdark:SD:gameplay:crawling:conditions
+    - shadowdark:SD:the-game-master:tavern:tavern-encounters-table
+smallest_relevant_source_excerpt: >-
+  SD p. 137 TAVERN DRINKS TABLE (shadowdark:SD:the-game-master:taverns:tavern-drinks-table):
+  d12 1: "Barnacle grog. 1 cp, DC 9 Constitution check or blind 1 hour" |
+  2: "Watered-down swill. 3 cp, toxic, -1 Constitution 1 hour" |
+  3: "Vinegary wine. 5 cp, stains teeth purple, -1 Charisma 1 hour" |
+  4: "Stale ale. 5 cp, dulls the senses, -1 Wisdom 1 hour" |
+  5: "Clear spirits. 1 sp, burns, ends 1 bad effect of another drink" |
+  6: "House ale. 2 sp, crisp and clean, first mug is free" |
+  7: "Autumn mead. 3 sp, floral, doubles effect of next drink" |
+  8: "Halfling summer wine. 5 sp, sparkling, +1 Charisma 1 hour" |
+  9: "Elvish brandy. 5 sp, spiced, +1 Intelligence 1 hour" |
+  10: "Dwarvish gold ale. 5 sp, icy cold, regain 1d4 HP per mug" |
+  11: "Aged royal wine. 2 gp, smooth and rich, +1 Wisdom 1 hour" |
+  12: "Van Dinkle whiskey. 20 gp a sip, only 5 bottles made, +1 XP".
+  Context SD p. 35 GEAR SLOTS: "Unless noted, all gear besides typical clothing fills one gear slot."
+  Context SD p. 85 CONDITIONS: "For example, a blinded character has disadvantage on tasks requiring sight".
+local_graph_neighborhood:
+  baseline_summary:
+    integration_id: INT-20261225-002
+    assertions: 2036
+    canonical_nodes: 765
+    registry_rows: 1060
+    assertion_evidence_records: 269
+    sd_p137_edges_total: 19
+    sd_p137_evidence_hits: 0
+    item_gear_degree_before: 22
+    item_gear_classified_as_before: 14
+    item_gear_classified_as_sd_p34: 5
+    item_gear_classified_as_sd_p137: 9
+  proposed_removals_option_1a:
+  - canonical_row: 291
+    assertion_id: e9ad0182775e4e61aa6ace1d787d397ba2ff4f8a227a8958cf139ed51b3f0466
+    source_id: item_aged_royal_wine
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 292
+  - canonical_row: 319
+    assertion_id: bef354a0c5c8d045b1d654f5f302757ae89b849b96a1ed411d93b33a124806de
+    source_id: item_barnacle_grog
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 320
+  - canonical_row: 373
+    assertion_id: 52c7e947d2e9e016a6b46b34cdadd801a6f191a15e60acf05d5ff7e7b30cc0bf
+    source_id: item_dwarvish_gold_ale
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 374
+  - canonical_row: 377
+    assertion_id: 8aaea3b9a04c965c2e319255bd751d12b8e1aabc0b005440cf6a3de96375d215
+    source_id: item_elvish_brandy
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 378
+  - canonical_row: 397
+    assertion_id: dc65b4d7d36ba1a18680bdf1f3f44d1940388d8d1677f83de6505dab2bfb587e
+    source_id: item_halfling_summer_wine
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 398
+  - canonical_row: 632
+    assertion_id: 3b017c9908e8d68eb60b0df88b5e63a4948aa8b5ee80cb1cff62ff99acf6eb70
+    source_id: item_stale_ale
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 633
+  - canonical_row: 673
+    assertion_id: 8badc4a2990f65b98c49981c45771e486a906558a898975979cfbd6258a2e99d
+    source_id: item_van_dinkle_whiskey
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 674
+  - canonical_row: 675
+    assertion_id: a0b92e922125c77bb32ee9601f0c0dada5e0c02c73cb20cb3b2d60437a6c814d
+    source_id: item_vinegary_wine
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 676
+  - canonical_row: 699
+    assertion_id: 58790f694827ecfb1b3355ece3c61767b3b457482f97f12c6b707deedc810767
+    source_id: item_watered_down_swill
+    edge_type: CLASSIFIED_AS
+    target_id: item_gear
+    aspect: equipment category
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    retained_sibling_row: 700
+  proposed_additions_option_2a:
+  - source_line: 5
+    finding_id: td07
+    assertion_id: 4939638e5b1ee0f48ff38007fea2430216b561c7211e22159f6a167c7b8da0e2
+    source_id: abil_constitution
+    source_label: Constitution
+    edge_type: FEEDS_INTO
+    target_id: item_barnacle_grog
+    target_label: Barnacle Grog
+    aspect: resist blindness check
+    condition: ''
+    polarity: neutral
+    polarity_basis: derived
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    evidence: explicit_rule
+    status: core
+  - source_line: 5
+    finding_id: td08
+    assertion_id: 1863c6bac922fa76e1ab5a7940252d916eccba6cc3a68430c89ca8417d7570eb
+    source_id: item_barnacle_grog
+    source_label: Barnacle Grog
+    edge_type: MODIFIES
+    target_id: rule_check
+    target_label: Check
+    aspect: lost sense
+    condition: on failed Constitution check
+    polarity: worsens
+    polarity_basis: read
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    evidence: explicit_rule
+    status: core
+  - source_line: 9
+    finding_id: td20
+    assertion_id: a5fc0ad5c15e95f648e378123d4f40aeedad1672c3e1a160b1c19c957c317e5d
+    source_id: item_clear_spirits
+    source_label: Clear Spirits
+    edge_type: MODIFIES
+    target_id: tbl_tavern_drinks
+    target_label: Tavern Drinks Table
+    aspect: negative drink effect
+    condition: when ending another drink effect
+    polarity: negates
+    polarity_basis: read
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    evidence: explicit_rule
+    status: core
+    activates_registered_degree_0: item_clear_spirits
+  - source_line: 11
+    finding_id: td23
+    assertion_id: 653ec2ef361da7f4ed772b8b79990dc825affd72e74d449c748d5fcab60e111c
+    source_id: item_autumn_mead
+    source_label: Autumn Mead
+    edge_type: MODIFIES
+    target_id: tbl_tavern_drinks
+    target_label: Tavern Drinks Table
+    aspect: next drink effect
+    condition: on next drink
+    polarity: neutral
+    polarity_basis: read
+    book: SD
+    page: '137'
+    section: TAVERN DRINKS TABLE
+    evidence: explicit_rule
+    status: core
+    activates_registered_degree_0: item_autumn_mead
+  registered_degree_0_drink_nodes:
+  - id: item_clear_spirits
+    label: Clear Spirits
+    kind: item
+    baseline_degree: 0
+    option_2a_action: activate_registered (0 -> 1)
+  - id: item_autumn_mead
+    label: Autumn Mead
+    kind: item
+    baseline_degree: 0
+    option_2a_action: activate_registered (0 -> 1)
+  - id: item_house_ale
+    label: House Ale
+    kind: item
+    baseline_degree: 0
+    option_2a_action: keep_registered_degree_0 (pricing/flavor only)
+  projected_counts:
+    option_1a_plus_2a:
+      assertions: 2031
+      canonical_nodes: 767
+      registry_rows: 1060
+      evidence_records: 269
+      new_node_registrations: 0
+      registered_activations: 2
+    option_1a_plus_2b:
+      assertions: 2027
+      canonical_nodes: 765
+      registry_rows: 1060
+      evidence_records: 269
+      new_node_registrations: 0
+      registered_activations: 0
+affected_canonical_ids:
+- item_gear
+- item_aged_royal_wine
+- item_barnacle_grog
+- item_dwarvish_gold_ale
+- item_elvish_brandy
+- item_halfling_summer_wine
+- item_stale_ale
+- item_van_dinkle_whiskey
+- item_vinegary_wine
+- item_watered_down_swill
+- abil_constitution
+- rule_check
+- tbl_tavern_drinks
+- item_clear_spirits
+- item_autumn_mead
+evidence:
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T16.29.41.617Z/scope.txt
+  checksum: sha256:4b638f02cdf392bb7a68d1f16c9b324a600d7eea7930f6d99dcc6f13782cb0c8
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T16.29.41.617Z/analyst.json
+  checksum: sha256:d8502e897820c75cf7aefa54060c29a6972648b90eaf4889420c850358a9498e
+  role: analyst_inventory
+- path: rulesets/shadowdark/manifests/INT-20261225-002.json
+  checksum: sha256:63b507667125f7c264c7e436fadafe6bdd4a5fc7e6ff998c9100031da765a409
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:85133f7f1b4dbb0c15806834b268bb2a7d6e56ea09cbfd3fbadd2c64a0cbd77c
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:6aecd1b319dfaa511f2e46f7483ae04ae8b28bef70562dbb15ed6a911bdb2f4e
+  role: nodes_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:6a5a00d3953e1fede4ecc9bb0e2f352e27e25962fbd0f1026f00847f8fd4b259
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:ec6898afd1f918f9ee47ae0adc40f47dfabe491ea7d0065fb00a229ae22c193d
+  role: registry_baseline
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:22f3b500daabf8659caefc1af7a774389364b2534c1d5e2f8467e94ddb2040c8
+  role: cross_book_evidence_baseline
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+  role: governing_constitution_1_11
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:4ee55bc4e7796a66181561eb5363eac21e93c4f9942a86e8398728fdc1468dd4
+  role: ruleset_manifest_1_11
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_passages_sd
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:f690ecfefd959c661293d429dab4bce5f24992221db416eb0c86ef8f2e1219c9
+  role: edge_links_sd
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:dcd8d7acc0f73ade1d26b4ab6bb9e5af533a41f77b1f67d84daf679da6ba1e30
+  role: edge_link_report_sd
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: validated_source_release_sd
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0130.yaml
+  checksum: sha256:a2f8210c4b12ca049bb29fb85b48e0d903636843960fae578b734cdee3b2c3e5
+  role: item_gear_removal_and_companion_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0135.yaml
+  checksum: sha256:4e64375e731eb0f8075ef3ee468ac7c0cd7386aaebcb8670da45c8c42528e1e7
+  role: equipment_category_governance_precedent
+options_considered:
+- id: Option 1A + 2A (Recommended)
+  summary: >-
+    Remove all 9 unsupported SD p. 137 CLASSIFIED_AS item_gear rows AND add the 4 missing operative
+    drink dependencies on the same table (Barnacle grog CON input + lost-sense blindness modifier,
+    Clear spirits negative-drink negation, Autumn mead next-drink amplification; activating registered
+    degree-0 item_clear_spirits and item_autumn_mead, 0 new node registrations) via two mandatory
+    companion GUPs under one sole Architect Decision (DEC-2026-0130 precedent). Yields 2,031
+    assertions, 767 canonical nodes, 1,060 registry rows, 269 snapshot-rebound evidence records, and
+    closes SD p. 137 TAVERN DRINKS TABLE completely in one audit cycle.
+- id: Option 1A + 2B
+  summary: >-
+    Remove ONLY the 9 unsupported SD p. 137 CLASSIFIED_AS item_gear rows via a single direct
+    decision_migration_v1 GUP (2,027 assertions, 765 canonical nodes, 1,060 registry rows, 269
+    evidence records) and defer the 4 operative drink gaps (d12 = 1, 5, 7) to a future rotation.
+- id: Option 1B
+  summary: >-
+    Retain the 9 SD p. 137 CLASSIFIED_AS item_gear rows by amending Constitution 1.11 Section 2.4 to
+    treat tavern consumables as gear (not recommended; contradicts DEC-2026-0130 and DEC-2026-0135).
+recommended_resolution: >-
+  Approve Option 1A + 2A under one sole Architect Decision (DEC-2026-0139) with two mandatory
+  companion GUPs (direct decision_migration_v1 for the 9 exact CLASSIFIED_AS item_gear removals +
+  CSV GUP for the 4 ordinary additions and 2 registered degree-0 activations), bounded to
+  shadowdark:SD:the-game-master:taverns:tavern-drinks-table (15 nonblank lines, 38 atomic findings,
+  fresh isolated blind reading), returning to Analyst for immediate Builder relay.
+expected_migration_impact:
+  canonical_data_impact: None from this escalation (zero live graph, registry, or passage changes).
+  projected_migration_impact: >-
+    Under Option 1A + 2A: 9 exact CLASSIFIED_AS item_gear removals + 4 exact SD p. 137 additions ->
+    2,031 assertions (2,027 preserved byte-for-byte + 4 new), 767 canonical nodes (+2 degree-0
+    registered activations, 0 retired), 1,060 registry rows (0 added), 269 snapshot-rebound evidence
+    records, 0 corpus exact_page_entity_match links. Under Option 1A + 2B: 9 removals only -> 2,027
+    assertions, 765 canonical nodes, 1,060 registry rows.
+governance_impact:
+  constitution_changes: None (retain Constitution 1.11).
+  schema_changes: None.
+  registry_or_profile_changes: None (all endpoints including item_clear_spirits and item_autumn_mead are already registered in registries/nodes.csv).
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: >-
+    Rule on Q1-Q4 for the SD p. 137 TAVERN DRINKS TABLE audit (Option 1A + 2A recommended vs 1A + 2B
+    vs 1B) on rotation/shadowdark-tavern-drinks-audit and return Decision to Analyst for immediate
+    Builder relay.
+  blocking_ids: []
