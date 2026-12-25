@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261225-001](rulesets/shadowdark/manifests/INT-20261225-001.json) (**1,998** assertions, **764** canonical nodes, **1,059** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0136` integrated on `main`; Entries 085–153). Active follow-up rotation `rotation/shadowdark-weapon-modes-reach` (from `main` `9882b2c`) escalated the `DEC-2026-0135` deferred cross-book audit of per-weapon melee/ranged attack modes, range, and reach across SD and CS1–CS3 to **Architect** (Entry 154). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
+- **Shadowdark** — Graph 1.3 is at [INT-20261225-001](rulesets/shadowdark/manifests/INT-20261225-001.json) (**1,998** assertions, **764** canonical nodes, **1,059** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0136` integrated on `main`; Entries 085–153). Active follow-up rotation `rotation/shadowdark-weapon-modes-reach` (from `main` `9882b2c`) has [DEC-2026-0137](rulesets/shadowdark/escalations/decisions/DEC-2026-0137.yaml) ready for Analyst relay to Builder (Entry 155). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
 
 ---
 
@@ -1541,7 +1541,7 @@ Verified [APPROVED-GUP-MIG-DEC-2026-0136-r01-r01](books/shadowdark/sd/artifacts/
 
 Branched `rotation/shadowdark-weapon-modes-reach` from clean `main` (`9882b2cbfd115c07253139fa191ef09a39321517`, `INT-20261225-001` `sha256:db9be902…`). Analyst (`primary-agy-1210c262`, Constitution `1.11` context `cache_hit`; `shadowdark_source` MCP verified at snapshot `7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92` matching all 4 approved JSONL exports) audited all 4 Shadowdark books (`SD` + `CS1`–`CS3`: `26` canonical weapons across `3` weapon tables; `CS1` confirmed `0` weapon tables/new weapons) plus context passages (`SD p. 88–89 COMBAT`, `SD p. 85 MOVEMENT`, `CS3 p. 20 PROPERTIES`):
 
-- [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T05.26.40.154Z.yaml) `sha256:3133b7f46a94031c8a83190c36f243bc407e29faf9d267d0310a4a91e81a73bc`
+- [Escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T05.26.40.154Z.yaml) `sha256:3133b7f46a94031c8a83190c36f243bc407e29faf9d267d0310a4a91e81a73bc`
 - [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T05.26.40.154Z/scope.txt) `sha256:6318e3d11e394897d00d2971670534d246ba71ebb6585ea60de42aaf9ef46eaa` (`3` weapon-table passages across `SD`, `CS2`, `CS3`; `49` nonblank lines)
 - [Analyst inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T05.26.40.154Z/analyst.json) `sha256:6e83187cdb8a6a2e8f2fe7bd1629302bdac131a4d574a48ab5c436e70db5ad5a` (`88` findings = `47` SD + `32` CS2 + `9` CS3 across `49/49` nonblank lines; `source_snapshot: 8958e4ef…`, `audit_snapshot: b17d4506…`)
 
@@ -1554,11 +1554,16 @@ Branched `rotation/shadowdark-weapon-modes-reach` from clean `main` (`9882b2cbfd
 
 **Next owner — Architect.** Review `ESC-2026-12-25T05.26.40.154Z.yaml` on `rotation/shadowdark-weapon-modes-reach` and issue `DEC-2026-0137` ruling `Q1`–`Q4` and returning to Analyst for Builder relay.
 
+### Entry 155 — 2026-12-25 — Architect authorizes weapon modes, reach and slot costs
+
+[DEC-2026-0137](rulesets/shadowdark/escalations/decisions/DEC-2026-0137.yaml) (`sha256:f018674e9141e55d512b0cae7838c60fd380c493aa968c5142ae75012354e71b`) resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T05.26.40.154Z.yaml) at `df35c1e`. Options 1A, 2A, 3A and 4B authorize 32 attack-mode gates for 26 weapons, the pike melee reach exception, the Core distance input, a distinct CS3 table and range constraint, and three Core gear capacity inputs. The three slot costs already appear in the scoped source and follow the same treatment as the pike.
+
+Verified 49 nonblank lines, 88 Analyst findings, all baseline pins and the 38 distinct new keys. All proposed links resolved by exact page and section in isolation. Projected totals are 2,036 assertions, 765 nodes and 1,060 registry rows. Preserve all 1,998 prior assertions and rebind the 269 evidence records. The Decision passed schema and ownership checks. No live graph changes.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** reviews [ESC-2026-12-25T05.26.40.154Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T05.26.40.154Z.yaml) (`sha256:3133b7f4…`) on `rotation/shadowdark-weapon-modes-reach` (cross-book per-weapon M/R attack modes, range, and reach) and returns `DEC-2026-0137` to Analyst.
+1. **Analyst** receives DEC-2026-0137 for immediate **Builder** relay on `rotation/shadowdark-weapon-modes-reach`. Verify all pins against `INT-20261225-001` and build `GUP-MIG-DEC-2026-0137-r01` including `sd07`, `sd17` and `sd20`.
 2. **Queued Shadowdark follow-ups (subsequent rotations, one at a time):**
-   - SD p. 37 `2 slots` gear capacity (`weapon_bastard_sword`, `weapon_greataxe`, `weapon_greatsword` → `rule_gear_capacity`, unless included under `DEC-2026-0137` Q4 Option 4B)
    - `9` SD p. 137 `TAVERN DRINKS TABLE` `item_gear` audit
    - `2` unclassified SD magic items (`mirror-of-mischief`, `potion-of-forgetfulness`) & remaining SD Basic Gear (including ammunition `item_arrows`/`item_crossbow_bolts`)
    - `2` SD p. 14 `multi_passage_shared` citations

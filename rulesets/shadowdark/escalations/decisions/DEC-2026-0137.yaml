@@ -1,0 +1,1220 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+question: 'Against live baseline INT-20261225-001 (1,998 assertions, 764 canonical nodes, 1,059 registry rows, 269
+  paired evidence records) on rotation/shadowdark-weapon-modes-reach (base main 9882b2cbfd115c07253139fa191ef09a39321517),
+  executing the DEC-2026-0135 deferred cross-book audit of per-weapon melee/ranged attack modes, range, and reach
+  across SD and CS1-CS3 (26 canonical weapons across 3 weapon tables; CS1 verified 0 weapon tables): (Q1 / Per-Weapon
+  M/R Attack Modes — 32 Missing Direct Dependencies) Currently ZERO of the 26 canonical weapon_* nodes connect to
+  cbt_melee_attack or cbt_ranged_attack despite SD p. 88 ACTIONS (''Melee attacks use melee weapons'', ''Ranged
+  attacks use ranged weapons'') and SD p. 37 (''Melee weapons (M) strike at arm''s reach, and ranged weapons (R)
+  strike at a distance''). Should Architect authorize adding all 32 per-weapon attack-mode edges across SD (18:
+  12 melee + 6 ranged across 15 weapons), CS2 (11: 5 melee + 6 ranged across 9 weapons, including weapon_bolas R
+  with no damage die and dual-mode M/R weapon_razor_chain/weapon_whip without Thrown), and CS3 (3: 2 melee + 1 ranged
+  across 2 weapons, including weapon_stave M with Range ''—''), using GATES (Option 1A recommended: aspect ''melee
+  attack mode''/''ranged attack mode'', enables/derived) vs FEEDS_INTO (Option 1B: neutral/derived)? (Q2 / Weapon-Specific
+  Reach Exception vs Table Range Parameters) weapon_pike (CS2 p. 17, M, Range ''2x C'') is the SOLE weapon in all
+  4 books extending melee reach beyond standard arm''s reach; all other C/N/F/C-N/C-F cells are standard range-band
+  parameters (and weapon_stave Range ''—'' inherits standard melee arm''s reach). Should Architect authorize weapon_pike
+  MODIFIES cbt_melee_attack (aspect ''extended melee reach'', improves/read, omitting numeric ''2x'' per Constitution
+  1 & 4) — vs weapon_pike MODIFIES rule_distance — while keeping standard C/N/F/— range bands at table/distance
+  level and capturing weapon_razor_chain/weapon_whip M/R+Near via their dual attack-mode edges plus existing Lash
+  edges? (Q3 / Table-Level Range Constraints & rule_distance Linkage) Confirm: (a) adding rule_distance FEEDS_INTO
+  tbl_weapons (aspect ''range distance bands'', neutral/derived, SD p. 37 WEAPONS TABLE, grounding ''(see Distances,
+  pg. 85)'') vs rule_distance CONSTRAINS cbt_attack_roll; and (b) registering disambiguated CS3 table node tbl_new_gear_weapons
+  (''New Gear Weapons Table'', kind tbl) with tbl_new_gear_weapons CONSTRAINS cbt_attack_roll (aspect ''weapon range'',
+  governs/read, CS3 p. 20 WEAPONS TABLE, optional) for cross-book parity with SD tbl_weapons (L1709), CS2 tbl_new_weapons
+  (L1625), and CS3 tbl_new_armor (L1624)? (Q4 / Bounded Scope, Preserved Legacy Rows & SD p. 37 ''2 slots'' Observation)
+  Confirm bounding Mechanical Coverage 1.0 to the 3 weapon-table passages (49 nonblank lines, 88 Analyst findings,
+  fresh isolated blind reading, 15 book selections, SD p. 88-89 / SD p. 85 / CS3 p. 20 Properties as context only),
+  preserving all 1,998 existing assertion IDs untouched (including L1077 rule_thrown MODIFIES cbt_attack_roll),
+  and explicitly ruling whether the 3 Core SD p. 37 ''2 slots'' weapons (weapon_bastard_sword, weapon_greataxe,
+  weapon_greatsword -> rule_gear_capacity, parallel to CS2 weapon_pike) should be deferred out-of-scope (recommended
+  Option 4A) or included here (Option 4B), while keeping all other queued WORK_LOG.md follow-ups untouched.'
+id: DEC-2026-0137
+decision_date: '2026-12-25'
+decision_authoring_contract_version: '1.1'
+status: approved
+escalation_id: ESC-2026-12-25T05.26.40.154Z
+ruling: Approve 1A, 2A, 3A and 4B. Authorize one additive migration with 38 assertions and one CS3 table node. Return
+  to Analyst for Builder relay.
+rulings:
+  Q1: Use weapon to attack GATES with the printed Type column as the authority. Each edge enables that mode for
+    that weapon. These are alternatives, never a requirement to possess every weapon. Use melee attack mode or ranged
+    attack mode, enables/derived and empty condition. Add 19 melee and 13 ranged gates across 26 weapons. M/R gets
+    both. Keep property effects and attack stat exceptions independent.
+  Q2: Add weapon_pike MODIFIES cbt_melee_attack, extended melee reach, improves/read. Its special reach changes
+    the melee action locally. Keep the multiplier in CS2 p.17. Do not alter the distance system or grant ranged
+    use. Read standard range cells from the cited table. M/R with N alone establishes both modes and the printed
+    band. Do not invent extended melee reach from Lash. Stave has explicit M. Use general melee semantics when applicable
+    and leave the printed dash unquantified.
+  Q3: Add rule_distance FEEDS_INTO tbl_weapons, range distance bands, neutral/derived. The SD p.37 Range paragraph
+    explicitly uses the SD p.85 distance definitions. Preserve the existing table to attack roll constraint without
+    adding a transitive shortcut. Register tbl_new_gear_weapons, New Gear Weapons Table, kind tbl, blank subtype.
+    Add its optional CS3 p.20 CONSTRAINS cbt_attack_roll, weapon range, governs/read. Use the printed section WEAPONS
+    TABLE for citation. Keep all three tables distinct.
+  Q4: Include the three explicit Core two-slot costs in this migration. Treat sd07, sd17 and sd20 as in scope despite
+    the provisional deferral language. Add one FEEDS_INTO rule_gear_capacity per named weapon, aspect gear slot
+    cost, neutral/derived. Preserve the existing pike cost. Keep counts in prose. No additional source passages
+    enter the primary scope.
+rationale:
+- SD pp.37 and 88 distinguish eligibility by weapon type from the inputs used to resolve an attack. Bolas still
+  permit ranged use without ordinary damage. A ranged mode does not imply Thrown, and Thrown keeps its Strength
+  exception.
+- The pike alone prints an extended melee reach in these tables. The CS3 range column governs permitted range where
+  specified. Its book and parent heading distinguish the table from the Core and CS2 tables.
+- All three Core slot costs are operative inputs already inventoried on the same page. Including them applies the
+  established pike treatment and avoids another review of the same table.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-25T05.26.40.154Z.yaml
+  checksum: sha256:3133b7f46a94031c8a83190c36f243bc407e29faf9d267d0310a4a91e81a73bc
+  role: originating_escalation
+- path: rulesets/shadowdark/manifests/INT-20261225-001.json
+  checksum: sha256:db9be90206f35c91d6404865e20ef644f9d4067439b96baed3ce247eea6066cf
+  role: decision_input
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0135.yaml
+  checksum: sha256:4e64375e731eb0f8075ef3ee468ac7c0cd7386aaebcb8670da45c8c42528e1e7
+  role: decision_input
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0136.yaml
+  checksum: sha256:333e40e67ea6a349b54f3addc2fa326dcc1b1aac18a95dcb17cdec1680aa3936
+  role: decision_input
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+  role: decision_input
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:4ee55bc4e7796a66181561eb5363eac21e93c4f9942a86e8398728fdc1468dd4
+  role: decision_input
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:6606c13636a74817b1c269722d0343ae8597435d8ca1704f41d33a554ea7f646
+  role: decision_input
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:649dcdf5db7f6fb89e1cce74c4110158939aa53fc8e81332411931e493730210
+  role: decision_input
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:a7f1357a108591a2d7710b02de1835a7f84ee70553560046ded7e916f455f873
+  role: decision_input
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:1459f5cbd5eeb8972f967ffc7022f331798a485aaa7480cb22ed56dfe3f5a1b7
+  role: decision_input
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:c434d225202f2c50d15b0a0bbee842d7d178dbbae239cea3c42750962c9e582d
+  role: decision_input
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: decision_input
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:8d7d9cc194b880b20661fe9644f520b401ef402bada3122f220490aa5918aefa
+  role: decision_input
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:9ec47d8cb3e0a1a793518591a621c35008538f26f0c19ec8f5d39eaf7e56f448
+  role: decision_input
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: decision_input
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: decision_input
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:df2b077bb764619d1822270bb79ce381f44a57e4768d461ac3d6b09822d81556
+  role: decision_input
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:a38c5a955e4f65a7ce5862c01609bd39736903a53762bd10708eaede3c984a53
+  role: decision_input
+- path: books/shadowdark/cs2/jsonl/validations/cs2-steward-intake/r01.json
+  checksum: sha256:9f904377ca2d9f5c74da93982c6929fac7f83a9ac5cff2ad578eae9bbf17bfd3
+  role: decision_input
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: decision_input
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:7777117544e0ed146d31e7ebe395605bec90efb9fe8b4720d836009026cac496
+  role: decision_input
+- path: books/shadowdark/cs3/jsonl/edge_link_report.json
+  checksum: sha256:f4d42f979cbc1dcce16acd88bee16355a47ec4fabefc49c71679d139c987a215
+  role: decision_input
+- path: books/shadowdark/cs3/jsonl/validations/cs3-steward-intake/r01.json
+  checksum: sha256:8eedf99e9f09a3dd8722c92dc00ea651c2f451f104552aa96ab3adb3afe7613d
+  role: decision_input
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T05.26.40.154Z/scope.txt
+  checksum: sha256:6318e3d11e394897d00d2971670534d246ba71ebb6585ea60de42aaf9ef46eaa
+  role: decision_input
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T05.26.40.154Z/analyst.json
+  checksum: sha256:6e83187cdb8a6a2e8f2fe7bd1629302bdac131a4d574a48ab5c436e70db5ad5a
+  role: decision_input
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0136-r01-r01.evidence/resolution.json
+  checksum: sha256:ba397c715c25145f6453d0119cfe62deee2c9e765ea1b5939a09f48965ee71ce
+  role: prior_resolution
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: decision_input
+- path: books/shadowdark/cs1/jsonl/validations/cs1-steward-intake/r01.json
+  checksum: sha256:b550a894b31d6ac57549814fd17f4300a824f985c46d58360588955daa95a79d
+  role: decision_input
+prior_constitution_checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+constitution_version_impact: None. Retain 1.11.
+affected_contracts: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+affected_profiles: []
+changelog: Authorize printed weapon modes, extended pike reach, range dependencies and explicit Core gear slot costs.
+migration_required: true
+migration_scope: One CSV-backed decision_migration, GUP-MIG-DEC-2026-0137-r01 under MIG-DEC-2026-0137, revision
+  1, supersedes null, sole authority DEC-2026-0137 with matching pinned decision_inputs. Append the exact 38 rows
+  in order. Register the single table through the standard node operation. Preserve every baseline row and assertion
+  ID.
+canonical_migration:
+  baseline_manifest: rulesets/shadowdark/manifests/INT-20261225-001.json
+  baseline_checksum: sha256:db9be90206f35c91d6404865e20ef644f9d4067439b96baed3ce247eea6066cf
+  updates: []
+  removals: []
+  additions:
+  - csv_row: 1
+    source_line: 5
+    mode: M
+    assertion_id: 381df79e07732b5ebf6df8e9dde7ca629708f0fe262ae063b7d5980a252affab
+    row:
+      source_id: weapon_bastard_sword
+      source_label: Bastard Sword
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 2
+    source_line: 6
+    mode: M
+    assertion_id: 5364157fc3155ca120c4853fe0caa81e6ae960dc7214dfcafde8c1d87949a636
+    row:
+      source_id: weapon_club
+      source_label: Club
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 3
+    source_line: 7
+    mode: R
+    assertion_id: 197282280bacd5febdfe558bf8334ff6617bcb5014273e18ddfaec20221309d9
+    row:
+      source_id: weapon_crossbow
+      source_label: Crossbow
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 4
+    source_line: 8
+    mode: M
+    assertion_id: 4c19227d02770e969746f97229fe60abcb61481df753211948f44c4bc62b69f9
+    row:
+      source_id: weapon_dagger
+      source_label: Dagger
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 5
+    source_line: 8
+    mode: R
+    assertion_id: 7e2c8697d161bd78abd1fe1d0a19ea8352f00a96d4d390895d95a556071059a6
+    row:
+      source_id: weapon_dagger
+      source_label: Dagger
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 6
+    source_line: 9
+    mode: M
+    assertion_id: c952737d7c89943ff6b4af82042e91f6bf66fe12b15a1a80973a0bdda6e1858e
+    row:
+      source_id: weapon_greataxe
+      source_label: Greataxe
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 7
+    source_line: 10
+    mode: M
+    assertion_id: 4ef4de050cfe4e1727639c2d364cfb4e29035c2899c24c6b4b6e93b1d5447096
+    row:
+      source_id: weapon_greatsword
+      source_label: Greatsword
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 8
+    source_line: 11
+    mode: M
+    assertion_id: 378a5fc0a40d5b02f0abb5883c5b2c0ff8e09ceee7b421d5f623ffc39aa2108e
+    row:
+      source_id: weapon_javelin
+      source_label: Javelin
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 9
+    source_line: 11
+    mode: R
+    assertion_id: cbed0eb2cd0e4349b38354927fb9a7306613345febf292e7d963e59bce87edfb
+    row:
+      source_id: weapon_javelin
+      source_label: Javelin
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 10
+    source_line: 12
+    mode: R
+    assertion_id: 52ec6c3007256c6cb8378a81219f7de9fb0b3985fff3ae22e390ac17003a6f4f
+    row:
+      source_id: weapon_longbow
+      source_label: Longbow
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 11
+    source_line: 13
+    mode: M
+    assertion_id: 35fc2f8fd1af4c2077f24d502ff1b90123bca69de7dc08e44a98e0d08966a183
+    row:
+      source_id: weapon_longsword
+      source_label: Longsword
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 12
+    source_line: 14
+    mode: M
+    assertion_id: 77e38c95148cb4fbdff6154c98eb2d62f341e9c533a6b6a85d9c3cd60ae5f580
+    row:
+      source_id: weapon_mace
+      source_label: Mace
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 13
+    source_line: 15
+    mode: R
+    assertion_id: 2b7b5a7346595387920f29b3a2b4884af072a810b0668dffbe2190e966903406
+    row:
+      source_id: weapon_shortbow
+      source_label: Shortbow
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 14
+    source_line: 16
+    mode: M
+    assertion_id: 30055dd2eccd8ecebd85d2999a6b3567d9324f5050cb9a12576641af2866347e
+    row:
+      source_id: weapon_shortsword
+      source_label: Shortsword
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 15
+    source_line: 17
+    mode: M
+    assertion_id: d6ceed299736b203f11ac04f6034e763c816eaed5ab421c22e6c0156c54cdff5
+    row:
+      source_id: weapon_spear
+      source_label: Spear
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 16
+    source_line: 17
+    mode: R
+    assertion_id: 0d768885a85379dcc8da65b8dbef27830c979e77acc532efdc092ec2e2cdc66a
+    row:
+      source_id: weapon_spear
+      source_label: Spear
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 17
+    source_line: 18
+    mode: M
+    assertion_id: 112ffe23c62740fbb88cc5f4f90de99caf7bb7c4500b80299e1d8e537ecef1fd
+    row:
+      source_id: weapon_staff
+      source_label: Staff
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 18
+    source_line: 19
+    mode: M
+    assertion_id: 4a9cf088a469d3735e2763efcee265a852b3415aec1e53b975e250231e36e4fa
+    row:
+      source_id: weapon_warhammer
+      source_label: Warhammer
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 19
+    source_line: 5
+    mode: R
+    assertion_id: 7b8c61f2ed5eb017525896337a6dfa286e69ee404be8946e8c0adc3405650448
+    row:
+      source_id: weapon_blowgun
+      source_label: Blowgun
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 20
+    source_line: 6
+    mode: R
+    assertion_id: 86dafaf88796ad8887387a02ff82d7d8b3c5a2c186db1993af34c5e522977b8d
+    row:
+      source_id: weapon_bolas
+      source_label: Bolas
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 21
+    source_line: 7
+    mode: M
+    assertion_id: 4afec2997ffd22a328b08a8fa3abcb985fd267ab639575e59124421c708ab59a
+    row:
+      source_id: weapon_morningstar
+      source_label: Morningstar
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 22
+    source_line: 8
+    mode: M
+    assertion_id: 550fe8e8f17a1e1c3dd4cd1f9b37cfea3433bc6576e4eef7b8514d2c2fd02525
+    row:
+      source_id: weapon_pike
+      source_label: Pike
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 23
+    source_line: 9
+    mode: M
+    assertion_id: f2d251242dc5c325b3a1c27d317a406c40529940480ce3e98f414096b1198084
+    row:
+      source_id: weapon_razor_chain
+      source_label: Razor Chain
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 24
+    source_line: 9
+    mode: R
+    assertion_id: b12a63b8c3c55c56c6fb0a99c48706474220a5d2dc2b90e32481f270356f1bdd
+    row:
+      source_id: weapon_razor_chain
+      source_label: Razor Chain
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 25
+    source_line: 10
+    mode: M
+    assertion_id: 7cbb8c3b12ddb99c7d498ba4f1acf9b36bd11c934f24a857f62d77fa467f69e7
+    row:
+      source_id: weapon_scimitar
+      source_label: Scimitar
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 26
+    source_line: 11
+    mode: R
+    assertion_id: 79c783f93ff39fcadb09e7e7485453d97c5f2848b356f3c49d03ac26eaedf01b
+    row:
+      source_id: weapon_shuriken
+      source_label: Shuriken
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 27
+    source_line: 12
+    mode: R
+    assertion_id: 541e1aa5c53fcfb367f499aa62036e122c6c98aae7d5231afd38c1ed2c88acda
+    row:
+      source_id: weapon_sling
+      source_label: Sling
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 28
+    source_line: 13
+    mode: M
+    assertion_id: 95a617fe9e00958a77caa82f98d1b36c7229dca78ca1edd73a91d0fbcdd27758
+    row:
+      source_id: weapon_whip
+      source_label: Whip
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 29
+    source_line: 13
+    mode: R
+    assertion_id: f4f26d167a6d2504ffc054ede984fdd81c6e732c1c14cad4c309dc8fe774a6a3
+    row:
+      source_id: weapon_whip
+      source_label: Whip
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 30
+    source_line: 5
+    mode: M
+    assertion_id: 32650f57135f06f1173f13f8bf25a2bb3ed3deb1b1987b2f00c91023242007dc
+    row:
+      source_id: weapon_handaxe
+      source_label: Handaxe
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS3
+      page: '20'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS3:gameplay:new-gear:weapons-table
+  - csv_row: 31
+    source_line: 5
+    mode: R
+    assertion_id: e942a2d8d1425a8eb70a0b1405dc50d919929b1bde53b7af483d54e7572be748
+    row:
+      source_id: weapon_handaxe
+      source_label: Handaxe
+      edge_type: GATES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: ranged attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS3
+      page: '20'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS3:gameplay:new-gear:weapons-table
+  - csv_row: 32
+    source_line: 6
+    mode: M
+    assertion_id: 1462f90cba2eb0d07db5563629a2e9a5a30e6f44185c1294a83d315d0ae8fa9c
+    row:
+      source_id: weapon_stave
+      source_label: Stave
+      edge_type: GATES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: melee attack mode
+      condition: ''
+      polarity: enables
+      polarity_basis: derived
+      book: CS3
+      page: '20'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS3:gameplay:new-gear:weapons-table
+  - csv_row: 33
+    source_line: 8
+    assertion_id: c9ea9cb48faa557c546be281eeb383ad1831094d4bf6d8822c648b9e7ed21c94
+    row:
+      source_id: weapon_pike
+      source_label: Pike
+      edge_type: MODIFIES
+      target_id: cbt_melee_attack
+      target_label: Melee Attack
+      aspect: extended melee reach
+      condition: ''
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - csv_row: 34
+    source_line: 33
+    assertion_id: 489635adc0edcb06397340c2aa78ec64fe809596c1fbd8e1760674427eeb1951
+    row:
+      source_id: rule_distance
+      source_label: Distance
+      edge_type: FEEDS_INTO
+      target_id: tbl_weapons
+      target_label: Weapons Table
+      aspect: range distance bands
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 35
+    source_line: 3
+    assertion_id: 4feca639c899b4db04535870bcf589bbce41b532216b4974b19d3a2be75d97ec
+    row:
+      source_id: tbl_new_gear_weapons
+      source_label: New Gear Weapons Table
+      edge_type: CONSTRAINS
+      target_id: cbt_attack_roll
+      target_label: Attack Roll
+      aspect: weapon range
+      condition: ''
+      polarity: governs
+      polarity_basis: read
+      book: CS3
+      page: '20'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:CS3:gameplay:new-gear:weapons-table
+  - csv_row: 36
+    source_line: 5
+    assertion_id: c278edab3dd0330aa84aa59606e6d45bb14ed3d9b7fd467a30431d1a680b033e
+    row:
+      source_id: weapon_bastard_sword
+      source_label: Bastard Sword
+      edge_type: FEEDS_INTO
+      target_id: rule_gear_capacity
+      target_label: Gear Capacity
+      aspect: gear slot cost
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 37
+    source_line: 9
+    assertion_id: bf75f7f21586c0290aab23be7fc124aed6403ea368a34478e95dd950a3301f9c
+    row:
+      source_id: weapon_greataxe
+      source_label: Greataxe
+      edge_type: FEEDS_INTO
+      target_id: rule_gear_capacity
+      target_label: Gear Capacity
+      aspect: gear slot cost
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  - csv_row: 38
+    source_line: 10
+    assertion_id: fc1bba96a3c49d0a14b7b3aabd6e8ff876dafc2052afd61993cef10abc652764
+    row:
+      source_id: weapon_greatsword
+      source_label: Greatsword
+      edge_type: FEEDS_INTO
+      target_id: rule_gear_capacity
+      target_label: Gear Capacity
+      aspect: gear slot cost
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '37'
+      section: WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    target_passage_id: shadowdark:SD:characters:gear:weapons-table
+  new_nodes:
+  - id: tbl_new_gear_weapons
+    label: New Gear Weapons Table
+    kind: tbl
+    subtype: ''
+  affected_endpoint_degrees_expected_delta:
+    cbt_attack_roll: 1
+    cbt_melee_attack: 20
+    cbt_ranged_attack: 13
+    rule_distance: 1
+    rule_gear_capacity: 3
+    tbl_new_gear_weapons: 1
+    tbl_weapons: 1
+    weapon_bastard_sword: 2
+    weapon_blowgun: 1
+    weapon_bolas: 1
+    weapon_club: 1
+    weapon_crossbow: 1
+    weapon_dagger: 2
+    weapon_greataxe: 2
+    weapon_greatsword: 2
+    weapon_handaxe: 2
+    weapon_javelin: 2
+    weapon_longbow: 1
+    weapon_longsword: 1
+    weapon_mace: 1
+    weapon_morningstar: 1
+    weapon_pike: 2
+    weapon_razor_chain: 2
+    weapon_scimitar: 1
+    weapon_shortbow: 1
+    weapon_shortsword: 1
+    weapon_shuriken: 1
+    weapon_sling: 1
+    weapon_spear: 2
+    weapon_staff: 1
+    weapon_stave: 1
+    weapon_warhammer: 1
+    weapon_whip: 2
+  counts:
+    assertions_before: 1998
+    assertions_preserved: 1998
+    assertions_added: 38
+    assertions_after: 2036
+    canonical_nodes_before: 764
+    canonical_nodes_after: 765
+    registry_rows_before: 1059
+    registry_rows_after: 1060
+    evidence_records: 269
+coverage:
+  contract: contracts/MECHANICAL_COVERAGE.md
+  scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T05.26.40.154Z/scope.txt
+  scope_checksum: sha256:6318e3d11e394897d00d2971670534d246ba71ebb6585ea60de42aaf9ef46eaa
+  analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T05.26.40.154Z/analyst.json
+  analyst_inventory_checksum: sha256:6e83187cdb8a6a2e8f2fe7bd1629302bdac131a4d574a48ab5c436e70db5ad5a
+  actor: primary-agy-1210c262
+  source_snapshot: 8958e4efe13cbea3200a332165c2a6a4af1a826b066b46dc23b03df533c37a6d
+  audit_snapshot: b17d45063c49c4cec72b61e65c93faf6167eddf89b59ca7cee4a936ac588de51
+  scoped_passages: 3
+  nonblank_lines: 49
+  findings_count: 88
+  citation_failures: 0
+  blind_reader_required: true
+  primary_passages:
+  - shadowdark:SD:characters:gear:weapons-table
+  - shadowdark:CS2:characters:new-weapons:new-weapons-table
+  - shadowdark:CS3:gameplay:new-gear:weapons-table
+  context_only:
+  - shadowdark:SD:gameplay:combat
+  - shadowdark:SD:gameplay:crawling:movement
+  - shadowdark:CS3:gameplay:new-gear:properties
+  prior_resolution: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0136-r01-r01.evidence/resolution.json
+  prior_resolution_checksum: sha256:ba397c715c25145f6453d0119cfe62deee2c9e765ea1b5939a09f48965ee71ce
+  boundary: Three full weapon tables, bounded to the authorized changes and preservation checks. CS1 has no qualifying
+    table. Include all four books in negative and visibility tests. Context assists interpretation only. Preserve
+    the sealed Analyst input. Expand grouped observations into individual direct checks with traceable finding IDs.
+    A group of parallel assertions is not a sequential path.
+deferred_follow_up:
+- SD p.137 Tavern Drinks equipment claims
+- SD magic items and Basic Gear including ammunition
+- SD p.14 shared citations
+- SD p.34 caltrops living-creature restriction
+- Remaining dependency-screen candidates
+exact_diff:
+  tooling/reviewer/tests/test_november6_audit_regressions.py: Extend expected counts and reject partial mode, reach,
+    distance, table and slot releases. Retain all prior release checks including DEC-2026-0136.
+exact_diff_ownership:
+- path: tooling/reviewer/tests/test_november6_audit_regressions.py
+  owner: integrator
+  sequence_step: 3
+acceptance_tests:
+- Recheck all pins, replay four signed releases and confirm complete weapon table enumeration. Require a fresh isolated
+  blind inventory before proposal inspection. Reconcile 88 Analyst findings across 49 nonblank lines and all independent
+  findings. Explicitly map the three former slot observations to the new assertions. No unsupported exclusions or
+  unresolved in-scope gaps.
+- Match every proposed assertion to the Decision row, source line and computed ID. Reject collisions, swapped books,
+  changed legacy bytes and partial sets. Check attack modes by table as SD 12 melee and 6 ranged, CS2 5 and 6, CS3
+  2 and 1, CS1 zero. Require six dual-mode weapons. Test missing and extra modes, bolas, stave, Lash, Thrown and
+  Finesse. Preserve the rule_thrown attack modifier and both shuriken effects.
+- Verify each mode separately, pike reach independently of mode and slot cost, the distance input plus existing
+  Core range constraint, the CS3 table constraint and all three Core slot costs. Check both directions and disabled
+  books across all 15 nonempty selections. Do not infer a fixed range for Stave or a second pike mode. No duplicate
+  property definitions or numeric graph parameters.
+- Require 2,036 unique assertions, 765 nodes, 1,060 registry entries and exact derived degree deltas. Preserve all
+  existing identities and selected passage IDs. Require 38 new exact_page_section links, zero entity fallback, defects,
+  conflicts or warnings. Keep both existing SD shared links. Rebind only snapshot_sha256 for all 269 evidence records.
+- Run mechanical_audit --check on the exact projection, staged release and committed data. Carry forward all 39
+  prior CS2 paths including the five reprints. Use fresh resolution and independent direct removal tests for each
+  addition. Preserve immutable earlier evidence. Verify schemas, retrieval, importer and applicable regression suites.
+- Require independent Graph Review of implementation and proposal, approval_ready and verify_bundle. Integrator
+  must guard partial releases, rehearse twice byte-identically, demonstrate injected rollback, publish transactionally
+  and verify live and merged hashes under the branch protocol.
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Return the ruling to the originating Analyst for immediate relay to Builder on the same rotation. No new
+    packet.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: builder
+  action: After Analyst relay prepare the exact additive migration, isolated projection and tests. Preserve the
+    original inventory and document the scope adjustment.
+- step: 2
+  owner: reviewer
+  action: Obtain the fresh blind seal and independently review the source, coverage, implementation, node and all
+    additions.
+- step: 3
+  owner: integrator
+  action: Extend the release guard, verify the Approved bundle, rehearse and integrate only after all gates pass.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: After Analyst receives DEC-2026-0137, verify INT-20261225-001, Decision and inputs on rotation/shadowdark-weapon-modes-reach
+    before building the one authorized migration.
