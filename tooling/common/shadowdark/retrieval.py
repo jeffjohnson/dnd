@@ -30,11 +30,14 @@ BOOKS = ("SD", "CS1", "CS2", "CS3")
 SHARED_BOOKS = {"SD", "CS1"}
 SHARED_DURATION_DECISION = "DEC-2026-0116"
 SPLIT_DECISION = "DEC-2026-0121"
+SUPPLEMENT_LIST_DECISION = "DEC-2026-0134"
+SUPPLEMENT_LIST_BOOKS = {"CS1": "class_witch", "CS3": "class_seer"}
 FOCUS_DURATION_RE = re.compile(r"^\*\*Duration:\*\*\s*Focus\b", re.M | re.I)
 HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 LISTS = {
     "SD": {"PRIEST SPELLS LIST": "class_priest", "WIZARD SPELL LIST": "class_wizard"},
     "CS1": {"WITCH SPELL LIST": "class_witch"},
+    "CS3": {"SEER SPELL LIST": "class_seer"},
 }
 # Historical pre-split homonymous tables that required a book-scoped traversal
 # guard prior to DEC-2026-0121. Retained for explicit historical snapshot checks
@@ -174,13 +177,129 @@ def _duration_evidence(nid, label, row, descriptions):
     return records
 
 
-def build_evidence(edges, labels, passages, *, include_shared_duration=False):
+def _supplement_spell_list_evidence(book, class_id, nid, label, class_row, tier_row, desc, list_entries):
+    """Build paired primary-description and secondary-list support for a CS1-only Witch or CS3 Seer spell."""
+    if book not in SUPPLEMENT_LIST_BOOKS or SUPPLEMENT_LIST_BOOKS[book] != class_id:
+        raise ValueError(f"Unsupported supplement spell-list scope: {book} / {class_id}")
+    expected_class_word = class_id.removeprefix("class_").lower()
+    if (
+        class_row["book"] != book
+        or tier_row["book"] != book
+        or class_row["status"] != "optional"
+        or tier_row["status"] != "optional"
+        or class_row["edge_type"] != "CLASSIFIED_AS"
+        or tier_row["edge_type"] != "CLASSIFIED_AS"
+        or class_row["source_id"] != nid
+        or tier_row["source_id"] != nid
+        or class_row["target_id"] != class_id
+        or class_row["aspect"] != "casting class"
+        or not tier_row["target_id"].startswith("rule_spell_tier_")
+        or tier_row["aspect"] != "spell tier"
+    ):
+        raise ValueError(f"Mismatched supplement classification rows for {nid} in {book}")
+    tier_str = tier_row["target_id"].removeprefix("rule_spell_tier_")
+    if not tier_str.isdigit() or not (1 <= int(tier_str) <= 5):
+        raise ValueError(f"Invalid spell tier target for {nid}: {tier_row['target_id']!r}")
+    expected_tier = int(tier_str)
+
+    if (
+        desc.get("unit_type") != "spell"
+        or desc.get("citation_code") != book
+        or not bool(desc.get("is_optional"))
+        or norm_heading(desc["section"]) != norm_heading(label)
+    ):
+        raise ValueError(f"Invalid spell description for {nid} in {book}: {desc.get('passage_id')!r}")
+    _require_hex64(desc.get("source_sha256"), desc["passage_id"])
+    match = SPELL_HEADER_RE.search(desc["text"])
+    if not match:
+        raise ValueError(f"Unreadable tier/class header in {desc['passage_id']}")
+    desc_tier = int(match.group(1))
+    desc_classes = {c.strip().lower() for c in match.group(2).split(",")}
+    if desc_tier != expected_tier or expected_class_word not in desc_classes:
+        raise ValueError(
+            f"Description header tier/class mismatch for {nid} in {desc['passage_id']}: "
+            f"tier={desc_tier} classes={sorted(desc_classes)} expected=({expected_tier}, {expected_class_word})"
+        )
+
+    if len(list_entries) != 1:
+        raise ValueError(f"Expected unique {book} spell-list bullet for {nid}, found {len(list_entries)}")
+    list_tier, list_p = list_entries[0]
+    if (
+        list_tier != expected_tier
+        or list_p.get("citation_code") != book
+        or not bool(list_p.get("is_optional"))
+        or len(list_p.get("heading_path") or ()) < 2
+        or LISTS.get(book, {}).get(list_p["heading_path"][-2]) != class_id
+        or list_p["passage_id"] == desc["passage_id"]
+    ):
+        raise ValueError(f"Spell-list passage mismatch for {nid} in {book}: {list_p.get('passage_id')!r}")
+    _require_hex64(list_p.get("source_sha256"), list_p["passage_id"])
+
+    desc_headings = {norm_heading(h) for h in desc["heading_path"]} | {norm_heading(desc["section"])}
+    records = []
+    for row, observed_tier in ((class_row, None), (tier_row, expected_tier)):
+        if not (
+            desc["page_start"] <= int(row["page"]) <= desc["page_end"]
+            and norm_heading(row["section"]) in desc_headings
+        ):
+            raise ValueError(
+                f"Primary canonical citation disagrees with {desc['passage_id']} for {nid} ({row['target_id']})"
+            )
+        assertion_id = compute_assertion_id("shadowdark", row)
+        pair = [
+            {
+                "ruleset_id": "shadowdark",
+                "assertion_id": assertion_id,
+                "source_node_id": nid,
+                "edge_type": row["edge_type"],
+                "target_node_id": row["target_id"],
+                "book": book,
+                "source_id": desc["source_id"],
+                "passage_id": desc["passage_id"],
+                "page_start": desc["page_start"],
+                "page_end": desc["page_end"],
+                "section": desc["section"],
+                "is_optional": bool(desc["is_optional"]),
+                "source_sha256": desc["source_sha256"],
+                "primary": True,
+                "role": "support",
+                "list_class_id": None,
+                "observed_tier": observed_tier,
+            },
+            {
+                "ruleset_id": "shadowdark",
+                "assertion_id": assertion_id,
+                "source_node_id": nid,
+                "edge_type": row["edge_type"],
+                "target_node_id": row["target_id"],
+                "book": book,
+                "source_id": list_p["source_id"],
+                "passage_id": list_p["passage_id"],
+                "page_start": list_p["page_start"],
+                "page_end": list_p["page_end"],
+                "section": list_p["section"],
+                "is_optional": bool(list_p["is_optional"]),
+                "source_sha256": list_p["source_sha256"],
+                "primary": False,
+                "role": "support",
+                "list_class_id": class_id,
+                "observed_tier": observed_tier,
+            },
+        ]
+        if sum(r["primary"] for r in pair) != 1 or len({r["passage_id"] for r in pair}) != 2:
+            raise ValueError(f"Invalid paired supplement support for {nid} ({row['target_id']})")
+        records.extend(pair)
+    return records
+
+
+def build_evidence(edges, labels, passages, *, include_shared_duration=False, include_supplement_spell_lists=False):
     edges = list(edges)
     passages = list(passages)
     descriptions, lists = _source_index(passages)
-    shared = {name for name, by_book in descriptions.items() if set(by_book) == SHARED_BOOKS}
-    listed = {name for name, by_book in lists.items() if set(by_book) == SHARED_BOOKS}
+    shared = {name for name, by_book in descriptions.items() if SHARED_BOOKS <= set(by_book)}
+    listed = {name for name, by_book in lists.items() if SHARED_BOOKS <= set(by_book)}
     classes = defaultdict(lambda: defaultdict(set))
+    class_rows = defaultdict(lambda: defaultdict(list))
     tiers = defaultdict(list)
     focus_durations = defaultdict(list)
     for row in edges:
@@ -188,6 +307,7 @@ def build_evidence(edges, labels, passages, *, include_shared_duration=False):
         if row["edge_type"] == "CLASSIFIED_AS" and nid.startswith("spell_"):
             if row["target_id"].startswith("class_") and row["aspect"] == "casting class":
                 classes[nid][row["book"]].add(row["target_id"])
+                class_rows[nid][(row["book"], row["target_id"])].append(row)
             if row["target_id"].startswith("rule_spell_tier_"):
                 tiers[nid].append(row)
         if (
@@ -230,6 +350,45 @@ def build_evidence(edges, labels, passages, *, include_shared_duration=False):
             elif rows:
                 raise ValueError(f"Unexpected Focus duration assertion for non-Focus shared spell {nid}")
 
+    if include_supplement_spell_lists:
+        shared_ids = set(ids)
+        for book, class_id in sorted(SUPPLEMENT_LIST_BOOKS.items()):
+            supp_ids = sorted(
+                n for n, scope in classes.items()
+                if class_id in scope.get(book, ()) and n not in shared_ids
+            )
+            supp_names = {norm_heading(labels[n]) for n in supp_ids}
+            expected_desc_names = {
+                name for name, by_book in descriptions.items()
+                if book in by_book and name not in shared
+            }
+            expected_list_names = {
+                name for name, by_book in lists.items()
+                if book in by_book and name not in shared
+            }
+            if (
+                not supp_ids
+                or len(supp_names) != len(supp_ids)
+                or supp_names != expected_desc_names
+                or supp_names != expected_list_names
+            ):
+                raise ValueError(f"{book} supplement spell identities disagree across graph, lists and descriptions")
+            for nid in supp_ids:
+                c_rows = class_rows[nid][(book, class_id)]
+                t_rows = tiers[nid]
+                if len(c_rows) != 1 or len(t_rows) != 1:
+                    raise ValueError(f"Expected one class and one tier assertion for {nid} in {book}")
+                name = norm_heading(labels[nid])
+                records.extend(
+                    _supplement_spell_list_evidence(
+                        book, class_id, nid, labels[nid], c_rows[0], t_rows[0],
+                        descriptions[name][book], lists[name][book],
+                    )
+                )
+
+    keys = [(r["assertion_id"], r["passage_id"]) for r in records]
+    if len(keys) != len(set(keys)):
+        raise ValueError("Duplicate (assertion_id, passage_id) in assertion evidence")
     return sorted(records, key=lambda r: (r["assertion_id"], r["passage_id"]))
 
 
@@ -255,6 +414,11 @@ def has_integrated_shared_duration(ruleset_dir=None):
 def has_integrated_table_split(ruleset_dir=None):
     """Return True when an integrated Shadowdark manifest includes DEC-2026-0121."""
     return _has_integrated_decision(SPLIT_DECISION, ruleset_dir=ruleset_dir)
+
+
+def has_integrated_supplement_spell_lists(ruleset_dir=None):
+    """Return True when an integrated Shadowdark manifest includes DEC-2026-0134."""
+    return _has_integrated_decision(SUPPLEMENT_LIST_DECISION, ruleset_dir=ruleset_dir)
 
 
 def validate_table_split_state(
@@ -317,13 +481,15 @@ def validate_table_split_state(
     return "pre_split"
 
 
-def _snapshot(*, include_shared_duration=None, require_post_split=None):
-    """Validate the graph and replay both source books before accepting evidence."""
+def _snapshot(*, include_shared_duration=None, require_post_split=None, include_supplement_spell_lists=None):
+    """Validate the graph and replay required source books before accepting evidence."""
     inputs = {}
     if include_shared_duration is None:
         include_shared_duration = has_integrated_shared_duration(RULESET)
     if require_post_split is None:
         require_post_split = has_integrated_table_split(RULESET)
+    if include_supplement_spell_lists is None:
+        include_supplement_spell_lists = has_integrated_supplement_spell_lists(RULESET)
 
     def read(path):
         data = path.read_bytes()
@@ -369,7 +535,8 @@ def _snapshot(*, include_shared_duration=None, require_post_split=None):
                 raise ValueError(f"Mixed split table IDs in pre-split registry: {sorted(split_in_reg)}")
 
     passages = []
-    for book in sorted(SHARED_BOOKS):
+    replay_books = sorted(SHARED_BOOKS | ({"CS3"} if include_supplement_spell_lists else set()))
+    for book in replay_books:
         base = ROOT / "books" / "shadowdark" / book.lower()
         path = base / "jsonl" / "passages.jsonl"
         data = read(path)
@@ -381,7 +548,13 @@ def _snapshot(*, include_shared_duration=None, require_post_split=None):
             if (p["ruleset_id"], p["book_id"], p["citation_code"]) != ("shadowdark", book.lower(), book):
                 raise ValueError(f"Wrong passage scope in {path}")
             passages.append(p)
-    records = build_evidence(edges, labels, passages, include_shared_duration=include_shared_duration)
+    records = build_evidence(
+        edges,
+        labels,
+        passages,
+        include_shared_duration=include_shared_duration,
+        include_supplement_spell_lists=include_supplement_spell_lists,
+    )
     if any(hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != h for f, h in inputs.items()):
         raise ValueError("Inputs changed during validation")
     snapshot = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
@@ -394,11 +567,18 @@ def _serialize(records):
     return "".join(json.dumps(r, ensure_ascii=False, sort_keys=True) + "\n" for r in records)
 
 
-def verified_snapshot(path=None, *, include_shared_duration=None, require_post_split=None):
+def verified_snapshot(
+    path=None,
+    *,
+    include_shared_duration=None,
+    require_post_split=None,
+    include_supplement_spell_lists=None,
+):
     target = EVIDENCE if path is None else Path(path)
     edges, records = _snapshot(
         include_shared_duration=include_shared_duration,
         require_post_split=require_post_split,
+        include_supplement_spell_lists=include_supplement_spell_lists,
     )
     if target.read_bytes() != _serialize(records).encode():
         raise ValueError("Stale or invalid assertion evidence. Review inputs before rebuilding.")
@@ -406,13 +586,17 @@ def verified_snapshot(path=None, *, include_shared_duration=None, require_post_s
 
 
 def lookup_tier(records, spell_id, books):
-    """One supported shared tier, with only evidence visible in the selected books."""
+    """One supported spell tier, with only evidence visible in the selected books."""
     enabled = set(books)
     if not enabled or not enabled <= set(BOOKS):
         raise ValueError("Select one or more registered graph books")
     hits = [
         r for r in records
-        if r.get("edge_type") == "CLASSIFIED_AS" and r["source_node_id"] == spell_id and r["book"] in enabled
+        if r.get("edge_type") == "CLASSIFIED_AS"
+        and isinstance(r.get("target_node_id"), str)
+        and r["target_node_id"].startswith("rule_spell_tier_")
+        and r["source_node_id"] == spell_id
+        and r["book"] in enabled
     ]
     if not hits:
         return None
@@ -421,8 +605,18 @@ def lookup_tier(records, spell_id, books):
     support = [r for r in hits if r["role"] == "support"]
     if not support:
         raise ValueError(f"No supporting evidence for {spell_id}")
-    tiers = {r["observed_tier"] for r in support}
-    if len(tiers) != 1 or None in tiers:
+    tiers = set()
+    target_tiers = set()
+    for r in support:
+        obs = r.get("observed_tier")
+        target_str = r["target_node_id"].removeprefix("rule_spell_tier_")
+        if not target_str.isdigit() or not (1 <= int(target_str) <= 5):
+            raise ValueError(f"Invalid tier target for {spell_id}: {r['target_node_id']!r}")
+        if type(obs) is not int or not (1 <= obs <= 5):
+            raise ValueError(f"Conflicting supporting tiers for {spell_id}: invalid observed_tier {obs!r}")
+        tiers.add(obs)
+        target_tiers.add(int(target_str))
+    if len(tiers) != 1 or tiers != target_tiers:
         raise ValueError(f"Conflicting supporting tiers for {spell_id}")
     tier, = tiers
     return {"spell": spell_id, "tier": tier,
@@ -707,6 +901,12 @@ def main(argv=None):
             default=None,
             help="Explicitly include DEC-2026-0116 shared Focus duration evidence",
         )
+        cmd.add_argument(
+            "--include-supplement-spell-lists",
+            action="store_true",
+            default=None,
+            help="Explicitly include DEC-2026-0134 CS1 Witch and CS3 Seer spell-list evidence",
+        )
     for command, help_text in (
         ("tier", "Look up a shared spell tier"),
         ("duration", "Look up shared Focus duration support for a spell"),
@@ -718,11 +918,18 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         include_dur = getattr(args, "include_shared_duration", None)
+        include_supp = getattr(args, "include_supplement_spell_lists", None)
         if args.command == "build":
-            _, records = _snapshot(include_shared_duration=include_dur)
+            _, records = _snapshot(
+                include_shared_duration=include_dur,
+                include_supplement_spell_lists=include_supp,
+            )
             _atomic_write_text(EVIDENCE, _serialize(records))
         else:
-            edges, records = verified_snapshot(include_shared_duration=include_dur)
+            edges, records = verified_snapshot(
+                include_shared_duration=include_dur,
+                include_supplement_spell_lists=include_supp,
+            )
         if args.command == "tier":
             result = lookup_tier(records, args.node, args.books)
             if result is None:
