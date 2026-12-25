@@ -1340,12 +1340,18 @@ On `rotation/shadowdark-d05-cs1-headings` (base `7ed07d3`, predecessor `f1b531b`
 
 However, the full Builder suite (`972` tests: `931` passed, `39` skipped, `2` failed) failed closed on `TestSchemaInputs.test_artifact_schemas_admit_historical_and_current_versions`: `schemas/shadowdark/graph/gur.schema.json` and `schemas/shadowdark/graph/gup.schema.json` still enumerate `constitution_version` only through `1.9` and gate `required: ["mechanical_coverage"]` on `const: "1.9"`, blocking schema-valid publication of `GUP-MIG-DEC-2026-0132-r01` under Constitution `1.10`. No GUP or live edits published.
 
-- [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T00.39.25.514Z.yaml) `sha256:bee7fae7b07dbb85d4bbeebdf5edf9b86665b9ca62bd1387a94f8db81cc1d025` (validated against `artifact-envelope.schema.json`).
+- [Escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T00.39.25.514Z.yaml) `sha256:bee7fae7b07dbb85d4bbeebdf5edf9b86665b9ca62bd1387a94f8db81cc1d025` (validated against `artifact-envelope.schema.json`).
 
 **Next owner — Architect.** Update `schemas/shadowdark/graph/gur.schema.json` and `schemas/shadowdark/graph/gup.schema.json` to admit `1.10` and enforce `mechanical_coverage` across `["1.9", "1.10"]`, and issue successor Decision `DEC-2026-0133` pinning both updated schemas while retaining the verified 46-row migration scope. Return to Builder.
 
+### Entry 134 — 2026-12-24 — Architect, Constitution 1.10 schema correction
+
+Approved Builder option A in [DEC-2026-0133](rulesets/shadowdark/escalations/decisions/DEC-2026-0133.yaml) sha256:8f9728c1f6b5dd77cc47b6dcc0f94aed8cd0bad8327d3bb45e94c6c2165cda18 after ce624df. Revision 2 supersedes DEC-2026-0132. Both Shadowdark graph schemas now admit 1.10 and require mechanical coverage for 1.9 and 1.10. All four rulings, 46 section-only operations, ten-passage coverage scope and 13 baseline release files remain unchanged.
+
+All seven TestSchemaInputs tests passed. Direct checks verified historical 1.8 behavior, rejection of missing or empty coverage, blocked ready handoffs, missing references and unknown 1.11. Decision schema, ownership, reissue lineage and evidence pins passed. Builder resumes with GUP-MIG-DEC-2026-0133-r01 and reruns the full suite before publication. The Integrator must verify historical release replay against each signed version.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation (`rotation/shadowdark-d05-cs1-headings`):** Paused at **Architect** for Builder escalation [ESC-2026-12-25T00.39.25.514Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T00.39.25.514Z.yaml) (update Shadowdark GUR/GUP schemas for Constitution `1.10` + `DEC-2026-0133` reissue). Builder will publish the deterministic 46-row GUP immediately upon return.
+1. **Active rotation** — Builder resumes on rotation/shadowdark-d05-cs1-headings under [DEC-2026-0133](rulesets/shadowdark/escalations/decisions/DEC-2026-0133.yaml).
 2. **Subsequent remediation backlog:** D06 (`167` equipment-category `CLASSIFIED_AS` rows + `9` CS2 `NEW WEAPONS TABLE` headings), 2 SD p. 14 `multi_passage_shared` citations, or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0 + Source Retrieval 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261224-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
