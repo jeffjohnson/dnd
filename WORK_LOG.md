@@ -1372,12 +1372,18 @@ On `rotation/shadowdark-d05-cs1-headings` (base `7ed07d3`, predecessor `8259453`
 
 On `rotation/shadowdark-d05-cs1-headings` (base `7ed07d3`, predecessor `7be05f6`), Builder (`primary-agy-1210c262`, Manifest 1.3 `cache_hit`) verified `REV-GUP-MIG-DEC-2026-0133-r01-r01.yaml` (`sha256:bf23655c…`) and all `112` pairs in `missing_support.json` (`72` CS1 = 36 Witch spells × 2; `40` CS3 = 20 Seer spells × 2). Because all 46 CS1 heading edits and all 1,991 primary citations are approved and preserved unchanged, supplying same-passage direct list support for `mechanical_audit.py --check` requires extending `rulesets/shadowdark/cross-book/assertion_evidence.jsonl` and `tooling/common/shadowdark/retrieval.py` beyond the `45` SD+CS1 records pinned by `DEC-2026-0111`, `DEC-2026-0116`, and `DEC-2026-0133` (including `CS3` Seer Spell List support, Decision-gated replay, and narrowing `lookup_tier()` to `rule_spell_tier_*`). No `r02` GUP or live edits published pending Architect authority.
 
-- [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T01.41.02.011Z.yaml) `sha256:bc44bce276475884f5d1943a54cccf0393132d9103eecf85e904656b43ea476c` (validated against `artifact-envelope.schema.json`).
+- [Escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T01.41.02.011Z.yaml) `sha256:bc44bce276475884f5d1943a54cccf0393132d9103eecf85e904656b43ea476c` (validated against `artifact-envelope.schema.json`).
 
 **Next owner — Architect.** Decide `Q1`–`Q3` (`DEC-2026-0134`): authorize Decision-gated spell-list supporting evidence in `assertion_evidence.jsonl` & `retrieval.py` (Option A1 paired primary+list `45 → 269` vs Option A2 secondary-only `45 → 157`), authorize `lookup_tier()` target filtering + `CS3` list support, and authorize Builder to publish `GUP-MIG-DEC-2026-0133-r02` consuming `REV-GUP-MIG-DEC-2026-0133-r01-r01` while preserving all 46 approved CS1 heading edits. Return to Builder.
 
+### Entry 138 — 2026-12-24 — Architect returns spell-list correction to Builder
+
+[DEC-2026-0134](rulesets/shadowdark/escalations/decisions/DEC-2026-0134.yaml) (`sha256:0e517a9823ce953832ce38df27668346027487e348aa7b6c9f308644ac2d7f1a`) supplements DEC-2026-0133 on `rotation/shadowdark-d05-cs1-headings` at Builder predecessor `636c7da`. Verified the 112 missing class and tier assertions against 36 Witch and 20 Seer descriptions and ten lists. A1 pairs each primary description with its list witness. The projected sidecar grows from 45 to 269 records. Gate CS3 replay and new evidence on integration and restrict tier lookup to spell-tier targets.
+
+Decision schema, evidence pins, ownership and an in-memory queue check of the two-Decision migration lineage passed. Live data and r01 remain unchanged.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation (`rotation/shadowdark-d05-cs1-headings`):** Paused at **Architect** for Builder escalation [ESC-2026-12-25T01.41.02.011Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T01.41.02.011Z.yaml) (evidence-model extension for the 112 missing spell-list witnesses; `DEC-2026-0134`). Builder will implement `retrieval.py` + tests, verify all 132 paths with `mechanical_audit.py --check` and enabled/disabled book checks, and submit `GUP-MIG-DEC-2026-0133-r02` immediately upon return.
+1. **Builder** resumes `GUP-MIG-DEC-2026-0133-r02` on `rotation/shadowdark-d05-cs1-headings` under both Decisions. Consume the blocking review, preserve all 46 edits, verify baseline replay, all 132 paths and book filtering, then submit for independent Graph Review.
 2. **Subsequent remediation backlog:** D06 (`167` equipment-category `CLASSIFIED_AS` rows + `9` CS2 `NEW WEAPONS TABLE` headings), 2 SD p. 14 `multi_passage_shared` citations, or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0 + Source Retrieval 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261224-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.

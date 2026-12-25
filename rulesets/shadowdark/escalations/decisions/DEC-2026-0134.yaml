@@ -1,0 +1,183 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.10'
+revision: 1
+status: approved
+decision_authoring_contract_version: '1.1'
+prior_constitution_checksum: sha256:d6e9027ec554fd500d49a4e416acc69d2f8d36f56e358d7afa4116f9589b5254
+governance_pins:
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:d6e9027ec554fd500d49a4e416acc69d2f8d36f56e358d7afa4116f9589b5254
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:7b30a831a140c78c47a07e63e9fc7bd68c0791ec86a98097768ad6358171512d
+- path: schemas/shadowdark/graph/gur.schema.json
+  checksum: sha256:adb36c2acb691422d17843f0bad427fe17059b9447b96c5dba55cf0bfa8ababf
+- path: schemas/shadowdark/graph/gup.schema.json
+  checksum: sha256:bc1bf817ce02216234e637687b07299c60752358e460f0f8c9de8f4d335838ce
+coverage:
+  contract: contracts/MECHANICAL_COVERAGE.md
+  scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T00.16.20.347Z/scope.txt
+  scope_checksum: sha256:921331ed2cb26f5e9b18420da09bb7364ea824d4f76d2b4f8ab517d5d56b2aa0
+  analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T00.16.20.347Z/analyst.json
+  analyst_inventory_checksum: sha256:1b4d4a9d30b784757d11cb6e7c1b5dd6cee4dc39bc17580129a0af945eef7486
+  blind_reader_required: true
+id: DEC-2026-0134
+supersedes: null
+decision_date: '2026-12-24'
+escalation_id: ESC-2026-12-25T01.41.02.011Z
+question: 'Independent Graph Review REV-GUP-MIG-DEC-2026-0133-r01-r01 approved all 46 CS1 Witch heading edits and
+  all 1,991 primary citations, but returned GUP-MIG-DEC-2026-0133-r01 because mechanical_audit.py --check blocked
+  on 112 of 132 direct removal paths across the 10 Witch & Seer spell-list passages (missing_support.json: 36 CS1-only
+  Witch spells [72 pairs: 36 casting class + 36 spell tier] and 20 CS3 Seer spells [40 pairs: 20 casting class +
+  20 spell tier], whose primary citations properly point to individual spell descriptions rather than the spell
+  lists). Resolving these 112 same-passage support gaps while preserving all 1,991 primary citations requires extending
+  rulesets/shadowdark/cross-book/assertion_evidence.jsonl and tooling/common/shadowdark/retrieval.py beyond the
+  45 cross-book SD+CS1 records currently authorized by DEC-2026-0111, DEC-2026-0116, and DEC-2026-0133 (counts.shared_evidence_records:
+  45). (Q1 / Evidence Model Extension) Will Architect authorize extending assertion_evidence.jsonl and retrieval.py
+  (Decision-gated via _has_integrated_decision so pre-integration INT-20261224-002 retains its exact 45-record snapshot)
+  to emit independently verified spell-list supporting evidence for the 36 CS1-only Witch spells and 20 CS3 Seer
+  spells (56 spells, 112 assertions), choosing between Option A1 (paired primary description + secondary list-witness
+  records, +224 -> 269 total, preserving sum(primary)==1 per assertion) vs Option A2 (secondary list-witness records
+  only, +112 -> 157 total, keeping primary solely in edge_passage_links.jsonl)? (Q2 / Retrieval Hardening) Authorize
+  adding CS3 SEER SPELL LIST to retrieval.LISTS, replaying CS3 passages.jsonl in retrieval._snapshot when gated,
+  and narrowing lookup_tier() to target_node_id starting with rule_spell_tier_ so casting-class evidence never collides
+  with tier lookups? (Q3 / Successor Lineage) Authorize Builder to implement the retrieval.py extension + tests
+  and publish GUP-MIG-DEC-2026-0133-r02 (preserving lineage MIG-DEC-2026-0133, supersedes GUP-MIG-DEC-2026-0133-r01,
+  provenance.review_id REV-GUP-MIG-DEC-2026-0133-r01-r01, authority [DEC-2026-0133, DEC-2026-0134], and all 46 CS1
+  heading edits verbatim) so REV-GUP-MIG-DEC-2026-0133-r01-r01 is cleanly consumed and all 132 paths pass mechanical_audit.py
+  --check?'
+ruling: Approve A1, scoped retrieval changes and a single corrective revision under DEC-2026-0133. Return to Builder.
+rulings:
+  Q1: Use the existing sidecar schema. For each of the 112 CLASSIFIED_AS assertions add exactly two support records,
+    one primary for the selected description and one secondary for the exact list passage. Preserve the canonical
+    citation. Require one primary per assertion and unique (assertion_id, passage_id) pairs. Count each assertion
+    once. Preserve all 45 prior records except snapshot_sha256 rebinding, including shared spell conflicts. Total
+    269.
+  Q2: Add CS3 SEER SPELL LIST to LISTS. Extend _snapshot to replay and hash CS3 inputs only under the new evidence
+    gate. Keep SD/CS1 SHARED_BOOKS semantics intact. In lookup_tier restrict CLASSIFIED_AS by target_node_id prefix
+    rule_spell_tier_ and validate tiers 1 through 5. Respect enabled books throughout.
+  Q3: Publish GUP-MIG-DEC-2026-0133-r02 under MIG-DEC-2026-0133, revision 2, supersedes GUP-MIG-DEC-2026-0133-r01.
+    Set provenance.review_id to REV-GUP-MIG-DEC-2026-0133-r01-r01 with its checksum. Use authority [DEC-2026-0133,
+    DEC-2026-0134] and matching pinned provenance.decision_inputs. Preserve all r01 artifacts and reproduce its
+    46 CS1 section edits byte for byte.
+rationale:
+- Verified 72 CS1 and 40 CS3 gaps against 1,991 live assertions, ten approved lists and 56 matching spell descriptions.
+  Each spell has distinct class and tier assertions. Both source passages substantiate both assertions.
+- Paired records retain one primary within the sidecar and allow direct list traversal. Class and tier share an
+  edge type, so tier retrieval must inspect the target.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-25T01.41.02.011Z.yaml
+  checksum: sha256:bc44bce276475884f5d1943a54cccf0393132d9103eecf85e904656b43ea476c
+  role: originating_escalation
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.yaml
+  checksum: sha256:bf23655c87b764b8830c870e98dc8828c2dd62283b00a78b2d4df079374ad853
+  role: blocking_review
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/missing_support.json
+  checksum: sha256:82af290c4e1ad899076186b8fe4585037e3bdfa39db891d871cfa5ab711a484f
+  role: missing_support_inventory
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/resolution.json
+  checksum: sha256:4edec5130701e2c2cd15c64062180ead1c80f1bf9dc6da80dba652398997deb5
+  role: review_resolution
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/reviewer.json
+  checksum: sha256:40955227e28f6c003058f15e90af4a3bf7149c87628ddd95ed8dca4870a63e50
+  role: sealed_blind_inventory
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/seal.json
+  checksum: sha256:33983b8a7fd4a89e2107e03071f114351ae2a9e75df9972c64372e4292ec2db8
+  role: blind_seal
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0133.yaml
+  checksum: sha256:8f9728c1f6b5dd77cc47b6dcc0f94aed8cd0bad8327d3bb45e94c6c2165cda18
+  role: active_migration_decision
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0133-r01.yaml
+  checksum: sha256:b845a7a44937c087a462f62879b8d3aa83224293b09e5513d4ec9129cbc42fa2
+  role: reviewed_gup
+- path: tooling/common/mechanical_audit.py
+  checksum: sha256:f6aaf223fb660e4124aa4c08c71cc8d31a88f53bb924d1888908e5953b44aea4
+  role: mechanical_audit_checker
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:dc0b94a20286d2a8d24d0cdbd8f6b934c8e82ece5fa09b0f05772737c3568721
+  role: live_assertion_evidence_baseline
+- path: rulesets/shadowdark/manifests/INT-20261224-002.json
+  checksum: sha256:13dd7310d7cd0d39e8bdd17f97bd2f1030e8a47b7080348a07c81ebc3aa87979
+  role: integrated_baseline
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0133-r01.edges.csv
+  checksum: sha256:eccf2ca19d2a0330416a35c594212e504e0d36be816e242f028bd2a5ebdc1cf3
+  role: reviewed_edge_delta
+preimplementation_inputs:
+  commit: 636c7da210e32133958763eb4d65f12b6a4dfbba
+  retrieval:
+    path: tooling/common/shadowdark/retrieval.py
+    checksum: sha256:5fa856a8547ab6123de792fd696fef28065ce95dc6042a670049ee6106b742c6
+escalation_return:
+  role: builder
+  transport: manual
+  reason: Resume the originating correction under both Decisions.
+migration_required: true
+migration_scope: Supplement DEC-2026-0133 only for the r02 evidence extension and corresponding replay. Replace
+  its projected 45-record limit with 269. Retain every other migration constraint. No separate 0134 GUP, new Core
+  support, D06 or spell mechanics changes.
+constitution_version_impact: None. Retain 1.10.
+affected_contracts: []
+affected_registries: []
+affected_profiles: []
+changelog: Authorize 224 additional support records and scoped retrieval for the existing migration.
+exact_diff:
+  tooling/common/shadowdark/retrieval.py: Gate paired support, CS3 list and snapshot replay. Restrict tier lookup
+    to spell-tier targets.
+  tooling/builder/src/adnd1e_builder/shadowdark_0133.py: Add r02 projection, authority, sidecar validation and revision
+    lineage. Preserve r01 replay.
+  tooling/tests/test_shadowdark_0133.py: Cover legacy replay, exact paired support, tier filtering, scope isolation
+    and r02 reproduction.
+  rulesets/shadowdark/cross-book/assertion_evidence.jsonl: Rebuild the 269 records transactionally with the DEC-2026-0133
+    release and its links.
+exact_diff_ownership:
+- path: tooling/common/shadowdark/retrieval.py
+  owner: builder
+  sequence_step: 1
+- path: tooling/builder/src/adnd1e_builder/shadowdark_0133.py
+  owner: builder
+  sequence_step: 1
+- path: tooling/tests/test_shadowdark_0133.py
+  owner: builder
+  sequence_step: 1
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  owner: integrator
+  sequence_step: 3
+acceptance_tests:
+- Recompute from approved passages and match missing_support.json exactly by assertion, selected description and
+  list. Require matching book, class, list_class_id, unique normalized bullet and description heading, list tier
+  and description tier/class, optionality, source hashes and references. Reject mismatches, duplicates, missing
+  or extra support.
+- Use _has_integrated_decision("DEC-2026-0134") against integrated manifest authority for live activation. Decision
+  publication alone cannot activate it. Permit explicit prospective authority only in isolated projections and staged
+  integration. Reproduce prior releases including INT-20261224-002 with its exact 45 records and snapshot.
+- Retain 1,991 assertion IDs and primary citations, 1,945 untouched edges, 764 nodes and 1,059 registry entries.
+  Reproduce the projection deterministically. Verify import, scoped nodes, duration, class and tier behavior and
+  disabled-book exclusion across all 15 nonempty book combinations.
+- Reuse the sealed blind inventory only for identical scope and approved source snapshot. Reconcile both inventories
+  against the new projection and bind a fresh resolution. Require mechanical_audit.py --check to pass all 132 direct
+  paths including the 20 already covered. Keep the checker unchanged.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: builder
+  action: Verify predecessor and all pins, implement and test isolated r02, publish correction for independent review.
+    Leave live data untouched.
+- step: 2
+  owner: reviewer
+  action: Independently review implementation, lineage, projection and coverage. Issue approval only after all gates
+    pass.
+- step: 3
+  owner: integrator
+  action: After approval rehearse twice byte-identically, prove injected rollback, integrate atomically with both
+    Decisions recorded, validate live replay and follow branch merge gates.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Verify both Decisions and INT-20261224-002 before preparing r02 on rotation/shadowdark-d05-cs1-headings.
