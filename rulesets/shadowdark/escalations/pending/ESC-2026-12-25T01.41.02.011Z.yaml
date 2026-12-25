@@ -1,0 +1,144 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.10'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T01.41.02.011Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-25T01:41:02.011Z'
+question: 'Independent Graph Review REV-GUP-MIG-DEC-2026-0133-r01-r01 approved all 46 CS1 Witch heading edits and all 1,991
+  primary citations, but returned GUP-MIG-DEC-2026-0133-r01 because mechanical_audit.py --check blocked on 112 of 132 direct
+  removal paths across the 10 Witch & Seer spell-list passages (missing_support.json: 36 CS1-only Witch spells [72 pairs:
+  36 casting class + 36 spell tier] and 20 CS3 Seer spells [40 pairs: 20 casting class + 20 spell tier], whose primary citations
+  properly point to individual spell descriptions rather than the spell lists). Resolving these 112 same-passage support gaps
+  while preserving all 1,991 primary citations requires extending rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  and tooling/common/shadowdark/retrieval.py beyond the 45 cross-book SD+CS1 records currently authorized by DEC-2026-0111,
+  DEC-2026-0116, and DEC-2026-0133 (counts.shared_evidence_records: 45). (Q1 / Evidence Model Extension) Will Architect authorize
+  extending assertion_evidence.jsonl and retrieval.py (Decision-gated via _has_integrated_decision so pre-integration INT-20261224-002
+  retains its exact 45-record snapshot) to emit independently verified spell-list supporting evidence for the 36 CS1-only
+  Witch spells and 20 CS3 Seer spells (56 spells, 112 assertions), choosing between Option A1 (paired primary description
+  + secondary list-witness records, +224 -> 269 total, preserving sum(primary)==1 per assertion) vs Option A2 (secondary list-witness
+  records only, +112 -> 157 total, keeping primary solely in edge_passage_links.jsonl)? (Q2 / Retrieval Hardening) Authorize
+  adding CS3 SEER SPELL LIST to retrieval.LISTS, replaying CS3 passages.jsonl in retrieval._snapshot when gated, and narrowing
+  lookup_tier() to target_node_id starting with rule_spell_tier_ so casting-class evidence never collides with tier lookups?
+  (Q3 / Successor Lineage) Authorize Builder to implement the retrieval.py extension + tests and publish GUP-MIG-DEC-2026-0133-r02
+  (preserving lineage MIG-DEC-2026-0133, supersedes GUP-MIG-DEC-2026-0133-r01, provenance.review_id REV-GUP-MIG-DEC-2026-0133-r01-r01,
+  authority [DEC-2026-0133, DEC-2026-0134], and all 46 CS1 heading edits verbatim) so REV-GUP-MIG-DEC-2026-0133-r01-r01 is
+  cleanly consumed and all 132 paths pass mechanical_audit.py --check?'
+originating_artifacts:
+  origin: Builder response to Graph Reviewer revision_required REV-GUP-MIG-DEC-2026-0133-r01-r01 on rotation/shadowdark-d05-cs1-headings.
+  rotation_branch: rotation/shadowdark-d05-cs1-headings
+  base_main_commit: 7ed07d3053e2929d8e7ed5707c277cd2fb67f6f7
+  predecessor_commit: 7be05f671927ba55d642ddb1a2c49358f1ff0567
+  decision_id: DEC-2026-0133
+  decision_checksum: sha256:8f9728c1f6b5dd77cc47b6dcc0f94aed8cd0bad8327d3bb45e94c6c2165cda18
+  reviewed_gup_id: GUP-MIG-DEC-2026-0133-r01
+  reviewed_gup_checksum: sha256:b845a7a44937c087a462f62879b8d3aa83224293b09e5513d4ec9129cbc42fa2
+  review_id: REV-GUP-MIG-DEC-2026-0133-r01-r01
+  review_checksum: sha256:bf23655c87b764b8830c870e98dc8828c2dd62283b00a78b2d4df079374ad853
+  missing_support_count: 112
+  missing_support_breakdown:
+    cs1_witch_only_spells: 36
+    cs1_pairs_class_and_tier: 72
+    cs3_seer_spells: 20
+    cs3_pairs_class_and_tier: 40
+    already_supported_core_shared_witch_pairs: 20
+    total_scoped_direct_removal_paths: 132
+smallest_relevant_source_excerpt: 'mechanical_audit.py L239: require(refs[0] in units[pid]["selected"], f"No direct support
+  at {pid}"), where units[pid]["selected"] merges primary links from edge_passage_links.jsonl with role=="support" records
+  in rulesets/shadowdark/cross-book/assertion_evidence.jsonl (L160-167). retrieval.py L35-39 defines LISTS only for SD and
+  CS1 and _snapshot() L365 replays only SHARED_BOOKS={SD, CS1}; lookup_tier() L417 filters edge_type=="CLASSIFIED_AS" without
+  checking target_node_id prefix. REV-GUP-MIG-DEC-2026-0133-r01-r01 blocking_findings[0] (missing-list-support): "Supply independently
+  verifiable same-passage supporting evidence for every listed pair in the exact projection. Verify all 132 direct paths with
+  enabled and disabled book checks. Seek Architect authority through Builder if the evidence model or successor scope requires
+  it. Preserve the original citations and all unrelated evidence."'
+local_graph_neighborhood:
+  live_baseline: INT-20261224-002 (1,991 assertions, 764 canonical nodes, 1,059 registry rows, 45 assertion_evidence records;
+    unchanged)
+  preserved_approved_operations: All 46 CS1 Witch section-only CAS updates from DEC-2026-0133 and all 1,991 primary citations
+    remain unchanged.
+  downstream_consumers_checked:
+  - tooling/common/mechanical_audit.py (reads role=="support" records into units[pid]["selected"])
+  - tooling/common/shadowdark/retrieval.py (build_evidence, _snapshot, verified_snapshot, lookup_tier, lookup_duration, scoped_node_evidence)
+  - local-rag/build_database.py (connects EVIDENCE edges from assertion_evidence.jsonl with role and is_primary; no hardcoded
+    45 count)
+  - tooling/tests/test_shadowdark_remediation.py (30 shared-tier lookups, duration checks, and evidence verification)
+affected_canonical_ids: []
+evidence:
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.yaml
+  checksum: sha256:bf23655c87b764b8830c870e98dc8828c2dd62283b00a78b2d4df079374ad853
+  role: blocking_review
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/missing_support.json
+  checksum: sha256:82af290c4e1ad899076186b8fe4585037e3bdfa39db891d871cfa5ab711a484f
+  role: missing_support_inventory
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/resolution.json
+  checksum: sha256:4edec5130701e2c2cd15c64062180ead1c80f1bf9dc6da80dba652398997deb5
+  role: review_resolution
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/reviewer.json
+  checksum: sha256:40955227e28f6c003058f15e90af4a3bf7149c87628ddd95ed8dca4870a63e50
+  role: sealed_blind_inventory
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0133-r01-r01.evidence/seal.json
+  checksum: sha256:33983b8a7fd4a89e2107e03071f114351ae2a9e75df9972c64372e4292ec2db8
+  role: blind_seal
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0133.yaml
+  checksum: sha256:8f9728c1f6b5dd77cc47b6dcc0f94aed8cd0bad8327d3bb45e94c6c2165cda18
+  role: active_migration_decision
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0133-r01.yaml
+  checksum: sha256:b845a7a44937c087a462f62879b8d3aa83224293b09e5513d4ec9129cbc42fa2
+  role: reviewed_gup
+- path: tooling/common/shadowdark/retrieval.py
+  checksum: sha256:5fa856a8547ab6123de792fd696fef28065ce95dc6042a670049ee6106b742c6
+  role: evidence_builder_module
+- path: tooling/common/mechanical_audit.py
+  checksum: sha256:f6aaf223fb660e4124aa4c08c71cc8d31a88f53bb924d1888908e5953b44aea4
+  role: mechanical_audit_checker
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:dc0b94a20286d2a8d24d0cdbd8f6b934c8e82ece5fa09b0f05772737c3568721
+  role: live_assertion_evidence_baseline
+- path: rulesets/shadowdark/manifests/INT-20261224-002.json
+  checksum: sha256:13dd7310d7cd0d39e8bdd17f97bd2f1030e8a47b7080348a07c81ebc3aa87979
+  role: integrated_baseline
+options_considered:
+- id: Option A1 (Recommended)
+  summary: 'Extend assertion_evidence.jsonl (gated by DEC-2026-0134 in retrieval.py so pre-integration INT-20261224-002 stays
+    at 45 records) to emit paired primary-description + secondary-list-witness records for all 112 assertions (36 CS1-only
+    Witch spells + 20 CS3 Seer spells, each with casting-class and spell-tier assertions: +224 records -> 269 total, preserving
+    the DEC-2026-0111/DEC-2026-0116 invariant sum(primary)==1 per assertion in assertion_evidence.jsonl and matching each
+    primary description to edge_passage_links.jsonl). Narrow lookup_tier() to rule_spell_tier_* targets, add CS3 SEER SPELL
+    LIST to LISTS, replay CS3 passages when gated, and verify enabled/disabled book checks across SD, CS1, CS3. Keep MIG-DEC-2026-0133
+    lineage so Builder submits GUP-MIG-DEC-2026-0133-r02 consuming REV-GUP-MIG-DEC-2026-0133-r01-r01.'
+- id: Option A2
+  summary: 'Same as Option A1, except emit ONLY the 112 secondary list-witness records (primary: false, role: support; +112
+    -> 157 total) in assertion_evidence.jsonl, relying on edge_passage_links.jsonl for the primary description citation on
+    single-book spells (smaller sidecar, relaxes sum(primary)==1 for single-book list-only witnesses).'
+- id: Option B
+  summary: 'Also add SD Wizard and Priest spell-list witnesses in this same change. Not recommended: expands beyond the 10-passage
+    DEC-2026-0133 scope and should be handled separately if Core spell lists are audited later.'
+recommended_resolution: Approve Option A1 (or Option A2 if Architect prefers secondary-only single-book list witnesses). Authorize
+  Builder to update tooling/common/shadowdark/retrieval.py (Decision-gated) + tests, verify all 132 direct removal paths with
+  mechanical_audit.py --check and enabled/disabled book isolation checks on the exact projection, and publish GUP-MIG-DEC-2026-0133-r02
+  (supersedes GUP-MIG-DEC-2026-0133-r01, review_id REV-GUP-MIG-DEC-2026-0133-r01-r01, preserving all 46 approved CS1 heading
+  edits and all 1,991 assertion IDs verbatim) for independent Graph Review.
+expected_migration_impact:
+  canonical_edges_impact: 'Unchanged from DEC-2026-0133: 46 CS1 Witch section-only CAS edits, 1,991 assertions and IDs preserved,
+    764 nodes and 1,059 registry rows unchanged.'
+  assertion_evidence_impact: 'Option A1: 45 -> 269 records (+224: 112 primary description + 112 secondary list-witness); Option
+    A2: 45 -> 157 records (+112 secondary list-witness). All 45 existing SD+CS1 records preserved unchanged (snapshot_sha256
+    rebound).'
+  tooling_impact: Decision-gated extension in tooling/common/shadowdark/retrieval.py + unit/regression tests; zero pre-integration
+    behavior change on INT-20261224-002.
+governance_impact:
+  constitution_changes: None (Constitution 1.10 and both 1.10 schemas remain unchanged).
+  evidence_model_changes: 'Yes: extends rulesets/shadowdark/cross-book/assertion_evidence.jsonl to include verified CS1 Witch
+    and CS3 Seer spell-list support witnesses (Decision-gated).'
+  registry_or_profile_changes: None.
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Authorize assertion_evidence.jsonl / retrieval.py spell-list witness extension and GUP-MIG-DEC-2026-0133-r02 revision
+    path to clear REV-GUP-MIG-DEC-2026-0133-r01-r01.
+  blocking_ids: []
