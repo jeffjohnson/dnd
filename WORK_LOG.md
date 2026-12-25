@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — Graph 1.3 is at [INT-20261225-002](rulesets/shadowdark/manifests/INT-20261225-002.json) (**2,036** assertions, **765** canonical nodes, **1,060** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0137` + `DEC-2026-0138` integrated on local `main`; Entries 085–162). Active follow-up rotation `rotation/shadowdark-tavern-drinks-audit` (from `main` `74fcfdc`) has Analyst escalation [ESC-2026-12-25T16.29.41.617Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T16.29.41.617Z.yaml) ready for Architect ruling on SD p. 137 `TAVERN DRINKS TABLE` (Entry 163). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
+- **Shadowdark** — Graph 1.3 is at [INT-20261225-002](rulesets/shadowdark/manifests/INT-20261225-002.json) (**2,036** assertions, **765** canonical nodes, **1,060** registry rows, **269** paired evidence records, **0** corpus `exact_page_entity_match` links; Constitution `1.11`, `DEC-2026-0137` + `DEC-2026-0138` integrated on local `main`; Entries 085–162). Active follow-up rotation `rotation/shadowdark-tavern-drinks-audit` (from `main` `74fcfdc`) has [DEC-2026-0139](rulesets/shadowdark/escalations/decisions/DEC-2026-0139.yaml) ready for Analyst relay to Builder (Entry 164). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
 
 ---
 
@@ -1633,7 +1633,7 @@ Verified [APPROVED-GUP-MIG-DEC-2026-0137-r02-r01](books/shadowdark/sd/artifacts/
 
 Branched `rotation/shadowdark-tavern-drinks-audit` from clean local `main` (`74fcfdc8c4f8e9a090d4691de3e9ce276dc1ffbb`, `INT-20261225-002` `sha256:63b50766…`). Analyst (`primary-agy-1210c262`, Constitution `1.11` context `cache_hit`; `shadowdark_source` MCP verified at snapshot `7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92` matching all 4 approved JSONL exports) audited `shadowdark:SD:the-game-master:taverns:tavern-drinks-table` (SD p. 137, sole tavern drinks table across all 4 Shadowdark books; `CS1`–`CS3` confirmed `0`) with context passages (`SD pp. 136–137 TAVERNS`, `SD pp. 34–35 GEAR`, `SD p. 85 CONDITIONS`, `SD pp. 178–179 TAVERN ENCOUNTERS TABLE`):
 
-- [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T16.29.41.617Z.yaml) `sha256:928ce61269fbfeec8b2fa310f330d0d01e1dee21b2e3cd1788fb6fc8ddda1d89`
+- [Escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T16.29.41.617Z.yaml) `sha256:928ce61269fbfeec8b2fa310f330d0d01e1dee21b2e3cd1788fb6fc8ddda1d89`
 - [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T16.29.41.617Z/scope.txt) `sha256:4b638f02cdf392bb7a68d1f16c9b324a600d7eea7930f6d99dcc6f13782cb0c8` (`1` passage, `15` nonblank lines)
 - [Analyst inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T16.29.41.617Z/analyst.json) `sha256:d8502e897820c75cf7aefa54060c29a6972648b90eaf4889420c850358a9498e` (`38` atomic findings across `15/15` nonblank lines; `source_snapshot: a00c8f6b…`, `audit_snapshot: a7bfee6c…`)
 
@@ -1644,9 +1644,15 @@ Branched `rotation/shadowdark-tavern-drinks-audit` from clean local `main` (`74f
 
 **Next owner — Architect.** Rule on `ESC-2026-12-25T16.29.41.617Z.yaml` on `rotation/shadowdark-tavern-drinks-audit` (`Q1`–`Q4`) and return Decision to Analyst for immediate Builder relay.
 
+### Entry 164 — 2026-12-25 — Architect resolves Tavern Drinks Table audit
+
+[DEC-2026-0139](rulesets/shadowdark/escalations/decisions/DEC-2026-0139.yaml) (`sha256:ca256af2db3adc9054dba24f4de2fd6e36c045612a5cba00b7fda352a03623d2`) answers the [Analyst escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-25T16.29.41.617Z.yaml) at `abf3c7b`. Options 1A and 2A remove nine unsupported gear classifications and add four dependencies for Barnacle grog, Clear spirits and Autumn mead. Preserve all nine existing effects, selection, encounter reference and Core gear rows. House ale remains a pricing rule in prose.
+
+Verified 13 baseline hashes, the 38 findings covering 15 nonblank lines and the single-table scope. The isolated edge replay preserved 2,027 original rows and produced four exact section links without citation defects. Expected totals are 2,031 assertions, 767 nodes and 1,060 registry entries. Require two registered activations and one atomic release of the DEL and CSV companions. Live data unchanged.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** rules on Analyst escalation [ESC-2026-12-25T16.29.41.617Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T16.29.41.617Z.yaml) on `rotation/shadowdark-tavern-drinks-audit` (Option 1A + 2A recommended vs 1A + 2B vs 1B) and returns Decision to **Analyst** for immediate **Builder** relay.
+1. **Analyst** verifies DEC-2026-0139 and relays both companion plans as one assignment to **Builder** against INT-20261225-002.
 2. **Queued Shadowdark follow-ups (subsequent rotations, one at a time):**
    - `2` unclassified SD magic items (`mirror-of-mischief`, `potion-of-forgetfulness`) & remaining SD Basic Gear (including ammunition `item_arrows`/`item_crossbow_bolts`)
    - `2` SD p. 14 `multi_passage_shared` citations
