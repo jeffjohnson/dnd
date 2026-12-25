@@ -3,8 +3,10 @@ import csv
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
@@ -20,9 +22,108 @@ from shadowdark import retrieval
 
 
 class Shadowdark0133Tests(unittest.TestCase):
+    def _build_pinned_1_10_root(self, target: Path):
+        """Materialize pinned pre-DEC-2026-0135 (1.10) governance in an isolated temp root."""
+        dec_135_path = ROOT / "rulesets/shadowdark/escalations/decisions/DEC-2026-0135.yaml"
+        dec_135 = m.yaml.safe_load(dec_135_path.read_bytes())
+        prior = dec_135["prior_governance"]
+        commit = prior["commit"]
+        pins = prior["pins"]
+        has_git = (ROOT / ".git").exists()
+
+        for rel, expected_sha in pins.items():
+            dest = target / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            if has_git:
+                raw = subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=ROOT)
+            else:
+                cur = (ROOT / rel).read_bytes()
+                if rel.endswith("ruleset.yaml"):
+                    raw = cur.replace(
+                        b"constitution_version: '1.11'", b"constitution_version: '1.10'", 1
+                    ).replace(b"  - '1.10'\n", b"", 1)
+                elif rel.endswith(("gur.schema.json", "gup.schema.json")):
+                    kind = "GURs" if rel.endswith("gur.schema.json") else "GUPs"
+                    raw = (
+                        cur.replace(b'        "1.10",\n        "1.11"\n', b'        "1.10"\n', 1)
+                        .replace(
+                            f'DEC-2026-0135 preserves historical versions through 1.10. New {kind} require 1.11.'.encode(),
+                            f'DEC-2026-0133 preserves historical versions through 1.9. New {kind} require 1.10.'.encode(),
+                            1,
+                        )
+                        .replace(b'          "1.10",\n          "1.11"\n', b'          "1.10"\n', 1)
+                    )
+                else:
+                    # constitution.md 1.11 -> 1.10 exact reverse transform
+                    add_block = (
+                        b"| `weapon_` | `item_weapon` | equipment category | at most one |\n"
+                        b"| `item_` | `item_weapon`, `item_armor`, `item_gear`, or `item_magic_item` | equipment category | at most one per supported target |\n"
+                        b"\n"
+                        b"For equipment, require an individual source entry that establishes the category\n"
+                        b"and a named rule that uses it, such as a weapon permission, armor class,\n"
+                        b"gear capacity or magic item procedure. A sale price, a table location or an\n"
+                        b"ID prefix alone never establishes membership. Category nodes cannot classify\n"
+                        b"themselves or one another. Record each supported category once. An explicitly\n"
+                        b"magical weapon or suit of armor can have both its physical category and\n"
+                        b"`item_magic_item`. Never infer gear membership from portability or apply every\n"
+                        b"property of a category to its members. Require a Decision for other combinations\n"
+                        b"of multiple equipment categories or any new category target.\n"
+                        b"\n"
+                        b"Use the exact aspect `equipment category`, an empty condition, source-explicit\n"
+                        b"evidence and derived neutral polarity. Retain the source book and optionality.\n"
+                        b"Represent operative properties, restrictions, costs and exceptions separately.\n"
+                        b"The equipment boundary leaves the independent light source rule unchanged.\n"
+                        b"\n\n"
+                    )
+                    raw = (
+                        cur.replace(
+                            b"**Version 1.11.** Authorities: DEC-2026-0135, DEC-2026-0132,",
+                            b"**Version 1.10.** Authorities: DEC-2026-0132,",
+                            1,
+                        )
+                        .replace(
+                            b"DEC-2026-0103, DEC-2026-0104, DEC-2026-0132 and DEC-2026-0135 authorize only these source-backed",
+                            b"DEC-2026-0103 and DEC-2026-0132 authorize only these source-backed",
+                            1,
+                        )
+                        .replace(add_block, b"\n", 1)
+                        .replace(
+                            b"That list is 1.0 through 1.10 at\nthis amendment. New GURs and GUPs declare the current version (1.11 at this",
+                            b"That list is 1.0 through 1.9 at\nthis amendment. New GURs and GUPs declare the current version (1.10 at this",
+                            1,
+                        )
+                        .replace(
+                            b"- **1.11 - 2026-12-24:** DEC-2026-0135 defines four equipment categories, their source requirements and permitted overlap.\n\n",
+                            b"",
+                            1,
+                        )
+                    )
+            self.assertEqual(digest(raw), expected_sha, f"Pinned 1.10 governance mismatch for {rel}")
+            dest.write_bytes(raw)
+
+        shutil.copytree(ROOT / "rulesets/shadowdark/registries", target / "rulesets/shadowdark/registries")
+        for book in ("sd", "cs1", "cs2", "cs3"):
+            shutil.copytree(
+                ROOT / "books/shadowdark" / book,
+                target / "books/shadowdark" / book,
+                ignore=shutil.ignore_patterns("artifacts", "work"),
+                symlinks=True,
+            )
+
     def test_constitution_1_10_and_historical_releases(self):
-        m.verify_constitution_1_10()
-        records = m.verify_historical_releases(ROOT)
+        # Per DEC-2026-0135 exact_diff, run the original 1.10 governance and signed release check
+        # in an isolated historical root using pinned pre-amendment governance when live root > 1.10.
+        rs = m.yaml.safe_load((ROOT / m.SD / "ruleset.yaml").read_bytes())
+        if rs["constitution_version"] == "1.10":
+            m.verify_constitution_1_10()
+            records = m.verify_historical_releases(ROOT)
+        else:
+            with TemporaryDirectory(prefix="sd0133-hist110-") as td:
+                hist_root = Path(td)
+                self._build_pinned_1_10_root(hist_root)
+                with patch.object(m, "ROOT", hist_root):
+                    m.verify_constitution_1_10()
+                    records = m.verify_historical_releases(hist_root)
         self.assertEqual(set(records), {"sd", "cs1", "cs2", "cs3"})
         self.assertEqual(sum(r["counts"]["passages"] for r in records.values()), 1162)
 
