@@ -1,0 +1,854 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+revision: 1
+supersedes: null
+question: 'Against live baseline INT-20261224-004 (1,991 assertions, 764 canonical nodes, 1,059 registry rows, 269
+  paired evidence records) on rotation/shadowdark-d06-cs2-weapons: (Q1 / D06 Constitution 2.4 v1.11 + Schemas) Should
+  Constitution 2.4 be amended to 1.11 (with matching updates to rulesets/shadowdark/ruleset.yaml, schemas/shadowdark/graph/gur.schema.json,
+  and schemas/shadowdark/graph/gup.schema.json in the same Decision) to explicitly authorize closed mechanically
+  operative equipment-category CLASSIFIED_AS rows (aspect equipment category, neutral derived polarity, empty condition)
+  targeting item_weapon, item_armor, item_gear, and item_magic_item — reconciling the 167 live D06 rows (41 item_weapon,
+  15 item_armor, 97 item_magic_item, 14 item_gear including 5 SD GEAR and 9 SD TAVERN DRINKS TABLE rows, with 25
+  dual-classified magic weapons/armor) while deferring the 9 SD p. 137 TAVERN DRINKS TABLE item_gear audit to a
+  separate follow-up rotation? (Q2 / Bounded CS2 p. 17 NEW WEAPONS TABLE Migration) May a single bounded CSV migration
+  apply: (a) 9 section-only CAS updates on CS2 p. 17 (WEAPONS -> NEW WEAPONS TABLE for weapon_blowgun, weapon_bolas,
+  weapon_morningstar, weapon_pike, weapon_razor_chain, weapon_scimitar, weapon_shuriken, weapon_sling, weapon_whip),
+  preserving all 1,991 assertion IDs and eliminating the final 9 exact_page_entity_match links across all 4 Shadowdark
+  books (9 -> 0); and (b) 7 missing direct mechanical dependency additions on CS2 p. 17 NEW WEAPONS TABLE (zero
+  new nodes; weapon_pike -> rule_gear_capacity, rule_lash -> cbt_ranged_attack, weapon_blowgun -> rule_hiding_and_sneaking,
+  weapon_bolas -> rule_check plus abil_strength/abil_dexterity -> weapon_bolas, and weapon_shuriken -> rule_damage),
+  leaving all 269 existing assertion_evidence.jsonl records intact (snapshot rebound) and all 1,982 unaffected rows
+  untouched? (Q3 / Mechanical Coverage 1.0 Scope & Reprinted Core Properties) Confirm bounding Mechanical Coverage
+  1.0 to the single passage shadowdark:CS2:characters:new-weapons:new-weapons-table (19 nonblank lines; 40 Analyst
+  findings) without certifying the other 103 D06 passages by implication per Constitution 1.2, and confirm representing
+  the 3 reprinted core weapon properties on CS2 p. 17 (Finesse L15, Two-handed L19, Versatile L21) via 2-step removal
+  paths starting from CS2 weapon GATES edges to their canonical SD p. 37 definitions (avoiding duplicate core rows
+  or new assertion_evidence.jsonl rules)? (Q4 / Out-of-Scope Boundary) Confirm deferring the 9 SD p. 137 TAVERN
+  DRINKS TABLE item_gear rows, the 2 unclassified SD magic items (mirror-of-mischief, potion-of-forgetfulness) and
+  remaining SD BASIC GEAR classifications, and the 2 SD p. 14 STARTING LEVEL multi_passage_shared rows to separate
+  rotations?'
+id: DEC-2026-0135
+decision_date: '2026-12-24'
+decision_authoring_contract_version: '1.1'
+constitution_version: '1.11'
+status: approved
+escalation_id: ESC-2026-12-25T03.39.08.883Z
+ruling: Approve a closed equipment amendment and one bounded CS2 migration with corrected conditions. The canonical_migration
+  rows below control over the proposal. Require independent verification.
+rulings:
+  Q1: Adopt 1.11 across all four governance files together. Preserve the 167 existing equipment identities, including
+    25 dual classifications. This authorizes the category forms only. Each occurrence still requires source evidence
+    and an operative consumer.
+  Q2: Authorize nine section-only updates and seven additions using existing identities. Limit contact damage to
+    living creatures stepping on a grounded shuriken. Bolas escape is a voluntary attempt by the affected target
+    using either Strength or Dexterity. Treat the inputs as alternatives and preserve the original hit and size
+    limits via the movement effect. Recompute the four changed addition IDs from the exact conditions below. Lash
+    applies only to ranged use, blowgun concealment only when firing from hiding, and pike slot cost is distinct
+    from the two-handed requirement.
+  Q3: Scope the repair to CS2 page 17. Reconcile every nonblank line and both inventories. For the three verbatim
+    properties, prove all five weapon-to-property-to-Core paths with CS2 and SD enabled. When only CS2 is enabled
+    retain its own GATES links and reprinted text, excluding SD edges and prose. Without CS2 exclude all CS2 steps.
+    Do not duplicate SD definitions or create a new evidence model.
+  Q4: Defer the nine SD p.137 Tavern Drinks gear claims, Mirror of Mischief, Potion of Forgetfulness, remaining
+    Basic Gear and both SD p.14 Starting Level shared citations to separate rotations. No implicit certification
+    of the other 103 equipment passages.
+rationale:
+- The four categories participate in weapon permissions, armor class, gear capacity and magic item rules. A category
+  alone cannot express a weapon property or exception.
+- The CS2 and SD property definitions match verbatim. All 219 projected CS2 links resolved in an isolated citation
+  check. Changing section preserves assertion identity. Changing a condition changes identity.
+- Line 27 explicitly limits both shuriken effects to living creatures. The legacy speed row lacks this restriction.
+  Correcting that existing identity requires a separate migration with dependent reference checks.
+deferred_follow_up:
+- Track weapon_shuriken MODIFIES ex_movement (CSV line 1789) for living-creature condition replacement. Preserve
+  its ID here and record the applicability defect as outside this change. Do not certify that legacy condition.
+- Audit per-weapon M/R attack-mode dependencies and weapon-specific reach across Core and supplements separately.
+  Preserve the existing table range constraint. Document these scope boundaries during reconciliation and escalate
+  any additional in-scope gap.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-25T03.39.08.883Z.yaml
+  checksum: sha256:62816fa15b3b4307c297caba59feb93910d46f0408b8f098a0663905b2a0a079
+  role: originating_escalation
+- path: rulesets/shadowdark/manifests/INT-20261224-004.json
+  checksum: sha256:4961cc0eb50a02b4df1171ce826c20220b3cfea4a2646d2d7ac9a5d6aae6e819
+  role: baseline_input
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:d04388a1ece0faf4a111f978579e87498f39ab66a5b94414c7c986d4dc08a572
+  role: baseline_input
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:cbf82e7845a1f82f29dbf5101f1be0ae6a0c60a2ce957766496ddd3363702433
+  role: baseline_input
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:a18a3b6b609c2576cc0536ee0a7d8fb7b5b7e25f9b16adf296e76c862c5552be
+  role: baseline_input
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:ff33d661bdfcef8bdec3b002211f1ea8dd80a4bfdaa473839368c160bdce7f74
+  role: baseline_input
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:f3c596905ce06b73d5912e4fbe96a928aa72ecc611583f972db974eef7d4dbe2
+  role: baseline_input
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: source_or_link
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:8ff197a58923b1436694484a9a279c2d05fef8ab00d6359dc97d5fb1f6254ade
+  role: source_or_link
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:2f57a8bf3476294e9f5cccebd9dba535c3b62dc61a5d9f846295a2ae36a0c0c6
+  role: source_or_link
+- path: books/shadowdark/cs2/jsonl/validations/cs2-steward-intake/r01.json
+  checksum: sha256:9f904377ca2d9f5c74da93982c6929fac7f83a9ac5cff2ad578eae9bbf17bfd3
+  role: source_or_link
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_or_link
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: source_or_link
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: source_or_link
+- path: books/shadowdark/cs3/jsonl/validations/cs3-steward-intake/r01.json
+  checksum: sha256:8eedf99e9f09a3dd8722c92dc00ea651c2f451f104552aa96ab3adb3afe7613d
+  role: source_or_link
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T03.39.08.883Z/scope.txt
+  checksum: sha256:368413da6bc742f9ace0989e80228a6998a9c8695ad53b5f081520b9e51c6e6c
+  role: baseline_input
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T03.39.08.883Z/analyst.json
+  checksum: sha256:424eaf4db5fc801464530c7a1b23fdf123ef6b8b2a361bd5907fb38d150f68a6
+  role: baseline_input
+prior_constitution_checksum: sha256:d6e9027ec554fd500d49a4e416acc69d2f8d36f56e358d7afa4116f9589b5254
+prior_governance:
+  commit: d8d80ff17e7e10dd2df8530a2ac00f62ce9e5968
+  pins:
+    rulesets/shadowdark/governance/constitution.md: sha256:d6e9027ec554fd500d49a4e416acc69d2f8d36f56e358d7afa4116f9589b5254
+    rulesets/shadowdark/ruleset.yaml: sha256:7b30a831a140c78c47a07e63e9fc7bd68c0791ec86a98097768ad6358171512d
+    schemas/shadowdark/graph/gur.schema.json: sha256:adb36c2acb691422d17843f0bad427fe17059b9447b96c5dba55cf0bfa8ababf
+    schemas/shadowdark/graph/gup.schema.json: sha256:bc1bf817ce02216234e637687b07299c60752358e460f0f8c9de8f4d335838ce
+governance_pins:
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:4ee55bc4e7796a66181561eb5363eac21e93c4f9942a86e8398728fdc1468dd4
+- path: schemas/shadowdark/graph/gur.schema.json
+  checksum: sha256:53f609005f31924e0fb22734f3516ca516c3ff87e5e6d4113f0a09a8c2a3abc7
+- path: schemas/shadowdark/graph/gup.schema.json
+  checksum: sha256:c5b3b6c72e30a04c528528d75e083cff014e27c6b327824fbbd2df424ace913a
+affected_contracts:
+- rulesets/shadowdark/governance/constitution.md
+- schemas/shadowdark/graph/gur.schema.json
+- schemas/shadowdark/graph/gup.schema.json
+affected_registries:
+- rulesets/shadowdark/ruleset.yaml
+affected_profiles: []
+constitution_version_impact: 1.10 to 1.11. Preserve all earlier historical admissions with current revalidation.
+changelog: Define source-backed equipment categories and permitted magic overlap. Require coverage under 1.11 in
+  both graph schemas.
+migration_required: true
+migration_scope: Single CSV-backed MIG-DEC-2026-0135 under INT-20261224-004. Only the nine section updates and seven
+  direct effects below. No other graph edits, removals, registry changes or signed export rewrites.
+exact_diff:
+  rulesets/shadowdark/governance/constitution.md: Amend sections 2.4 and 9, version header and history for the closed
+    equipment categories.
+  rulesets/shadowdark/ruleset.yaml: Register 1.11 and retain 1.10 for historical revalidation.
+  schemas/shadowdark/graph/gur.schema.json: Admit 1.11 and extend mandatory mechanical coverage through 1.11. Preserve
+    1.0 to 1.10 behavior.
+  schemas/shadowdark/graph/gup.schema.json: Admit 1.11 and extend mandatory mechanical coverage through 1.11. Preserve
+    1.0 to 1.10 behavior.
+  tooling/tests/test_shadowdark_0133.py: Run the original 1.10 governance and signed release test in an isolated
+    historical root using pinned pre-amendment governance. Keep exact legacy checks and exercise current governance
+    separately.
+exact_diff_ownership:
+- path: rulesets/shadowdark/governance/constitution.md
+  owner: architect
+  sequence_step: 1
+- path: rulesets/shadowdark/ruleset.yaml
+  owner: architect
+  sequence_step: 1
+- path: schemas/shadowdark/graph/gur.schema.json
+  owner: architect
+  sequence_step: 1
+- path: schemas/shadowdark/graph/gup.schema.json
+  owner: architect
+  sequence_step: 1
+- path: tooling/tests/test_shadowdark_0133.py
+  owner: builder
+  sequence_step: 2
+canonical_migration:
+  baseline_manifest: rulesets/shadowdark/manifests/INT-20261224-004.json
+  baseline_checksum: sha256:4961cc0eb50a02b4df1171ce826c20220b3cfea4a2646d2d7ac9a5d6aae6e819
+  updates:
+  - csv_line: 1735
+    assertion_id: d001a002ec3144b897ebdbc9899b4b816d07901522cd6e1d660f2e327ebe8b07
+    source_id: weapon_blowgun
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_blowgun
+      source_label: Blowgun
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_blowgun
+      source_label: Blowgun
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1737
+    assertion_id: d095b1773674062f42bedc38ab9a8f27224ef1f95749d191db2e3fe5b11d1fd2
+    source_id: weapon_bolas
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_bolas
+      source_label: Bolas
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_bolas
+      source_label: Bolas
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1769
+    assertion_id: af3963bd7d3f3b88fa3a63df6864928e046a632dd36641fa475fb29b7863cca8
+    source_id: weapon_morningstar
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_morningstar
+      source_label: Morningstar
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_morningstar
+      source_label: Morningstar
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1772
+    assertion_id: 4a0d75016ae70ac39f778ea8ec22616b942f3e86c35ebb67754730e1fa2373cf
+    source_id: weapon_pike
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_pike
+      source_label: Pike
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_pike
+      source_label: Pike
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1775
+    assertion_id: a2136a565dad7619da8e7bfe027bc392cd705cc747c5f6e41cc870300e7ccbf3
+    source_id: weapon_razor_chain
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_razor_chain
+      source_label: Razor Chain
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_razor_chain
+      source_label: Razor Chain
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1779
+    assertion_id: cfe00a7d2d90243ddc5d94e3afde56a420c77c6f0f9be21daf4be89c6e2f0843
+    source_id: weapon_scimitar
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_scimitar
+      source_label: Scimitar
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_scimitar
+      source_label: Scimitar
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1787
+    assertion_id: deaffe8b4e8dcb7c68ffd93ead5cdac6e7cba87bee020cd7b36f49ebfc3be03c
+    source_id: weapon_shuriken
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_shuriken
+      source_label: Shuriken
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_shuriken
+      source_label: Shuriken
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1790
+    assertion_id: f1d21ae42dc3fa81e474f74a01f8618ddb605af1d83610825741c1df2f467189
+    source_id: weapon_sling
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_sling
+      source_label: Sling
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_sling
+      source_label: Sling
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_line: 1805
+    assertion_id: 2ab767167d0a1d507974c65c11487c8bd2e54efc4e131ed90c656cd5b06af8a5
+    source_id: weapon_whip
+    target_id: item_weapon
+    target_passage_id: shadowdark:CS2:characters:new-weapons:new-weapons-table
+    before:
+      source_id: weapon_whip
+      source_label: Whip
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: WEAPONS
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+    after:
+      source_id: weapon_whip
+      source_label: Whip
+      edge_type: CLASSIFIED_AS
+      target_id: item_weapon
+      target_label: Weapon
+      aspect: equipment category
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  additions:
+  - source_line: 8
+    assertion_id: 3ffe8c3ee17a3ddfe1e85916e42b1216aa905d6dccf9aaa3674832673d85720f
+    basis: 'Pike table row Properties: 2H, 2 slots (matches L567 item_round_shield FEEDS_INTO rule_gear_capacity)'
+    row:
+      source_id: weapon_pike
+      source_label: Pike
+      edge_type: FEEDS_INTO
+      target_id: rule_gear_capacity
+      target_label: Gear Capacity
+      aspect: gear slot cost
+      condition: ''
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - source_line: 17
+    assertion_id: d9f27dac577ca3c811ca103389f7860fd071ea74b99413a4eb98857e34c0bbe4
+    basis: 'Lash (La): When you make a ranged attack with this weapon, it does not leave your grasp (closes dead-end
+      rule_lash sink)'
+    row:
+      source_id: rule_lash
+      source_label: Lash
+      edge_type: MODIFIES
+      target_id: cbt_ranged_attack
+      target_label: Ranged Attack
+      aspect: weapon retention
+      condition: ''
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - source_line: 23
+    assertion_id: 458eb9e34fa5338ad93ae23677d840c5651e92dc0b79d6070817781864e7807f
+    basis: 'Blowgun: Firing this weapon from hiding does not reveal your position (explicit exception to L142 cbt_attack_roll
+      EXCLUDES rule_hiding_and_sneaking)'
+    row:
+      source_id: weapon_blowgun
+      source_label: Blowgun
+      edge_type: MODIFIES
+      target_id: rule_hiding_and_sneaking
+      target_label: Hiding and Sneaking
+      aspect: position concealment
+      condition: when firing from hiding
+      polarity: improves
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - source_line: 25
+    assertion_id: 4ba8475ab450a857f1396254cfbb565c3ecc0089d2f94ec41480d67404b4a0fe
+    basis: 'Bolas: target speed reduced to close until it frees itself (DC 15 STR or DEX check) (matches L1988 rule_stuck_raft
+      TRIGGERS rule_check)'
+    row:
+      source_id: weapon_bolas
+      source_label: Bolas
+      edge_type: TRIGGERS
+      target_id: rule_check
+      target_label: Check
+      aspect: escape check
+      condition: when the hit target attempts to free itself from the speed reduction
+      polarity: governs
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - source_line: 25
+    assertion_id: 28608f84096f159211981338ff19e5bb5d9dacd71cba0897dc481a2b39cf1d37
+    basis: 'Bolas: DC 15 STR or DEX check (matches L1989 abil_strength FEEDS_INTO rule_stuck_raft)'
+    row:
+      source_id: abil_strength
+      source_label: Strength
+      edge_type: FEEDS_INTO
+      target_id: weapon_bolas
+      target_label: Bolas
+      aspect: escape check
+      condition: when the affected target chooses this ability to free itself
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - source_line: 25
+    assertion_id: bd58b78db5cee9b0868e70799f38b38a406673dc7aa16458764e02c131f3d434
+    basis: 'Bolas: DC 15 STR or DEX check'
+    row:
+      source_id: abil_dexterity
+      source_label: Dexterity
+      edge_type: FEEDS_INTO
+      target_id: weapon_bolas
+      target_label: Bolas
+      aspect: escape check
+      condition: when the affected target chooses this ability to free itself
+      polarity: neutral
+      polarity_basis: derived
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - source_line: 27
+    assertion_id: 52259be4dca4412e77891495804707f9b113d2b34b9b9255fdda67dec3bb2c2d
+    basis: 'Shuriken: Living creatures who step on it take 1 damage and can only move at half speed for 10 rounds
+      (matches L352 item_caltrops TRIGGERS rule_damage)'
+    row:
+      source_id: weapon_shuriken
+      source_label: Shuriken
+      edge_type: TRIGGERS
+      target_id: rule_damage
+      target_label: Damage
+      aspect: contact damage
+      condition: when a living creature steps on it in the ground
+      polarity: inflicts
+      polarity_basis: read
+      book: CS2
+      page: '17'
+      section: NEW WEAPONS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: optional
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  counts:
+    edges_before: 1991
+    edges_after: 1998
+    edges_updated: 9
+    edges_added: 7
+    edges_removed: 0
+    assertion_ids_preserved: 1991
+    canonical_nodes_before: 764
+    canonical_nodes_after: 764
+    registry_rows_before: 1059
+    registry_rows_after: 1059
+    assertion_evidence_records_before: 269
+    assertion_evidence_records_after: 269
+    cs2_exact_page_entity_match: 9 -> 0 (corpus total -> 0)
+    affected_endpoint_degrees_expected_delta:
+      weapon_pike: '+1'
+      rule_gear_capacity: '+1'
+      rule_lash: '+1'
+      cbt_ranged_attack: '+1'
+      weapon_blowgun: '+1'
+      rule_hiding_and_sneaking: '+1'
+      weapon_bolas: '+3'
+      rule_check: '+1'
+      abil_strength: '+1'
+      abil_dexterity: '+1'
+      weapon_shuriken: '+1'
+      rule_damage: '+1'
+coverage:
+  contract: contracts/MECHANICAL_COVERAGE.md
+  scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T03.39.08.883Z/scope.txt
+  scope_checksum: sha256:368413da6bc742f9ace0989e80228a6998a9c8695ad53b5f081520b9e51c6e6c
+  analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T03.39.08.883Z/analyst.json
+  analyst_inventory_checksum: sha256:424eaf4db5fc801464530c7a1b23fdf123ef6b8b2a361bd5907fb38d150f68a6
+  actor: primary-agy-1210c262
+  source_snapshot: 14ec72bc562bb90d43bcaf98f8c6204f692be9b6bfc4903c28ce7bd79ca6a432
+  audit_snapshot: a46bc649b3fd58e58560ba2c2055b03adabce0985e21fc4d2e11aaa1eed43cf7
+  scoped_passages: 1
+  nonblank_lines: 19
+  candidate_lines: 18
+  findings_count: 40
+  citation_failures: 0
+  scope_rationale: Complete passage shadowdark:CS2:characters:new-weapons:new-weapons-table (CS2 p. 17, 19 nonblank
+    lines). Covers all 9 CS2 weapon classification heading repairs and all 7 missing direct mechanical dependencies
+    on the passage. Does not certify the other 103 D06 passages across SD and CS3 by implication (Constitution 1.2).
+  blind_reader_required: true
+  reprint_paths:
+  - remove: weapon_morningstar
+    affected: cbt_damage_roll
+    property: rule_versatile
+    references:
+    - c49cab5960ad190485853467d3debe804762a338daf73c7f0e461143e82e3e19
+    - 2ebf611fef849f7b38b2271f63fa509dd1f42ebc131d56d37efead6cae0c4a0c
+  - remove: weapon_pike
+    affected: cbt_attack_roll
+    property: rule_two_handed
+    references:
+    - 7751841793e973cb5e0f0817161b6e8ab6d73b1ee94ba8b0cdab3401f9a19be0
+    - 7c5a1141f95f0944807bcbe8e36958ff9ac4471558bf8d90389780f9b8ae3e88
+  - remove: weapon_razor_chain
+    affected: cbt_attack_roll
+    property: rule_finesse
+    references:
+    - 40311647df43c1bef2abf499840243a3eac00ac5b4074dd7fece7cddab6ff1d6
+    - aa4fd516686e6485e0e2c108661eea67047122b77780642717938406a2971fb1
+  - remove: weapon_scimitar
+    affected: cbt_attack_roll
+    property: rule_finesse
+    references:
+    - e666b2bd158ea2bbea765b062e9a9a6c3334c1f292dd669511b1852fa68e639d
+    - aa4fd516686e6485e0e2c108661eea67047122b77780642717938406a2971fb1
+  - remove: weapon_whip
+    affected: cbt_attack_roll
+    property: rule_finesse
+    references:
+    - c5b2674f99bd02630fde04a9fcf2d346d5cc470e07863ef8d5f4589b5086ea9e
+    - aa4fd516686e6485e0e2c108661eea67047122b77780642717938406a2971fb1
+  context_only: shadowdark:SD:characters:gear:weapons-table
+  boundary: The effect boundary in this Decision narrows the Analyst scope rationale. Record explicit tracked exclusions
+    for deferred effects.
+acceptance_tests:
+- Verify all baseline and governance pins. Check both schemas against the version registry, historical admission,
+  mandatory 1.9 through 1.11 coverage, blocked ready findings and unknown versions. Replay all four signed exports
+  under their original versions in isolation. Preserve prior exact tests.
+- Verify all nine before-images, exact field deltas, seven new keys, endpoint labels, polarity and source applicability.
+  Keep 1,991 original IDs, 1,982 unchanged rows, 764 node identities and 1,059 registry entries. Require 1,998 unique
+  assertions, unchanged registry and derived degree parity.
+- Rebuild derived graph, links and 269 evidence records with only snapshot rebinding. Preserve original selected
+  passages. Require 136 exact section and 83 embedded CS2 matches, zero corpus entity fallback, citation defects,
+  unresolved links or source conflicts.
+- Obtain a fresh isolated blind inventory. Reconcile all 40 Analyst findings and every independent finding against
+  original passages and exact projection. Run mechanical_audit --check, test all 15 book selections, reprints, Lash,
+  alternate escape inputs and both positive and negative applicability cases. Require no unresolved in-scope gaps.
+  Repeat before and after integration.
+- Run applicable graph, schema, migration, retrieval and repository checks. Independently verify the implementation
+  and bundle including approval_ready and verify_bundle. Require two byte-identical rehearsals, injected rollback
+  proof, transactional application, clean live checks and branch gates.
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Return ruling to originating Analyst for immediate relay to Builder on this same rotation. No new packet
+    or GUR.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: architect
+  action: Publish the four governance updates and return this ruling to Analyst.
+- step: 2
+  owner: builder
+  action: After Analyst relay, implement the historical test fix and create GUP-MIG-DEC-2026-0135-r01 with pinned
+    Decision authority, projection and tests.
+- step: 3
+  owner: reviewer
+  action: Independently review source, migration, test changes and reconciled evidence.
+- step: 4
+  owner: integrator
+  action: After approval perform full integration, rollback and merge gates.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: After Analyst receives this ruling, verify governance and unchanged INT-20261224-004 and implement the
+    single authorized migration on rotation/shadowdark-d06-cs2-weapons.
