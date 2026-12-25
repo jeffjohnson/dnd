@@ -1,0 +1,105 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.10'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T00.39.25.514Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-25T00:39:25.514Z'
+question: DEC-2026-0132 advanced Shadowdark constitution.md and ruleset.yaml from 1.9 to 1.10, but did not update schemas/shadowdark/graph/gur.schema.json
+  or schemas/shadowdark/graph/gup.schema.json. Both schemas still restrict constitution_version to 1.0..1.9 and gate required
+  mechanical_coverage only on const 1.9, causing Builder test suite failure (2/972 failures in TestSchemaInputs.test_artifact_schemas_admit_historical_and_current_versions)
+  and blocking schema-valid publication of GUP-MIG-DEC-2026-0132-r01 under Constitution 1.10. Will Architect update both Shadowdark
+  artifact schemas to admit 1.10 and preserve the mechanical_coverage requirement across [1.9, 1.10], and issue a revision-2
+  successor Decision (DEC-2026-0133, superseding DEC-2026-0132) pinning both updated schemas while retaining the verified
+  Constitution 1.10 amendment, 10-passage coverage scope, and all 46 CS1 Witch heading CAS operations?
+originating_artifacts:
+  origin: Builder pre-publication verification of DEC-2026-0132 on rotation/shadowdark-d05-cs1-headings.
+  rotation_branch: rotation/shadowdark-d05-cs1-headings
+  base_main_commit: 7ed07d3053e2929d8e7ed5707c277cd2fb67f6f7
+  predecessor_commit: f1b531b
+  decision_id: DEC-2026-0132
+  decision_checksum: sha256:1d0a12e6b035d81d36a993b3b3537e737dd0a3d3480cf1b2a98c0364f0d790d6
+  integration_id: INT-20261224-002
+  builder_checks_summary:
+    constitution_1_10_and_ruleset_verified: true
+    evidence_pins_verified: 19
+    governance_pins_verified: 2
+    baseline_release_files_verified: 13
+    isolated_historical_release_replay: PASS for all 4 books (SD 733, CS1 162, CS2 127, CS3 140 = 1,162 passages)
+    cas_updates_and_headings_verified: 46/46 exact before/after rows, assertion IDs preserved, CS1 exact_page_entity_match
+      46 -> 0
+    builder_test_suite_result: 972 ran, 931 passed, 39 skipped, 2 failed (both TestSchemaInputs.test_artifact_schemas_admit_historical_and_current_versions
+      on gur.schema.json and gup.schema.json missing 1.10)
+    shared_tooling_tests_result: 135 passed, 13 skipped, 0 failed
+    local_rag_tests_result: 17 passed, 0 failed
+    gup_published: false
+smallest_relevant_source_excerpt: 'schemas/shadowdark/graph/gur.schema.json & gup.schema.json lines 44-66: constitution_version
+  enum ends at "1.9" (description: "DEC-2026-0115 preserves historical versions through 1.8. New GURs/GUPs require 1.9.")
+  and conditional mechanical_coverage gate checks "if": {"properties": {"constitution_version": {"const": "1.9"}}}. Meanwhile
+  rulesets/shadowdark/ruleset.yaml sets constitution_version: 1.10 and historical_gur_constitution_versions: 1.0..1.9.'
+local_graph_neighborhood:
+  live_baseline: INT-20261224-002 (1,991 assertions, 764 canonical nodes, 1,059 registry rows, 45 shared evidence records;
+    unchanged)
+  blocking_files:
+  - schemas/shadowdark/graph/gur.schema.json
+  - schemas/shadowdark/graph/gup.schema.json
+  non_blocking_integrator_note: tooling/integrator/src/adnd1e_integrator/release_cleanup.py verify_historical_core() maps
+    ruleset.yaml 1.9 -> 1.8; under 1.10, signed 1.8 (SD) and 1.9 (CS1/CS2/CS3) passage releases replay cleanly in isolated
+    temp roots when ruleset.yaml is restored to each release version. Builder did not modify Integrator-owned tooling.
+affected_canonical_ids: []
+evidence:
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0132.yaml
+  checksum: sha256:1d0a12e6b035d81d36a993b3b3537e737dd0a3d3480cf1b2a98c0364f0d790d6
+  role: blocked_decision
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:d6e9027ec554fd500d49a4e416acc69d2f8d36f56e358d7afa4116f9589b5254
+  role: constitution_1_10
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:7b30a831a140c78c47a07e63e9fc7bd68c0791ec86a98097768ad6358171512d
+  role: ruleset_1_10
+- path: schemas/shadowdark/graph/gur.schema.json
+  checksum: sha256:f0e8b06af2ba5f03768685b44f76c8c08817013e00a687d849b3895cbcc1ebd5
+  role: stale_gur_schema
+- path: schemas/shadowdark/graph/gup.schema.json
+  checksum: sha256:1baa58812563825b8f743d4868c75340e1f09ff0bc575edd622b6e6310692e79
+  role: stale_gup_schema
+- path: tooling/builder/tests/test_shadowdark_ancestry.py
+  checksum: sha256:054c085e8c30a763c900097a1c7de42a63a59ae7f17014f6d5b677b36c07ca22
+  role: failing_schema_test
+- path: rulesets/shadowdark/manifests/INT-20261224-002.json
+  checksum: sha256:13dd7310d7cd0d39e8bdd17f97bd2f1030e8a47b7080348a07c81ebc3aa87979
+  role: integrated_baseline
+options_considered:
+- id: Option A (Recommended)
+  summary: Architect updates schemas/shadowdark/graph/gur.schema.json and schemas/shadowdark/graph/gup.schema.json to add
+    "1.10" to constitution_version.enum, update the description for DEC-2026-0132 (historical through 1.9, new requires 1.10),
+    and change the mechanical_coverage if-guard from const "1.9" to enum ["1.9", "1.10"]. Architect then publishes DEC-2026-0133
+    (revision 2, supersedes DEC-2026-0132) pinning both updated schemas and retaining the complete verified Constitution 1.10
+    amendment, 10-passage coverage scope, and all 46 CS1 Witch heading CAS operations, returning control to Builder for GUP-MIG-DEC-2026-0133-r01.
+- id: Option B
+  summary: Leave DEC-2026-0132 active as-is and publish a standalone schema-only governance Decision authorizing the two schema
+    updates before Builder resumes GUP-MIG-DEC-2026-0132-r01.
+recommended_resolution: 'Approve Option A: update gur.schema.json and gup.schema.json under Architect authority and reissue
+  DEC-2026-0133 (revision 2, superseding DEC-2026-0132) as sole pinned authority for the 46-row CS1 Witch heading migration,
+  mirroring DEC-2026-0115 schema precedence and DEC-2026-0129/0130 clean-reissue practice.'
+expected_migration_impact:
+  canonical_data_impact: None (zero live graph, registry, or passage changes).
+  schema_updates:
+  - 'schemas/shadowdark/graph/gur.schema.json: append 1.10 to constitution_version.enum; change mechanical_coverage if-guard
+    to enum [1.9, 1.10]'
+  - 'schemas/shadowdark/graph/gup.schema.json: append 1.10 to constitution_version.enum; change mechanical_coverage if-guard
+    to enum [1.9, 1.10]'
+governance_impact:
+  constitution_changes: None (Constitution 1.10 and ruleset.yaml remain unchanged).
+  schema_changes: 'Yes: Shadowdark gur.schema.json and gup.schema.json updated for Constitution 1.10.'
+  registry_or_profile_changes: None.
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Update Shadowdark GUR/GUP schemas for Constitution 1.10 and reissue successor Decision returning control to Builder.
+  blocking_ids: []
