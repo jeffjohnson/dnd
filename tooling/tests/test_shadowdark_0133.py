@@ -22,14 +22,14 @@ from shadowdark import retrieval
 
 
 class Shadowdark0133Tests(unittest.TestCase):
-    def _build_pinned_1_10_root(self, target: Path):
+    def _build_pinned_1_10_root(self, target: Path, *, force_archive: bool = False):
         """Materialize pinned pre-DEC-2026-0135 (1.10) governance in an isolated temp root."""
         dec_135_path = ROOT / "rulesets/shadowdark/escalations/decisions/DEC-2026-0135.yaml"
         dec_135 = m.yaml.safe_load(dec_135_path.read_bytes())
         prior = dec_135["prior_governance"]
         commit = prior["commit"]
         pins = prior["pins"]
-        has_git = (ROOT / ".git").exists()
+        has_git = (ROOT / ".git").exists() and not force_archive
 
         for rel, expected_sha in pins.items():
             dest = target / rel
@@ -38,12 +38,25 @@ class Shadowdark0133Tests(unittest.TestCase):
                 raw = subprocess.check_output(["git", "show", f"{commit}:{rel}"], cwd=ROOT)
             else:
                 cur = (ROOT / rel).read_bytes()
+                # First reverse 1.12 -> 1.11 if live root is 1.12, then 1.11 -> 1.10
                 if rel.endswith("ruleset.yaml"):
+                    cur = cur.replace(
+                        b"constitution_version: '1.12'", b"constitution_version: '1.11'", 1
+                    ).replace(b"  - '1.11'\n", b"", 1)
                     raw = cur.replace(
                         b"constitution_version: '1.11'", b"constitution_version: '1.10'", 1
                     ).replace(b"  - '1.10'\n", b"", 1)
                 elif rel.endswith(("gur.schema.json", "gup.schema.json")):
                     kind = "GURs" if rel.endswith("gur.schema.json") else "GUPs"
+                    cur = (
+                        cur.replace(b'        "1.11",\n        "1.12"\n', b'        "1.11"\n', 1)
+                        .replace(
+                            f'DEC-2026-0143 preserves historical versions through 1.11. New {kind} require 1.12.'.encode(),
+                            f'DEC-2026-0135 preserves historical versions through 1.10. New {kind} require 1.11.'.encode(),
+                            1,
+                        )
+                        .replace(b'          "1.11",\n          "1.12"\n', b'          "1.11"\n', 1)
+                    )
                     raw = (
                         cur.replace(b'        "1.10",\n        "1.11"\n', b'        "1.10"\n', 1)
                         .replace(
@@ -54,6 +67,43 @@ class Shadowdark0133Tests(unittest.TestCase):
                         .replace(b'          "1.10",\n          "1.11"\n', b'          "1.10"\n', 1)
                     )
                 else:
+                    wand_block = (
+                        b"An individual expressly identified as a wand may carry both `item_wand`\n"
+                        b"and `item_magic_item`. The wand rules on SD p. 49 govern casting failure,\n"
+                        b"restoration and destruction. Keep each curse and its recovery separate.\n"
+                        b"An item that only functions as a wand retains its functional relationship.\n"
+                        b"A reference to a wand or access to the same spells cannot establish membership.\n"
+                        b"This exception does not authorize category-to-category links.\n"
+                        b"\n"
+                    )
+                    cur = (
+                        cur.replace(
+                            b"**Version 1.12.** Authorities: DEC-2026-0143, DEC-2026-0135,",
+                            b"**Version 1.11.** Authorities: DEC-2026-0135,",
+                            1,
+                        )
+                        .replace(
+                            b"DEC-2026-0103, DEC-2026-0104, DEC-2026-0132, DEC-2026-0135 and DEC-2026-0143 authorize only these source-backed",
+                            b"DEC-2026-0103, DEC-2026-0104, DEC-2026-0132 and DEC-2026-0135 authorize only these source-backed",
+                            1,
+                        )
+                        .replace(
+                            b"| `item_` | `item_weapon`, `item_armor`, `item_gear`, `item_magic_item`, or `item_wand` | equipment category | at most one per supported target |",
+                            b"| `item_` | `item_weapon`, `item_armor`, `item_gear`, or `item_magic_item` | equipment category | at most one per supported target |",
+                            1,
+                        )
+                        .replace(wand_block, b"", 1)
+                        .replace(
+                            b"That list is 1.0 through 1.11 at\nthis amendment. New GURs and GUPs declare the current version (1.12 at this",
+                            b"That list is 1.0 through 1.10 at\nthis amendment. New GURs and GUPs declare the current version (1.11 at this",
+                            1,
+                        )
+                        .replace(
+                            b"- **1.12 - 2026-12-25:** DEC-2026-0143 permits individual wand membership alongside magic item membership under section 2.4.\n\n",
+                            b"",
+                            1,
+                        )
+                    )
                     # constitution.md 1.11 -> 1.10 exact reverse transform
                     add_block = (
                         b"| `weapon_` | `item_weapon` | equipment category | at most one |\n"
@@ -124,6 +174,11 @@ class Shadowdark0133Tests(unittest.TestCase):
                 with patch.object(m, "ROOT", hist_root):
                     m.verify_constitution_1_10()
                     records = m.verify_historical_releases(hist_root)
+            with TemporaryDirectory(prefix="sd0133-arch110-") as td_arch:
+                arch_root = Path(td_arch)
+                self._build_pinned_1_10_root(arch_root, force_archive=True)
+                with patch.object(m, "ROOT", arch_root):
+                    m.verify_constitution_1_10()
         self.assertEqual(set(records), {"sd", "cs1", "cs2", "cs3"})
         self.assertEqual(sum(r["counts"]["passages"] for r in records.values()), 1162)
 
