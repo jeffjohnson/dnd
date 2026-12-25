@@ -1,6 +1,6 @@
 # Graph Constitution - Shadowdark Mechanical Relationship Graph
 
-**Version 1.9.** Authorities: DEC-2026-0083, DEC-2026-0087, DEC-2026-0089, DEC-2026-0093, DEC-2026-0098, DEC-2026-0100, DEC-2026-0103, DEC-2026-0104, DEC-2026-0105, DEC-2026-0115. Applies only to `shadowdark`.
+**Version 1.10.** Authorities: DEC-2026-0132, DEC-2026-0083, DEC-2026-0087, DEC-2026-0089, DEC-2026-0093, DEC-2026-0098, DEC-2026-0100, DEC-2026-0103, DEC-2026-0104, DEC-2026-0105, DEC-2026-0115. Applies only to `shadowdark`.
 This bootstrap defines representation, not facts about an unread source book.
 No AD&D or Basic D&D identities, mechanics, Decisions, or graph rows are inherited.
 
@@ -210,12 +210,12 @@ substitute for a shared prefix. An individual points to its classification.
 The classification target must be an existing or ordinarily proposed identity,
 not a `sys_` axis or an invented grouping identity.
 
-DEC-2026-0103 initially authorizes only these source-backed spell
+DEC-2026-0103 and DEC-2026-0132 authorize only these source-backed
 classifications:
 
 | Individual | Classification target | Aspect | Cardinality |
 |---|---|---|---|
-| `spell_` | `class_wizard` or `class_priest` | casting class | one or more |
+| `spell_` | `class_wizard`, `class_priest`, `class_witch`, or `class_seer` | casting class | one or more |
 | `spell_` | `rule_spell_tier_1` through `rule_spell_tier_5` | spell tier | exactly one |
 | `rule_spell_tier_1` through `rule_spell_tier_5` | `rule_spell_tier` | spell tier category | exactly one |
 | `item_` | `rule_light_source` | light source | at most one |
@@ -360,8 +360,8 @@ constitution does not import system-specific rulings from another ruleset.
 Historical Shadowdark GURs declaring a version listed in
 `rulesets/shadowdark/ruleset.yaml` under
 `historical_gur_constitution_versions` remain admissible only with full
-revalidation under the current Constitution. That list is 1.0 through 1.8 at
-this amendment. New GURs and GUPs declare the current version (1.9 at this
+revalidation under the current Constitution. That list is 1.0 through 1.9 at
+this amendment. New GURs and GUPs declare the current version (1.10 at this
 amendment); historical acceptance does not authorize new output at an earlier
 version. Unknown or future versions fail.
 Do not rewrite immutable GURs or packet manifests merely for this additive bump.
@@ -369,6 +369,8 @@ Ancestry GUP publication requires the independent implementation approval named
 in DEC-2026-0087; no canonical initialization or registration is authorized here.
 
 ## Version History
+
+- **1.10 - 2026-12-24:** DEC-2026-0132 authorizes Witch and Seer spellcasting classifications under the existing mechanical boundary. Further casting-class targets require an Architect Decision.
 
 - **1.9 - 2026-12-20:** DEC-2026-0115 makes mechanical dependency
   coverage mandatory, with source-level evidence and independent review.

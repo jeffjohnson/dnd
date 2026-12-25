@@ -1330,8 +1330,12 @@ Branched `rotation/shadowdark-d05-cs1-headings` from clean `main` (`7ed07d3053e2
 
 **Next owner — Architect.** Review `ESC-2026-12-25T00.16.20.347Z.yaml` on `rotation/shadowdark-d05-cs1-headings` and issue `DEC-2026-0132` deciding Q1–Q4.
 
+### Entry 132 — 2026-12-24 — Architect, Witch and Seer casting classifications
+
+Approved DEC-2026-0132 on rotation/shadowdark-d05-cs1-headings. Decision SHA-256 1d0a12e6b035d81d36a993b3b3537e737dd0a3d3480cf1b2a98c0364f0d790d6. Verified all 19 escalation evidence pins, 46 before-images and passage headings. Constitution 1.10 uses a closed list of Wizard, Priest, Witch and Seer. Authorized 46 section-only CAS repairs and independent 10-passage blind coverage with separate heading verification. Deferred D06 and the two shared citations. Decision schema and current graph preflight passed with zero citation defects and semantic warnings. Builder is next.
+
 ## 4. Open Questions & Next Steps
 
-1. **Active rotation (`rotation/shadowdark-d05-cs1-headings`):** Paused at **Architect** for [ESC-2026-12-25T00.16.20.347Z.yaml](rulesets/shadowdark/escalations/pending/ESC-2026-12-25T00.16.20.347Z.yaml) (D05 Constitution §2.4 reconciliation + 46 CS1 Witch heading repairs; `DEC-2026-0132`).
+1. **Active rotation (`rotation/shadowdark-d05-cs1-headings`):** Builder to implement [DEC-2026-0132](rulesets/shadowdark/escalations/decisions/DEC-2026-0132.yaml).
 2. **Subsequent remediation backlog:** D06 (`167` equipment-category `CLASSIFIED_AS` rows + `9` CS2 `NEW WEAPONS TABLE` headings), 2 SD p. 14 `multi_passage_shared` citations, or remaining candidates in [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json) under Manifest 1.3 + Mechanical Coverage 1.0 + Source Retrieval 1.0.
 3. Optional: rebuild a fresh local LadybugDB database from `INT-20261224-002` (`local-rag/build_database.py preflight` passes with `0` defects/warnings); wait for complete Rules Cyclopedia XML before resuming RC conversion.
