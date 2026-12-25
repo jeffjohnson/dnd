@@ -1,0 +1,354 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+id: ESC-2026-12-25T22.59.49.802Z
+status: pending
+raised_by: analyst
+raised_utc: 2026-12-25T22.59.49.802Z
+question: 'Against live baseline INT-20261225-006 (2,059 assertions, 780 canonical nodes, 1,071 registry
+  rows, 269 paired evidence records, 2,059/2,059 uniquely selected citations, 0 multi_passage_shared,
+  0 exact_page_entity_match) on rotation/shadowdark-sd-magic-items-s-w (base main 3d209cf1b7dd94db756d9946bd3ec66a63175e06),
+  rerunning shadowdark.dependency_audit while preserving historical reports/shadowdark_dependency_screen.json
+  untouched yields 198 lexical effect candidates across 154 passages (down from 240 across 185 historically),
+  468 cue-only passages, and 540 unflagged passages (1,162 total), recorded in compact durable queue reports/shadowdark_dependency_queue.json.
+  Auditing the first bounded coherent packet SD-MAGIC-ITEMS-01 (7 Core magic items on SD pp. 317-320:
+  Staff of the Cobra, Thrice-Blessed Sword, True Name, Wand of Unlife, Wand of Warding, War Horn of the
+  Angels, Warhammer of the Dwarf Lords; 31 nonblank lines, 39 atomic Analyst findings, 41 existing linked
+  edges all cleanly matched via exact_page_section) against verbatim shadowdark_source MCP text:
+
+  (Q1 / Rest-Gated Curse Recovery on Wand of Unlife & Wand of Warding) Verbatim SD p. 319 WAND OF UNLIFE
+  (L7) states: ''Each time you use the wand to cast a spell, you temporarily lose 1d4 points of Constitution
+  until you complete a rest.'' Verbatim SD p. 320 WAND OF WARDING (L7) states: ''Each time you fail a
+  spellcasting check with this wand, you also lose the ability to cast a random spell you know until you
+  complete a rest.'' Existing L673/L674/L675 and L677 model the drain, death/zombie conversion, and spell
+  loss, but neither item links to rule_resting. Mirroring L962 (rule_resting GATES item_wand) and L1875
+  (rule_resting GATES abil_old_gods), should Architect approve both additions: (a) rule_resting GATES
+  item_wand_of_unlife (aspect ''constitution drain recovery'', condition ''to recover temporary Constitution
+  lost from casting with the wand'', enables/derived, SD p.319 WAND OF UNLIFE, 0511f6ad...) and (b) rule_resting
+  GATES item_wand_of_warding (aspect ''cursed spell recovery'', condition ''to regain a known spell lost
+  from a failed spellcasting check with the wand'', enables/derived, SD p.320 WAND OF WARDING, 560272d3...)
+  (Option 1A recommended), vs CONSTRAINS duration edges (Option 1B)?
+
+  (Q2 / Explicit rule_advantage & rule_disadvantage Dependency Links on Staff of the Cobra, True Name
+  & War Horn of the Angels) Existing edges L620/L621 (Staff of the Cobra), L664/L665 (True Name), and
+  L681 (War Horn of the Angels) already modify/constrain cbt_attack_roll, rule_spellcasting_check, and
+  abil_charisma with advantage/disadvantage in their aspect labels, but zero magic items currently link
+  to rule_advantage or rule_disadvantage (blocking traversal from rule_advantage ALTERNATIVE_TO rule_disadvantage
+  cancellation on SD p. 78). Following DEC-2026-0142 (item_crowbar), DEC-2026-0126 (abil_seafarer/abil_old_gods),
+  DEC-2026-0120 (abil_implacable alongside existing check-advantage MODIFIES edges), and DEC-2026-0114
+  (spell_finger_of_death), should Architect approve adding the 3 explicit FEEDS_INTO edges: (a) rule_disadvantage
+  FEEDS_INTO item_staff_of_the_cobra (aspect ''snake target disadvantage'', condition ''on attacks and
+  casting hostile spells targeting snakes'', neutral/derived, e2a448f3...), (b) rule_advantage FEEDS_INTO
+  item_true_name (aspect ''true name advantage'', condition ''on attack rolls and spellcasting checks
+  targeting a creature whose True Name is uttered'', neutral/derived, 2589f98b...), and (c) rule_disadvantage
+  FEEDS_INTO item_war_horn_of_the_angels (aspect ''contested check disadvantage'', condition "on a demon
+  or devil''s Charisma check against rebuke unholy when hearing the horn", neutral/derived, 414e3197...)
+  (Option 2A recommended), vs relying solely on existing check-target aspect labels (Option 2B)?
+
+  (Q3 / Full-Source Operative Gaps Beyond Lexical Screener: Wand/Weapon Categories, Staff 0-HP Reversion
+  & Sword Target Refusal) Full source inspection surfaced 5 genuine operative gaps missed by lexical effect_candidates:
+  (a) item_wand_of_unlife CLASSIFIED_AS item_wand (20bbc278...) and (b) item_wand_of_warding CLASSIFIED_AS
+  item_wand (8458ba37...) — both passages declare ''This wand contains...'', and classifying them as item_wand
+  connects both to core SD p. 49 wand rules (L669 RESOLVED_BY rule_spellcasting_check, L767 rule_critical_failure
+  CONSUMES item_wand, L962 rule_resting GATES item_wand); (c) item_staff_of_the_cobra CLASSIFIED_AS item_weapon
+  (22114eb5...) — declared ''+1 staff'' (existing L622/L623 say ''when attacking with this weapon''),
+  matching all 15 other magic weapons; (d) rule_hit_points TRIGGERS item_staff_of_the_cobra (aspect ''reversion
+  to staff'', condition ''when the transformed giant snake reaches zero hit points'', neutral/read, 346421be...)
+  — verbatim L9: ''If the giant snake goes to 0 HP, it reverts into a staff''; (e) item_thrice_blessed_sword
+  CONSTRAINS cbt_attack_roll (aspect ''target refusal'', condition ''refuses to be wielded against worshippers
+  of lawful gods'', governs/read, cb01abb1...) — verbatim L9: ''Refuses to be wielded against worshippers
+  of lawful gods, especially self-proclaimed converts'' (distinct from wielder alignment gate L114). Should
+  Architect approve all 5 full-source operative gaps together (Option 3A recommended), vs only the 3 category
+  classifications (Option 3B)?
+
+  (Q4 / Lexical-Only Non-Additions & Single CSV GUP Packaging) Confirm rejecting lexical-only rule_damage
+  additions on Thrice-Blessed Sword (already modeled on exact specific target L642 cbt_damage_roll, which
+  feeds rule_damage via L164) and Warhammer of the Dwarf Lords (already modeled on L689 cbt_damage_roll),
+  keeping Warhammer thrown near-distance band (alongside existing L686 FEEDS_INTO rule_thrown) and returning-to-hand
+  behavior plus numeric bonuses/durations/flavor in source prose, and packaging all approved rows in ONE
+  CSV-backed decision_migration GUP (0 deletions, 0 CAS updates, 0 new registrations, 0 degree-0 activations
+  -> 2,069 assertions, 780 canonical nodes, 1,071 registry rows under Option 1A + 2A + 3A), bounded to
+  the 7 scoped SD pp. 317-320 passages with fresh isolated blind reading at Graph Review.'
+originating_artifacts:
+  origin: Analyst audit of first bounded dependency-screen packet SD-MAGIC-ITEMS-01 (7 Core magic items
+    on SD pp. 317-320 including Wand of Unlife and Wand of Warding) and compact durable queue reports/shadowdark_dependency_queue.json
+    against INT-20261225-006 under Constitution 1.11, Mechanical Coverage 1.0, and Source Retrieval 1.0.
+  rotation_branch: rotation/shadowdark-sd-magic-items-s-w
+  base_main_commit: 3d209cf1b7dd94db756d9946bd3ec66a63175e06
+  integration_id: INT-20261225-006
+  integration_checksum: sha256:ac1d6b543c4cf422194bb1919485323dbf55c98eb18d1596b6f3074573f6b6b3
+  durable_queue:
+    path: reports/shadowdark_dependency_queue.json
+    checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+    historical_screen: reports/shadowdark_dependency_screen.json
+    historical_screen_checksum: sha256:3c6695ae72d3c95c090ef3e3df6e91e060ab388ce07bfa5927108952de2be923
+    historical_effect_candidates: 240
+    historical_effect_passages: 185
+    current_effect_candidates: 198
+    current_effect_passages: 154
+    current_cue_only_passages: 468
+    current_unflagged_passages: 540
+    total_passages: 1162
+  source_retrieval_1_0:
+    mcp_server: shadowdark_source
+    service_snapshot: 7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92
+    verified_book_digests_match_approved_exports: true
+    passages_read_verbatim_via_mcp: 7
+  mechanical_coverage_1_0:
+    scope_file: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.59.49.802Z/scope.txt
+    scope_checksum: sha256:8021b7fbe2e0a9fc1c09274ea1a150d3927bcdb3cac03ca5d2e973c6895aa8f5
+    analyst_inventory: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.59.49.802Z/analyst.json
+    analyst_inventory_checksum: sha256:2762e08e24106d7acfeb953b88b0c52fccb12e6c9a0b0b4c8f7b8c1002bb1fc6
+    actor: primary-agy-1210c262
+    source_snapshot: a0ca7d5cad0b02c3959233970949fd2ea52da89eda99327b822127202e1a20c2
+    audit_snapshot: 4e6e4b3ce81c271f9ccc2eabf25ff901cf4c500f24d8a1a5a710ea880f5cd14c
+    scoped_passages: 7
+    nonblank_lines: 31
+    candidate_lines: 25
+    findings_count: 39
+    citation_failures: 0
+    primary_passages:
+    - shadowdark:SD:treasure:magic-items:staff-of-the-cobra
+    - shadowdark:SD:treasure:magic-items:thrice-blessed-sword
+    - shadowdark:SD:treasure:magic-items:true-name
+    - shadowdark:SD:treasure:magic-items:wand-of-unlife
+    - shadowdark:SD:treasure:magic-items:wand-of-warding
+    - shadowdark:SD:treasure:magic-items:war-horn-of-the-angels
+    - shadowdark:SD:treasure:magic-items:warhammer-of-the-dwarf-lords
+    context_only:
+    - shadowdark:SD:magic:scrolls-and-wands:wands
+    - shadowdark:SD:gameplay:checks:advantage-and-disadvantage
+    - shadowdark:SD:gameplay:combat:damage
+    - shadowdark:SD:characters:gear:weapons-table
+smallest_relevant_source_excerpt: 'SD p. 317 STAFF OF THE COBRA: L5 ''**Bonus.** +1 staff.'' | L9 ''...If
+  the giant snake goes to 0 HP, it reverts into a staff.'' | L11 ''**Curse.** You have disadvantage on
+  attacks and casting hostile spells targeting snakes.'' || SD p. 318 THRICE-BLESSED SWORD: L7 ''**Benefit.**
+  You deal double damage against demons, devils, and undead.'' | L9 ''**Personality.** ...Refuses to be
+  wielded against worshippers of lawful gods, especially self-proclaimed converts.'' || SD p. 319 TRUE
+  NAME: L5 ''**Benefit.** You have advantage on attack rolls and spellcasting checks targeting a creature
+  whose *True Name* you utter.'' || SD p. 319 WAND OF UNLIFE: L5 ''**Benefit.** This wand contains the
+  spells *animate dead* (pg. 54) and *create undead* (pg. 58).'' | L7 ''**Curse.** Each time you use the
+  wand to cast a spell, you temporarily lose 1d4 points of Constitution until you complete a rest. If
+  you reach 0 Constitution from this effect, you die and turn into a zombie.'' || SD p. 320 WAND OF WARDING:
+  L5 ''**Benefit.** This wand contains the spells *dispel magic* (pg. 59) and *protection from energy*
+  (pg. 68).'' | L7 ''**Curse.** Each time you fail a spellcasting check with this wand, you also lose
+  the ability to cast a random spell you know until you complete a rest.'' || SD p. 320 WAR HORN OF THE
+  ANGELS: L7 ''A demon or devil who hears the horn has disadvantage on its Charisma check vs. your *rebuke
+  unholy* spellcasting check.'' || SD p. 320 WARHAMMER OF THE DWARF LORDS: L7 ''**Benefit.** This weapon
+  has the thrown property (pg. 37) to a near distance. It always returns to your hand after being thrown.''
+  | L9 ''Your attacks with this weapon deal double damage against giants.'''
+local_graph_neighborhood:
+  baseline_summary:
+    integration_id: INT-20261225-006
+    assertions: 2059
+    canonical_nodes: 780
+    registry_rows: 1071
+    assertion_evidence_records: 269
+    existing_linked_rows_across_7_passages: 41
+    rule_resting_degree: 12
+    rule_advantage_degree: 12
+    rule_disadvantage_degree: 7
+    item_wand_degree: 5
+    item_weapon_degree: 44
+    rule_hit_points_degree: 58
+    cbt_attack_roll_degree: 110
+  proposed_ordinary_additions_option_1a_2a_3a:
+  - group: Q1
+    assertion_id: 0511f6ade0a3e7117a3d19531f733b6e220cb778635e2a3a653a99324787976a
+    edge: rule_resting GATES item_wand_of_unlife (constitution drain recovery, 'to recover temporary Constitution
+      lost from casting with the wand', enables/derived, SD p.319 WAND OF UNLIFE)
+  - group: Q1
+    assertion_id: 560272d348a7b0a63150a6da07cd23e2adc9dd5ad1d33d95d1157c881d34383c
+    edge: rule_resting GATES item_wand_of_warding (cursed spell recovery, 'to regain a known spell lost
+      from a failed spellcasting check with the wand', enables/derived, SD p.320 WAND OF WARDING)
+  - group: Q2
+    assertion_id: e2a448f3c01e980c85c383e57c0bee1ad2910d1724add74f7b16cfb570050748
+    edge: rule_disadvantage FEEDS_INTO item_staff_of_the_cobra (snake target disadvantage, 'on attacks
+      and casting hostile spells targeting snakes', neutral/derived, SD p.317 STAFF OF THE COBRA)
+  - group: Q2
+    assertion_id: 2589f98bf758183d2cc856353a5e68a6d5c359b88654c265d9a4238dfa153c92
+    edge: rule_advantage FEEDS_INTO item_true_name (true name advantage, 'on attack rolls and spellcasting
+      checks targeting a creature whose True Name is uttered', neutral/derived, SD p.319 TRUE NAME)
+  - group: Q2
+    assertion_id: 414e3197e232288a8a64184a01fd4bf695103f4546445f128daca5dfb5ffcf6a
+    edge: rule_disadvantage FEEDS_INTO item_war_horn_of_the_angels (contested check disadvantage, "on
+      a demon or devil's Charisma check against rebuke unholy when hearing the horn", neutral/derived,
+      SD p.320 WAR HORN OF THE ANGELS)
+  - group: Q3
+    assertion_id: 20bbc2781e2ac3e6e956a127bcf83cef8329822c7bbcddeca49ba63d4319097d
+    edge: item_wand_of_unlife CLASSIFIED_AS item_wand (equipment category, '', neutral/derived, SD p.319
+      WAND OF UNLIFE)
+  - group: Q3
+    assertion_id: 8458ba377a7fef18c570d5059c4c31ab025f411bf449000fbe98a2582d8abc89
+    edge: item_wand_of_warding CLASSIFIED_AS item_wand (equipment category, '', neutral/derived, SD p.320
+      WAND OF WARDING)
+  - group: Q3
+    assertion_id: 22114eb578275bfe32767226f4aaaf2d6c34f01cccaa71d2dd29d3e72143dffb
+    edge: item_staff_of_the_cobra CLASSIFIED_AS item_weapon (equipment category, '', neutral/derived,
+      SD p.317 STAFF OF THE COBRA)
+  - group: Q3
+    assertion_id: 346421be17dc51017074fd28d11f328ba518b7ff6102d1526ffa5328c077ce55
+    edge: rule_hit_points TRIGGERS item_staff_of_the_cobra (reversion to staff, 'when the transformed
+      giant snake reaches zero hit points', neutral/read, SD p.317 STAFF OF THE COBRA)
+  - group: Q3
+    assertion_id: cb01abb1f7c5c53944b41e01a96ba9425e87e695a1c4717566f757d09389f257
+    edge: item_thrice_blessed_sword CONSTRAINS cbt_attack_roll (target refusal, 'refuses to be wielded
+      against worshippers of lawful gods', governs/read, SD p.318 THRICE-BLESSED SWORD)
+  lexical_false_positives_rejected:
+  - 'Thrice-Blessed Sword rule_damage: already modeled on exact specific target L642 item_thrice_blessed_sword
+    MODIFIES cbt_damage_roll (which feeds rule_damage via L164).'
+  - 'Warhammer of the Dwarf Lords rule_damage: already modeled on exact specific target L689 item_warhammer_of_the_dwarf_lords
+    MODIFIES cbt_damage_roll (which feeds rule_damage via L164).'
+  projected_totals:
+    option_1a_2a_3a:
+      updates: 0
+      deletions: 0
+      ordinary_additions: 10
+      pending_additions: 0
+      new_node_registrations: 0
+      registered_activations: 0
+      assertions: 2069
+      canonical_nodes: 780
+      registry_rows: 1071
+    option_1a_2a_3b:
+      updates: 0
+      deletions: 0
+      ordinary_additions: 8
+      pending_additions: 0
+      new_node_registrations: 0
+      registered_activations: 0
+      assertions: 2067
+      canonical_nodes: 780
+      registry_rows: 1071
+    option_1a_2b_3a:
+      updates: 0
+      deletions: 0
+      ordinary_additions: 7
+      pending_additions: 0
+      new_node_registrations: 0
+      registered_activations: 0
+      assertions: 2066
+      canonical_nodes: 780
+      registry_rows: 1071
+affected_canonical_ids:
+- item_staff_of_the_cobra
+- item_thrice_blessed_sword
+- item_true_name
+- item_wand_of_unlife
+- item_wand_of_warding
+- item_war_horn_of_the_angels
+- item_warhammer_of_the_dwarf_lords
+- rule_resting
+- rule_advantage
+- rule_disadvantage
+- item_wand
+- item_weapon
+- rule_hit_points
+- cbt_attack_roll
+evidence:
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.59.49.802Z/scope.txt
+  checksum: sha256:8021b7fbe2e0a9fc1c09274ea1a150d3927bcdb3cac03ca5d2e973c6895aa8f5
+  role: mechanical_coverage_scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-25T22.59.49.802Z/analyst.json
+  checksum: sha256:2762e08e24106d7acfeb953b88b0c52fccb12e6c9a0b0b4c8f7b8c1002bb1fc6
+  role: analyst_inventory
+- path: reports/shadowdark_dependency_queue.json
+  checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+  role: durable_dependency_audit_queue
+- path: reports/shadowdark_dependency_screen.json
+  checksum: sha256:3c6695ae72d3c95c090ef3e3df6e91e060ab388ce07bfa5927108952de2be923
+  role: historical_dependency_screen_preserved
+- path: rulesets/shadowdark/manifests/INT-20261225-006.json
+  checksum: sha256:ac1d6b543c4cf422194bb1919485323dbf55c98eb18d1596b6f3074573f6b6b3
+  role: integrated_baseline
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:ab768b743cee92b16f291ec5410ed2d3e02cbd47dca5e5a185dfa60a463942d0
+  role: edges_baseline
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:0618c35441f4ed9a779fb098e66dd734cf5831b632f1f1971aae329c0cbd9c0d
+  role: nodes_baseline
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:714b92b5750ad8293d99ee119118e9aac1baabfee9eb788d8ad275b3875f0363
+  role: graph_baseline
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:1bfb845f5f1468efc43c76dd41e477259f6d35183e9e229e8d573d604262492e
+  role: registry_baseline
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:9f0cfe73d58ed27be97ed2a398e384c077a6ce2ac6e23b1b1a4725436b9dde31
+  role: cross_book_evidence_baseline
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+  role: governing_constitution_1_11
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:4ee55bc4e7796a66181561eb5363eac21e93c4f9942a86e8398728fdc1468dd4
+  role: ruleset_manifest_1_11
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: source_passages_sd
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:494eb292de02c75bafcc96d708895bc02320108bfbbf3fb773215178d4a1e095
+  role: edge_links_sd
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:01ecf36e08bd5e76917afdbcfeab869bf2dd3d3b79f4f6c19e1fd03fa6afed92
+  role: edge_link_report_sd
+- path: books/shadowdark/sd/jsonl/validations/sd-steward-intake/r01.json
+  checksum: sha256:780a2de29671636c269a3cbf34971b0b79380aee98b0263f30f1a6ca7944d760
+  role: validated_source_release_sd
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0114.yaml
+  checksum: sha256:f0cab6369908477fe9697b804b3ff01814facf874b50111662908a3d167e233b
+  role: disadvantage_feeds_into_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0120.yaml
+  checksum: sha256:d23277d68bb5aa23add47a06eab4985399016cce5a1c4be545c408a6b5973c32
+  role: advantage_feeds_into_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0141.yaml
+  checksum: sha256:ccda4b172b4e6eba011e4b6b886276a887e52e3662b28a8c53b094749864e0a5
+  role: core_magic_item_parity_precedent
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0142.yaml
+  checksum: sha256:260f97a6eaccc45b6efe22d87c71190e2452b0aa1be7cf1e7a7adfdd9445aea8
+  role: recent_sd_gear_advantage_precedent
+options_considered:
+- id: Option 1A + 2A + 3A (Recommended)
+  summary: 'Add all 10 ordinary edges on existing active nodes (0 registrations, 0 updates, 0 deletions
+    -> 2,069 assertions, 780 nodes, 1,071 registry rows): 2 rule_resting GATES edges for Wand of Unlife
+    and Wand of Warding; 3 rule_advantage/rule_disadvantage FEEDS_INTO edges for Staff of the Cobra, True
+    Name, and War Horn of the Angels; 3 equipment category classifications (both wands -> item_wand, Staff
+    of the Cobra -> item_weapon); Staff of the Cobra 0-HP reversion (rule_hit_points TRIGGERS item_staff_of_the_cobra);
+    and Thrice-Blessed Sword target refusal (CONSTRAINS cbt_attack_roll). Reject lexical-only rule_damage
+    duplicates on Thrice-Blessed Sword and Warhammer of the Dwarf Lords.'
+- id: Option 1A + 2A + 3B
+  summary: Same Q1 rest recovery, Q2 advantage/disadvantage links, and Q3 wand/weapon category classifications
+    (8 additions -> 2,067 assertions), leaving Staff of the Cobra 0-HP reversion and Thrice-Blessed Sword
+    target refusal in source prose.
+- id: Option 1A + 2B + 3A
+  summary: Approve Q1 rest recovery and all 5 Q3 full-source operative gaps (7 additions -> 2,066 assertions),
+    omitting explicit rule_advantage/rule_disadvantage FEEDS_INTO links because existing check/roll edges
+    already record advantage/disadvantage in aspect labels.
+recommended_resolution: Approve Option 1A + 2A + 3A under one sole Architect Decision (DEC-2026-0143)
+  with a single CSV-backed decision_migration GUP (GUP-MIG-DEC-2026-0143-r01; 10 ordinary additions on
+  existing active nodes, 0 updates, 0 deletions, 0 registrations, 0 activations -> 2,069 assertions, 780
+  canonical nodes, 1,071 registry rows), bounded to SD-MAGIC-ITEMS-01 (7 passages on SD pp. 317-320, 31
+  nonblank lines, 39 atomic Analyst findings, fresh isolated blind reading at Graph Review), returning
+  to Analyst for immediate Builder relay.
+expected_migration_impact:
+  canonical_data_impact: None from this escalation (zero live graph, registry, or passage changes).
+  projected_migration_impact: 'Under Option 1A + 2A + 3A: 10 ordinary additions -> 2,069 assertions, 780
+    canonical nodes, 1,071 registry rows, 269 snapshot-rebound evidence records, 1,479 SD links (2,069/2,069
+    unique citations), 0 new registrations, 0 retired IDs.'
+governance_impact:
+  constitution_changes: None (retain Constitution 1.11; item_ -> item_wand and item_ -> item_weapon are
+    existing authorized equipment categories).
+  schema_changes: None.
+  registry_or_profile_changes: None (degree updates only on existing active nodes; 0 new registrations,
+    0 activations).
+handoff:
+  next_role: architect
+  readiness: ready
+  reason: Rule on Q1-Q4 for bounded packet SD-MAGIC-ITEMS-01 (7 Core magic items on SD pp. 317-320 including
+    Wand of Unlife and Wand of Warding; Option 1A + 2A + 3A recommended) and compact durable queue reports/shadowdark_dependency_queue.json
+    on rotation/shadowdark-sd-magic-items-s-w, returning Decision to Analyst for immediate Builder relay.
+  blocking_ids: []
