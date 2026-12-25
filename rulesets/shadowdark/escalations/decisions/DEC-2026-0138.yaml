@@ -1,0 +1,204 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.11'
+revision: 1
+supersedes: null
+decision_authoring_contract_version: '1.1'
+prior_constitution_checksum: sha256:7c1807c500b5de77070cef258f53b2335feac2fe1bdafa3e2a5df058fd1fe432
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+id: DEC-2026-0138
+decision_date: '2026-12-25'
+escalation_id: ESC-2026-12-25T06.03.10.603Z
+status: approved
+question: How can the weapon migration register its CS3 table while preserving deterministic append order, authority
+  and independent coverage?
+ruling: Approve A1 as a supplement to DEC-2026-0137. Return the same migration to Builder for r02.
+rulings:
+  Q1: Keep r01 rows 1 through 34 in place. Move the three independent Core slot costs to 35 through 37 in their
+    original order. Move the sole CS3 table constraint to 38 and classify it as pending on registration. Keep one
+    ordered CSV. Use the existing Integrator unchanged.
+  Q2: Use both Decisions in the order shown in authority. Pin both actual Decision files in provenance.decision_inputs.
+    Consume the pinned revision Review. Require real registration in staged verify_bundle and isolated apply tests.
+    Only independent Graph Review may publish approval.
+  Q3: Carry forward the original blind_fresh_137 seal and both immutable inventories for this unchanged mechanical
+    scope. Verify hashes, independence, release texts, contract, scope and assertion set before reuse. Require a
+    fresh isolated reader for changed source or scope, contamination or an unverifiable seal. Reconcile again and
+    bind a new resolution to the new projection. Prior results confer no approval.
+rationale: A1 and A2 produce identical edge bytes. A1 also aligns CSV positions with execution and provenance, as
+  in 0119 and 0120. Changing shared ordering under B would expose unrelated migrations to a behavioral change. Only
+  the CS3 constraint requires the new identity.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-25T06.03.10.603Z.yaml
+  checksum: sha256:7eac278feaca21e9ca6cafeb0e5218b7b1eeeeb54d89f6d8dfe9a4b5488406c1
+  role: builder_escalation
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.yaml
+  checksum: sha256:4b04ccfb12d188fb963d427fefdfd1d9f48361a65f4c55174e064617d3de9148
+  role: blocking_review
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0137.yaml
+  checksum: sha256:f018674e9141e55d512b0cae7838c60fd380c493aa968c5142ae75012354e71b
+  role: authorizing_decision
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0137-r01.yaml
+  checksum: sha256:752a23166f21823edbafe82ead31fc21e20d8de33c020939ffc5d2618403a0e2
+  role: reviewed_gup
+- path: books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0137-r01.edges.csv
+  checksum: sha256:e503884adc1cbaf117aacb352e076e14b26d07533582e51ab4b2b8a35bb40428
+  role: reviewed_gup_csv
+- path: build/reports/GUP-MIG-DEC-2026-0137-r01.validation.json
+  checksum: sha256:c4ebd3916c64501e8c160eeba959593f5f0dc3e1efe4ff9969d060ff44047225
+  role: reviewed_gup_validation
+- path: books/shadowdark/sd/artifacts/evidence/DEC-2026-0137/r01/projection.json
+  checksum: sha256:290e6e707c8926ab91178afa1ed092495eaacfeb29371addb4aa4291cc0d6b39
+  role: reviewed_gup_projection
+- path: rulesets/shadowdark/manifests/INT-20261225-001.json
+  checksum: sha256:db9be90206f35c91d6404865e20ef644f9d4067439b96baed3ce247eea6066cf
+  role: integrated_baseline
+- path: tooling/integrator/src/adnd1e_integrator/integrate.py
+  checksum: sha256:53e02a8799881f1da931a92b6923a80b4bd80af797c2a8f16fc227fe38729b7a
+  role: integrator_verify_bundle_and_apply
+- path: tooling/integrator/src/adnd1e_integrator/operations.py
+  checksum: sha256:6984de4f15aa3c155eb12b4bc6ca46a9a9a66297c0b91c59279142df46384c29
+  role: integrator_operations_order
+- path: tooling/builder/src/adnd1e_builder/shadowdark_0137.py
+  checksum: sha256:fdae0ab4ec09769d66e732ad0b9a5c77305c737011cc929bf82aaee5bd5b4dce
+  role: builder_generator
+- path: tooling/tests/test_shadowdark_0137.py
+  checksum: sha256:600a3d936cc4d32df81da1f3bb1458481f126cbe04390430dbbd54716346163d
+  role: builder_tests
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.evidence/analyst.json
+  checksum: sha256:6e83187cdb8a6a2e8f2fe7bd1629302bdac131a4d574a48ab5c436e70db5ad5a
+  role: prior_review_evidence
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.evidence/check.json
+  checksum: sha256:f000c47642bf0cfa98cd74cf9bae87d1338c7ad5436505881f4a45200f4e7e8b
+  role: prior_review_evidence
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.evidence/resolution.json
+  checksum: sha256:ec8ee2cc60b64fe415546d60e5cb6d7a11311a1f400c1bdbd151cf40d8bc5f6b
+  role: prior_review_evidence
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.evidence/reviewer.json
+  checksum: sha256:424046927d9881f7551784ed0afb053fb7a78327a51176128fa86531b0f9504d
+  role: prior_review_evidence
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.evidence/scope.txt
+  checksum: sha256:6318e3d11e394897d00d2971670534d246ba71ebb6585ea60de42aaf9ef46eaa
+  role: prior_review_evidence
+- path: books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0137-r01-r01.evidence/seal.json
+  checksum: sha256:58b6790a849119b72863c1c77db6c901838c63f505c6da2a06e8f751ece408ca
+  role: prior_review_evidence
+preimplementation_inputs:
+  commit: d1ea9455ef51bdc0cf6ca24c266280dd138f682c
+  main: 9882b2cbfd115c07253139fa191ef09a39321517
+migration_required: true
+migration_scope: Supplement DEC-2026-0137 only for successor lineage, joint authority, the row permutation and dependent
+  projection checksums. Replace the r01 sole-authority and positional requirements for r02. Retain all semantic
+  rulings, registration, scope and other acceptance gates. No separate 0138 migration.
+authority:
+- DEC-2026-0137
+- DEC-2026-0138
+successor:
+  id: GUP-MIG-DEC-2026-0137-r02
+  revision: 2
+  supersedes: GUP-MIG-DEC-2026-0137-r01
+  lineage_id: MIG-DEC-2026-0137
+  consumes_review: REV-GUP-MIG-DEC-2026-0137-r01-r01
+  r01_csv_rows_in_r02_order:
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  - 12
+  - 13
+  - 14
+  - 15
+  - 16
+  - 17
+  - 18
+  - 19
+  - 20
+  - 21
+  - 22
+  - 23
+  - 24
+  - 25
+  - 26
+  - 27
+  - 28
+  - 29
+  - 30
+  - 31
+  - 32
+  - 33
+  - 34
+  - 36
+  - 37
+  - 38
+  - 35
+  expected_csv_checksum: sha256:ec736ff5bcc6542f30a0c190dfbf116db70a07c32500b7510463108b1b6047d2
+  expected_edges_checksum: sha256:85133f7f1b4dbb0c15806834b268bb2a7d6e56ea09cbfd3fbadd2c64a0cbd77c
+  registration: tbl_new_gear_weapons
+  pending_assertion_id: 4feca639c899b4db04535870bcf589bbce41b532216b4974b19d3a2be75d97ec
+  operation_index_checksum: sha256:98784e23114ff186328271022fe6d590419f21a26b6e9ab74319a0896be7e768
+constitution_version_impact: None. Retain 1.11.
+affected_contracts: []
+affected_profiles: []
+changelog: Correct registration order for the existing 38-row migration. No new identities beyond DEC-2026-0137.
+exact_diff:
+  tooling/builder/src/adnd1e_builder/shadowdark_0137.py: Implement the r02 permutation, lineage, registration-aware
+    replay and projection.
+  tooling/tests/test_shadowdark_0137.py: Exercise the real registration and application path, including failure
+    controls.
+exact_diff_ownership:
+- path: tooling/builder/src/adnd1e_builder/shadowdark_0137.py
+  owner: builder
+  sequence_step: 1
+- path: tooling/tests/test_shadowdark_0137.py
+  owner: builder
+  sequence_step: 1
+acceptance_tests:
+- Verify all pins including INT-20261225-001 and its 13 live files. Preserve r01 artifacts. Check both GUP schemas
+  and joint authority through integration. Regenerate CSV, operation index, validation, projection, links and snapshot
+  bindings.
+- Require additions 1 through 37, pending_additions only 38 and no updates. Verify all 38 original IDs and fields,
+  including sd07, sd17 and sd20 at 35 through 37. The only registration is tbl_new_gear_weapons with its original
+  label, kind and blank subtype.
+- Use a temporary test fixture with approved node_registry_decisions, dependent ref, node_operations.count 1 and
+  approval_ready true. Require verify_bundle with every check passing and the real isolated registration and append
+  path to match projected release bytes. Prove ordinary classification fails and missing registration, false dependencies
+  and wrong ordering cannot pass the combined gates. Never publish test approval.
+- Repeat independent review and all remaining 0137 checks. Reconcile 88 plus 236 findings across 49 nonblank lines.
+  Pass 138 paths including 39 prior CS2 paths in all 15 scopes, 4140 endpoint checks. Verify all 1998 legacy rows,
+  2036 assertions, 765 nodes, 1060 registry entries, 33 degree deltas, 269 rebound evidence records and 38 exact
+  links.
+- Require real Reviewer approval and verify_bundle, the 0137 partial-state guard, two identical rehearsals, injected
+  rollback, transactional integration, release and merge checks.
+escalation_return:
+  role: builder
+  transport: manual
+  reason: Resume correction of the reviewed migration.
+follow_up_owners:
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: builder
+  action: Build and test r02 in isolation, then publish for independent review.
+- step: 2
+  owner: reviewer
+  action: Reconcile unchanged inventories against r02 and independently verify registration and all gates.
+- step: 3
+  owner: integrator
+  action: After approval apply the 0137 guard and complete all transactional and merge checks.
+handoff:
+  next_role: builder
+  readiness: ready
+  blocking_ids: []
+  reason: Prepare GUP-MIG-DEC-2026-0137-r02 on rotation/shadowdark-weapon-modes-reach under both Decisions.
