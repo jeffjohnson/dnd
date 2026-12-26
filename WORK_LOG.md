@@ -2447,6 +2447,10 @@ Reconciled 407 Analyst and 412 sealed blind findings. Verified 191 additions, Wh
 
 [INT-20261226-008](rulesets/shadowdark/manifests/INT-20261226-008.json) `sha256:3a42fb9e7e2a366e4fbc18fd10844436d907b1bd8b2125ec3d7593bb2f574962` consumes DEC-2026-0159. Preserved 3,041 assertions and appended 191. Activated twelve identities for Remorhaz through Wyvern. Preserved Whispers Focus and earlier references. Verified approval, reproduced the four Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-008.validation.json) records 819 findings, 192 removal cases, 810 unrestricted queries and 6,210 endpoint checks. All 3,232 citations resolve uniquely. Post-release suites passed (tooling 237 run, 50 skipped, Reviewer 96 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Recorded fifteen passages and twenty-two candidates. Audit dragon lair treasure after the monster queue.
 
+### Entry 271 — 2026-12-26 — Analyst inventories dragon lair treasure
+
+On rotation/shadowdark-dragon-lair from e3da554018e0faf312281a28b5d9988bdc952f51 verified INT-20261226-008, four signed releases and 3 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T08.16.34.196Z.yaml) `sha256:bcde3c09bbe9d9f32ec19e4f816eb04d598e5412aba181a80d61eef91fea32a7`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.16.34.196Z/scope.txt) `sha256:44b912fa236c2cfc823febe6125b0ac3d32242f62c517121725a03329d078416` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.16.34.196Z/analyst.json) `sha256:becff6c6c221810f8a3b91ce456fb723fc59fe7dc4626c452040c19a3ff1d216` cover 3 nonblank lines, 8 findings and 0 linked assertions. Separate DEC-2026-0157 follow-up. The level multiplier and restricted item result range need shared family coverage.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resolve the dragon lair rule under DEC-2026-0157 before CS1.
