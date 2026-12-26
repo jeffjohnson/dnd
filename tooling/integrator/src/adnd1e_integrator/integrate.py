@@ -1145,6 +1145,40 @@ def validate_dec_0163_activation(registry, manifest, review):
             raise IntegrationError("DEC-2026-0163 registration mismatch")
 
 
+def validate_dec_0164_activation(registry, manifest, review):
+    """Require exact CS3 identities and all incident references."""
+    import hashlib
+    import yaml
+    path = Path(__file__).resolve().parents[4] / "rulesets/shadowdark/escalations/decisions/DEC-2026-0164.yaml"
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "dff4b33e6eb0eb7b5e664e68f0a3647b1ebfd07eaabedabc4c73bafb5f7ab538":
+        raise IntegrationError("DEC-2026-0164 authority drift")
+    spec = yaml.safe_load(raw)["canonical_migration"]
+    refs = [dict(ref=x["assertion_id"], csv_row=x["csv_row"]) for x in spec["additions"]]
+    acts = manifest.get("registered_activations_verified")
+    if (not isinstance(acts, list) or len(acts) != 5 or acts != review.get("registered_activations_verified")
+            or manifest.get("operation_index", {}).get("additions") != refs[:69]
+            or manifest["operation_index"].get("pending_additions") != refs[69:]):
+        raise IntegrationError("DEC-2026-0164 activation or reference drift")
+    for expected, actual in zip(spec["registered_activations"], acts, strict=True):
+        nid = expected["id"]
+        matches = [r.values for r in registry.rows if r.values["id"] == nid]
+        if (len(matches) != 1 or matches[0] != {k: expected[k] for k in matches[0]}
+                or matches[0]["degree"] != "0" or not isinstance(actual, dict)
+                or any(actual.get(k) != expected[k] for k in
+                       ("id", "label", "kind", "subtype", "baseline_registry_degree", "edges_depending_on_it"))):
+            raise IntegrationError(f"DEC-2026-0164 activation mismatch for {nid}")
+    decisions = review.get("node_registry_decisions")
+    if not isinstance(decisions, list) or len(decisions) != 1 or manifest.get("node_registry_decisions") != decisions:
+        raise IntegrationError("DEC-2026-0164 registration drift")
+    for approved, expected in zip(decisions, spec["registrations"], strict=True):
+        if (not isinstance(approved, dict) or approved.get("proposed_id") != expected["id"]
+                or expected["id"] in registry.ids or approved.get("proposed_label") != expected["label"]
+                or approved.get("subtype") != expected["subtype"] or approved.get("kind") != expected["kind"] or approved.get("disposition") != "approved"
+                or approved.get("edges_depending_on_it") != expected["edges_depending_on_it"]):
+            raise IntegrationError("DEC-2026-0164 registration mismatch")
+
+
 def integrate(
     root: Path,
     ruleset_id: str,
@@ -1199,6 +1233,11 @@ def integrate(
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0158"
                 or "DEC-2026-0158" in (manifest.get("authority") or [])):
             raise IntegrationError("DEC-2026-0158 requires the bounded activation runner")
+        if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0164-")
+                or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0164-")
+                or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0164"
+                or {"DEC-2026-0164"}.intersection(manifest.get("authority") or [])):
+            raise IntegrationError("DEC-2026-0164 requires the bounded activation runner")
         if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0163-")
                 or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0163-")
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0163"
