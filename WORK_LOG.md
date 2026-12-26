@@ -2466,6 +2466,16 @@ Preserved INT-20261226-008 and both immutable inventories. Projected five depend
 
 Independent Graph Review requires a sealed source inventory and the registration decision in both Review and Approved.
 
+### Entry 274 — 2026-12-26 — Graph Reviewer approves dragon lair treasure
+
+Approved the shared Dragons registration and all five dependent additions under DEC-2026-0160. Reconciled 8 Analyst and 12 sealed findings. Five removal tests passed. Verified 135 retrievals and 330 endpoint checks in 15 book combinations. All 18 bundle checks passed. An isolated standard application matched all four graph and registry hashes.
+
+- [REV-GUP-MIG-DEC-2026-0160-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0160-r01-r01.yaml) `sha256:b9189b21733fe83be139596258743254f4c8a0106510645eacf0d74f66fe075d`
+- [APPROVED-GUP-MIG-DEC-2026-0160-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0160-r01-r01.yaml) `sha256:28e730f550062a95705137f91ae2ffc659844bb86ca1444c15074a7b964c04aa`
+- [APPROVED-GUP-MIG-DEC-2026-0160-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0160-r01-r01.edges.csv) `sha256:ac42f31fd90d68a91b792ad7fc015ca5075bc9e2ea4dd4ac6db886cc79571a94`
+
+Integrator must verify INT-20261226-008 and follow DEC-2026-0160 step 4 before release.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resolve the dragon lair rule under DEC-2026-0157 before CS1.
