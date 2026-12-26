@@ -2194,6 +2194,17 @@ On rotation/shadowdark-wizard-mishaps from 7402c3a3ccdd210b968e234b443fddcf1651a
 
 [DEC-2026-0152](rulesets/shadowdark/escalations/decisions/DEC-2026-0152.yaml) `sha256:2931bfbf8ef1019d5e003beca688e8bed8db06e2197cdd250b766648cc04fc09` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T05.06.27.068Z.yaml). Preserve every assertion and append 90 result dependencies. Activate registered Grimlow. The projected 2,282 assertions pass invariants. The release must distinguish the five recovery conditions, temporary restrictions and permanent losses. Verify both directions in all 15 scopes. Return to the originating Analyst for Builder relay.
 
+### Entry 233 — 2026-12-26 — Builder stages Wizard Mishaps
+
+Preserved INT-20261225-014 and the immutable inventories. Projected 90 ordinary additions, 2,282 unique citations, 785 active nodes, 1,074 registry rows and 269 rebound evidence records. The generic writer missed the registered Grimlow metadata during a trial. Following the DEC-2026-0148 precedent, real verify_bundle plus bounded activation replay from CSV and the registered identity reproduced all four hashes. Integrator must block generic dispatch and enforce the approved activation before writing. Verified 435 retrievals and 2,910 endpoint checks in all 15 scopes, including the three critical failure triggers and indirect Falling path. Builder suite 972 run, 39 skipped, zero failures. Four focused tests passed. Three seeds and publication matched.
+
+- [GUP-MIG-DEC-2026-0152-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0152-r01.yaml) `sha256:5b153fd040c04b92886cd7fd461267b19544f9b1e9c6b7cc972a7d53dcc6e911`
+- [GUP-MIG-DEC-2026-0152-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0152-r01.edges.csv) `sha256:51f712c332c0da14a6750479cb79241aad4834a01e79ae5f6cc58c56d9b4e99d`
+- [GUP-MIG-DEC-2026-0152-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0152-r01.validation.json) `sha256:3598127d1bd726a4b27a00f2355e74a755e710a096cb420cd869f78303b7d62e`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0152/r01/projection.json) `sha256:643ddaa845c8a028bfd63b1c6c6ae03c3bd1f00ca2c4a88e0fed4aa8900d5529`
+
+Independent Graph Review requires a sealed source inventory and exact Grimlow activation in both Review and Approved.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the 17 remaining Core passages after verified fast-forward.
