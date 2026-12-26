@@ -2780,6 +2780,10 @@ Preserved INT-20261226-015 and both queue files. Staged 72 ordinary and 538 pend
 
 Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
 
+### Entry 325 — 2026-12-26 — Analyst receives returned Graph Review through Builder
+
+[Revision required](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0171-r01-r01.yaml) `sha256:8bd14009fd58f4888eee4bf266e5d064232066e0dd8da187a800d86201393c67` at 44913728ba89efd8291aff37ec70bc8c8874f31c. The independent Reader recorded 1,834 findings. Review found eleven row corrections and nineteen unresolved findings. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T13.27.51.772Z.yaml) `sha256:f51c4d09398a56d58719499e8c5bf239fba210ee1fee116de38835a14d8ecdc5` requests revised authority for the existing 235 passages and additional evidence at repeated loci. No live changes.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
