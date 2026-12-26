@@ -2784,6 +2784,10 @@ Independent Graph Review requires the sealed source inventory and verification o
 
 [Revision required](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0171-r01-r01.yaml) `sha256:8bd14009fd58f4888eee4bf266e5d064232066e0dd8da187a800d86201393c67` at 44913728ba89efd8291aff37ec70bc8c8874f31c. The independent Reader recorded 1,834 findings. Review found eleven row corrections and nineteen unresolved findings. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T13.27.51.772Z.yaml) `sha256:f51c4d09398a56d58719499e8c5bf239fba210ee1fee116de38835a14d8ecdc5` requests revised authority for the existing 235 passages and additional evidence at repeated loci. No live changes.
 
+### Entry 326 — 2026-12-26 — Architect rules on supplement corrections
+
+[DEC-2026-0172](rulesets/shadowdark/escalations/decisions/DEC-2026-0172.yaml) `sha256:697959418af90c6c34cce1086a5d5c95aac47d6177b22957710484a6a745e405` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T13.27.51.772Z.yaml). Apply all eleven exact revisions, append fourteen dependencies and fourteen local witnesses. Reconcile the unchanged sealed inventories against the corrected snapshot. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
