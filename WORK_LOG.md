@@ -2186,6 +2186,10 @@ Integrator verifies the INT-20261225-013 pins, extends the guard and proves rehe
 
 [Validation](rulesets/shadowdark/reports/INT-20261225-014.validation.json) records 352 findings and 118 removal cases. Passed 810 unrestricted queries, 3,630 endpoint checks, 2,192 unique citations and post-release tests (tooling 204 run, 50 skipped, Reviewer 88 run, 23 skipped, local RAG 17 run, 0 skipped). The Integrator queue is clear. The scanner retains 37 historical errors. The 122 flagged passages remain queued, including unrelated Black Lotus results in CS2.
 
+### Entry 231 — 2026-12-26 — Analyst inventories Wizard Mishaps
+
+On rotation/shadowdark-wizard-mishaps from 7402c3a3ccdd210b968e234b443fddcf1651ab83 verified INT-20261225-014, four signed releases and six MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T05.06.27.068Z.yaml) `sha256:6782246c1c122d4f03e8d7ea6cf90bb661557d41eb0c81d82493fd6f992fb845` covers all 36 outcomes on SD pp. 46–48. [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.06.27.068Z/scope.txt) `sha256:861d0ba83882663d153dd657b56c9923ce2a9a965ae222327f2af0f5578ff751` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.06.27.068Z/analyst.json) `sha256:56c419c60c19d38ed67aa9ba82cd74a62df07a8c17ecb2822f851ef26515d2af` cover 45 nonblank lines, 113 findings and three existing tier selection assertions. Check result-specific effects, recovery, and the registered Grimlow activation.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the 17 remaining Core passages after verified fast-forward.
