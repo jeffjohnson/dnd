@@ -1989,9 +1989,13 @@ ESC-2026-12-26T01.03.00.566Z (a1c82e74dc2ddc566349f365aadddb95fafc1cfd9dbba5f90e
 
 [GUP-MIG-DEC-2026-0146-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0146-r01.yaml) (sha256:7c10e14fa666abb8f08aa522d428920bf093c96971d21131a357d032bbf6db77) contains 15 updates and 16 ordinary additions. Corrected an initial test expectation from 20 to 19 changed degrees after matching all keyed deltas. Verified 2,121 selected citations, 375 unrestricted queries, 930 endpoint checks, and three byte-identical projections. The Builder suite, five focused tests, bundle checks and isolated application passed. All 13 live files remain at INT-20261225-008.
 
+### Entry 202 — 2026-12-25 — Graph Reviewer approves Core magic items 03
+
+[Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0146-r01-r01.yaml) (sha256:a860c41f9de30056ef46b1041835952c4d7f6b46efd5f780b81e091595a2757b) covers 15 replacements and 16 additions. Reconciled 148 findings across 40 nonblank lines. All 69 removal tests passed. Corrected the review check to account for independent CS1 support for Shapechange Focus. Verified 375 queries across all 15 book scopes and 930 changed endpoint cases. All 18 bundle checks passed and isolated application reproduced the four projected graph and registry files.
+
 ## 4. Open Questions & Next Steps
 
-1. **Graph Reviewer** verify the eight passages and DEC-2026-0146 independently.
+1. **Integrator** verify the approved DEC-2026-0146 bundle, extend the release guard, rehearse twice and prove rollback before integration.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
