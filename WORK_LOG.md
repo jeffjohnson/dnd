@@ -2170,6 +2170,16 @@ Consumed [REV-GUP-MIG-DEC-2026-0151-r01-r01](books/shadowdark/sd/artifacts/revie
 
 Independent Graph Review rechecks the unchanged source scope against r02.
 
+### Entry 229 — 2026-12-25 — Graph Review approves the hand use correction
+
+Verified Builder `5799b0ccaf592a4afcb2a1b8f6933b1e41c61fc4` on `rotation/shadowdark-hand-use`. Both Finesse inputs now match the source and independent resolution. The seven operations and Hand Use registration are unchanged. Rechecked 352 findings, 118 removal cases, 3,630 endpoint checks and 810 queries in 15 book scopes. Six tests passed. The Integrator queue returned one bundle and all 18 verification checks passed.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0151-r02-r02.yaml) `sha256:7198000bca074ad12304a44a125c0f0881bce4e4c460245cf8b0e37166a19fbf`
+- [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0151-r02-r01.yaml) `sha256:cee94426f8cfd70a23ce3deec7dcc26e75e6a4ddf372198c2ad058e447dd9afc`
+- [Edges](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0151-r02-r01.edges.csv) `sha256:4c1cb320212faf79a1bdfbabe2079612a9ab79ae7c4b66968099eb58c436743a`
+
+Integrator verifies the INT-20261225-013 pins, extends the guard and proves rehearsals and rollback before release.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin SD-HAND-USE per DEC-2026-0150. Resume the 17 remaining Core passages afterward.
