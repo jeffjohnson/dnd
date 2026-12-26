@@ -2226,6 +2226,17 @@ On rotation/shadowdark-core-gameplay from 3e9b29ea97451f6ed109c47798f67802f94ae3
 
 [DEC-2026-0153](rulesets/shadowdark/escalations/decisions/DEC-2026-0153.yaml) `sha256:b4787acaa2aa43b0220a1d1581a7a5fa849804a8833661df4e5720fcb310e05d` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T05.34.16.701Z.yaml). Register Conditions and Stat Damage. Six ordinary and eight dependent additions pass invariants. Keep all existing assertions and distinguish examples from general rules. Return to Analyst for Builder relay.
 
+### Entry 238 — 2026-12-26 — Builder stages Core gameplay
+
+Preserved INT-20261226-001 and both immutable Analyst inputs. Projected six ordinary and eight dependent additions with two registrations. Verified 2,296 citations, 787 nodes, 1,076 registry rows, 269 rebound evidence records and four isolated standard integration hashes. Corrected the coverage mapping for the Vision input before publication. Checked 480 unrestricted retrievals and 1,350 endpoint checks including support for demonstration cases. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed. Three seeds and publication matched.
+
+- [GUP-MIG-DEC-2026-0153-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0153-r01.yaml) `sha256:cf80c909cad4e621ab56f3d665ca49bb6e65e801f0a6bccae3147ae6b0117f6d`
+- [GUP-MIG-DEC-2026-0153-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0153-r01.edges.csv) `sha256:52b95bec53c2306bf638e25b99506102c4564715772b14fc59b8b46cdefc1003`
+- [GUP-MIG-DEC-2026-0153-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0153-r01.validation.json) `sha256:638206fdfd27e57bcf43aa1b69470b8bcdf04ca412480c5823b0c531ddec2ea1`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0153/r01/projection.json) `sha256:4d111b717a6858d2a99cb2754d1cb408058bc182a01e05aadf9eb0f744f0619a`
+
+Independent Graph Review requires a sealed source inventory and both registration decisions in both Review and Approved.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resume the remaining 14 Core passages.
