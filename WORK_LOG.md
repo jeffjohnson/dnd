@@ -2693,6 +2693,10 @@ Integrator verifies INT-20261226-013 and the exact approval before cumulative re
 
 On rotation/shadowdark-core-residual-rules from 30da66f5749f0e51bc310ce805ad8c9bbebea702 verified INT-20261226-014, four signed releases and 135 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T11.54.23.791Z.yaml) `sha256:521489441fa5e4e2bc2e30e1b9e8e3e5f48fd38820557e13e363f263787568ca`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T11.54.23.791Z/scope.txt) `sha256:97cfab8be056b26d0554f3454d1781118d31f82491be976c7c86dcddbb6ebab6` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T11.54.23.791Z/analyst.json) `sha256:e02cac3a5c86da19abab07c5e3eba8ff54f8ae90c2287709042157892cc532e9` cover 1180 nonblank lines, 1242 findings and 0 linked assertions. Review explicit triggers, conditional benefits and shared table procedures separately from narrative, publication metadata, examples and stat fields. Preserve the queue and progress record.
 
+### Entry 310 — 2026-12-26 — Architect rules on residual Core dependencies
+
+[DEC-2026-0168](rulesets/shadowdark/escalations/decisions/DEC-2026-0168.yaml) `sha256:1dc4c721596eeac2d6804dd19dfec1f45d182e341b8fce644bedb1db7d9fc73d` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T11.54.23.791Z.yaml). Authorize 82 additions with 21 activations and 16 registrations. Preserve 59 prior support rows. Separate the Drow family dark sight rule from the nested creature by its exact heading path. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
