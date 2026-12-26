@@ -2005,9 +2005,13 @@ ESC-2026-12-26T01.26.10.386Z (c633b534f39f64c58d23224a552037889c1a7e5dca590a8a18
 
 [DEC-2026-0147](rulesets/shadowdark/escalations/decisions/DEC-2026-0147.yaml) (d243cded0c38b240c25e4d134ff4072b24f7637b0b95fe076cce3636e333f19e) authorizes four updates and 14 additions. The Cleansing Weapon variants are exclusive. Wrath adds a separate damage die beyond the magical bonus. Preserve Focus for Blind/Deafen and require a visible target for either choice. The projection passes invariants with 2,135 unique citations.
 
+### Entry 206 — 2026-12-25 — Builder publishes SD-CORE-SPELL-EFFECTS
+
+[GUP-MIG-DEC-2026-0147-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0147-r01.yaml) (sha256:a5d5233865701569065e2a619558036518821780391c957a8856d8ad7186c54e) contains four replacements and fourteen additions under DEC-2026-0147. Three seeds reproduced the same projection, with 2,135 selected citations, 180 unrestricted queries and 540 endpoint checks. The Builder suite ran 972 tests with 39 skips and zero failures. All five focused tests and isolated standard apply passed. INT-20261225-009 remains unchanged.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** verify DEC-2026-0147 and relay to Builder.
+1. **Graph Reviewer** review the three spells against the fresh seal.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
