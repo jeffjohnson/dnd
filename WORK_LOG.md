@@ -2136,6 +2136,10 @@ Verified the isolated seal before inspecting the rotation at Builder commit `f7e
 
 Recorded one flagged table and one candidate. The separate SD-HAND-USE audit remains mandatory for ar031 on SD p. 36, CS3 p. 20 and related weapon properties.
 
+### Entry 224 — 2026-12-25 — Analyst traces hand use
+
+On `rotation/shadowdark-hand-use` from `7e1df3b8da279f9afc233a80cf86bd21ddb11496`, verified INT-20261225-013, four signed releases, seven scoped reads and all 13 live files. [ESC-2026-12-26T04.34.23.113Z](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T04.34.23.113Z.yaml) `sha256:ea4ad16824e45497f6796425f29dbfbdc0064a7caa1eee3ed23e6717bc91ddff` asks Architect to resolve hand occupancy across shields, weapon properties and the Black Lotus dual-wield AC bonus. [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T04.34.23.113Z/scope.txt) `sha256:cf82d5735c5ba59aa384c2ab39a593ca39497b4bbeeb2ab3423689f6ed56ead3` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T04.34.23.113Z/analyst.json) `sha256:277af2123f4c88a1ab6c8cf9cfdbe476d4445103e556c521018f069aa43155ec` cover 52 nonblank lines, 172 findings and 112 existing assertions. Keep unrelated Black Lotus work queued.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin SD-HAND-USE per DEC-2026-0150. Resume the 17 remaining Core passages afterward.
