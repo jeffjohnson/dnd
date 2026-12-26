@@ -1,0 +1,61 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: IMP-DEC-2026-0170-r01
+artifact_kind: decision_implementation
+status: proposed
+approval_ready: true
+implemented_by: integrator
+decision_input:
+  id: DEC-2026-0170
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0170.yaml
+  checksum: sha256:baf18f075836dbd6d476136cfa8ca586933df83b777053bc9629ebc2bb3cb216
+implementation_files:
+- path: tooling/integrator/src/adnd1e_integrator/release_focus_0116.py
+  checksum: sha256:11d335edb7db7ab3ebc75589f11f6bb506368eacafc5e5cac30453d49cc0884e
+- path: tooling/tests/test_shadowdark_remediation.py
+  checksum: sha256:659b30371f9742cccffae70c19dce4d2f6f553bc11c5058471abf7228c396d6f
+acceptance_results:
+- acceptance_test_index: 1
+  result: passed
+  evidence: Both focused checks passed. Verified exact 269 spell evidence records and four Focus witnesses separately
+    from all 56 Core supports. Missing and duplicate substitutions rejected. Reversed passages reproduced all
+    325 records.
+- acceptance_test_index: 2
+  result: passed
+  evidence: All three suites passed. Verified the 13 live and backup files against INT-20261226-015, INT-20261226-014
+    and the approved projection. Replayed the previous 3416 removal cases from the 18 ledger entries. No graph
+    findings. Only the two authorized implementation paths differ from the Decision commit.
+validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -m unittest tooling.tests.test_shadowdark_0116.ReleasedFocusCoverage tooling.tests.test_shadowdark_remediation.TestSharedEvidence
+    exit_code: 0
+    result: passed
+    summary: 15 run, 2 skipped, no failures.
+  - command: .venv/bin/python -m unittest discover -s tooling/tests
+    exit_code: 0
+    result: passed
+    summary: 286 run, 50 skipped, no failures.
+  - command: .venv/bin/python -m unittest discover -s tooling/reviewer/tests
+    exit_code: 0
+    result: passed
+    summary: 103 run, 23 skipped, no failures.
+  - command: cd local-rag && .venv/bin/python -m unittest discover -s .
+    exit_code: 0
+    result: passed
+    summary: 17 run, 0 skipped, no failures.
+  - command: .venv/bin/python -m adnd1e_integrator --ruleset-id shadowdark validate
+    exit_code: 0
+    result: passed
+    summary: Zero findings on 5168 edges and 1075 nodes.
+handoff:
+  next_role: reviewer
+  readiness: ready
+  blocking_ids: []
+  reason: Independently verify release compatibility and negative controls.

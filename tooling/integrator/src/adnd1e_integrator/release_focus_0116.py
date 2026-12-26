@@ -130,16 +130,30 @@ def check_projection(root, backup, graph, batch, data):
 
 
 def check_coverage(root, graph, evidence):
+    # Only the historical spell subset has the original tier and Focus counts.
+    # Keep the complete, verified input for every scoped traversal below.
+    spell_records = [r for r in evidence if not retrieval._is_core_support(r)]
+    core = [r for r in evidence if retrieval._is_core_support(r)]
+    if retrieval.has_core_support(graph.edges):
+        path = root / BOOK / "jsonl/passages.jsonl"
+        expected = list(retrieval._core_support(graph.edges, map(json.loads, path.read_bytes().splitlines())))
+        observed = [{k: v for k, v in r.items() if k not in ("schema_version", "snapshot_sha256")}
+                    for r in core]
+        require(len(expected) == 56 and observed == expected, "Changed Core support evidence")
+        require(bool(spell_records) and all(r["schema_version"] == 1 and r["snapshot_sha256"] == spell_records[0]["snapshot_sha256"]
+                    for r in core), "Core support snapshot mismatch")
+    else:
+        require(not core, "Unexpected Core support evidence")
     tier_ev = [
-        r for r in evidence
+        r for r in spell_records
         if r["edge_type"] == "CLASSIFIED_AS" and r["target_node_id"].startswith("rule_spell_tier_")
     ]
-    dur_ev = [r for r in evidence if r["edge_type"] == "FEEDS_INTO"]
+    dur_ev = [r for r in spell_records if r["edge_type"] == "FEEDS_INTO"]
     if retrieval.has_integrated_supplement_spell_lists():
         require(
-            len(evidence) == 269 and len(dur_ev) == 4
-            and all(r["role"] == "support" for r in evidence),
-            f"Expected 269 support evidence rows (with 4 duration), got {len(evidence)}",
+            len(spell_records) == 269 and len(dur_ev) == 4
+            and all(r["role"] == "support" for r in spell_records),
+            f"Expected 269 support evidence rows (with 4 duration), got {len(spell_records)}",
         )
         tier_spells = {
             r["source_node_id"] for r in tier_ev
@@ -149,19 +163,19 @@ def check_coverage(root, graph, evidence):
         require(len(tier_spells) == 10, "Missing shared tier spell")
     else:
         require(
-            len(evidence) == 45 and len(tier_ev) == 41 and len(dur_ev) == 4
-            and all(r["role"] == "support" for r in evidence),
-            f"Expected 45 support evidence rows (41 tier + 4 duration), got {len(evidence)}",
+            len(spell_records) == 45 and len(tier_ev) == 41 and len(dur_ev) == 4
+            and all(r["role"] == "support" for r in spell_records),
+            f"Expected 45 support evidence rows (41 tier + 4 duration), got {len(spell_records)}",
         )
         tier_spells = {r["source_node_id"] for r in tier_ev}
         require(len(tier_spells) == 10, "Missing shared tier spell")
     for spell in sorted(tier_spells):
         for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
-            ans = retrieval.lookup_tier(evidence, spell, scope)
+            ans = retrieval.lookup_tier(spell_records, spell, scope)
             require(not ans["conflicts"] and {r["book"] for r in ans["support"]} == scope, spell)
     for spell in sorted(SHARED_SPELLS):
         for scope in ({"SD"}, {"CS1"}, {"SD", "CS1"}):
-            ans = retrieval.lookup_duration(evidence, spell, scope)
+            ans = retrieval.lookup_duration(spell_records, spell, scope)
             require(ans is not None and {r["book"] for r in ans["support"]} == scope, spell)
 
     links = []

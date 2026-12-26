@@ -242,6 +242,18 @@ class TestSharedEvidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             retrieval.lookup_tier(self.records, "spell_scrying", ["RC"])
 
+    def test_focus_rejects_missing_or_substituted_core_support(self):
+        from adnd1e_integrator.release_0111 import IntegrationError
+        from adnd1e_integrator.release_focus_0116 import check_coverage
+        if not retrieval.has_core_support(self.edges):
+            self.skipTest("Before DEC-2026-0169")
+        graph = SimpleNamespace(edges=self.edges)
+        i = next(i for i, row in enumerate(self.records) if retrieval._is_core_support(row))
+        for bad in (self.records[:i] + self.records[i+1:],
+                    self.records[:i] + [self.records[i+1]] + self.records[i+1:]):
+            with self.assertRaisesRegex(IntegrationError, "Changed Core support evidence"):
+                check_coverage(ROOT, graph, bad)
+
     def test_evidence_is_order_independent_and_rejects_missing_support(self):
         include_dur = retrieval.has_integrated_shared_duration()
         include_supp = retrieval.has_integrated_supplement_spell_lists()
@@ -250,6 +262,11 @@ class TestSharedEvidence(unittest.TestCase):
             include_shared_duration=include_dur,
             include_supplement_spell_lists=include_supp,
         )
+        if retrieval.has_core_support(self.edges):
+            # The additional witnesses use pinned CSV lines, so preserve edge order here.
+            core = list(retrieval._core_support(self.edges, reversed(self.passages)))
+            self.assertEqual(len(core), 56)
+            projected.extend(core)
         self.assertEqual(projected, [{k: v for k, v in r.items() if k not in {"snapshot_sha256", "schema_version"}}
                                      for r in self.records])
         incomplete = [p for p in self.passages if p["passage_id"] != "shadowdark:CS1:magic:witch-spell-list:tier-1"]

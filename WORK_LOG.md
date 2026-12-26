@@ -2749,6 +2749,10 @@ Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved
 
 [DEC-2026-0170](rulesets/shadowdark/escalations/decisions/DEC-2026-0170.yaml) `sha256:baf18f075836dbd6d476136cfa8ca586933df83b777053bc9629ebc2bb3cb216` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T12.45.57.867Z.yaml). Verify both historical spell records and the new 56 source witnesses. Leave all approved inputs and release outputs unchanged. Return to Integrator for implementation and independent review.
 
+### Entry 319 — 2026-12-26 — Integrator verifies both evidence sets
+
+[Implementation](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0170-r01.yaml) `sha256:9f60b38ea581e5f054cf5e9646be5f271e09f1131672c5db0378593b528b2d6f` retains historical checks for 269 spell records including four duration records. Verified 56 extra supports independently, including corruption cases, and passed the complete evidence set to traversal. Reversed source passages reproduce the published evidence. All post-release suites passed. Await independent implementation review before merge.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
