@@ -102,6 +102,17 @@ def _nested_drow(candidates, book_id, page, row):
     return hits[0]
 
 
+def _family_drow(candidates, book_id, page, row):
+    """DEC-2026-0168 keeps the family sight rule separate from the nested stat block."""
+    if book_id != "sd" or page != 212 or "monster_drow" not in (row["source_id"], row["target_id"]):
+        raise ValueError("MONSTER STATISTICS > DROW requires the Core p. 212 Drow")
+    hits = [p for p in candidates if p["heading_path"] == ["MONSTERS", "MONSTER STATISTICS", "DROW"]]
+    if (len(hits) != 1 or hits[0]["unit_type"] != "rule" or hits[0]["section"] != "DROW"
+            or hits[0]["passage_id"] != "shadowdark:SD:monsters:monster-statistics:drow"):
+        raise ValueError("Missing or ambiguous Core Drow family rule")
+    return hits[0]
+
+
 def _match_on_candidates(
     cands: list[dict[str, Any]],
     cited_section: str,
@@ -452,7 +463,11 @@ def link_book_edges(
             )
 
             # Stage 1: Exact cited page match
-            if cited_section == "DROW > DROW":
+            if cited_section == "MONSTER STATISTICS > DROW":
+                matched_p = _family_drow(by_page.get(cited_page, []), book_id, cited_page, row)
+                cand_ids = [matched_p["passage_id"]]
+                match_status = "exact_page_section"
+            elif cited_section == "DROW > DROW":
                 matched_p = _nested_drow(by_page.get(cited_page, []), book_id, cited_page, row)
                 cand_ids = [matched_p["passage_id"]]
                 match_status = "exact_page_section"

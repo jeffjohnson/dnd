@@ -2697,6 +2697,17 @@ On rotation/shadowdark-core-residual-rules from 30da66f5749f0e51bc310ce805ad8c9b
 
 [DEC-2026-0168](rulesets/shadowdark/escalations/decisions/DEC-2026-0168.yaml) `sha256:1dc4c721596eeac2d6804dd19dfec1f45d182e341b8fce644bedb1db7d9fc73d` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T11.54.23.791Z.yaml). Authorize 82 additions with 21 activations and 16 registrations. Preserve 59 prior support rows. Separate the Drow family dark sight rule from the nested creature by its exact heading path. Return to Analyst for Builder relay.
 
+### Entry 311 — 2026-12-26 — Builder stages remaining Core dependencies
+
+Preserved INT-20261226-014 and both queue files. Staged 54 ordinary and 28 pending additions, 21 activations and 16 registrations. Verified 5,168 citations, 1,075 nodes, 1,111 registry rows, 269 rebound evidence records, 1,995 unrestricted queries and 4,230 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Five focused tests passed, including Drow family evidence and fail-closed tests.
+
+- [GUP-MIG-DEC-2026-0168-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0168-r01.yaml) `sha256:ecf3a957f4f1a97e431bc0ff0ef68b6c0d13e6d78a20a4b54175333e676f6f42`
+- [GUP-MIG-DEC-2026-0168-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0168-r01.edges.csv) `sha256:c735af8f72956f1a269fb91ee0d1763e2b7938f9eca13af6162b548b1ecefd4a`
+- [GUP-MIG-DEC-2026-0168-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0168-r01.validation.json) `sha256:7db6768f6d3bfdd2708b033f3208128e788e78722dd978d36aa2142291e9bc0f`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0168/r01/projection.json) `sha256:12227685de39f87e7935f802f8c025bad95d4d3abf55823115161a5213559c22`
+
+Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
