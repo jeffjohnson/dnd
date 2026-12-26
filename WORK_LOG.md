@@ -2009,9 +2009,13 @@ ESC-2026-12-26T01.26.10.386Z (c633b534f39f64c58d23224a552037889c1a7e5dca590a8a18
 
 [GUP-MIG-DEC-2026-0147-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0147-r01.yaml) (sha256:a5d5233865701569065e2a619558036518821780391c957a8856d8ad7186c54e) contains four replacements and fourteen additions under DEC-2026-0147. Three seeds reproduced the same projection, with 2,135 selected citations, 180 unrestricted queries and 540 endpoint checks. The Builder suite ran 972 tests with 39 skips and zero failures. All five focused tests and isolated standard apply passed. INT-20261225-009 remains unchanged.
 
+### Entry 207 — 2026-12-25 — Graph Reviewer approves SD-CORE-SPELL-EFFECTS
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0147-r01-r01.yaml) reconciles 56 findings across all 16 nonblank lines. The [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0147-r01-r01.yaml) (sha256:cdaf6b7a89c5e4e28f6594e5b0366077f16733d18df514ee7d4deb8be1b77b94) passed 18 bundle checks, 29 removal tests and 540 endpoint checks across 15 book selections. Isolated application reproduced the projected graph.
+
 ## 4. Open Questions & Next Steps
 
-1. **Graph Reviewer** review the three spells against the fresh seal.
+1. **Integrator** verify DEC-2026-0147 against INT-20261225-009, extend the release guard, rehearse twice and prove rollback before integration.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
