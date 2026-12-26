@@ -2270,6 +2270,16 @@ Preserved INT-20261226-002 and both immutable inventories. Projected 177 ordinar
 
 Independent Graph Review requires a sealed source inventory and both registration decisions in both Review and Approved.
 
+### Entry 244 — 2026-12-26 — Graph Reviewer approves remaining Core tables
+
+Verified the independent blind seal and reconciled 310 Analyst and 346 blind findings over 172 nonblank lines. All 190 removal paths passed, covering 194 distinct assertions. Checked 205 individual expectations, 1,320 retrievals and 6,270 endpoint checks across 15 book combinations. All 183 additions and both registrations pass. The isolated standard application matched all four graph and registry hashes. The p. 273 and p. 310 healing clauses remain distinct. Both higher bands remain separate follow-ups after integration.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0154-r01-r01.yaml) `sha256:9d96f2526d2bdac7c938f4c3f607bdc5a93b0a3b9f3c19e9bcec5f2e1af22766`
+- [Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0154-r01-r01.yaml) `sha256:20ab83f15aa9b0af59153fb493c85ecd8367f1024710ccfebcb3475728423b63`
+- [Approved edges](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0154-r01-r01.edges.csv) `sha256:87cdabd7fab1ac626e2ce7f223191433b0d8d85711f29e9f9b84d0142d8b4dd0`
+
+Integrator must verify the pins against INT-20261226-002 and complete DEC-2026-0154 step 4.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resume the remaining 9 Core passages.
