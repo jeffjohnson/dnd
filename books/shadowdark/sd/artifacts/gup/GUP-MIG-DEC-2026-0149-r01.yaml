@@ -1,0 +1,399 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: GUP-MIG-DEC-2026-0149-r01
+artifact_kind: decision_migration
+status: proposed
+lineage_id: MIG-DEC-2026-0149
+authority:
+  - DEC-2026-0149
+provenance:
+  builder_tool: adnd1e-builder
+  builder_version: 1.0.0
+  test_result:
+    ran: true
+    tests: 972
+    failures: 0
+    errors: 0
+    skipped: 39
+    passed: true
+  decision_inputs:
+    - id: DEC-2026-0149
+      path: rulesets/shadowdark/escalations/decisions/DEC-2026-0149.yaml
+      checksum: sha256:e2311e3fe935c8563d9e06d868ce0c6ddfc6cfab0f7974a25aa0e7aeaa52af19
+  integrated_baseline: rulesets/shadowdark/manifests/INT-20261225-011.json
+  integrated_baseline_checksum: sha256:a0fc1ae09b71566341765ac61b14e4a70d43fa455036594edb5ea892a49adb7e
+  canonical_source: rulesets/shadowdark/canonical/edges_master.csv
+  canonical_checksum: sha256:8f66a2f08c9ca105e1e830c4be3fbee708fe3dbb17f3e5db12f6afda85880968
+  canonical_rows_read: 2161
+  registry_source: rulesets/shadowdark/registries/nodes.csv
+  registry_checksum: sha256:4eb3f681e5bcd4d161de447ef95e67d79fed87d07da4afba38918c13b81a2c99
+  registry_rows_read: 1073
+  book_sources:
+    - path: books/shadowdark/sd/jsonl/passages.jsonl
+      checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+      book_id: sd
+      source_id: sd-steward-intake
+      passages: 733
+    - path: books/shadowdark/cs1/jsonl/passages.jsonl
+      checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+      book_id: cs1
+      source_id: cs1-steward-intake
+      passages: 162
+    - path: books/shadowdark/cs2/jsonl/passages.jsonl
+      checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+      book_id: cs2
+      source_id: cs2-steward-intake
+      passages: 127
+    - path: books/shadowdark/cs3/jsonl/passages.jsonl
+      checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+      book_id: cs3
+      source_id: cs3-steward-intake
+      passages: 140
+  identity_redirects_source: rulesets/shadowdark/registries/identity_redirects.yaml
+  identity_redirects_checksum: sha256:364db81ae2b91e1dff4abdf50da9d91a14a213fd5abdafc84095f64b66f237ff
+approval_ready: true
+validation_report: build/reports/GUP-MIG-DEC-2026-0149-r01.validation.json
+validation_report_checksum: sha256:bff2bfd24f87b6c142a68c66e2c63598ef29e317d50d3de7a9cbd74edff905c7
+validation_summary:
+  errors: 0
+  warnings: 0
+findings: []
+unresolved_escalations: []
+node_changes:
+  additions_proposed: []
+  activate_registered: []
+  relabels: []
+  replacements: []
+scope_adjustment_note: 'DEC-2026-0149 (1A+2A+3A): append ten ordered ordinary additions tracing holy symbol
+  presentation, Charisma resistance stat, monster level ceiling, Near range, and fleeing round duration
+  for Rebuke Unholy and Turn Undead; preserve all 2,161 baseline assertions, keep queue and progress files
+  unchanged, and retain Instant via L995.'
+mechanical_coverage:
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Rebuke Unholy spell section heading
+    analyst_finding_ids:
+      - hs001
+    source_lines:
+      - 1
+    disposition: excluded
+    exclusion_reason: nonmechanical
+    basis: The heading identifies the spell and introduces no separate effect.
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Rebuke Unholy is a tier 3 spell
+    analyst_finding_ids:
+      - hs002
+    source_lines:
+      - 3
+    disposition: represented
+    references:
+      - 3b4558436ed1e74d305e3c19a2f7cbeb110963332fe939beab223dfad83a5c7f
+    basis: 'spell_rebuke_unholy CLASSIFIED_AS rule_spell_tier_3 (spell tier: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Rebuke Unholy is a priest spell
+    analyst_finding_ids:
+      - hs003
+    source_lines:
+      - 3
+    disposition: represented
+    references:
+      - 3b0da270dad4055c07813a6e618f33d9aff06c6e353255141cd9dba2f61ee858
+    basis: 'spell_rebuke_unholy CLASSIFIED_AS class_priest (casting class: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Rebuke Unholy has an instant casting duration
+    analyst_finding_ids:
+      - hs004
+    source_lines:
+      - 4
+    disposition: represented
+    references:
+      - e514b62d5861a29f9d6a72feb5617537ce5704e5b35dc6d84092e6e2a8ba88b5
+    basis: Instant casting duration is retained through shared priest spell duration rule L995 (rule_spell_duration
+      CONSTRAINS spell_priest_spells) and the spell's own text; no ongoing spell expiry or Focus dependency.
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Rebuke Unholy has near range
+    analyst_finding_ids:
+      - hs005
+    source_lines:
+      - 5
+    disposition: proposed
+    references:
+      - cf04d29b37ba0e1db56ae06c71dde4a20421cca917ba7c6a506679277b9fc7c7
+    basis: 'rule_spell_range CONSTRAINS spell_rebuke_unholy (target range: for eligible creatures within
+      near of the caster)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Rebuke Unholy rebukes creatures opposing the caster's alignment, forcing them to flee
+    analyst_finding_ids:
+      - hs006
+    source_lines:
+      - 7
+    disposition: represented
+    references:
+      - 5072b464b11d5f952d5f0063516ef5c3347e44b9c22d54f4451164463aeb0496
+      - abc5e0c3d7ad5eaf98579030cfa1bf963a137e43ec633e15f092a38c6ba68c15
+      - a15c079141f8a2a7b6fce1a4900a28a9935f8167f4a573414bb9d011449ae4b9
+      - 7b498f6258763d0e2826461ff9bc65f9f49c1346b30070faee058179989acc43
+    basis: 'alignment_chaotic FEEDS_INTO spell_rebuke_unholy (target selection: unconditional); alignment_lawful
+      FEEDS_INTO spell_rebuke_unholy (target selection: unconditional); alignment_neutral FEEDS_INTO spell_rebuke_unholy
+      (target selection: unconditional); rule_round FEEDS_INTO spell_rebuke_unholy (fleeing duration unit:
+      on a failed resistance check without destruction)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Casting Rebuke Unholy requires presenting a holy symbol
+    analyst_finding_ids:
+      - hs007
+    source_lines:
+      - 7
+    disposition: proposed
+    references:
+      - d82898b2667f4cefc00d83f20866dcc22a34c419c91ca37795c3d346163586e9
+    basis: 'item_holy_symbol GATES spell_rebuke_unholy (holy symbol presentation: when casting the spell)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: A lawful caster's Rebuke Unholy affects demons, devils, and outsiders
+    analyst_finding_ids:
+      - hs008
+    source_lines:
+      - 9
+    disposition: represented
+    references:
+      - abc5e0c3d7ad5eaf98579030cfa1bf963a137e43ec633e15f092a38c6ba68c15
+    basis: 'alignment_lawful FEEDS_INTO spell_rebuke_unholy (target selection: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: A neutral caster's Rebuke Unholy affects demons, devils, and outsiders
+    analyst_finding_ids:
+      - hs009
+    source_lines:
+      - 9
+    disposition: represented
+    references:
+      - a15c079141f8a2a7b6fce1a4900a28a9935f8167f4a573414bb9d011449ae4b9
+    basis: 'alignment_neutral FEEDS_INTO spell_rebuke_unholy (target selection: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: A chaotic caster's Rebuke Unholy affects angels and natural creatures of the wild
+    analyst_finding_ids:
+      - hs010
+    source_lines:
+      - 9
+    disposition: represented
+    references:
+      - 5072b464b11d5f952d5f0063516ef5c3347e44b9c22d54f4451164463aeb0496
+    basis: 'alignment_chaotic FEEDS_INTO spell_rebuke_unholy (target selection: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Only affected creatures within near distance of the caster are targeted
+    analyst_finding_ids:
+      - hs011
+    source_lines:
+      - 11
+    disposition: proposed
+    references:
+      - cf04d29b37ba0e1db56ae06c71dde4a20421cca917ba7c6a506679277b9fc7c7
+    basis: 'rule_spell_range CONSTRAINS spell_rebuke_unholy (target range: for eligible creatures within
+      near of the caster)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Affected creatures resist Rebuke Unholy with a Charisma check against the caster's spellcasting
+      check
+    analyst_finding_ids:
+      - hs012
+    source_lines:
+      - 11
+    disposition: represented
+    references:
+      - 744e4ebd847a74ad5eba62bff23f211361f6c09447e4a30937d545643ed09f65
+      - f2d640dfb49720ea7ed04c738c277e9d3e2b7a290e46380d373f5881160d8ca0
+      - cf3e133081ea4552fea519427b77f86cebe29f63e9926c11bceb52c0d2f1c996
+    basis: 'rule_check CONSTRAINS spell_rebuke_unholy (rebuke resistance: unconditional); rule_spellcasting_check
+      FEEDS_INTO spell_rebuke_unholy (rebuke threshold: unconditional); abil_charisma FEEDS_INTO spell_rebuke_unholy
+      (resistance check stat: when an affected creature checks against the caster’s spellcasting check)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: An affected creature that fails the resistance check by 10+ points and whose level is equal
+      to or less than the caster's level is destroyed
+    analyst_finding_ids:
+      - hs013
+    source_lines:
+      - 11
+    disposition: represented
+    references:
+      - f36dede0616a3f9145588f057dd50218af5f89c7c34240f04923b56c33c79523
+      - 8d5733dc1de704d2c3c59b146bfe5315bece4f95b3a8449a443aaa72385d77d2
+      - 014da1ba476ea0716c080c6a74044c591b441653faa391b36d57be493420dba1
+    basis: 'exp_level CONSTRAINS spell_rebuke_unholy (destruction threshold: unconditional); spell_rebuke_unholy
+      TRIGGERS rule_death (rebuke destruction: when an eligible target fails the rebuke check severely);
+      mstat_monster_level CONSTRAINS spell_rebuke_unholy (target level ceiling: for destruction on a severe
+      failure only if the target level does not exceed the caster level)'
+  - source_ref: shadowdark:SD:magic:spells:rebuke-unholy
+    effect: Otherwise, on a failed resistance check, the affected creature flees from the caster for 5
+      rounds
+    analyst_finding_ids:
+      - hs014
+    source_lines:
+      - 11
+    disposition: proposed
+    references:
+      - 7b498f6258763d0e2826461ff9bc65f9f49c1346b30070faee058179989acc43
+    basis: 'rule_round FEEDS_INTO spell_rebuke_unholy (fleeing duration unit: on a failed resistance check
+      without destruction)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Turn Undead spell section heading
+    analyst_finding_ids:
+      - hs015
+    source_lines:
+      - 1
+    disposition: excluded
+    exclusion_reason: nonmechanical
+    basis: The heading identifies the spell and introduces no separate effect.
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Turn Undead is a tier 1 spell
+    analyst_finding_ids:
+      - hs016
+    source_lines:
+      - 3
+    disposition: represented
+    references:
+      - f5e7c0e8ba59c388a89d4673c2a1ca284f2316178d6bb5213b13e89a65d69b5b
+    basis: 'spell_turn_undead CLASSIFIED_AS rule_spell_tier_1 (spell tier: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Turn Undead is a priest spell
+    analyst_finding_ids:
+      - hs017
+    source_lines:
+      - 3
+    disposition: represented
+    references:
+      - 106d17d7aff8313bb7ba6ea4b674153fbfd691a4287cc6c71310198e868330cc
+    basis: 'spell_turn_undead CLASSIFIED_AS class_priest (casting class: unconditional)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Turn Undead has an instant casting duration
+    analyst_finding_ids:
+      - hs018
+    source_lines:
+      - 4
+    disposition: represented
+    references:
+      - e514b62d5861a29f9d6a72feb5617537ce5704e5b35dc6d84092e6e2a8ba88b5
+    basis: Instant casting duration is retained through shared priest spell duration rule L995 (rule_spell_duration
+      CONSTRAINS spell_priest_spells) and the spell's own text; no ongoing spell expiry or Focus dependency.
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Turn Undead has near range
+    analyst_finding_ids:
+      - hs019
+    source_lines:
+      - 5
+    disposition: proposed
+    references:
+      - 5cfc4e4d4f55c67e30ea983d9a6acca097ae1761a3d46fdfa905792b3a1be645
+    basis: 'rule_spell_range CONSTRAINS spell_turn_undead (target range: for eligible creatures within
+      near of the caster)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Turn Undead rebukes undead creatures, forcing them to flee
+    analyst_finding_ids:
+      - hs020
+    source_lines:
+      - 7
+    disposition: proposed
+    references:
+      - 3ccac70ecb2eca587ead1b0016dd34d4ae13367d2d3f0c7c41f8a1afdc605803
+    basis: 'rule_round FEEDS_INTO spell_turn_undead (fleeing duration unit: on a failed resistance check
+      without destruction)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Casting Turn Undead requires presenting a holy symbol
+    analyst_finding_ids:
+      - hs021
+    source_lines:
+      - 7
+    disposition: proposed
+    references:
+      - 104ffa023691d15c7678e38753f716b555b6bdfcf2f080299a1030f1b8fc1f77
+    basis: 'item_holy_symbol GATES spell_turn_undead (holy symbol presentation: when casting the spell)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Only undead creatures within near distance of the caster are targeted
+    analyst_finding_ids:
+      - hs022
+    source_lines:
+      - 9
+    disposition: proposed
+    references:
+      - 5cfc4e4d4f55c67e30ea983d9a6acca097ae1761a3d46fdfa905792b3a1be645
+    basis: 'rule_spell_range CONSTRAINS spell_turn_undead (target range: for eligible creatures within
+      near of the caster)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Undead creatures resist Turn Undead with a Charisma check against the caster's spellcasting
+      check
+    analyst_finding_ids:
+      - hs023
+    source_lines:
+      - 9
+    disposition: represented
+    references:
+      - 5aac6f69f7a4b82555b49cc74077dba8a8da2cbe6b23d33248551faf1506e317
+      - c7f73a35fa932a3b057705d552df80a71529d1122ff6827de7f99c0c3f9297e1
+      - b6d4d73ee8a53cad1ba2d23bbb3cfbec7c5f499249709f96fdd259b82fbe0760
+    basis: 'rule_check CONSTRAINS spell_turn_undead (turn resistance: unconditional); rule_spellcasting_check
+      FEEDS_INTO spell_turn_undead (turn threshold: unconditional); abil_charisma FEEDS_INTO spell_turn_undead
+      (resistance check stat: when an affected creature checks against the caster’s spellcasting check)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: An undead creature that fails the resistance check by 10+ points and whose level is equal
+      to or less than the caster's level is destroyed
+    analyst_finding_ids:
+      - hs024
+    source_lines:
+      - 9
+    disposition: represented
+    references:
+      - b1278efdc6986d508d7c5cfb4beffd4996e3dc45b37edb64469850070469a266
+      - 538142882a75748b518b394629155b99144afc69f9167058a08e9780382c8bf0
+      - 3b88622cd4c97851e47b3d6f1174b040e6b807a88c1f49b89ef2901384dad1c5
+    basis: 'exp_level CONSTRAINS spell_turn_undead (destruction threshold: unconditional); spell_turn_undead
+      TRIGGERS rule_death (turn destruction: when an eligible target fails the turn check severely); mstat_monster_level
+      CONSTRAINS spell_turn_undead (target level ceiling: for destruction on a severe failure only if
+      the target level does not exceed the caster level)'
+  - source_ref: shadowdark:SD:magic:spells:turn-undead
+    effect: Otherwise, on a failed resistance check, the undead creature flees from the caster for 5 rounds
+    analyst_finding_ids:
+      - hs025
+    source_lines:
+      - 9
+    disposition: proposed
+    references:
+      - 3ccac70ecb2eca587ead1b0016dd34d4ae13367d2d3f0c7c41f8a1afdc605803
+    basis: 'rule_round FEEDS_INTO spell_turn_undead (fleeing duration unit: on a failed resistance check
+      without destruction)'
+mechanical_coverage_evidence:
+  path: books/shadowdark/sd/artifacts/evidence/DEC-2026-0149/r01/projection.json
+  checksum: sha256:e77158867e6930ede60e66b756ea10bb6742b77d631729d4db261577222ac207
+handoff:
+  next_role: reviewer
+  readiness: ready
+  blocking_ids: []
+  reason: Verify all 10 ordered ordinary additions against DEC-2026-0149 and reconcile fresh blind findings
+    across both spells.
+edge_csv_checksum: sha256:c2e240013ee2c52e57d03872f2e49e04af5a205ddb8b1692cdbd937217d7db94
+operation_index:
+  updates: []
+  additions:
+    - csv_row: 1
+      ref: d82898b2667f4cefc00d83f20866dcc22a34c419c91ca37795c3d346163586e9
+    - csv_row: 2
+      ref: 104ffa023691d15c7678e38753f716b555b6bdfcf2f080299a1030f1b8fc1f77
+    - csv_row: 3
+      ref: cf3e133081ea4552fea519427b77f86cebe29f63e9926c11bceb52c0d2f1c996
+    - csv_row: 4
+      ref: b6d4d73ee8a53cad1ba2d23bbb3cfbec7c5f499249709f96fdd259b82fbe0760
+    - csv_row: 5
+      ref: 014da1ba476ea0716c080c6a74044c591b441653faa391b36d57be493420dba1
+    - csv_row: 6
+      ref: 3b88622cd4c97851e47b3d6f1174b040e6b807a88c1f49b89ef2901384dad1c5
+    - csv_row: 7
+      ref: cf04d29b37ba0e1db56ae06c71dde4a20421cca917ba7c6a506679277b9fc7c7
+    - csv_row: 8
+      ref: 5cfc4e4d4f55c67e30ea983d9a6acca097ae1761a3d46fdfa905792b3a1be645
+    - csv_row: 9
+      ref: 7b498f6258763d0e2826461ff9bc65f9f49c1346b30070faee058179989acc43
+    - csv_row: 10
+      ref: 3ccac70ecb2eca587ead1b0016dd34d4ae13367d2d3f0c7c41f8a1afdc605803
+  pending_additions: []
+operation_index_encoding: UTF-8 JSON, sorted keys, compact separators, unescaped Unicode, no newline
+operation_index_checksum: sha256:ec6427f975816a00b6bf0e89d4f87b7984aab14c55574a018d424c1b430f4548
