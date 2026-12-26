@@ -2325,6 +2325,17 @@ On rotation/shadowdark-monsters-acolyte-crab from 7a086f84a04d4da8de5e380950ec74
 
 [DEC-2026-0156](rulesets/shadowdark/escalations/decisions/DEC-2026-0156.yaml) `sha256:1cd1b37f904e1dd1f9550c02af857ab6b41d170c0a9ab70bc105c7bedf70fa2b` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T06.47.47.132Z.yaml). Trace 50 direct dependencies. Activate ten existing identities, validate each dependency list and test the damage roll paths. Preserve local statistics in the source. Return to Analyst for Builder relay.
 
+### Entry 253 — 2026-12-26 — Builder stages Core monster abilities
+
+Preserved INT-20261226-004 and both queue files. Staged 50 ordinary additions, ten registered activations, 2,612 citations, 799 nodes, 1,078 registry rows and 269 rebound evidence records. Verified 480 unrestricted queries, 1,830 endpoint checks, four indirect damage paths and 60 removal cases. Verified four isolated bounded activation hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0156-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0156-r01.yaml) `sha256:a65c1a14f4c8adaf6e52060a6d57b4aca9eabbf8e919510b193afde836f4ad56`
+- [GUP-MIG-DEC-2026-0156-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0156-r01.edges.csv) `sha256:0c09b18d34282d73eb3c9a5a0c605a9f7db19454ff56c8a5f841629bbf08cf8f`
+- [GUP-MIG-DEC-2026-0156-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0156-r01.validation.json) `sha256:298ed1f24333e7eae3ebf759738be2f09c20da2d89e198414a3bcd3ab4d6b3ba`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0156/r01/projection.json) `sha256:344c5175b3046aeb39f117f0ce7a16c849858d2b1e9a32ebdf10f05564ecf195`
+
+Independent Graph Review requires a sealed source inventory and ten registered activation verifications.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first SD-MONSTERS group.
