@@ -2741,6 +2741,10 @@ Reconciled 3,382 findings across 135 passages including 14 with no automated mat
 
 Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0168-r02-r01.yaml) `sha256:68f83d2800024b567399cd285d5cb1f99b7907f1440010dcb27dcc33407a57d8` against INT-20261226-014. Require ordered registration and activation checks, two identical rehearsals, failure and rollback proof and live verification.
 
+### Entry 317 — 2026-12-26 — Integrator holds Core release on the rotation branch
+
+[INT-20261226-015](rulesets/shadowdark/manifests/INT-20261226-015.json) passed its atomic transaction, rollback injection, paired rehearsals, 13 live and backup checks, coverage and importer preflight. General tooling ran 285 tests with 50 skips, one failure and one error. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T12.45.57.867Z.yaml) `sha256:e7980390939d5d9f747ec7e56741fe868b5074d6f0e30dc6843410f5eb0c997f` records two consumers assuming only spell evidence. Keep main unchanged pending independent implementation review and validation.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.

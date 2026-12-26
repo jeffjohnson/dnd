@@ -1,0 +1,57 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: ESC-2026-12-26T12.45.57.867Z
+status: pending
+raised_by: integrator
+raised_utc: '2026-12-26T12:45:57.867098Z'
+question: Authorize exact compatibility fixes for two legacy checks blocking merge of INT-20261226-015?
+originating_artifacts:
+  integration_id: INT-20261226-015
+  branch: rotation/shadowdark-core-residual-rules
+  base_main: 30da66f5749f0e51bc310ce805ad8c9bbebea702
+  reviewer: 2c47500f4853202592b0bb84c34b41c385072bc5
+smallest_relevant_source_excerpt:
+- Expected 269 support evidence rows (with 4 duration), got 325
+- Second list contains 56 additional elements.
+affected_canonical_ids: []
+local_graph_neighborhood:
+  affected: test_integrated_focus_coverage and test_evidence_is_order_independent_and_rejects_missing_support
+  passed: Full graph and source checks, both rehearsals, rollback, 13 live files and backups, 3416 prior removal
+    paths, Reviewer and local-rag suites.
+options_considered:
+- A. Verify the exact additional evidence independently and retain every earlier assertion.
+- B. Drop the 56 locally required records, invalidating approved graph coverage.
+recommended_resolution: A. Preserve original Decision and Builder hashes and signed graph. Test in isolation before
+  activation.
+expected_migration_impact: None. Keep local main unchanged pending clean full validation.
+governance_impact: Non-migration implementation under independent Review.
+evidence:
+- path: rulesets/shadowdark/manifests/INT-20261226-015.json
+  checksum: sha256:bada97ec788e09b481cf986dc3985460fe42f021ce349c4eb34451cd58649cb8
+  role: INT-20261226-015
+- path: rulesets/shadowdark/reports/INT-20261226-015.validation.json
+  checksum: sha256:38cc947c5e1e83089e15777d1305dd5ac8d39beb7f05b64d9e2704998bd74eeb
+  role: INT-20261226-015.validation
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0169.yaml
+  checksum: sha256:dca89799407af6c14fa1aa68e150c8a7c600d6951cda740a1af5ab46ea5be0f6
+  role: DEC-2026-0169
+- path: tooling/common/shadowdark/retrieval.py
+  checksum: sha256:d478d57b1ebb98f2e7396c7ac559216ce05c654341115ca2b64afe2287cf80d0
+  role: retrieval
+- path: tooling/integrator/src/adnd1e_integrator/release_focus_0116.py
+  checksum: sha256:06e01f2c4f051747777b8da9ae3c69000acddbb4c0b870a1d31629977f489e62
+  role: release_focus_0116
+- path: tooling/tests/test_shadowdark_remediation.py
+  checksum: sha256:39a67d2ad2b90de59d2e0d0e404e058433584e4704b5193fe742e1bb6f6a04f9
+  role: test_shadowdark_remediation
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Require supplemental authority.
