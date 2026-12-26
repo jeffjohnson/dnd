@@ -2551,6 +2551,16 @@ Preserved INT-20261226-010 and both queue files. Staged 180 ordinary and 51 pend
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 288 — 2026-12-26 — Independent Graph Review approves CS2
+
+Verified the isolated seal and reconciled 399 Analyst and 423 blind findings over all 212 nonblank lines. The projected audit passed 279 mechanical removals. Pike and Blowgun page pointers were checked separately from class weapon constraints. All 281 local and nine support assertions passed 8,700 endpoint checks across 15 scopes. Reproduced the four Builder artifacts, verified all 13 projected files and passed four focused tests. The actual staged and published bundles each passed 18 verifier checks and reproduced the four graph and registry hashes in isolation.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0163-r01-r01.yaml) `sha256:fd84ff8d65fb5a9886f3976341d485836822b3e13d3c500408321dbde85ef8e5`
+- [Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0163-r01-r01.yaml) `sha256:3b8a9f1ac9cc7698d2d2486c3f26858aeba2480e26f17f267829e22af3bf95b2`
+- [Edges](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0163-r01-r01.edges.csv) `sha256:abf9db85f0bcb232bf368a178d609e34ea02eb7498f955a7b1ddaa066712d30d`
+
+Integrator must verify DEC-2026-0163 and INT-20261226-010, guard eleven activations and six registrations, rehearse twice and prove rollback before release. Retain mount and poison context for cumulative review.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS2.
