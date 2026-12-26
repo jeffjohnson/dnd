@@ -2292,6 +2292,17 @@ On rotation/shadowdark-higher-treasure from 04924b4ff56638fc135ef7b1af733ac3bee9
 
 [DEC-2026-0155](rulesets/shadowdark/escalations/decisions/DEC-2026-0155.yaml) `sha256:4a7a27e6b644dca7bbe67e7b3c8ba150cc7b13d00bf8831d338e68de44831b13` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T06.23.33.386Z.yaml). Authorize 83 ordinary additions only. Preserve conflicting potion values, trace blessings separately from spells and scope guaranteed Wish success to the diamond. Keep the ledger unchanged. Return to Analyst for Builder relay.
 
+### Entry 248 — 2026-12-26 — Builder stages higher treasure outcomes
+
+Preserved INT-20261226-003 and both queue files. Staged 83 ordinary additions, 2,562 citations, 789 nodes, 1,078 registry rows and 269 rebound evidence records. Verified 750 unrestricted queries, 2,880 endpoint checks and 124 removal cases. Both local healing clauses remain separate from the general item. Verified four isolated integration hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0155-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0155-r01.yaml) `sha256:819a19af1d3c5f5831795fe7247a0044a20ca041050136ea7f81d6ec589f3d0f`
+- [GUP-MIG-DEC-2026-0155-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0155-r01.edges.csv) `sha256:132e8264a5478f0288b51bdf3e1e38f161b379c7698232a20b9f6411aac6290e`
+- [GUP-MIG-DEC-2026-0155-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0155-r01.validation.json) `sha256:d8de79f400a4f670ac4b904cd8a6595af4982f809f66faddee41a2c53a1b82b5`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0155/r01/projection.json) `sha256:89710df8bbfade029f7b7a078e5fb8ecd746c7b2dcf0b6ee0b8984189f417e9b`
+
+Independent Graph Review requires a sealed source inventory.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward check higher treasure tables under DEC-2026-0154, then resume the monster queue.
