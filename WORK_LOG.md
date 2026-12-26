@@ -2321,6 +2321,10 @@ Integrator must recheck INT-20261226-003 and the approved pins, extend the relea
 
 On rotation/shadowdark-monsters-acolyte-crab from 7a086f84a04d4da8de5e380950ec7484e73d4306 verified INT-20261226-004, four signed releases and 21 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T06.47.47.132Z.yaml) `sha256:d0b638f143874baea19c065e1ca4dc72d53f7346ff3de2465906b12d86037307`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T06.47.47.132Z/scope.txt) `sha256:ef5880f7db4af49ea5fd29f265ff7cc39c9188ac704198e2602061651ac33419` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T06.47.47.132Z/analyst.json) `sha256:9c47e5551b356c00f82ee2d38c51b02171538045db3a611977d59bbacd32beb1` cover 104 nonblank lines, 192 findings and 0 linked assertions. The first ten SD-MONSTERS entries have registered identities at degree zero. Separate operative riders and special abilities from printed stat values.
 
+### Entry 252 — 2026-12-26 — Architect rules on first monster abilities
+
+[DEC-2026-0156](rulesets/shadowdark/escalations/decisions/DEC-2026-0156.yaml) `sha256:1cd1b37f904e1dd1f9550c02af857ab6b41d170c0a9ab70bc105c7bedf70fa2b` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T06.47.47.132Z.yaml). Trace 50 direct dependencies. Activate ten existing identities, validate each dependency list and test the damage roll paths. Preserve local statistics in the source. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first SD-MONSTERS group.
