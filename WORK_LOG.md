@@ -2001,9 +2001,13 @@ ESC-2026-12-26T01.03.00.566Z (a1c82e74dc2ddc566349f365aadddb95fafc1cfd9dbba5f90e
 
 ESC-2026-12-26T01.26.10.386Z (c633b534f39f64c58d23224a552037889c1a7e5dca590a8a18264845004e5403) covers Blind/Deafen, Cleansing Weapon and Wrath. Read three primary and five supporting passages, verified 16 nonblank lines, 28 findings and 11 linked assertions. The three passages form one bounded subset of SD-CORE-RULES-CLASSES-SPELLS-TABLES. The remaining 22 passages stay queued.
 
+### Entry 205 — 2026-12-25 — Architect rules on three Core priest spells
+
+[DEC-2026-0147](rulesets/shadowdark/escalations/decisions/DEC-2026-0147.yaml) (d243cded0c38b240c25e4d134ff4072b24f7637b0b95fe076cce3636e333f19e) authorizes four updates and 14 additions. The Cleansing Weapon variants are exclusive. Wrath adds a separate damage die beyond the magical bonus. Preserve Focus for Blind/Deafen and require a visible target for either choice. The projection passes invariants with 2,135 unique citations.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** decide the applicability and effect boundaries for SD-CORE-SPELL-EFFECTS.
+1. **Analyst** verify DEC-2026-0147 and relay to Builder.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
