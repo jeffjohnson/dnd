@@ -1,0 +1,481 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: DEC-2026-0149
+decision_date: '2026-12-25'
+decision_authoring_contract_version: '1.1'
+escalation_id: ESC-2026-12-26T02.57.34.398Z
+status: approved
+question: 'SD-HOLY-SYMBOL-PRESENTATION (separate DEC-2026-0148 follow-up packet covering shadowdark:SD:magic:spells:rebuke-unholy
+  [SD p. 69] and shadowdark:SD:magic:spells:turn-undead [SD p. 72]; kept separate from the 18 remaining passages
+  of SD-CORE-RULES-CLASSES-SPELLS-TABLES). Q1: May we add the two explicit holy symbol presentation gates—item_holy_symbol
+  GATES spell_rebuke_unholy (SD p. 69 REBUKE UNHOLY, line 7) and item_holy_symbol GATES spell_turn_undead (SD
+  p. 72 TURN UNDEAD, line 7) with aspect ''holy symbol presentation'', condition ''when casting the spell'', polarity
+  enables/derived—confirming that presentation is not restricted to the Priest''s zero-slot starting symbol (L2159/L2160),
+  does not consume the holy symbol, and asserts no unstated bypass for out-of-scope magic items (Blade of Vengeance
+  p. 300, War Horn of the Angels p. 320)? Q2: For the remaining target-resolution mechanics in the exact same
+  two passages, should we adopt Option 2A (Recommended: add abil_charisma FEEDS_INTO both spells for the explicit
+  CHA resistance check stat and mstat_monster_level CONSTRAINS both spells for the target-level destruction ceiling
+  alongside existing L752/L754 rule_check, L1022/L1025 rule_spellcasting_check, and L242/L246 exp_level, preserving
+  all 15 baseline rows unchanged and omitting rule_contested_check and rule_morale), Option 2B (same 4 additions
+  plus 3 CAS condition updates on L101/L111/L117 to distinguish Lawful/Neutral demons-devils-outsiders vs Chaotic
+  angels-wild targets), Option 2C (add abil_charisma only, omit mstat_monster_level), or Option 2D (defer Q2 and
+  add only Q1)? Q3: Following DEC-2026-0147 Q3, should we adopt Option 3A (Recommended: add rule_spell_range CONSTRAINS
+  both spells for explicit Near target range and rule_round FEEDS_INTO both spells for the explicit 5-round fleeing
+  duration unit while leaving Duration: Instant governed by generic L995 rule_spell_duration CONSTRAINS spell_priest_spells),
+  Option 3B (same 4 additions plus 2 rule_spell_duration CONSTRAINS edges for Duration: Instant), or Option 3C
+  (omit range, round, and duration edges)?'
+ruling: Adopt 1A, 2A and 3A. Trace presentation, resistance stat, target level, range and fleeing time independently
+  for both spells. Preserve every current assertion.
+rulings:
+  Q1: Presentation of a holy symbol gates each casting. Mere possession is insufficient. Neither consumption nor
+    provenance from the Priest starting kit is required. Leave the Blade and Horn untouched. Neither passage establishes
+    a bypass.
+  Q2: Model the resisting creature’s Charisma and level separately from the casting check and caster level. Destroy
+    only on failure by at least 10 and target level at or below caster level. Other failures force flight for
+    five rounds. Success causes neither outcome. Preserve L101, L111 and L117. Lawful and neutral casters affect
+    demons, devils and outsiders. Chaotic casters affect angels and natural creatures of the wild. Turn Undead
+    affects undead. Preserve these mappings in source retrieval and tests.
+  Q3: Near limits eligible targets around the caster. Rounds measure flight only. Retain Instant through the shared
+    priest spell duration rule L995 and each spell’s own text. No ongoing spell expiry or Focus dependency.
+rationale:
+- The starting equipment edges describe acquisition and encumbrance. Removing the symbol must expose both casting
+  prerequisites even for a caster outside that starting kit.
+- Generic checks do not identify the resisting stat. Caster level alone cannot identify the target side of the
+  comparison. The spells specify their own check against a casting result and impose flight directly. No simultaneous
+  contested roll, tie reroll or morale procedure is stated.
+- All three alignment inputs already recover the exact selection passage. Condition rewrites would change identities
+  without adding reachability. Follow DEC-2026-0147 Q3 for explicit range and round units. Instant has no independent
+  expiry to remove.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-26T02.57.34.398Z.yaml
+  checksum: sha256:35e06f67a810e95549317dcce5769c971962fdf4a213d024d5b303b98b0f4e42
+  role: analyst_escalation
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T02.57.34.398Z/scope.txt
+  checksum: sha256:79bdd4875fa93b26cf82d15d689469b4261e0ee615678daf7209da3ab75c4ec4
+  role: scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T02.57.34.398Z/analyst.json
+  checksum: sha256:2c47962ca147746df8068cf599af08884cde92a7850e357e786b69c4b9fb827a
+  role: analyst
+- path: rulesets/shadowdark/manifests/INT-20261225-011.json
+  checksum: sha256:a0fc1ae09b71566341765ac61b14e4a70d43fa455036594edb5ea892a49adb7e
+  role: INT-20261225-011
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0148.yaml
+  checksum: sha256:1bbbb25344dbdc5d5fe9c6e03c19179955b579668e1fa7266060f999849d5610
+  role: DEC-2026-0148
+- path: reports/shadowdark_dependency_queue.json
+  checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+  role: shadowdark_dependency_queue
+- path: reports/shadowdark_dependency_progress.jsonl
+  checksum: sha256:4e68b21851854ca6f4d11178298ba10d6582f2077eaa49cd08bc20668d2503f9
+  role: shadowdark_dependency_progress
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+  role: constitution
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:b80a4ac801861be07c4b82280b1de01284a07d4a0c1ff8d1d97b59bf64e3b759
+  role: ruleset
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: passages_sd
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: passages_cs1
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: passages_cs2
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: passages_cs3
+- path: books/shadowdark/cs1/jsonl/edge_link_report.json
+  checksum: sha256:ff47ebd97473510354cd191b5f7269bcb03d7e9c15faf1f151ee29e015ff7460
+  role: edge_link_report
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:4e266a5c5efbe6cc098deafa8a85595937598ef75a3f4063526bbc588505a208
+  role: edge_passage_links
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:9e0a992096b308dae90fbaa0413e2bf6f925572c863cdbd539d7ec23b9443186
+  role: edge_link_report
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:0c9bcdacf47fb6873080f5f035a9e19ab2e75a0e917aefe28abe8fdf4ae85475
+  role: edge_passage_links
+- path: books/shadowdark/cs3/jsonl/edge_link_report.json
+  checksum: sha256:4d20495c5d8782459a0016f7e93f86e659393cf13691cfee759011ffd1564ae7
+  role: edge_link_report
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:1b1e9e742ebcaff9a6430a8bde674d7fdaf67e08e19b0aa23fa2fdd2cf94dc9c
+  role: edge_passage_links
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:a099170cf3dda2061a7f5a653d58638b0a35d1de01c18ad29bef9f8e64c87574
+  role: edge_link_report
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:2874912b1f8c3c573a5487eefb780738b35d10d55c870859d351354ea0da2af0
+  role: edge_passage_links
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:8f66a2f08c9ca105e1e830c4be3fbee708fe3dbb17f3e5db12f6afda85880968
+  role: edges_master
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:187b7e8f484a02399342d4f73ee60e49930abccfbf9d4e2dcaeeb08556cc9d2e
+  role: graph
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:c18de1512076bd26c1110bfe5dd99175b54d2a33d63d768a944fe8da9e34a4a7
+  role: nodes_master
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:baf7f97ee69f7424f546e87aea7577bd53b68643d226a4dabdf2b419d9d36c59
+  role: assertion_evidence
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:4eb3f681e5bcd4d161de447ef95e67d79fed87d07da4afba38918c13b81a2c99
+  role: nodes
+prior_constitution_checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+constitution_version_impact: None. Preserve 1.12.
+affected_profiles: []
+affected_contracts: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+baseline:
+  integration_id: INT-20261225-011
+  manifest: rulesets/shadowdark/manifests/INT-20261225-011.json
+  checksum: sha256:a0fc1ae09b71566341765ac61b14e4a70d43fa455036594edb5ea892a49adb7e
+  branch: rotation/shadowdark-holy-symbol-presentation
+  base_main_commit: 4bd03ec37047fcc4fa75ee6b1f998b7a88dc9ec9
+  analyst_commit: 298b13570ce89214c6ba8a16765f7a57e6186689
+migration_required: true
+migration_scope: GUP-MIG-DEC-2026-0149-r01 under DEC-2026-0149 alone. One CSV decision_migration without operation_model.
+  Append ordinary rows 1 through 10 in order as one release. No updates, removals, registrations or activations.
+canonical_migration:
+  additions:
+  - csv_row: 1
+    assertion_id: d82898b2667f4cefc00d83f20866dcc22a34c419c91ca37795c3d346163586e9
+    target_passage_id: shadowdark:SD:magic:spells:rebuke-unholy
+    source_line: 7
+    row:
+      source_id: item_holy_symbol
+      source_label: Holy Symbol
+      edge_type: GATES
+      target_id: spell_rebuke_unholy
+      target_label: Rebuke Unholy
+      aspect: holy symbol presentation
+      condition: when casting the spell
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '69'
+      section: REBUKE UNHOLY
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 2
+    assertion_id: 104ffa023691d15c7678e38753f716b555b6bdfcf2f080299a1030f1b8fc1f77
+    target_passage_id: shadowdark:SD:magic:spells:turn-undead
+    source_line: 7
+    row:
+      source_id: item_holy_symbol
+      source_label: Holy Symbol
+      edge_type: GATES
+      target_id: spell_turn_undead
+      target_label: Turn Undead
+      aspect: holy symbol presentation
+      condition: when casting the spell
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '72'
+      section: TURN UNDEAD
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 3
+    assertion_id: cf3e133081ea4552fea519427b77f86cebe29f63e9926c11bceb52c0d2f1c996
+    target_passage_id: shadowdark:SD:magic:spells:rebuke-unholy
+    source_line: 11
+    row:
+      source_id: abil_charisma
+      source_label: Charisma
+      edge_type: FEEDS_INTO
+      target_id: spell_rebuke_unholy
+      target_label: Rebuke Unholy
+      aspect: resistance check stat
+      condition: when an affected creature checks against the caster’s spellcasting check
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '69'
+      section: REBUKE UNHOLY
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 4
+    assertion_id: b6d4d73ee8a53cad1ba2d23bbb3cfbec7c5f499249709f96fdd259b82fbe0760
+    target_passage_id: shadowdark:SD:magic:spells:turn-undead
+    source_line: 9
+    row:
+      source_id: abil_charisma
+      source_label: Charisma
+      edge_type: FEEDS_INTO
+      target_id: spell_turn_undead
+      target_label: Turn Undead
+      aspect: resistance check stat
+      condition: when an affected creature checks against the caster’s spellcasting check
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '72'
+      section: TURN UNDEAD
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 5
+    assertion_id: 014da1ba476ea0716c080c6a74044c591b441653faa391b36d57be493420dba1
+    target_passage_id: shadowdark:SD:magic:spells:rebuke-unholy
+    source_line: 11
+    row:
+      source_id: mstat_monster_level
+      source_label: Monster Level
+      edge_type: CONSTRAINS
+      target_id: spell_rebuke_unholy
+      target_label: Rebuke Unholy
+      aspect: target level ceiling
+      condition: for destruction on a severe failure only if the target level does not exceed the caster level
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '69'
+      section: REBUKE UNHOLY
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 6
+    assertion_id: 3b88622cd4c97851e47b3d6f1174b040e6b807a88c1f49b89ef2901384dad1c5
+    target_passage_id: shadowdark:SD:magic:spells:turn-undead
+    source_line: 9
+    row:
+      source_id: mstat_monster_level
+      source_label: Monster Level
+      edge_type: CONSTRAINS
+      target_id: spell_turn_undead
+      target_label: Turn Undead
+      aspect: target level ceiling
+      condition: for destruction on a severe failure only if the target level does not exceed the caster level
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '72'
+      section: TURN UNDEAD
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 7
+    assertion_id: cf04d29b37ba0e1db56ae06c71dde4a20421cca917ba7c6a506679277b9fc7c7
+    target_passage_id: shadowdark:SD:magic:spells:rebuke-unholy
+    source_line: 5
+    row:
+      source_id: rule_spell_range
+      source_label: Spell Range
+      edge_type: CONSTRAINS
+      target_id: spell_rebuke_unholy
+      target_label: Rebuke Unholy
+      aspect: target range
+      condition: for eligible creatures within near of the caster
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '69'
+      section: REBUKE UNHOLY
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 8
+    assertion_id: 5cfc4e4d4f55c67e30ea983d9a6acca097ae1761a3d46fdfa905792b3a1be645
+    target_passage_id: shadowdark:SD:magic:spells:turn-undead
+    source_line: 5
+    row:
+      source_id: rule_spell_range
+      source_label: Spell Range
+      edge_type: CONSTRAINS
+      target_id: spell_turn_undead
+      target_label: Turn Undead
+      aspect: target range
+      condition: for eligible creatures within near of the caster
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '72'
+      section: TURN UNDEAD
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 9
+    assertion_id: 7b498f6258763d0e2826461ff9bc65f9f49c1346b30070faee058179989acc43
+    target_passage_id: shadowdark:SD:magic:spells:rebuke-unholy
+    source_line: 11
+    row:
+      source_id: rule_round
+      source_label: Round
+      edge_type: FEEDS_INTO
+      target_id: spell_rebuke_unholy
+      target_label: Rebuke Unholy
+      aspect: fleeing duration unit
+      condition: on a failed resistance check without destruction
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '69'
+      section: REBUKE UNHOLY
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 10
+    assertion_id: 3ccac70ecb2eca587ead1b0016dd34d4ae13367d2d3f0c7c41f8a1afdc605803
+    target_passage_id: shadowdark:SD:magic:spells:turn-undead
+    source_line: 9
+    row:
+      source_id: rule_round
+      source_label: Round
+      edge_type: FEEDS_INTO
+      target_id: spell_turn_undead
+      target_label: Turn Undead
+      aspect: fleeing duration unit
+      condition: on a failed resistance check without destruction
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '72'
+      section: TURN UNDEAD
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  updates: []
+  removals: []
+  registrations: []
+  registered_activations: []
+  expected_registry_degree_changes:
+    abil_charisma: 2
+    item_holy_symbol: 2
+    mstat_monster_level: 2
+    rule_round: 2
+    rule_spell_range: 2
+    spell_rebuke_unholy: 5
+    spell_turn_undead: 5
+  expected_edges_checksum: sha256:4996d2f3a90474a94323fbd29adeb9ae72e3da7c044847b726210294957b3b56
+  counts:
+    assertions: 2171
+    canonical_nodes: 783
+    registry_rows: 1073
+    evidence_records: 269
+    registrations: 0
+    registered_activations: 0
+    ordinary_additions: 10
+    pending_additions: 0
+mechanical_coverage:
+  primary_passages:
+  - shadowdark:SD:magic:spells:rebuke-unholy
+  - shadowdark:SD:magic:spells:turn-undead
+  context:
+  - shadowdark:SD:characters:priest-class
+  - shadowdark:SD:magic:casting-spells
+  - shadowdark:SD:magic:spell-attributes:duration
+  - shadowdark:SD:magic:spell-attributes:range
+  - shadowdark:SD:magic:priest-spells-list:tier-1
+  - shadowdark:SD:magic:priest-spells-list:tier-3
+  - shadowdark:SD:characters:alignment
+  - shadowdark:SD:gameplay:using-stats
+  - shadowdark:SD:gameplay:making-checks:contested-checks
+  - shadowdark:SD:gameplay:crawling:movement
+  - shadowdark:SD:treasure:magic-items:blade-of-vengeance
+  - shadowdark:SD:treasure:magic-items:war-horn-of-the-angels
+  source_snapshot: 8bb6279c35a34830394f55bc15312dda507c071475a43dc9bd99e783129de4d7
+  snapshot: 97b404636ca65423183b5e954b1b7059c277f466e483a9bb0138de70d13e8631
+  nonblank_lines: 13
+  candidate_lines: 9
+  findings: 25
+  citation_failures: 0
+  contract: contracts/MECHANICAL_COVERAGE.md
+  blind_reader_required: true
+acceptance_tests:
+- Verify all 25 pins, INT-20261225-011 and its 13 live hashes. Reconcile every one of the 25 Analyst findings
+  and a fresh isolated blind inventory across all 13 nonblank lines. Keep the 12 context passages outside the
+  primary scope.
+- Exercise each of the 15 existing and 10 new dependencies individually in both directions across all 15 nonempty
+  book scopes. Verify exact SD citations when enabled and no SD leakage otherwise. Include unrestricted retrieval
+  for all seven changed nodes. Preserve the Priest starting kit and spell count rules.
+- Test absent versus presented symbols, both alignment groups, undead eligibility, near versus beyond near, success,
+  misses by 9 and 10, equal and higher target levels, destruction versus flight, and Instant versus five rounds.
+  Verify the two magic item texts supply no explicit bypass. Do not encode numeric values in edges.
+- Preserve all 2161 prior rows and IDs, append only the ordered additions and require 2171 unique selected citations
+  without shared or entity fallback. Verify seven degree changes including item_holy_symbol 2 to 4. Rebind only
+  snapshot metadata for 269 evidence records. Validate schemas, graph, retrieval, local RAG preflight and standard
+  isolated apply.
+- Independent Graph Review must verify the approved bundle. Integrator must reject partial states, demonstrate
+  injected rollback and two byte-identical rehearsals before atomic release, then revalidate live files and queues.
+  Preserve the queue and progress files. Resume the 18 outstanding passages separately after release.
+exact_diff:
+  tooling/reviewer/tests/test_november6_audit_regressions.py: Guard all ten additions as a complete release. Preserve
+    DEC-2026-0148 baseline checks and account for the two additional holy symbol links only under complete DEC-2026-0149
+    authority.
+exact_diff_ownership:
+- path: tooling/reviewer/tests/test_november6_audit_regressions.py
+  owner: integrator
+  sequence_step: 4
+changelog: Trace the two holy symbol presentation requirements and their spell resolution inputs.
+follow_up_owners:
+- analyst
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: analyst
+  action: Verify and relay.
+- step: 2
+  owner: builder
+  action: Materialize the ordered patch and prove its projection.
+- step: 3
+  owner: reviewer
+  action: Reconcile a fresh seal and verify all operations.
+- step: 4
+  owner: integrator
+  action: Guard, rehearse and release atomically.
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Verify the two-passage scope and relay this Decision to Builder.
+handoff:
+  next_role: analyst
+  readiness: ready
+  blocking_ids: []
+  reason: Relay to Builder after pin verification.
