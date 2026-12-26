@@ -2606,6 +2606,17 @@ On rotation/shadowdark-cumulative-coverage from 26dc02d3a1fb75bff665f4a5bc75fa81
 
 [DEC-2026-0165](rulesets/shadowdark/escalations/decisions/DEC-2026-0165.yaml) `sha256:243852641021559369e38e50b3f15b1757d79ce7bd5d48e6052d7ebfedcc2179` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T10.20.42.879Z.yaml). Authorize 108 additions. Keep the Scrag example and table discrepancy visible without assigning an individual restriction. Require exact historical degree reconciliation. Return to Analyst for Builder relay.
 
+### Entry 297 — 2026-12-26 — Builder stages cumulative follow-ups
+
+Preserved INT-20261226-012 and both queue files. Staged 93 ordinary and 15 pending additions, five activations and two registrations. Verified 3,820 citations, 885 nodes, 1,092 registry rows, 269 rebound evidence records, 870 unrestricted queries and 4,260 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0165-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0165-r01.yaml) `sha256:e217a0cc8751e6950ad51ac02111d9f034a3797ef0b62f2ab5d155ecf15fc723`
+- [GUP-MIG-DEC-2026-0165-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0165-r01.edges.csv) `sha256:0272f9e2d4b015b35f23456618853e5a8671a73e5cf723ee567c59fb4a83b3fe`
+- [GUP-MIG-DEC-2026-0165-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0165-r01.validation.json) `sha256:1917c042c9ad3ff7f43066bfd57c7cc6593caf121932a2cd16a9de11f4109998`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0165/r01/projection.json) `sha256:0deee8601bb1dec9ea46c1c61415be75e96dd15bf54551ddd78a47870f1b377e`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward run cumulative screening.
