@@ -1005,6 +1005,30 @@ def validate_dec_0156_activation(registry, manifest, review):
             raise IntegrationError(f"DEC-2026-0156 activation mismatch for {nid}")
 
 
+def validate_dec_0157_activation(registry, manifest, review):
+    """Require exact second-group monster identities and all incident references."""
+    import hashlib
+    import yaml
+    path = Path(__file__).resolve().parents[4] / "rulesets/shadowdark/escalations/decisions/DEC-2026-0157.yaml"
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "7ef49bf8aaa1956386e3d4aca0ecc8c793b12b844fc6fc20aad646b3a6398487":
+        raise IntegrationError("DEC-2026-0157 authority drift")
+    spec = yaml.safe_load(raw)["canonical_migration"]
+    refs = [dict(ref=x["assertion_id"], csv_row=x["csv_row"]) for x in spec["additions"]]
+    acts = manifest.get("registered_activations_verified")
+    if (not isinstance(acts, list) or len(acts) != 14 or acts != review.get("registered_activations_verified")
+            or manifest.get("operation_index", {}).get("additions") != refs):
+        raise IntegrationError("DEC-2026-0157 activation or reference drift")
+    for expected, actual in zip(spec["registered_activations"], acts, strict=True):
+        nid = expected["id"]
+        matches = [r.values for r in registry.rows if r.values["id"] == nid]
+        if (len(matches) != 1 or matches[0] != {k: expected[k] for k in matches[0]}
+                or matches[0]["degree"] != "0" or not isinstance(actual, dict)
+                or any(actual.get(k) != expected[k] for k in
+                       ("id", "label", "kind", "subtype", "baseline_registry_degree", "edges_depending_on_it"))):
+            raise IntegrationError(f"DEC-2026-0157 activation mismatch for {nid}")
+
+
 def integrate(
     root: Path,
     ruleset_id: str,
@@ -1049,6 +1073,11 @@ def integrate(
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0156"
                 or "DEC-2026-0156" in (manifest.get("authority") or [])):
             raise IntegrationError("DEC-2026-0156 requires the bounded activation runner")
+        if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0157-")
+                or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0157-")
+                or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0157"
+                or "DEC-2026-0157" in (manifest.get("authority") or [])):
+            raise IntegrationError("DEC-2026-0157 requires the bounded activation runner")
         if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0148-")
                 or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0148-")
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0148"
