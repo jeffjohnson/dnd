@@ -1959,9 +1959,13 @@ ESC-2026-12-26T00.25.18.361Z (714256cba9126073dc15f5ec68e36c0ac4aa96117f6512e1b5
 
 Verified all 19 Decision evidence pins and the 13-file INT-20261225-007 baseline. [GUP-MIG-DEC-2026-0145-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0145-r01.yaml) (sha256:75d8086a4aa622e1e2b0967b4c4c45a94bf221b409e78f5115b3f560d6868de7) contains five updates and 34 additions. All four isolated application hashes match the projection. Verified 2,105 citations, 269 evidence rows, 420 unrestricted queries, 1,170 endpoint checks, and identical projection bytes with three hash seeds. Builder suite ran 972 tests with 39 skipped and no failures. Four specific controls passed. No live changes.
 
+### Entry 195 — 2026-12-25 — Graph Reviewer returns Javelin coverage to Builder
+
+[Review r01](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0145-r01-r01.yaml) (58feb1e2ea8c28118c38582cb986319265559fe5018e4dca5c5d4d5f72ba35a9) verifies all 39 operations. The coverage swaps magic item and weapon membership on SD p. 306. Preserve the independent seal and regenerate the affected evidence.
+
 ## 4. Open Questions & Next Steps
 
-1. **Graph Reviewer** review DEC-2026-0145 with the independently sealed inventory.
+1. **Builder** correct sw080 and sw082 in GUP-MIG-DEC-2026-0145-r02.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
