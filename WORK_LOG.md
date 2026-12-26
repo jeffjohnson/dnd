@@ -1935,9 +1935,15 @@ AGY generated [r02](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0143-r02.
 
 Replayed all four outputs, the 240 unrestricted queries, 360 endpoint checks and isolated standard apply. All five targeted tests passed, including rejection of incorrect provenance. Both GUP schemas passed and the queue routes r02 to Graph Reviewer. The 13 live hashes remain unchanged. Independent Graph Review is required before release.
 
+### Entry 190 — 2026-12-25 — Independent Graph Review approves SD-MAGIC-ITEMS-01 r02
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0143-r02-r01.yaml) (`sha256:a23819bb101465e58d5a1f23c63117a7a73b1c5734f0eeac0b076c92498ee44e`) approves all twelve additions at `3fcbec9`. All three descriptor lists match the four signed releases. The original blind seal and the 123 findings remain valid for the unchanged scope. All 55 removal tests, 240 retrieval queries and 360 endpoint checks passed.
+
+The [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0143-r02-r01.yaml) (`sha256:c5a58d97ffec80e89e33f1ccae31cfc38563a89bb193d67b733560f822daf3a7`) passed 18 verification checks. Isolated standard integration matched the four projected graph and registry hashes with no polarity corrections. All thirteen live files retain their baseline hashes.
+
 ## 4. Open Questions & Next Steps
 
-1. **Graph Reviewer** verifies the r02 correction, unchanged source and projected graph, and all original acceptance gates.
+1. **Integrator** implements the DEC-2026-0143 partial-state guard and verifies the Approved bundle, rehearsals, rollback and release under both Decisions.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-006`.
