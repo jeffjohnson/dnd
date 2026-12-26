@@ -2480,6 +2480,10 @@ Integrator must verify INT-20261226-008 and follow DEC-2026-0160 step 4 before r
 
 [INT-20261226-009](rulesets/shadowdark/manifests/INT-20261226-009.json) `sha256:62440a726597e03a33da23311516fd80cd6f7db904e4613f6ee1e7bf0ae0535a` consumes DEC-2026-0160. Preserved 3,232 assertions and appended five. Registered Dragons. An isolated rehearsal caught the new Monster Level dependency in the historical degree check. Accounted for the exact release delta and restarted. Verified approval, reproduced all Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-009.validation.json) records 20 findings, 5 removal cases, 135 unrestricted queries and 330 endpoint checks. All 3,237 citations resolve uniquely. Post-release suites passed (tooling 241 run, 50 skipped, Reviewer 97 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. The four treasure tables remain reachable from Dragons. Both queue files remain unchanged.
 
+### Entry 276 — 2026-12-26 — Analyst inventories CS1 dependencies
+
+On rotation/shadowdark-cs1-dependencies from cbb9410d18fbc4121d4ec5be79ecc2f4e42f550f verified INT-20261226-009, four signed releases and 29 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T08.40.18.044Z.yaml) `sha256:047bcc446f74d6bf0f6d43ec409487b90df4867da30158156b712393a0390b1d`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.40.18.044Z/scope.txt) `sha256:8188704b9c03073699fd9becdbbf73f9b8151445d3e7e7479194a8bafcca1bbb` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.40.18.044Z/analyst.json) `sha256:c2df8eea9626ffab091a2bfea62562689502433e4d46d3cecb17079c9b7ae81f` cover 250 nonblank lines, 404 findings and 70 linked assertions. Trace classes, boons, mishaps, spells, monsters and local adventure mechanics. Preserve printed stat values in source.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
