@@ -2635,6 +2635,10 @@ Integrator must verify INT-20261226-012 and the pins, guard both node operations
 
 On rotation/shadowdark-monster-coverage from 2d9a8d8f8c64b84bb5747a640b040141ffee9340 verified INT-20261226-013, four signed releases and 207 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T10.48.33.625Z.yaml) `sha256:9266b8bd1928745296b3fb1422ec7e68aadda681183085ce60717334448889f0`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T10.48.33.625Z/scope.txt) `sha256:6fa55719a5d61c0aa64aa06076bd0178ad2afe4421c4f125a1a9723a1a962348` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T10.48.33.625Z/analyst.json) `sha256:d7ccd6275945a4485dab5173ed66f183835bdd63b9fcd56eccb4f5b24a5a7f78` cover 2148 nonblank lines, 4233 findings and 0 linked assertions. The scope spans the four active books. Review attack-line effects, explicit languages, power text and named items. Exclude standalone printed statistics under section 2.5. Source access verified against the current export.
 
+### Entry 301 — 2026-12-26 — Architect rules on remaining monster abilities
+
+[DEC-2026-0166](rulesets/shadowdark/escalations/decisions/DEC-2026-0166.yaml) `sha256:259769261451fbac685368dda099185c93f84281d03d306f6183e0eeda90b3e1` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T10.48.33.625Z.yaml). Approve 1,265 rows with three named possessions and 150 existing identity activations. Limit linker changes to the nested Core Drow section and preserve all previous links. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
