@@ -2813,6 +2813,10 @@ Independent Graph Review requires the sealed source inventory and verification o
 
 Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0171-r02-r01.yaml) `sha256:3c5731ee7e1bb5ee3173c474ee944018af7ba2b4b8be0c55c93a154199f9fd60` for guarded rehearsal, rollback proof and atomic release against INT-20261226-015.
 
+### Entry 331 — 2026-12-26 — Integrator holds INT-20261226-016 on rotation for regression repair
+
+Admission, injected rollback and two identical rehearsals passed. Applied the transaction on the branch and verified 13 outputs and backups. The staged check for first level now includes the exact new graduation edge only on complete adoption. All 3,555 earlier removal cases passed. The broad suite found one incomplete CS2 fixture and three sea wind count failures. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T14.12.43.584Z.yaml) `sha256:78e4e51f90a7609636fb54fd55849500670567f5fa51d3451fabfe49b3469fb8` requests test-only compatibility repair. Main remains at 7d0bbf7.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
