@@ -865,6 +865,105 @@ def validate_dec_0141_activations(registry, manifest: dict, review: dict) -> Non
         raise IntegrationError("DEC-2026-0141 requires item_house_ale to remain at registry degree 0")
 
 
+DEC_0148_EXPECTED_REGISTRATIONS = (
+    (
+        "item_holy_symbol",
+        "Holy Symbol",
+        "item",
+        "",
+        (
+            "9241716cfbae36c82ef8d3a68617ac3e92e3e47e8dbbfe31dd456e3f9e473e38",
+            "b920aca883d070d3908435be1d9e15bd425db3ffb257cb74e1a6c5f9ec13f36e",
+        ),
+    ),
+    (
+        "item_thieves_tools",
+        "Thieves\u2019 Tools",
+        "item",
+        "",
+        (
+            "5c73a3c40dbd3373f10c1c327796b714a9062b5462e854236dfdf35168624466",
+            "3da92146d94135d33527a5e70d9e6fd12def27203369348e709d5548337447d2",
+        ),
+    ),
+)
+
+DEC_0148_EXPECTED_ACTIVATIONS = (
+    (
+        "lang_celestial",
+        "Celestial",
+        "lang",
+        "",
+        ("0b205bfffeafaff9e9d9307a3d84bccef828dad0e3748e199ae1c38a9e5cb182",),
+    ),
+)
+
+
+def validate_dec_0148_release_ops(registry, manifest: dict, review: dict) -> None:
+    """Validate the exact two registrations and one degree-0 activation for DEC-2026-0148 before any write."""
+    reg_by_id = {entry.values["id"]: entry.values for entry in registry.rows}
+    for source_name, doc in (("manifest", manifest), ("review", review)):
+        acts = doc.get("registered_activations_verified")
+        if not isinstance(acts, list) or len(acts) != len(DEC_0148_EXPECTED_ACTIVATIONS):
+            raise IntegrationError(
+                f"DEC-2026-0148 {source_name} requires exactly 1 registered_activations_verified entry"
+            )
+        seen = set()
+        for act, (exp_id, exp_label, exp_kind, exp_sub, exp_refs) in zip(acts, DEC_0148_EXPECTED_ACTIVATIONS):
+            if act.get("id") in seen:
+                raise IntegrationError(f"DEC-2026-0148 duplicate activation {act.get('id')!r}")
+            seen.add(act.get("id"))
+            if (
+                act.get("id") != exp_id
+                or act.get("label") != exp_label
+                or act.get("kind") != exp_kind
+                or act.get("subtype", "") != exp_sub
+                or act.get("baseline_registry_degree") != 0
+                or tuple(act.get("edges_depending_on_it") or ()) != exp_refs
+            ):
+                raise IntegrationError(f"DEC-2026-0148 {source_name} activation mismatch for {exp_id}")
+            cur = reg_by_id.get(exp_id)
+            if cur is None:
+                raise IntegrationError(f"DEC-2026-0148 activation {exp_id} missing from registry")
+            if (
+                cur.get("label") != exp_label
+                or cur.get("kind") != exp_kind
+                or cur.get("subtype", "") != exp_sub
+                or str(cur.get("degree", "")) != "0"
+                or cur.get("roles", "") != ""
+            ):
+                raise IntegrationError(f"DEC-2026-0148 registry entry {exp_id} is not at baseline degree 0: {cur}")
+
+    if (manifest.get("node_operations") or {}).get("count") != len(DEC_0148_EXPECTED_REGISTRATIONS):
+        raise IntegrationError("DEC-2026-0148 manifest requires node_operations.count == 2")
+    for source_name, doc in (("manifest", manifest), ("review", review)):
+        decs = doc.get("node_registry_decisions")
+        if not isinstance(decs, list) or len(decs) != len(DEC_0148_EXPECTED_REGISTRATIONS):
+            raise IntegrationError(
+                f"DEC-2026-0148 {source_name} requires exactly 2 node_registry_decisions entries"
+            )
+        seen_reg = set()
+        for dec, (exp_id, exp_label, exp_kind, exp_sub, exp_refs) in zip(decs, DEC_0148_EXPECTED_REGISTRATIONS):
+            nid = dec.get("proposed_id")
+            if nid in seen_reg:
+                raise IntegrationError(f"DEC-2026-0148 duplicate registration {nid!r}")
+            seen_reg.add(nid)
+            if nid in reg_by_id:
+                raise IntegrationError(f"DEC-2026-0148 registration {nid!r} already exists in registry")
+            if (
+                nid != exp_id
+                or dec.get("proposed_label") != exp_label
+                or dec.get("kind") != exp_kind
+                or dec.get("subtype", "") != exp_sub
+                or dec.get("disposition") != "approved"
+                or tuple(dec.get("edges_depending_on_it") or ()) != exp_refs
+            ):
+                raise IntegrationError(f"DEC-2026-0148 {source_name} registration mismatch for {exp_id}")
+
+    if str((reg_by_id.get("item_house_ale") or {}).get("degree", "")) != "0":
+        raise IntegrationError("DEC-2026-0148 requires item_house_ale to remain at registry degree 0")
+
+
 def integrate(
     root: Path,
     ruleset_id: str,
@@ -899,6 +998,11 @@ def integrate(
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0141"
                 or "DEC-2026-0141" in (manifest.get("authority") or [])):
             raise IntegrationError("DEC-2026-0141 requires the bounded activation runner")
+        if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0148-")
+                or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0148-")
+                or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0148"
+                or "DEC-2026-0148" in (manifest.get("authority") or [])):
+            raise IntegrationError("DEC-2026-0148 requires the bounded class-effects runner")
     paths = CanonicalPaths(root=root, ruleset_id=ruleset_id)
     # DEC-2026-0092: every vocabulary comes from the ruleset actually being
     # integrated, read before anything else so a constitution that does not

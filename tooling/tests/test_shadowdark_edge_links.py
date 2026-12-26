@@ -21,15 +21,19 @@ from shadowdark import retrieval  # noqa: E402
 from shadowdark.assertions import compute_assertion_id  # noqa: E402
 
 
-def _has_integrated_dec_0140() -> bool:
+def _has_integrated_decision(decision_id: str) -> bool:
     manifests = sorted((REPO_ROOT / "rulesets/shadowdark/manifests").glob("INT-????????-???.json"))
     for path in manifests:
         doc = json.loads(path.read_text(encoding="utf-8"))
         if doc.get("status") != "integrated":
             continue
-        if "DEC-2026-0140" in (doc.get("architect_decisions") or []) or "DEC-2026-0140" in ((doc.get("release") or {}).get("authority") or []):
+        if decision_id in (doc.get("architect_decisions") or []) or decision_id in ((doc.get("release") or {}).get("authority") or []):
             return True
     return False
+
+
+def _has_integrated_dec_0140() -> bool:
+    return _has_integrated_decision("DEC-2026-0140")
 
 EDGES_CSV = REPO_ROOT / "rulesets" / "shadowdark" / "canonical" / "edges_master.csv"
 PASSAGES_JSONL = REPO_ROOT / "books" / "shadowdark" / "sd" / "jsonl" / "passages.jsonl"
@@ -84,7 +88,7 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
 
     def test_weapon_mastery_edges_link_cleanly_to_fighter_class(self):
         wm = [r for r in self.links if r["source_node_id"] == "abil_weapon_mastery" or r["target_node_id"] == "abil_weapon_mastery"]
-        self.assertEqual(len(wm), 5)
+        self.assertEqual(len(wm), 6 if _has_integrated_decision("DEC-2026-0148") else 5)
         for rec in wm:
             self.assertEqual(rec["passage_id"], "shadowdark:SD:characters:fighter-class")
             self.assertFalse(rec["citation_defect"])
