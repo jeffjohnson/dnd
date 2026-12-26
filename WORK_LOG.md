@@ -2358,6 +2358,17 @@ On rotation/shadowdark-monsters-glabrezu-golem from 8891e0b26a8192d18d1a727fa057
 
 [DEC-2026-0157](rulesets/shadowdark/escalations/decisions/DEC-2026-0157.yaml) `sha256:7ef49bf8aaa1956386e3d4aca0ecc8c793b12b844fc6fc20aad646b3a6398487` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T07.09.30.674Z.yaml). Trace 166 direct dependencies. Activate fourteen existing identities, keep Efreeti and Brown Bear active, and track the SD 210 lair rule after the monster queue. Return to Analyst for Builder relay.
 
+### Entry 258 — 2026-12-26 — Builder stages Glabrezu through Flesh Golem
+
+Preserved INT-20261226-005 and both queue files. Staged 166 ordinary additions, fourteen registered activations, 2,778 citations, 813 nodes, 1,078 registry rows and 269 rebound evidence records. Verified 885 unrestricted queries, 5,460 endpoint checks, damage and summon paths and 180 removal cases. Corrected the baseline path before publication. Verified four bounded activation hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0157-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0157-r01.yaml) `sha256:f14b7d7ed47d18d57fcb0444466ea667b27ab853401d17904017fa7fd08c1072`
+- [GUP-MIG-DEC-2026-0157-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0157-r01.edges.csv) `sha256:523e63e62e08deee13c966d1807b33e43f0480bcc0254e2900d6b2f691a6fa1a`
+- [GUP-MIG-DEC-2026-0157-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0157-r01.validation.json) `sha256:abb742e461f32570c6d0c50e0d9921e3c526c744d47992f53a4de8cabe0ce7ca`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0157/r01/projection.json) `sha256:51d9fd04904f8fc4f307ba142d5d40d4e6f95a8558536624de5206047276ba56`
+
+Independent Graph Review requires a sealed source inventory and fourteen registered activation verifications.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Glabrezu.
