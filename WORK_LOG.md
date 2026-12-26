@@ -2839,6 +2839,10 @@ Admission, injected rollback and two identical rehearsals passed. Applied the tr
 
 Built and verified the local release-specific LadybugDB using `cd local-rag && .venv/bin/python build_database.py verify --integration INT-20261226-016` after the corresponding build command. The database includes 1,162 passages, 5,792 primary citations and 339 evidence records. Verified live queries for Luck Token, Wand of Moonbeam, Mine Junction, Wand of Wisdom and Jelly Orb. Left the previous default database untouched.
 
+### Entry 337 — 2026-12-26 — Architect records the graph generation boundary
+
+Saved the [three-tier graph generation design reference](reports/GRAPH_GENERATION_DESIGN_REFERENCE.md) for future planning. It separates publication authority, access, and optionality and records which responsibilities belong in the SaaS repository. No graph, schema, or workflow change.
+
 ## 4. Open Questions & Next Steps
 
 1. **Shadowdark** dependency queue closed for the four approved sources. The coverage report distinguishes screening from independent review. SHADOWDOME and WRPG remain outside this release pending source review.
