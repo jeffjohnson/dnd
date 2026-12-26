@@ -1997,9 +1997,13 @@ ESC-2026-12-26T01.03.00.566Z (a1c82e74dc2ddc566349f365aadddb95fafc1cfd9dbba5f90e
 
 [INT-20261225-009](rulesets/shadowdark/manifests/INT-20261225-009.json) (sha256:5252f9d6de9bdb1310ae6be5c12348b06d11ca005378114343252588dd49dc3b) applies DEC-2026-0146. The 15 replacements and 16 additions preserve 2,090 original assertions. All 18 bundle checks, rollback injection, two identical rehearsals and atomic publication passed. Verified 13 live and 13 backup hashes, 148 findings, 69 paths, 375 unrestricted queries and 930 endpoint checks. Tooling ran 181 tests with 44 skips, Reviewer 83 with 23 skips, and local RAG 17 without skips. Zero failures. No related queue diagnostics. The unrelated repository lineage count remains 37. Five flagged groups remain, covering 130 passages and 171 candidates in the pinned queue.
 
+### Entry 204 — 2026-12-25 — Analyst scopes the three flagged priest spells
+
+ESC-2026-12-26T01.26.10.386Z (c633b534f39f64c58d23224a552037889c1a7e5dca590a8a18264845004e5403) covers Blind/Deafen, Cleansing Weapon and Wrath. Read three primary and five supporting passages, verified 16 nonblank lines, 28 findings and 11 linked assertions. The three passages form one bounded subset of SD-CORE-RULES-CLASSES-SPELLS-TABLES. The remaining 22 passages stay queued.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** select one bounded Core rules packet from INT-20261225-009 after merge verification.
+1. **Architect** decide the applicability and effect boundaries for SD-CORE-SPELL-EFFECTS.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
