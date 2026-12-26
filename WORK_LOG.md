@@ -2708,6 +2708,12 @@ Preserved INT-20261226-014 and both queue files. Staged 54 ordinary and 28 pendi
 
 Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
 
+### Entry 312 — 2026-12-26 — Graph Reviewer returns Core residual migration
+
+[REV-GUP-MIG-DEC-2026-0168-r01-r01](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0168-r01-r01.yaml) `sha256:dc76880dd8692979fc6c6c6dd30b174c7ac1be1e66403cbe94092bdc2940dd4e` requires revision. Of 82 rows, 80 pass individually. Remove the Thief discovery improvement in row 37 and correct the extinction citation in row 45 to SD p. 119. Distinguish level-based table selection on SD p. 269 from treasure quality.
+
+Compared all 3,382 findings across 135 passages. The projected mechanical check blocks at cr0205. [External evidence index](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0168-r01-r01.evidence/external.json) enumerates 64 findings using 59 prior assertions without selected local support. Replay and 4,230 endpoint checks passed. Builder receives the Review for correction through Analyst and successor authority. No Approved bundle.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
