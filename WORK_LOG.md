@@ -2821,6 +2821,10 @@ Admission, injected rollback and two identical rehearsals passed. Applied the tr
 
 [DEC-2026-0174](rulesets/shadowdark/escalations/decisions/DEC-2026-0174.yaml) `sha256:7e80dc8493fe5524fe0bc31ba8ce685a4707964c48d657b8a6046bdce8b74d8e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T14.12.43.584Z.yaml). Only the regression module changes. Retain signed release outputs and historical input hash. Return to Integrator for implementation and independent review.
 
+### Entry 333 — 2026-12-26 — Integrator verifies supplement compatibility
+
+[Implementation](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0174-r01.yaml) `sha256:a8844afae88b8d3c6216e978f85544064ad1101cc7953b18b9911d1168d16146` repairs the CS2 fixture and checks the eighth sea wind path. All suites passed and all 13 live and backup files match. The release is held for independent implementation review.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.

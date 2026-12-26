@@ -1,0 +1,59 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: IMP-DEC-2026-0174-r01
+artifact_kind: decision_implementation
+status: proposed
+approval_ready: true
+implemented_by: integrator
+decision_input:
+  id: DEC-2026-0174
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0174.yaml
+  checksum: sha256:7e80dc8493fe5524fe0bc31ba8ce685a4707964c48d657b8a6046bdce8b74d8e
+implementation_files:
+- path: tooling/tests/test_shadowdark_remediation.py
+  checksum: sha256:270ef06507f4840423cfd43a1b1f425ae700e9d46a020011f84d81f566abcb3e
+acceptance_results:
+- acceptance_test_index: 1
+  result: passed
+  evidence: Exact eighth wind path checked, earlier desert and sea routes preserved. Verified reversed replay
+    of 339 records and rejected missing and substituted supplement support. Verified historical test bytes at
+    cdf5b72f against the original projection.
+- acceptance_test_index: 2
+  result: passed
+  evidence: All three suites passed. Verified the 13 live and backup files against INT-20261226-016, INT-20261226-015
+    and the approved projection. Replayed the previous 3555 removal cases from the 19 ledger entries. No graph
+    findings. Only the authorized test path differs from the Decision commit.
+validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -m unittest tooling.tests.test_shadowdark_0116.ReleasedFocusCoverage tooling.tests.test_shadowdark_remediation.TestSharedEvidence
+    exit_code: 0
+    result: passed
+    summary: 16 run, 2 skipped, no failures.
+  - command: .venv/bin/python -m unittest discover -s tooling/tests
+    exit_code: 0
+    result: passed
+    summary: 296 run, 50 skipped, no failures.
+  - command: .venv/bin/python -m unittest discover -s tooling/reviewer/tests
+    exit_code: 0
+    result: passed
+    summary: 104 run, 23 skipped, no failures.
+  - command: cd local-rag && .venv/bin/python -m unittest discover -s .
+    exit_code: 0
+    result: passed
+    summary: 17 run, 0 skipped, no failures.
+  - command: .venv/bin/python -m adnd1e_integrator --ruleset-id shadowdark validate
+    exit_code: 0
+    result: passed
+    summary: Zero findings on 5792 edges and 1191 nodes.
+handoff:
+  next_role: reviewer
+  readiness: ready
+  blocking_ids: []
+  reason: Independently verify release compatibility and negative controls.

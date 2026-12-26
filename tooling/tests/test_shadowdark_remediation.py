@@ -187,6 +187,8 @@ class TestSharedEvidence(unittest.TestCase):
             cls.labels = {n["id"]: n["label"] for n in csv.DictReader(f)}
         cls.passages = []
         books = ("sd", "cs1", "cs3") if retrieval.has_integrated_supplement_spell_lists() else ("sd", "cs1")
+        if retrieval.has_supplement_support(cls.edges):
+            books = ("sd", "cs1", "cs2", "cs3")
         for book in books:
             path = ROOT / "books/shadowdark" / book / "jsonl/passages.jsonl"
             cls.passages.extend(map(json.loads, path.read_text().splitlines()))
@@ -241,6 +243,32 @@ class TestSharedEvidence(unittest.TestCase):
         self.assertIsNone(retrieval.lookup_tier(self.records, "spell_scrying", ["CS2"]))
         with self.assertRaises(ValueError):
             retrieval.lookup_tier(self.records, "spell_scrying", ["RC"])
+
+    def test_supplement_witness_integrity(self):
+        from adnd1e_integrator.release_0111 import IntegrationError
+        from adnd1e_integrator.release_focus_0116 import check_coverage
+        if not retrieval.has_supplement_support(self.edges):
+            self.skipTest("Before DEC-2026-0173")
+        graph = SimpleNamespace(edges=self.edges)
+        positions = [i for i, row in enumerate(self.records) if retrieval._is_supplement_support(row)]
+        self.assertEqual(len(positions), 14)
+        self.assertEqual({self.records[i]["book"] for i in positions}, {"CS2", "CS3"})
+        i, j = positions[0], positions[-1]
+        for bad in (self.records[:i] + self.records[i+1:],
+                    self.records[:i] + [self.records[j]] + self.records[i+1:]):
+            with self.assertRaisesRegex(IntegrationError, "Changed supplement support evidence"):
+                check_coverage(ROOT, graph, bad)
+
+    def _oar_path_count(self):
+        active = retrieval.has_supplement_support(self.edges)
+        actual = [(a["source_id"], b["source_id"], b["edge_type"], b["target_id"],
+                   b["condition"], a["book"], b["book"], b["page"], b["section"])
+                  for a, b in self._plain_two_hop_table_paths(self.edges, "rule_sea_travel", retrieval.BOOKS)
+                  if b["aspect"] == "weather option"]
+        expected = [("rule_sea_travel", "tbl_sea_wind", "FEEDS_INTO", "rule_boats",
+                     "oars in any weather", "CS3", "CS3", "21", "PROPERTIES")]
+        self.assertEqual(actual, expected if active else [])
+        return int(active)
 
     def test_focus_rejects_missing_or_substituted_core_support(self):
         from adnd1e_integrator.release_0111 import IntegrationError
@@ -375,7 +403,7 @@ class TestSharedEvidence(unittest.TestCase):
             )
             else 6
         )
-        self.assertEqual(len(paths("rule_sea_travel", ["CS2", "CS3"])["paths"]), expected_sea_wind)
+        self.assertEqual(len(paths("rule_sea_travel", ["CS2", "CS3"])["paths"]), expected_sea_wind + self._oar_path_count())
         with patch.object(retrieval, "verified_snapshot", side_effect=ValueError("stale evidence")):
             self.assertTrue(tier("spell_augury", ["SD"])["unavailable_evidence"])
         engine.edges.pop()
@@ -427,6 +455,7 @@ class TestSharedEvidence(unittest.TestCase):
             )
             else 6
         )
+        sea_expected += self._oar_path_count()
         if post_split:
             self.assertTrue(retrieval.RETIRED_TABLE_IDS.isdisjoint(self.labels))
             self.assertTrue(retrieval.SPLIT_TABLE_IDS <= set(self.labels))
@@ -500,7 +529,7 @@ class TestSharedEvidence(unittest.TestCase):
         sea_plain = self._plain_two_hop_table_paths(post_edges, "rule_sea_travel", retrieval.BOOKS)
         sea_api = list(retrieval.table_paths(post_edges, "rule_sea_travel", retrieval.BOOKS))
         self.assertEqual(sea_plain, sea_api)
-        self.assertEqual(len([p for p in sea_plain if p[0]["target_id"] == "tbl_sea_wind"]), 7)
+        self.assertEqual(len([p for p in sea_plain if p[0]["target_id"] == "tbl_sea_wind"]), 7 + self._oar_path_count())
         self.assertTrue(all(a["book"] == b["book"] == "CS3" for a, b in sea_plain))
         self.assertFalse(any("sandstorm" in b["condition"].lower() for _, b in sea_plain))
 
