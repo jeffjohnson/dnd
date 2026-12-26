@@ -2416,6 +2416,10 @@ Integrator may proceed under DEC-2026-0158 after verifying all pins against INT-
 
 [INT-20261226-007](rulesets/shadowdark/manifests/INT-20261226-007.json) `sha256:b6db380436eb04bd7710baeec971d65383735c39ca5ffa628b42674a9ca40922` consumes DEC-2026-0158. Preserved 2,778 assertions and appended 263. Activated seventeen identities for Sea Hag through Rathgamnon. Preserved Focus links and Kraken rules. Verified approval, reproduced the four Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-007.validation.json) records 871 findings, 266 removal cases, 900 unrestricted queries and 8,400 endpoint checks. All 3,041 citations resolve uniquely. Post-release suites passed (tooling 233 run, 50 skipped, Reviewer 95 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Recorded fifteen passages and nineteen candidates. Audit dragon lair treasure after the monster queue.
 
+### Entry 266 — 2026-12-26 — Analyst inventories Remorhaz through Wyvern
+
+On rotation/shadowdark-monsters-remorhaz-wyvern from 4f2841d33ee71e51335df276581e55e647f88395 verified INT-20261226-007, four signed releases and 21 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T07.54.48.570Z.yaml) `sha256:b5c0fab07fece44c0d0e00dca99bda735ffc28ddf73f12827e767df85402ee08`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.54.48.570Z/scope.txt) `sha256:0a6cc9e25821b0878a065ebbd467a11ac1157ce07552fd5bec39282b2eb4303d` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.54.48.570Z/analyst.json) `sha256:06e2039ae617a718c6ff0480c1f8528915c0dad8a759d3c067b8e70da763041d` cover 178 nonblank lines, 407 findings and 1 linked assertions. Eleven unused primary identities plus Cobra require activation. Preserve four previously active identities.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Remorhaz. Track the dragon lair rule after monsters.
