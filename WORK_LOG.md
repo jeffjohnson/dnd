@@ -2540,6 +2540,17 @@ On rotation/shadowdark-cs2-dependencies from 3356ced906a68b49ebbc305332493dd2087
 
 [DEC-2026-0163](rulesets/shadowdark/escalations/decisions/DEC-2026-0163.yaml) `sha256:8a0373c9a7e39edfbe77074c3be1df0d9dae600a7db8246329876f31a4cd0f84` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T09.21.42.104Z.yaml). Preserve 50 existing links. Authorize 231 additions, six registrations and eleven activations, differentiating mounted abilities, monster effects, NPCs and hazards. All 464 CS2 links verified in isolation. Return to Analyst for Builder relay.
 
+### Entry 287 — 2026-12-26 — Builder stages CS2 dependencies
+
+Preserved INT-20261226-010 and both queue files. Staged 180 ordinary and 51 pending additions, eleven activations and six registrations. Verified 3,639 citations, 872 nodes, 1,089 registry rows, 269 rebound evidence records, 1,365 unrestricted queries and 8,700 endpoint checks. Bounded replay reproduced four hashes. Corrected an initial repeated CS2 code in the isolated harness and require all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0163-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0163-r01.yaml) `sha256:a36e23a5a7bc5fd481a50f4ba6561018dab41856ea0649a50b41c25e65658786`
+- [GUP-MIG-DEC-2026-0163-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0163-r01.edges.csv) `sha256:abf9db85f0bcb232bf368a178d609e34ea02eb7498f955a7b1ddaa066712d30d`
+- [GUP-MIG-DEC-2026-0163-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0163-r01.validation.json) `sha256:d09dda22e81fff67cafb196c32c64e06f38c695a5e632e8fa6d9ab5f342de0e9`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0163/r01/projection.json) `sha256:884b7ea4ca82ef7f36978f886df3081a8134e867a708111058d21711d05b3273`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS2.
