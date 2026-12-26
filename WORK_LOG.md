@@ -2617,6 +2617,16 @@ Preserved INT-20261226-012 and both queue files. Staged 93 ordinary and 15 pendi
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 298 — 2026-12-26 — Graph Reviewer approves cumulative follow-ups
+
+Verified the independent seal and reconciled 193 blind and 188 Analyst findings on 68 lines. All 129 removal tests, 870 queries, 4,260 endpoint checks across 15 scopes and four focused tests passed. Reproduced all four Builder artifacts. Approved 108 additions, five activations and two registrations. All 18 bundle checks and four isolated replay hashes matched. Ordinary Scrag training remains open for owner clarification. Approval covers these five passages only.
+
+- [APPROVED-GUP-MIG-DEC-2026-0165-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0165-r01-r01.edges.csv) `sha256:0272f9e2d4b015b35f23456618853e5a8671a73e5cf723ee567c59fb4a83b3fe`
+- [APPROVED-GUP-MIG-DEC-2026-0165-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0165-r01-r01.yaml) `sha256:7358b8deaead776940af2b83ebb4decb8c615df4a67271e4f447d791e7e9fdd2`
+- [REV-GUP-MIG-DEC-2026-0165-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0165-r01-r01.yaml) `sha256:981d68c0872a1f059bb1a44985fc0627cc72241abdec3a36d482e9f732094e16`
+
+Integrator must verify INT-20261226-012 and the pins, guard both node operations, rehearse twice, prove rollback and verify committed coverage before fast-forward.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward run cumulative screening.
