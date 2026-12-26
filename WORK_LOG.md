@@ -2089,9 +2089,19 @@ Projected totals match `DEC-2026-0149` byte-for-byte: `2,171` assertions (`edges
 
 **Next owner — Graph Reviewer (independent).** Perform fresh isolated blind reading across `rebuke-unholy` (`SD p. 69`) and `turn-undead` (`SD p. 72`) (`13` nonblank lines), reconcile against the `25` Analyst findings, verify all `25` removal cases, `750` bidirectional endpoint checks / `105` changed-node queries, `10` ordered ordinary additions, and return approval/revision handoff.
 
+### Entry 217 — 2026-12-25 — Independent Graph Review approves SD-HOLY-SYMBOL-PRESENTATION
+
+Reviewed [GUP-MIG-DEC-2026-0149-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0149-r01.yaml) (`sha256:0c760cd65e2639259fa98ac380c9d3906368de3021ddd535fb57adcaa30d5c43`) on `rotation/shadowdark-holy-symbol-presentation` at Builder commit `cf76099e13eb1b91d8b37114c1e1127a0f22e8a8`, base `4bd03ec37047fcc4fa75ee6b1f998b7a88dc9ec9`. Verified the independent seal before proposal access. All 14 scoped reads matched the signed sources. The [coverage check](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0149-r01-r01.evidence/check.json) reconciled 25 Analyst and 23 blind findings over 13 nonblank lines. All 25 direct removals and four additional paths passed. Verified 750 endpoint checks across 15 book combinations, 105 changed-node queries and 2,592 spell cases. Confirmed all 13 projected hashes, 2,171 unique citations and seven degree changes. Both spell effects resolve instantly. Flight lasts five rounds unless destruction replaces it on qualifying failure.
+
+Approved ten ordinary additions without revisions or node changes. Both YAML schemas and all 18 bundle checks passed. No canonical, queue or progress edits.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0149-r01-r01.yaml) — `sha256:f379239becd0c9d87b61d9ffd6ccf31526a8b701027b46b4ae36cf60d0fa2d6f`
+- [Approved manifest](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0149-r01-r01.yaml) — `sha256:fe3ab942a9cf1e43fd89635689c3cea24f97f99c1b71def450b32ddc9a1d061b`
+- [Approved edges](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0149-r01-r01.edges.csv) — `sha256:c2e240013ee2c52e57d03872f2e49e04af5a205ddb8b1692cdbd937217d7db94`
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** verify DEC-2026-0149 and relay to Builder for one ten-row CSV migration. Keep the remaining 18 passages separate until integration.
+1. **Integrator** verify DEC-2026-0149 step 4 against INT-20261225-011 and the exact Approved manifest above. Extend the release guard, prove rollback and two identical rehearsals, integrate atomically and recheck before merge. Keep the remaining 18 passages separate until release.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
