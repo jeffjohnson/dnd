@@ -2656,6 +2656,10 @@ Independent Graph Review requires a sealed source inventory and verification of 
 
 Compared 207 passages and both inventories. Reproduced four artifacts, 15 verifier checks, four replay hashes, 3,405 retrieval queries and 38,070 endpoint checks. Nine row corrections and the missing Bound termination block approval. The coverage check stopped at Invisible Stalker. Builder returns the source corrections through Analyst for replacement authority. No Approved bundle or canonical change.
 
+### Entry 304 — 2026-12-26 — Analyst escalates returned monster corrections
+
+Builder returned the [r01 Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0166-r01-r01.yaml) from fd7566f to Analyst. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T11.15.13.312Z.yaml) `sha256:82db0ec62207b2e25dc49a304fbb62ae2dea0626222c8a9b9a55568d9902f13a` requests replacement authority for nine corrections and Bound termination. Retain all 207 sources and both inventories. No live changes.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
