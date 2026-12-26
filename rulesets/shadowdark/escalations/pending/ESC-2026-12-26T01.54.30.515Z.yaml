@@ -1,0 +1,330 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: ESC-2026-12-26T01.54.30.515Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-26T01:54:30.515Z'
+question: >-
+  SD-CORE-CLASS-EFFECTS (first four remaining passages of SD-CORE-RULES-CLASSES-SPELLS-TABLES:
+  Fighter, Priest, Thief, Wizard).
+  Q1: May we add the five explicit rule_advantage FEEDS_INTO edges (abil_grit, tbl_priest_talents,
+  abil_thievery, tbl_thief_talents, tbl_wizard_talents), retain existing two-step damage paths
+  L4->L144 (Backstab) and L86->L144 (Weapon Mastery) with no direct rule_damage shortcut, and add
+  missing direct feature/subsystem edges (abil_strength/abil_dexterity FEEDS_INTO abil_grit;
+  abil_thievery MODIFIES rule_climbing, rule_hiding_and_sneaking, rule_traps; abil_learning_spells
+  FEEDS_INTO spell_wizard_spells), while confirming whether cbt_attack_roll GATES abil_backstab
+  and item_weapon FEEDS_INTO abil_weapon_mastery are desired or omitted?
+  Q2: May we add class_fighter, class_priest, class_thief, and class_wizard CONSTRAINS item_weapon
+  (aspect 'permitted weapons', governs/read) to match existing class_* CONSTRAINS item_armor
+  (L153, L168, L194, L211) and sys_class CONSTRAINS item_weapon (L2035), while keeping per-class
+  weapon/armor lists in prose and relying on L572 (item_shield CLASSIFIED_AS item_armor) for shields?
+  Q3: How should zero-slot class gear exemptions (Priest starting holy symbol on p. 20 line 15;
+  Thief secreted tools of the trade on p. 22 line 13) be modeled—Option 3A (no new nodes:
+  class_priest and abil_thievery EXCLUDED_FROM rule_gear_capacity) or Option 3B (register new nodes
+  item_holy_symbol and item_thieves_tools with GATES + EXCLUDED_FROM rule_gear_capacity)?
+  Q4: For Priest starting languages (p. 20 line 11: Celestial, Diabolic, or Primordial), should we
+  adopt Option 4A (add class_priest GATES lang_celestial, lang_diabolic, lang_primordial, activating
+  registered degree-0 node lang_celestial per CS1/CS2 class language precedents while preserving
+  L171 sys_language) or Option 4B (keep L171 sys_language only, zero activations), and confirm
+  preserving uniform Talent Table Row 12 choice handling and untouched L1687 initiative edge?
+originating_artifacts:
+  origin: SD-CORE-CLASS-EFFECTS
+  parent_queue_packet: SD-CORE-RULES-CLASSES-SPELLS-TABLES
+  rotation_branch: rotation/shadowdark-core-class-effects
+  base_main_commit: bd487c1037ae28214e379ba839ce674abe9a2f79
+  integration_id: INT-20261225-010
+  integration_checksum: sha256:6eb05ad3e02731f63feb0ca55dad6e6735cd5bacad3bd317ab90497df6d48bb3
+  queue_file: reports/shadowdark_dependency_queue.json
+  queue_checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+  progress_file: reports/shadowdark_dependency_progress.jsonl
+  progress_checksum: sha256:e517a6808a96ee7cedf79764e0763e28431c48645df84e39fdfd00e713bf5251
+  remaining_parent_passages_after_this_packet: 18
+  source_retrieval_1_0:
+    method: shadowdark_source.source_get
+    snapshot: 7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92
+    text_sha256:
+      shadowdark:SD:characters:fighter-class: e94f32dbb499c3440d42c109537e046803627645b5f9cc13d5ff95fdc3a8598e
+      shadowdark:SD:characters:priest-class: a1dde659816a7fc65a7fe442d4303edeef5c81f4788787d829bb3b276fdfb09c
+      shadowdark:SD:characters:thief-class: 05e1cc5f88f7efd917df452cfd835dcd64534e816da98e60ee93dd4137136663
+      shadowdark:SD:characters:wizard-class: 038fdb6868c31d2b0cd8671ca331f7d9f99327fd00a410d480fbf56f5ca3392f
+      shadowdark:SD:characters:deities: 0c23d07ae51de392ec3b1d2f95945bc1b4db44fd2adf44b3290d3b377c3bc2ff
+      shadowdark:SD:characters:rare-languages-table: a9c92c63b7cc50f15bf5d64c7c71f1fe4b97e3ad8341051ab99ad849be165161
+      shadowdark:SD:characters:level-advancement:talent-roll: d43d2f08e7af77f11937a80f560087254201638c5b04d0d42029e1e5d8df0fa8
+      shadowdark:SD:magic:casting-spells: 734f39b9476fafd9adfaa64d408b5d0b0a533fc1db88b5667581ce779645ddbb
+      shadowdark:SD:magic:scrolls-and-wands:scrolls: df9b6ba3d48821dfb3aa5a9758ae5d90b71fc28fb91d228b7a17f38b20e30dbc
+      shadowdark:SD:gameplay:rolling-the-dice:advantage: 2c273045a1028a5fcf1afe80fa4bdddd87c210e3b0e8b5a5be50614338833973
+      shadowdark:SD:gameplay:stealth-and-surprise:hiding-and-sneaking: aa000147702bf4cb9b61fb751a6921c5adafbd54ec162e13f93e441eb696354a
+      shadowdark:SD:gameplay:stealth-and-surprise:surprise: f0bb52a642a86e5b339a272184bcdd6facdc0fd70dbf31a686cf8b8964136fae
+      shadowdark:SD:the-game-master:traps: 24291299ff89e1faf418b5305014647418116e0ea623e10c9c9d7f9b97f8af58
+      shadowdark:SD:treasure:magic-item-attributes:random-magic-item:random-magic-item-type-table: 4b76105eceb4932743bd642896558c0b6a8de035a27ee017997ccc6b5da1ddfe
+  mechanical_coverage_1_0:
+    primary_passages:
+    - shadowdark:SD:characters:fighter-class
+    - shadowdark:SD:characters:priest-class
+    - shadowdark:SD:characters:thief-class
+    - shadowdark:SD:characters:wizard-class
+    context:
+    - shadowdark:SD:characters:deities
+    - shadowdark:SD:characters:rare-languages-table
+    - shadowdark:SD:characters:level-advancement:talent-roll
+    - shadowdark:SD:magic:casting-spells
+    - shadowdark:SD:magic:scrolls-and-wands:scrolls
+    - shadowdark:SD:gameplay:rolling-the-dice:advantage
+    - shadowdark:SD:gameplay:stealth-and-surprise:hiding-and-sneaking
+    - shadowdark:SD:gameplay:stealth-and-surprise:surprise
+    - shadowdark:SD:the-game-master:traps
+    - shadowdark:SD:treasure:magic-item-attributes:random-magic-item:random-magic-item-type-table
+    source_snapshot: 3acfe9d0aa4d4814b1ec3fad25d19bd60ceda803ef5d2d181c87655c534b7d0d
+    snapshot: 6707a82c9d8508bc274728830e2a862849917c91da99459f7721a82c4dcb29aa
+    nonblank_lines: 106
+    candidate_lines: 61
+    findings: 79
+    citation_failures: 0
+smallest_relevant_source_excerpt:
+- 'Fighter p. 18: **Weapons:** All weapons / **Grit.** Choose Strength or Dexterity. You have advantage on checks of that type to overcome an opposing force'
+- 'Priest p. 20: **Weapons:** Club, crossbow, dagger, mace, longsword, staff, warhammer / **Languages.** You know either Celestial, Diabolic, or Primordial. / You have a holy symbol for your god (it takes up no gear slots). / Talent 2: Gain advantage on casting one spell you know'
+- 'Thief p. 22: **Weapons:** Club, crossbow, dagger, shortbow, shortsword / **Backstab.** If you hit a creature who is unaware of your attack, you deal an extra weapon die of damage. / **Thievery.** ... tools of the trade secreted on your person (they take up no gear slots). ... advantage on any associated checks: Climbing / Sneaking and hiding / Applying disguises / Finding and disabling traps / Delicate tasks / Talent 2: Gain advantage on initiative rolls (reroll if duplicate)'
+- 'Wizard pp. 24-25: **Weapons:** Dagger, staff / **Learning Spells.** You can permanently learn a wizard spell from a spell scroll ... / Talent 8-9: Gain advantage on casting one spell you know'
+local_graph_neighborhood:
+  canonical_lines:
+  - 4
+  - 15
+  - 40
+  - 41
+  - 46
+  - 55
+  - 56
+  - 84
+  - 85
+  - 86
+  - 153
+  - 154
+  - 155
+  - 156
+  - 157
+  - 168
+  - 170
+  - 171
+  - 174
+  - 175
+  - 176
+  - 177
+  - 194
+  - 195
+  - 196
+  - 197
+  - 211
+  - 212
+  - 213
+  - 214
+  - 221
+  - 222
+  - 247
+  - 250
+  - 266
+  - 275
+  - 758
+  - 1043
+  - 1046
+  - 1050
+  - 1053
+  - 1358
+  - 1449
+  - 1472
+  - 1486
+  - 1560
+  - 1561
+  - 1562
+  - 1563
+  - 1564
+  - 1565
+  - 1630
+  - 1631
+  - 1632
+  - 1633
+  - 1634
+  - 1635
+  - 1682
+  - 1683
+  - 1684
+  - 1685
+  - 1686
+  - 1687
+  - 1713
+  - 1714
+  - 1715
+  - 1716
+  - 1717
+  - 1718
+  supporting_bridges:
+  - 'L144 (SD p. 89 DAMAGE): cbt_damage_roll FEEDS_INTO rule_damage (08c9bb32...) — preserves L4->L144 (Backstab) and L86->L144 (Weapon Mastery)'
+  - 'L198 (SD p. 114 TRAPS): class_thief GATES rule_traps — disabling access distinct from p. 22 Thievery check advantage'
+  - 'L572 (SD p. 36 ARMOR TABLE): item_shield CLASSIFIED_AS item_armor'
+  - 'L789 (SD p. 9 CHECKS): rule_difficulty_class FEEDS_INTO rule_check — bridges DC 15 to L758 (Learning Spells)'
+  - 'L2035 (SD p. 13 OVERVIEW): sys_class CONSTRAINS item_weapon — system-level analog to L1510 sys_class CONSTRAINS item_armor'
+  - 'CS1/CS2/CS3 precedents: L1874 (rule_advantage->abil_seafarer), L1879 (abil_old_gods->rule_hiding_and_sneaking), L1881 (rule_advantage->abil_old_gods), L1927 (rule_advantage->abil_implacable), L161/L183/L207-L209 (class_* GATES lang_*)'
+  reason: >-
+    All 69 existing linked assertions on the four Core class passages are structurally valid and
+    should be preserved byte-for-byte (zero replacements or removals needed), but complete passage
+    reading reveals genuine additive gaps beyond lexical advantage cues: five missing rule_advantage
+    dependencies, missing per-class weapon constraints (item_weapon), missing Grit stat-choice
+    inputs (Strength/Dexterity), three missing Thievery subsystem links (rule_climbing,
+    rule_hiding_and_sneaking, rule_traps), missing Wizard Learning Spells link to spell_wizard_spells,
+    two unmodeled zero-slot gear exemptions (Priest holy symbol and Thief secreted tools), and
+    Priest's named starting languages (Celestial [registered deg=0], Diabolic, Primordial).
+affected_canonical_ids:
+- abil_backstab
+- abil_charisma
+- abil_constitution
+- abil_dexterity
+- abil_grit
+- abil_hauler
+- abil_intelligence
+- abil_learning_spells
+- abil_strength
+- abil_thievery
+- abil_weapon_mastery
+- abil_wisdom
+- cbt_armor_class
+- cbt_attack_roll
+- cbt_damage_roll
+- cbt_initiative
+- class_fighter
+- class_priest
+- class_thief
+- class_wizard
+- exp_level
+- item_armor
+- item_magic_item
+- item_spell_scroll
+- item_weapon
+- lang_celestial
+- lang_diabolic
+- lang_primordial
+- rule_advantage
+- rule_check
+- rule_climbing
+- rule_damage
+- rule_gear_capacity
+- rule_hiding_and_sneaking
+- rule_hit_points
+- rule_spellcasting_check
+- rule_talent_roll
+- rule_traps
+- spell_priest_spells
+- spell_turn_undead
+- spell_wizard_spells
+- sys_alignment
+- sys_deity
+- sys_language
+- tbl_fighter_talents
+- tbl_priest_spells_known
+- tbl_priest_talents
+- tbl_thief_talents
+- tbl_wizard_spells_known
+- tbl_wizard_talents
+evidence:
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T01.54.30.515Z/scope.txt
+  checksum: sha256:57237c4e5341af8230e85b836864f7ad6f73c0fc819c56a5aa23b5b6364cf439
+  role: scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T01.54.30.515Z/analyst.json
+  checksum: sha256:2a41568d901ac8bc3dcb0ec9c3e2342042d39740999fe63088d081c0c83a7de7
+  role: analyst
+- path: rulesets/shadowdark/manifests/INT-20261225-010.json
+  checksum: sha256:6eb05ad3e02731f63feb0ca55dad6e6735cd5bacad3bd317ab90497df6d48bb3
+  role: INT-20261225-010
+- path: reports/shadowdark_dependency_queue.json
+  checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+  role: shadowdark_dependency_queue
+- path: reports/shadowdark_dependency_progress.jsonl
+  checksum: sha256:e517a6808a96ee7cedf79764e0763e28431c48645df84e39fdfd00e713bf5251
+  role: shadowdark_dependency_progress
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+  role: constitution
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:b80a4ac801861be07c4b82280b1de01284a07d4a0c1ff8d1d97b59bf64e3b759
+  role: ruleset
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: passages_sd
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: passages_cs1
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: passages_cs2
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: passages_cs3
+- path: books/shadowdark/cs1/jsonl/edge_link_report.json
+  checksum: sha256:4981a89c78035c25c8c8839e0146a9a1b36d4085d98e6f7109fe81e1932d2d2e
+  role: edge_link_report
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:4e266a5c5efbe6cc098deafa8a85595937598ef75a3f4063526bbc588505a208
+  role: edge_passage_links
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:80c80de1bee65ed0791bec6dd3a9d47d4004b395f62c6f105dba10391801855c
+  role: edge_link_report
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:0c9bcdacf47fb6873080f5f035a9e19ab2e75a0e917aefe28abe8fdf4ae85475
+  role: edge_passage_links
+- path: books/shadowdark/cs3/jsonl/edge_link_report.json
+  checksum: sha256:ccf42b1e4570d591ac3d3e6b132be75e3ec1598adcbcb5cbf275a71c544249b6
+  role: edge_link_report
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:1b1e9e742ebcaff9a6430a8bde674d7fdaf67e08e19b0aa23fa2fdd2cf94dc9c
+  role: edge_passage_links
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:86797bdaed621375b652abf7679fd28c418ca86b48cfc63fec3c1033abed8e0c
+  role: edge_link_report
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:f9a391fb03468223d93461ca7824ca219221c2cfcfc7217c2b8672f57b8f589f
+  role: edge_passage_links
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:2c7fe03398fd7c7013f7bf17198baba2ed5cf81727788b8cf6124cc8bb7e6e8f
+  role: edges_master
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:d42c724a5a79ad6d4102c242512cca6116dacab8373f85471566dc8cff6294f2
+  role: graph
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:e160e87bb85ae65c7bda6ba1822ffd96413c4f5877fdc52865b2fa97d43a76ae
+  role: nodes_master
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:233cde06b11cf1a5c9627a451328a10155c3784e0f570e046941a9e5d46236ce
+  role: assertion_evidence
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:bcc0a02cf040c148c26950a4c90fa289a80303ac75decb6007359abc5d525aa5
+  role: nodes
+options_considered:
+- '1A + 2A + 3A + 4A (Recommended): Preserve all 69 existing assertions; add 5 rule_advantage edges, 6 direct feature/subsystem edges (Grit STR/DEX, Thievery climbing/hiding/traps, Learning Spells->wizard spells), 4 class_* CONSTRAINS item_weapon edges, 2 zero-slot gear exemptions directly on class_priest and abil_thievery (0 new registrations), and 3 Priest starting language GATES edges (activating registered lang_celestial deg=0).'
+- '1A + 2A + 3B + 4A: Same as above, except register two new nodes item_holy_symbol and item_thieves_tools (parallel to DEC-2026-0142 item_typical_clothing) with GATES + EXCLUDED_FROM rule_gear_capacity.'
+- '1A + 2A + 3A + 4B: Zero node registrations and zero registered activations (keep Priest starting languages on L171 sys_language only).'
+recommended_resolution: >-
+  1A + 2A + 3A + 4A in one purely additive CSV GUP under Constitution 1.12 (0 replacements, 0
+  removals, 0 new node registrations, 1 registered activation of lang_celestial). Retain L4->L144
+  and L86->L144 damage paths with no direct rule_damage shortcut, keep per-class weapon/armor lists
+  and numeric dice/table cells in prose, and preserve uniform Talent Table Row 12 and L1687 handling.
+expected_migration_impact: >-
+  Purely additive single CSV GUP appending 17-22 ordinary assertions (exact count depends on Q1/Q3/Q4
+  choices; 20 additions under recommended 1A+2A+3A+4A -> 2,155 assertions, 781 canonical nodes if
+  lang_celestial activates, 1,071 registry rows; 22 additions and 783/1,073 if Option 3B registers
+  item_holy_symbol and item_thieves_tools). Zero existing assertion identities changed or retired;
+  all 269 evidence payloads preserved with snapshot rebind only.
+governance_impact: >-
+  No constitution, vocabulary, schema, or profile changes under Constitution 1.12. Recompute node
+  degrees; activate registered lang_celestial (deg 0 -> 1) if Option 4A is chosen, or register 2
+  item_* nodes if Option 3B is chosen.
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: >-
+    Rule on SD-CORE-CLASS-EFFECTS Q1-Q4 for Fighter, Priest, Thief, and Wizard on
+    rotation/shadowdark-core-class-effects and return Decision to Analyst for immediate Builder relay.
