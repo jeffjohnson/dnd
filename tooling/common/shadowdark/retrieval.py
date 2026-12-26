@@ -579,6 +579,60 @@ def _is_core_support(record):
     return (record["assertion_id"], record["passage_id"]) in _CORE_SUPPORT_KEYS
 
 
+# DEC-2026-0172. Local restatements have no spell-list or duration semantics.
+_SUPPLEMENT_SUPPORT = (
+    (5612, '01e8df92d0b239ff884eef4a4b9c78d840e94789393be5a74eff5fc7f755e2f6', 'shadowdark:CS2:fortress-of-the-burning-brothers:iron-fortress-1-19:13-desecrated-temple', '4e3189b301178b0e54c00279a579345ac86456011e80d578dac2003d6e53de5d', [5]),
+    (5630, 'd1183e6a3e07664d81ff231c6a03f283a5ce2e62c205ffb54401c911ca612183', 'shadowdark:CS2:fortress-of-the-burning-brothers:iron-fortress-1-19:13-desecrated-temple', '4e3189b301178b0e54c00279a579345ac86456011e80d578dac2003d6e53de5d', [6]),
+    (5631, 'bc9d85385696e9d7020741e08ea8904a19eae3f4783500c0846eed3855e36b1c', 'shadowdark:CS2:fortress-of-the-burning-brothers:iron-fortress-1-19:13-desecrated-temple', '4e3189b301178b0e54c00279a579345ac86456011e80d578dac2003d6e53de5d', [6]),
+    (5612, '01e8df92d0b239ff884eef4a4b9c78d840e94789393be5a74eff5fc7f755e2f6', 'shadowdark:CS2:fortress-of-the-burning-brothers:mines-20-35:30-silent-gallery', '51774b9975377b3741a3d82e7afdfc643156f39a733ed79bbb9fe55c76798f30', [6]),
+    (5779, '8a534025eff441044e064288f349f78c791384d40201cc52c25fb7e5660897f4', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:areas-1-29:21-hidden-hoard', '3dbbdb204f2d33c1ec1528611b47e341f170b632135daccaacf96a3d1ff7f3ba', [5]),
+    (5668, 'bdab76e22cf14a656040c19baad472fcd63d495dca3c72ec5f88d5f0fcedab3e', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [11]),
+    (5672, '0a57f27fc9daa8e2b217596b8de8693495b38b9522a96acc142a9c19335628e7', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [13, 19]),
+    (5673, 'e590281dadaff3078838d30b411266523e521e7bc73a9a48eaeb93c54fc77ffa', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [13, 19]),
+    (5674, 'd1396237e694cb6e05070606f161cdcebdace21148745077e2bc9e3c249a4aa3', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [13, 19]),
+    (5675, 'c3e2045ed046de5b7708b4b92d38b0542442b8800be88518b1d7a4a9d256c938', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [13, 19]),
+    (5676, 'e03b9cf377a73d3e002ed75a9f409d8e05880575472db9340aa9dcc4b328647a', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [13, 19]),
+    (5677, 'c9e46c7cbf9a398e91fd6248739219a7ea6e4520c44a025f2f1f2f764a14d89c', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [13, 19]),
+    (5756, 'cefc2b71ee4a911783c39b576750c7b99c3ec1e273a3f3fd616efe7a934b2674', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [15]),
+    (5779, '8a534025eff441044e064288f349f78c791384d40201cc52c25fb7e5660897f4', 'shadowdark:CS3:hoard-of-the-sea-wolf-king:join-the-dark:map-navigation-notes', '2403d930979fe38d3d8e2938be42e264f056cbf2c4f609d45987110d7e0adbfa', [15]),
+)
+_SUPPLEMENT_KEYS = {(aid, pid) for _, aid, pid, _, _ in _SUPPLEMENT_SUPPORT}
+
+
+def has_supplement_support(edges):
+    if len(edges) <= 5168:
+        return False
+    patch = edges[5168:5792]
+    if hashlib.sha256(json.dumps(patch, sort_keys=True).encode()).hexdigest() != "a82cf3f360d584c9b21713b940df2751eb116c1ea6fcc7df70008c448573c450":
+        raise ValueError("Partial or altered DEC-2026-0172 supplement patch")
+    return True
+
+
+def _supplement_support(edges, passages):
+    by_id = {p["passage_id"]: p for p in passages}
+    for line, aid, pid, sha, lines in _SUPPLEMENT_SUPPORT:
+        row = edges[line-2]
+        p = by_id.get(pid)
+        if (not p or p["citation_code"] != row["book"] or row["book"] not in ("CS1", "CS2", "CS3")
+                or compute_assertion_id("shadowdark", row) != aid
+                or hashlib.sha256(p["text"].encode()).hexdigest() != sha
+                or not all(p["text"].splitlines()[i-1].strip() for i in lines)):
+            raise ValueError(f"Changed supplement support for {pid} / {aid}")
+        yield dict(ruleset_id="shadowdark", assertion_id=aid, book=row["book"],
+                   edge_type=row["edge_type"], source_node_id=row["source_id"], target_node_id=row["target_id"],
+                   primary=False, role="support", observed_tier=None, list_class_id=None,
+                   **{k: p[k] for k in ("source_id", "source_sha256", "passage_id",
+                                        "section", "page_start", "page_end", "is_optional")})
+
+
+def _is_supplement_support(record):
+    return (record["assertion_id"], record["passage_id"]) in _SUPPLEMENT_KEYS
+
+
+def _is_local_support(record):
+    return _is_core_support(record) or _is_supplement_support(record)
+
+
 def _snapshot(*, include_shared_duration=None, require_post_split=None, include_supplement_spell_lists=None):
     """Validate the graph and replay required source books before accepting evidence."""
     inputs = {}
@@ -634,6 +688,8 @@ def _snapshot(*, include_shared_duration=None, require_post_split=None, include_
 
     passages = []
     replay_books = sorted(SHARED_BOOKS | ({"CS3"} if include_supplement_spell_lists else set()))
+    if has_supplement_support(edges):
+        replay_books = sorted(BOOKS)
     for book in replay_books:
         base = ROOT / "books" / "shadowdark" / book.lower()
         path = base / "jsonl" / "passages.jsonl"
@@ -655,6 +711,8 @@ def _snapshot(*, include_shared_duration=None, require_post_split=None, include_
     )
     if has_core_support(edges):
         records.extend(_core_support(edges, passages))
+    if has_supplement_support(edges):
+        records.extend(_supplement_support(edges, passages))
     if any(hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != h for f, h in inputs.items()):
         raise ValueError("Inputs changed during validation")
     snapshot = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
@@ -813,6 +871,15 @@ def scoped_node_evidence(
             raise ValueError("Missing or changed DEC-2026-0169 Core support")
     elif extra:
         raise ValueError("Premature Core support")
+    local = [r for r in records if _is_supplement_support(r)]
+    if has_supplement_support(edges):
+        expected = list(_supplement_support(edges, passages))
+        actual = [{k:v for k,v in r.items() if k not in ("snapshot_sha256","schema_version")} for r in local]
+        if sorted(actual, key=lambda r: (r["assertion_id"], r["passage_id"])) != sorted(
+                expected, key=lambda r: (r["assertion_id"], r["passage_id"])):
+            raise ValueError("Missing or changed DEC-2026-0172 supplement support")
+    elif local:
+        raise ValueError("Premature supplement support")
     evidence_by_aid = defaultdict(list)
     for r in records:
         if r.get("role") != "support":
@@ -832,7 +899,7 @@ def scoped_node_evidence(
             or r["source_sha256"] != p["source_sha256"]
         ):
             raise ValueError(f"Stale or mismatched evidence record for {r['assertion_id']} / {pid}")
-        if r.get("edge_type") == "FEEDS_INTO" and not _is_core_support(r):
+        if r.get("edge_type") == "FEEDS_INTO" and not _is_local_support(r):
             if r.get("observed_tier") is not None or r.get("list_class_id") is not None:
                 raise ValueError(f"List/tier fields forbidden on duration evidence {r['assertion_id']}")
             if p.get("unit_type") != "spell" or not FOCUS_DURATION_RE.search(p["text"]):
@@ -841,7 +908,7 @@ def scoped_node_evidence(
 
     # Check completeness of any FEEDS_INTO duration evidence groups present.
     for aid, evs in evidence_by_aid.items():
-        if any(r["edge_type"] == "FEEDS_INTO" and not _is_core_support(r) for r in evs):
+        if any(r["edge_type"] == "FEEDS_INTO" and not _is_local_support(r) for r in evs):
             if {r["book"] for r in evs} != SHARED_BOOKS or sum(bool(r["primary"]) for r in evs) != 1:
                 raise ValueError(f"Missing primary or secondary shared duration evidence for {aid}")
 
@@ -905,7 +972,7 @@ def scoped_node_evidence(
                 or ev["target_node_id"] != row["target_id"]
             ):
                 raise ValueError(f"Swapped or mismatched evidence endpoints for {aid}")
-            if ev["edge_type"] == "FEEDS_INTO" and not _is_core_support(ev):
+            if ev["edge_type"] == "FEEDS_INTO" and not _is_local_support(ev):
                 p = passages_by_id[ev["passage_id"]]
                 if norm_heading(p["section"]) != norm_heading(row["target_label"]):
                     raise ValueError(f"Swapped spell target in duration evidence for {aid}: {p['section']}")

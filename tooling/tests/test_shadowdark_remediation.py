@@ -267,6 +267,10 @@ class TestSharedEvidence(unittest.TestCase):
             core = list(retrieval._core_support(self.edges, reversed(self.passages)))
             self.assertEqual(len(core), 56)
             projected.extend(core)
+        if retrieval.has_supplement_support(self.edges):
+            supplement = list(retrieval._supplement_support(self.edges, reversed(self.passages)))
+            self.assertEqual(len(supplement), 14)
+            projected.extend(supplement)
         self.assertEqual(projected, [{k: v for k, v in r.items() if k not in {"snapshot_sha256", "schema_version"}}
                                      for r in self.records])
         incomplete = [p for p in self.passages if p["passage_id"] != "shadowdark:CS1:magic:witch-spell-list:tier-1"]

@@ -2796,6 +2796,17 @@ Isolated graph export rejected abil_spellcasting under Shadowdark 1.3. [Escalati
 
 [DEC-2026-0173](rulesets/shadowdark/escalations/decisions/DEC-2026-0173.yaml) `sha256:8b12ca1ccdae4613cd6350318ac93d9087bfed252d13306e70f4fb9ec4ab41e5` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T13.31.51.755Z.yaml). Export taxonomy and invariants checked. Only the proposed row 611 and associated registration, references and checksums change. Return to Builder.
 
+### Entry 329 — 2026-12-26 — Builder revises supplement dependencies after Graph Review
+
+Preserved INT-20261226-015 and both queue files. Staged 72 ordinary and 552 pending additions, 5 activations and 111 registrations. Verified 5,792 citations, 1,191 nodes, 1,222 registry rows, 325 rebound evidence records plus 14 local witnesses, 3,675 unrestricted queries and 18,720 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Five focused tests passed, including tampered identities and incomplete activations.
+
+- [GUP-MIG-DEC-2026-0171-r02.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0171-r02.yaml) `sha256:292df0253e593c9b7a8be3df72dbd69499e3afe8691e5a111219ea1ddd3051c6`
+- [GUP-MIG-DEC-2026-0171-r02.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0171-r02.edges.csv) `sha256:4e89ea0febf8006f3c27bb450bc9ad69bbc6ce40bca207f157fed30abed7412a`
+- [GUP-MIG-DEC-2026-0171-r02.validation.json](build/reports/GUP-MIG-DEC-2026-0171-r02.validation.json) `sha256:7d6f86e713d8f5383948847fd3cd727ad424d9fd8030966a3968d734cab5170a`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0171/r02/projection.json) `sha256:98a56412c1522afa1dfed83d8695c19eff4ac23db5f4ea3b619e9fcf55348970`
+
+Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.

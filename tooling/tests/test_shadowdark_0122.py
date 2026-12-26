@@ -552,7 +552,8 @@ class ReleasedDec0122Coverage(unittest.TestCase):
         self.assertTrue(expected_aids <= live_aids)
         snapshot_edges, evidence = retrieval.verified_snapshot()
         expected = 269 if retrieval.has_integrated_supplement_spell_lists() else 45
-        self.assertEqual(len(evidence), expected + (56 if retrieval.has_core_support(snapshot_edges) else 0))
+        self.assertEqual(len(evidence), expected + (56 if retrieval.has_core_support(snapshot_edges) else 0)
+                         + (14 if retrieval.has_supplement_support(snapshot_edges) else 0))
         nodes_map = {n["id"]: n for n in graph.nodes}
         for nid, spec in mig0122.EXPECTED_ENDPOINT_DEGREES.items():
             self.assertGreaterEqual(int(nodes_map[nid]["degree"]), spec["after"][0], nid)

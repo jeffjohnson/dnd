@@ -132,7 +132,7 @@ def check_projection(root, backup, graph, batch, data):
 def check_coverage(root, graph, evidence):
     # Only the historical spell subset has the original tier and Focus counts.
     # Keep the complete, verified input for every scoped traversal below.
-    spell_records = [r for r in evidence if not retrieval._is_core_support(r)]
+    spell_records = [r for r in evidence if not retrieval._is_local_support(r)]
     core = [r for r in evidence if retrieval._is_core_support(r)]
     if retrieval.has_core_support(graph.edges):
         path = root / BOOK / "jsonl/passages.jsonl"
@@ -144,6 +144,18 @@ def check_coverage(root, graph, evidence):
                     for r in core), "Core support snapshot mismatch")
     else:
         require(not core, "Unexpected Core support evidence")
+    supplement = [r for r in evidence if retrieval._is_supplement_support(r)]
+    if retrieval.has_supplement_support(graph.edges):
+        passages = (json.loads(line) for book in ("cs1", "cs2", "cs3")
+                    for line in (root / BOOK.parent / book / "jsonl/passages.jsonl").read_bytes().splitlines())
+        expected = list(retrieval._supplement_support(graph.edges, passages))
+        observed = [{k: v for k, v in r.items() if k not in ("schema_version", "snapshot_sha256")}
+                    for r in supplement]
+        require(len(expected) == 14 and observed == expected, "Changed supplement support evidence")
+        require(bool(spell_records) and all(r["schema_version"] == 1 and r["snapshot_sha256"] == spell_records[0]["snapshot_sha256"]
+                    for r in supplement), "Supplement support snapshot mismatch")
+    else:
+        require(not supplement, "Unexpected supplement support evidence")
     tier_ev = [
         r for r in spell_records
         if r["edge_type"] == "CLASSIFIED_AS" and r["target_node_id"].startswith("rule_spell_tier_")
