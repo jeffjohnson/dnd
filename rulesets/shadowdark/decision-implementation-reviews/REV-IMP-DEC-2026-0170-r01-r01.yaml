@@ -1,0 +1,80 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+decision_input:
+  id: DEC-2026-0170
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0170.yaml
+  checksum: sha256:baf18f075836dbd6d476136cfa8ca586933df83b777053bc9629ebc2bb3cb216
+id: REV-IMP-DEC-2026-0170-r01-r01
+artifact_kind: decision_implementation_review
+status: approved
+overall_disposition: approved
+reviewed_by: reviewer
+reviewed_implementation:
+  id: IMP-DEC-2026-0170-r01
+  path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0170-r01.yaml
+  checksum: sha256:9f60b38ea581e5f054cf5e9646be5f271e09f1131672c5db0378593b528b2d6f
+acceptance_dispositions:
+- acceptance_test_index: 1
+  disposition: verified
+  evidence: Verified all 56 Core witnesses against DEC-2026-0169, canonical order, line identities and text hashes.
+    Retained 269 spell records including four Focus witnesses. Full scoped traversal, reversed replay and corruption
+    checks passed.
+- acceptance_test_index: 2
+  disposition: verified
+  evidence: Three post-release suites and graph validation passed. Verified 13 release files and 13 backups, 5168
+    unique primary citations and 3416 prior removal cases. Only the two authorized tooling paths changed. Release
+    data and approved inputs remain unchanged.
+independent_validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -m unittest tooling.tests.test_shadowdark_0116.ReleasedFocusCoverage tooling.tests.test_shadowdark_remediation.TestSharedEvidence
+    exit_code: 0
+    result: passed
+    summary: 15 tests, 2 skipped. Reversed spell and passage inputs reproduce the complete ordered evidence set.
+  - command: .venv/bin/python -m unittest discover -s tooling/tests
+    exit_code: 0
+    result: passed
+    summary: 286 tests, 50 skipped.
+  - command: .venv/bin/python -m unittest discover -s tooling/reviewer/tests
+    exit_code: 0
+    result: passed
+    summary: 103 tests, 23 skipped.
+  - command: cd local-rag && .venv/bin/python -m unittest discover -s .
+    exit_code: 0
+    result: passed
+    summary: 17 tests passed.
+  - command: .venv/bin/python -m adnd1e_integrator --ruleset-id shadowdark validate
+    exit_code: 0
+    result: passed
+    summary: No graph findings on 5168 edges and 1075 active nodes.
+  - command: .venv/bin/python /tmp/check170rv.py
+    exit_code: 0
+    result: passed
+    summary: Both historical and current coverage inputs passed. Eight negative controls rejected missing, substituted,
+      stale, reordered, premature and endpoint-altered evidence, a missing spell and a partial patch.
+  - command: .venv/bin/python /tmp/post169.py
+    exit_code: 0
+    result: passed
+    summary: Matched 13 release hashes to the approved projection, 13 backups to INT-20261226-014, checked degrees
+      and links and replayed 3416 removal paths across 18 earlier entries.
+implementation_files:
+- path: tooling/integrator/src/adnd1e_integrator/release_focus_0116.py
+  checksum: sha256:11d335edb7db7ab3ebc75589f11f6bb506368eacafc5e5cac30453d49cc0884e
+- path: tooling/tests/test_shadowdark_remediation.py
+  checksum: sha256:659b30371f9742cccffae70c19dce4d2f6f553bc11c5058471abf7228c396d6f
+release:
+  path: rulesets/shadowdark/manifests/INT-20261226-015.json
+  checksum: sha256:bada97ec788e09b481cf986dc3985460fe42f021ce349c4eb34451cd58649cb8
+  role: INT-20261226-015
+implementation_commit: 66dc53366c417d0a4d7c21d5e7ca784a0baa3ac5
+handoff:
+  next_role: none
+  readiness: terminal
+  blocking_ids: []
+  reason: Independent implementation review complete under DEC-2026-0170.

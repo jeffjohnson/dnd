@@ -2753,6 +2753,10 @@ Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved
 
 [Implementation](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0170-r01.yaml) `sha256:9f60b38ea581e5f054cf5e9646be5f271e09f1131672c5db0378593b528b2d6f` retains historical checks for 269 spell records including four duration records. Verified 56 extra supports independently, including corruption cases, and passed the complete evidence set to traversal. Reversed source passages reproduce the published evidence. All post-release suites passed. Await independent implementation review before merge.
 
+### Entry 320 — 2026-12-26 — Reviewer verifies Core and spell evidence compatibility
+
+[Independent implementation review](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0170-r01-r01.yaml) `sha256:19d4f0eae61dca325000d5045173bb19205606e6695bba6acf1aa463a15d6502` verifies both DEC-2026-0170 acceptance tests. Confirmed 269 historical spell records including four Focus witnesses, 56 ordered Core supports and rejection of eight corrupted inputs. All three post-release suites passed. Rechecked 13 live hashes, 13 backups, 3,416 earlier removal cases and zero graph findings. The implementation review is terminal. Integrator resumes release checks under step 3.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
