@@ -2664,6 +2664,17 @@ Builder returned the [r01 Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-
 
 [DEC-2026-0167](rulesets/shadowdark/escalations/decisions/DEC-2026-0167.yaml) `sha256:cbc1bd135bf82a9bf070d1c8906891f0b84822ac6d43fb9273c8bc3c5b86a87f` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T11.15.13.312Z.yaml). Preserve the 207 passages and original seal. Amend nine rows and add Bound at 1257. Require 5,086 unique citations and joint authority for r02. Return to Analyst for Builder relay.
 
+### Entry 306 — 2026-12-26 — Builder revises residual monster dependencies
+
+Consumed r01 Review under joint DEC-2026-0166 and DEC-2026-0167. Corrected nine rows and added Bound termination at 1257 with negative controls. Preserved INT-20261226-013 and both queue files. Staged 1,257 ordinary and nine pending additions, 150 activations and three registrations. Verified 5,086 citations, 1,038 nodes, 1,095 registry rows, 269 rebound evidence records, 3,405 unrestricted queries and 38,100 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Six focused tests passed, including nested Drow evidence and fail-closed tests.
+
+- [GUP-MIG-DEC-2026-0166-r02.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0166-r02.yaml) `sha256:ec75ee8a7a035fd69f0076a3a2743001bfc6b617415b04c993a666c2e671e3ac`
+- [GUP-MIG-DEC-2026-0166-r02.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0166-r02.edges.csv) `sha256:c7ae385e7698fef4a4b62f97e83520757d5beaafcd441210606a4f1c63d7ed04`
+- [GUP-MIG-DEC-2026-0166-r02.validation.json](build/reports/GUP-MIG-DEC-2026-0166-r02.validation.json) `sha256:f31ecefdc165b530bb7b79a1c4c4f86825aba61f8c757e575c8af2345506f007`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0166/r02/projection.json) `sha256:8b031a7f439fadcb1a942b2287595d2cd9d8401443df24f45fa8badde14f2889`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
