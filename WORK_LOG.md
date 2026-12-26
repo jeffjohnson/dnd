@@ -2455,6 +2455,17 @@ On rotation/shadowdark-dragon-lair from e3da554018e0faf312281a28b5d9988bdc952f51
 
 [DEC-2026-0160](rulesets/shadowdark/escalations/decisions/DEC-2026-0160.yaml) `sha256:a109f5adf4eee3ab7f28ca3e7037b8e8894507a8fabb838d71bbb9414f78aac5` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T08.16.34.196Z.yaml). Five dependent additions on one shared Dragons registration. Preserve the existing quality rule and four table paths. No progress ledger change. Return to Analyst for Builder relay.
 
+### Entry 273 — 2026-12-26 — Builder stages dragon lair treasure
+
+Preserved INT-20261226-008 and both immutable inventories. Projected five dependent additions and one registration. Verified 3,237 citations, 843 nodes, 1,079 registry rows, 269 rebound evidence records and four isolated standard integration hashes. Checked 135 unrestricted retrievals and 330 endpoint checks across 15 scopes. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed. Three seeds and publication matched.
+
+- [GUP-MIG-DEC-2026-0160-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0160-r01.yaml) `sha256:71c53278a8c7d71e44654a4d46d53db90b82d17c1ad23ad5732fded751c5ae59`
+- [GUP-MIG-DEC-2026-0160-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0160-r01.edges.csv) `sha256:ac42f31fd90d68a91b792ad7fc015ca5075bc9e2ea4dd4ac6db886cc79571a94`
+- [GUP-MIG-DEC-2026-0160-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0160-r01.validation.json) `sha256:245232e9baf94a1f75d9e7f9dc529e05dfedd828c02635d9728f162adb67d3fc`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0160/r01/projection.json) `sha256:b2ea872b1e1ad1c5f0973efe0655ee2943ea487a69c5ddf890579ed8bad82c05`
+
+Independent Graph Review requires a sealed source inventory and the registration decision in both Review and Approved.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resolve the dragon lair rule under DEC-2026-0157 before CS1.
