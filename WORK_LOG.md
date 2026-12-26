@@ -2288,6 +2288,10 @@ Integrator must verify the pins against INT-20261226-002 and complete DEC-2026-0
 
 On rotation/shadowdark-higher-treasure from 04924b4ff56638fc135ef7b1af733ac3bee945d8 verified INT-20261226-003, four signed releases and 8 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T06.23.33.386Z.yaml) `sha256:052990b51a2d61df498f85f8ab0ff411c099ac4befafece80591f38e257c4d24`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T06.23.33.386Z/scope.txt) `sha256:46afa82a8eee17dcc5944f6d7294eb480fc8a12e45b97034c203ba116af56bf1` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T06.23.33.386Z/analyst.json) `sha256:0a4113a9452feb6d0df65a78bb896d069f20e565f654790f6e55897118b68b61` cover 106 nonblank lines, 145 findings and 2 linked assertions. DEC-2026-0154 follow-up outside the queue. The two local healing expressions disagree with the general item. Named blessings and the guaranteed Wish require separate analysis.
 
+### Entry 247 — 2026-12-26 — Architect rules on higher treasure results
+
+[DEC-2026-0155](rulesets/shadowdark/escalations/decisions/DEC-2026-0155.yaml) `sha256:4a7a27e6b644dca7bbe67e7b3c8ba150cc7b13d00bf8831d338e68de44831b13` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T06.23.33.386Z.yaml). Authorize 83 ordinary additions only. Preserve conflicting potion values, trace blessings separately from spells and scope guaranteed Wish success to the diamond. Keep the ledger unchanged. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward check higher treasure tables under DEC-2026-0154, then resume the monster queue.
