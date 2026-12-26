@@ -2259,6 +2259,17 @@ On rotation/shadowdark-core-remaining-tables from dd1b7f51f340d86f2cceacab3c003e
 
 [DEC-2026-0154](rulesets/shadowdark/escalations/decisions/DEC-2026-0154.yaml) `sha256:c66e10c6e9a4986e8e7ecc1dc6c2bf0a685b7fdb5421f1eff7154e333ee72e3e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T05.55.55.304Z.yaml). Trace 183 results and procedure inputs. Register Elementals and Monster Attacks. Preserve the local potion amount alongside the general entry without assigning precedence. Track both higher bands separately. Return to Analyst for Builder relay.
 
+### Entry 243 — 2026-12-26 — Builder stages remaining Core tables
+
+Preserved INT-20261226-002 and both immutable inventories. Projected 177 ordinary and six dependent additions with two registrations. Verified 2,479 citations, 789 nodes, 1,078 registry rows, 269 rebound evidence records and four isolated standard integration hashes. Corrected the treasure row locators before publication. Checked 1,320 unrestricted retrievals and 6,270 endpoint checks including all 15 contextual references. Keep p. 273 and p. 310 independently discoverable. Builder suite 972 run, 39 skipped, no failures. Five focused tests passed. Three seeds and publication matched.
+
+- [GUP-MIG-DEC-2026-0154-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0154-r01.yaml) `sha256:d08947e45e06ae69ee16987acc0dc0bfeb036b6b0b2cf0e7205136c9a52d60dd`
+- [GUP-MIG-DEC-2026-0154-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0154-r01.edges.csv) `sha256:87cdabd7fab1ac626e2ce7f223191433b0d8d85711f29e9f9b84d0142d8b4dd0`
+- [GUP-MIG-DEC-2026-0154-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0154-r01.validation.json) `sha256:f10f8136b05a949b55425ce46f668d002503786792d42eb417e3e0c2a5de1393`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0154/r01/projection.json) `sha256:08b95974b11826c4e4ae2ab0fc959a473c7871fb04e05954a4eb7e4d58d00e9f`
+
+Independent Graph Review requires a sealed source inventory and both registration decisions in both Review and Approved.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resume the remaining 9 Core passages.
