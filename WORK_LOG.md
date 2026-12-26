@@ -2420,6 +2420,10 @@ Integrator may proceed under DEC-2026-0158 after verifying all pins against INT-
 
 On rotation/shadowdark-monsters-remorhaz-wyvern from 4f2841d33ee71e51335df276581e55e647f88395 verified INT-20261226-007, four signed releases and 21 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T07.54.48.570Z.yaml) `sha256:b5c0fab07fece44c0d0e00dca99bda735ffc28ddf73f12827e767df85402ee08`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.54.48.570Z/scope.txt) `sha256:0a6cc9e25821b0878a065ebbd467a11ac1157ce07552fd5bec39282b2eb4303d` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.54.48.570Z/analyst.json) `sha256:06e2039ae617a718c6ff0480c1f8528915c0dad8a759d3c067b8e70da763041d` cover 178 nonblank lines, 407 findings and 1 linked assertions. Eleven unused primary identities plus Cobra require activation. Preserve four previously active identities.
 
+### Entry 267 — 2026-12-26 — Architect rules on Remorhaz through Wyvern
+
+[DEC-2026-0159](rulesets/shadowdark/escalations/decisions/DEC-2026-0159.yaml) `sha256:c59b2fead9bc40d607bfadfa6ea82bf6cc982c7e9d7bb4fff55eb4b7a44d3a7b` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T07.54.48.570Z.yaml). Trace 191 dependencies and twelve activations. Preserve four active monsters and the Whispers Focus link. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Remorhaz. Track the dragon lair rule after monsters.
