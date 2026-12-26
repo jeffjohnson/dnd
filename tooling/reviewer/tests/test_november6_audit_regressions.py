@@ -573,10 +573,10 @@ def _validate_dec_0142_basic_gear_state(nodes_map, edges, authority=None):
         if got_deg is not None and int(got_deg) != exp_deg:
             raise ValueError(f"Partial DEC-2026-0142 release: wrong {nid} degree {got_deg!r} (expected {exp_deg})")
     gear_deg = (nodes_map.get("item_gear") or {}).get("degree")
-    if gear_deg is not None and int(gear_deg) != 26:
-        raise ValueError(f"Partial DEC-2026-0142 release: wrong item_gear degree {gear_deg!r} (expected 26)")
+    if gear_deg is not None and int(gear_deg) != 26 - int(_magic_02_complete(edges, authority)):
+        raise ValueError(f"Partial DEC-2026-0142 release: wrong item_gear degree {gear_deg!r}")
     weapon_deg = (nodes_map.get("item_weapon") or {}).get("degree")
-    if weapon_deg is not None and int(weapon_deg) != 44 + int(any(e == MAGIC_01_ROWS[7] for e in edges)):
+    if weapon_deg is not None and int(weapon_deg) != 44 + int(any(e == MAGIC_01_ROWS[7] for e in edges)) + 2 * int(_magic_02_complete(edges, authority)):
         raise ValueError(f"Partial DEC-2026-0142 release: wrong item_weapon degree {weapon_deg!r}")
 
     if authority is not None and "DEC-2026-0142" not in authority:
@@ -720,6 +720,37 @@ def _magic_01_complete(edges, authority):
     return True
 
 
+def _magic_02_rows():
+    import yaml
+    data = (ROOT / "rulesets/shadowdark/escalations/decisions/DEC-2026-0145.yaml").read_bytes()
+    if hashlib.sha256(data).hexdigest() != "a2e88e357e3b5c2eff29db8bf2ecff4ed930efba80315bf65c43e4c521f9632c":
+        raise ValueError("Changed DEC-2026-0145")
+    spec = yaml.safe_load(data)["canonical_migration"]
+    return spec["updates"], [x["row"] for x in spec["additions"]]
+
+
+MAGIC_02_UPDATES, MAGIC_02_ROWS = _magic_02_rows()
+MAGIC_02_IDS = {_dec_0141_assertion_id(r) for r in MAGIC_02_ROWS}
+MAGIC_02_IDS.update(x["assertion_id"] for x in MAGIC_02_UPDATES)
+
+
+def _magic_02_complete(edges, authority):
+    active = "DEC-2026-0145" in (authority or ())
+    ids = [_dec_0141_assertion_id(e) for e in edges]
+    if not active and not MAGIC_02_IDS.intersection(ids):
+        return False
+    if authority is not None and (not active or not MAGIC_01_AUTH <= set(authority)):
+        raise ValueError("Missing DEC-2026-0145 authority or predecessor")
+    if edges[2071:2105] != MAGIC_02_ROWS or len(MAGIC_02_IDS.intersection(ids)) != 39:
+        raise ValueError("Incomplete DEC-2026-0145 additions or updates")
+    if sum(i in MAGIC_02_IDS for i in ids) != 39:
+        raise ValueError("Duplicate DEC-2026-0145 row")
+    for change in MAGIC_02_UPDATES:
+        if edges[change["canonical_line"] - 2] != change["row"] or change["previous_assertion_id"] in ids:
+            raise ValueError("Stale DEC-2026-0145 replacement")
+    return True
+
+
 def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
     """Derive exact expected (nodes, edges) counts and reject partial DEC-2026-0122 through DEC-2026-0136 states."""
     expected_counts = (737, 1809)
@@ -832,10 +863,31 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
                             expected_counts = (769, 2037)
                             if _validate_dec_0142_basic_gear_state(nodes_map, edges, authority=authority):
                                 expected_counts = (780, 2071 if _magic_01_complete(edges, authority) else 2059)
+    if expected_counts == (780, 2071) and _magic_02_complete(edges, authority):
+        expected_counts = (780, 2105)
     return expected_counts
 
 
 class TestNovember6AuditRegressions(unittest.TestCase):
+    def test_magic_02_atomic_replacements(self):
+        auth = MAGIC_01_AUTH | {"DEC-2026-0145"}
+        projection = list(self.edges[:2071])
+        if len(projection) < 2071:
+            self.skipTest("Requires first Core magic item release")
+        for change in MAGIC_02_UPDATES:
+            projection[change["canonical_line"] - 2] = change["row"]
+        projection.extend(MAGIC_02_ROWS)
+        self.assertTrue(_magic_02_complete(projection, auth))
+        for partial, authority in [(projection[:-1], auth), (projection, MAGIC_01_AUTH),
+                                   (projection + MAGIC_02_ROWS[:1], auth)]:
+            with self.assertRaises(ValueError):
+                _magic_02_complete(partial, authority)
+        for change in MAGIC_02_UPDATES:
+            stale = list(projection)
+            stale[change["canonical_line"] - 2] = change["canonical"]
+            with self.assertRaises(ValueError):
+                _magic_02_complete(stale, auth)
+
     def test_magic_01_joint_release(self):
         self.assertFalse(_magic_01_complete([], set()))
         self.assertTrue(_magic_01_complete(MAGIC_01_ROWS, MAGIC_01_AUTH))
@@ -867,6 +919,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         cls.nodes_map = {n["id"]: n for n in cls.graph["nodes"]}
         cls.edges = cls.graph["edges"]
         cls.release_authority, cls.latest_manifest = _integrated_shadowdark_authority(ROOT)
+        cls.magic_02 = _magic_02_complete(cls.edges, cls.release_authority)
         cls.expected_counts = _expected_counts_for_graph(
             cls.nodes_map, cls.edges, authority=cls.release_authority
         )
@@ -1345,7 +1398,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0139_tavern_drinks_joint_release_and_partial_guard(self):
         """Recognize complete DEC-2026-0139 state, preserve prior identities, and reject partial removals/additions/activations."""
-        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071)):
+        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105)):
             self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139+ release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142"}
@@ -1405,8 +1458,8 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         ))
 
         if "DEC-2026-0139" in self.release_authority:
-            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071)))
-            expected_gear_deg = 26 if "DEC-2026-0142" in self.release_authority else 13
+            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105)))
+            expected_gear_deg = 26 - int(self.magic_02) if "DEC-2026-0142" in self.release_authority else 13
             self.assertEqual(self.nodes_map["item_gear"]["degree"], expected_gear_deg)
             self.assertEqual(self.nodes_map["item_clear_spirits"]["degree"], 1)
             self.assertEqual(self.nodes_map["item_autumn_mead"]["degree"], 1)
@@ -1459,7 +1512,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0140_packet_003_joint_release_and_partial_guard(self):
         """Recognize complete INT-20261225-003 baseline vs exact DEC-2026-0140 release and reject all partial states."""
-        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071)):
+        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105)):
             self.skipTest("Requires DEC-2026-0139 baseline or DEC-2026-0140+ release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142"}
@@ -1489,12 +1542,12 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         if "DEC-2026-0140" in self.release_authority:
             if "DEC-2026-0141" not in self.release_authority:
                 self.assertEqual(self.expected_counts, (767, 2034))
-            self.assertEqual(self.nodes_map["abil_constitution"]["degree"], 28)
+            self.assertEqual(self.nodes_map["abil_constitution"]["degree"], 28 + int(self.magic_02))
             has_cobra = MAGIC_01_AUTH <= self.release_authority
-            self.assertEqual(self.nodes_map["rule_hit_points"]["degree"], 59 if has_cobra else 58)
+            self.assertEqual(self.nodes_map["rule_hit_points"]["degree"], 59 + 2 * int(self.magic_02) if has_cobra else 58)
             self.assertEqual(self.nodes_map["exp_level_one"]["degree"], 9)
             self.assertEqual(self.nodes_map["sys_class"]["degree"], 9)
-            expected_weapon_deg = 43 + int("DEC-2026-0142" in self.release_authority) + int(has_cobra)
+            expected_weapon_deg = 43 + int("DEC-2026-0142" in self.release_authority) + int(has_cobra) + 2 * int(self.magic_02)
             self.assertEqual(self.nodes_map["item_weapon"]["degree"], expected_weapon_deg)
 
         # 1. Authority mismatches rejected
@@ -1545,7 +1598,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0141_magic_items_activation_and_partial_guard(self):
         """Accept only complete INT-20261225-004 baseline or complete DEC-2026-0141 release; reject partial/overbroad states."""
-        if self.expected_counts not in ((767, 2034), (769, 2037), (780, 2059), (780, 2071)):
+        if self.expected_counts not in ((767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105)):
             self.skipTest("Requires DEC-2026-0140 baseline or DEC-2026-0141+ release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0141", "DEC-2026-0142"}
@@ -1621,10 +1674,10 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0142_basic_gear_caltrops_and_partial_guard(self):
         """Accept only complete INT-20261225-005 baseline or complete DEC-2026-0142 release; reject all partial states."""
-        if self.expected_counts not in ((769, 2037), (780, 2059), (780, 2071)):
+        if self.expected_counts not in ((769, 2037), (780, 2059), (780, 2071), (780, 2105)):
             self.skipTest("Requires DEC-2026-0141 baseline or DEC-2026-0142 release")
 
-        prior_auth = set(self.release_authority) - {"DEC-2026-0142"} - MAGIC_01_AUTH
+        prior_auth = set(self.release_authority) - {"DEC-2026-0142"} - MAGIC_01_AUTH - {"DEC-2026-0145"}
         new_auth = prior_auth | {"DEC-2026-0142"}
 
         base_nodes = {k: dict(v) for k, v in self.nodes_map.items() if k not in DEC_0142_NEW_NODES}
@@ -1632,7 +1685,12 @@ class TestNovember6AuditRegressions(unittest.TestCase):
             base_nodes["item_gear"]["degree"] = 13
         if "item_weapon" in base_nodes:
             base_nodes["item_weapon"]["degree"] = 43
-        stripped_edges = [dict(e) for e in self.edges if not _is_dec_0142_scope_edge(e) and _dec_0141_assertion_id(e) not in MAGIC_01_IDS]
+        prior_edges = list(self.edges)
+        if self.magic_02:
+            prior_edges = prior_edges[:2071]
+            for change in MAGIC_02_UPDATES:
+                prior_edges[change["canonical_line"] - 2] = change["canonical"]
+        stripped_edges = [dict(e) for e in prior_edges if not _is_dec_0142_scope_edge(e) and _dec_0141_assertion_id(e) not in MAGIC_01_IDS]
         base_edges = stripped_edges + [dict(zip(DEC_0142_FIELDS, k)) for k in sorted(DEC_0142_OLD_UPDATES)]
 
         post_nodes = {k: dict(v) for k, v in base_nodes.items()}
@@ -1651,9 +1709,9 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         self.assertEqual(_expected_counts_for_graph(post_nodes, post_edges, authority=new_auth), (780, 2059))
 
         if "DEC-2026-0142" in self.release_authority:
-            self.assertEqual(self.expected_counts, (780, 2071 if MAGIC_01_AUTH <= self.release_authority else 2059))
-            self.assertEqual(self.nodes_map["item_gear"]["degree"], 26)
-            self.assertEqual(self.nodes_map["item_weapon"]["degree"], 45 if MAGIC_01_AUTH <= self.release_authority else 44)
+            self.assertEqual(self.expected_counts, (780, 2105 if self.magic_02 else 2071 if MAGIC_01_AUTH <= self.release_authority else 2059))
+            self.assertEqual(self.nodes_map["item_gear"]["degree"], 26 - int(self.magic_02))
+            self.assertEqual(self.nodes_map["item_weapon"]["degree"], 47 if self.magic_02 else 45 if MAGIC_01_AUTH <= self.release_authority else 44)
             self.assertEqual(self.nodes_map["item_magic_item"]["degree"], 140)
             self.assertNotIn("item_house_ale", self.nodes_map)
             for nid, deg in DEC_0142_NEW_NODE_DEGREES.items():
@@ -1763,7 +1821,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))
