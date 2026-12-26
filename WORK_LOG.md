@@ -2205,6 +2205,15 @@ Preserved INT-20261225-014 and the immutable inventories. Projected 90 ordinary 
 
 Independent Graph Review requires a sealed source inventory and exact Grimlow activation in both Review and Approved.
 
+### Entry 234 — 2026-12-26 — Graph Reviewer approves Wizard Mishaps
+
+Verified all 25 listed Decision inputs despite the acceptance text counting 24. Independently reconciled 113 Analyst and 88 sealed reader findings across 45 nonblank lines. Passed 93 distinct removal tests, 435 queries and 2,910 endpoint checks across 15 scopes. Four focused tests passed. The 90 additions preserve 2,192 assertions. All 2,282 citations resolve uniquely. Bounded replay reproduced the four graph and registry hashes. Both manifests pin Grimlow to CSV row 62 only.
+
+- [APPROVED-GUP-MIG-DEC-2026-0152-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0152-r01-r01.yaml) `sha256:ac0600558b81841631888d885f8d9ba1663232e7642bedaa4456d3520ca82d18`
+- [REV-GUP-MIG-DEC-2026-0152-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0152-r01-r01.yaml) `sha256:affb327e8717fb19e8cfea8f55fa8d2898403ceb8358be165723e22fcf4a9c4f`
+
+Integrator must enforce both activation records before rehearsal and atomic release.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the 17 remaining Core passages after verified fast-forward.
