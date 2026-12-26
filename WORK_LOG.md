@@ -2675,6 +2675,16 @@ Consumed r01 Review under joint DEC-2026-0166 and DEC-2026-0167. Corrected nine 
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 307 — 2026-12-26 — Graph Review approves the corrected monster migration
+
+Verified GUP r02 on rotation/shadowdark-monster-coverage at Builder 69f83a979072668d7b758099daba74239090a8a7 under DEC-2026-0166 and DEC-2026-0167. Confirmed all nine corrections, Bound termination, 150 activations and three registrations. Reconciled 8,552 independent findings from 207 passages. All 1,265 mechanical removal tests, 3,405 retrieval queries and 38,100 endpoint checks passed. Freya remains reference-only. Verified all 18 bundle checks and four mixed replay hashes.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0166-r02-r01.yaml) `sha256:bcd672d500e6141175f03dbeb09b88ee556776fc2b1d039db8aa68a2c4d1f19c`
+- [Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0166-r02-r01.yaml) `sha256:2ca13013adb038b71f774d6d49b86f3a3750f04bf8bb3956dfd1d89ba901963e`
+- [Approved edges](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0166-r02-r01.edges.csv) `sha256:c7ae385e7698fef4a4b62f97e83520757d5beaafcd441210606a4f1c63d7ed04`
+
+Integrator verifies INT-20261226-013 and the exact approval before cumulative replay, paired rehearsals, failure injection and rollback proof.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
