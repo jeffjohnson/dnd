@@ -1,0 +1,93 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+decision_input:
+  id: DEC-2026-0174
+  path: rulesets/shadowdark/escalations/decisions/DEC-2026-0174.yaml
+  checksum: sha256:7e80dc8493fe5524fe0bc31ba8ce685a4707964c48d657b8a6046bdce8b74d8e
+id: REV-IMP-DEC-2026-0174-r01-r01
+artifact_kind: decision_implementation_review
+status: approved
+overall_disposition: approved
+reviewed_by: reviewer
+reviewed_implementation:
+  id: IMP-DEC-2026-0174-r01
+  path: rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0174-r01.yaml
+  checksum: sha256:a8844afae88b8d3c6216e978f85544064ad1101cc7953b18b9911d1168d16146
+acceptance_dispositions:
+- acceptance_test_index: 1
+  disposition: verified
+  evidence: Checked 339 ordered records from reversed passage inputs. Revalidated 269 spell, 56 Core and 14 supplement
+    records. Across 15 scopes, only the CS3 oars path adds to the historical sea wind outcomes. All desert outcomes
+    remain separate. Missing, substituted and mixed-book records failed closed.
+- acceptance_test_index: 2
+  disposition: verified
+  evidence: Three post-release suites and graph validation passed. Verified 13 release files and 13 backups, 5792
+    unique primary citations and 3555 prior removal cases. Only the authorized test module changed in tooling. Release
+    and backup data match. Matched the historical module at cdf5b72f to the approved projection and its replacement
+    to the implementation report.
+independent_validation:
+  passed: true
+  commands:
+  - command: .venv/bin/python -m unittest tooling.tests.test_shadowdark_0116.ReleasedFocusCoverage tooling.tests.test_shadowdark_remediation.TestSharedEvidence
+    exit_code: 0
+    result: passed
+    summary: 16 tests, 2 skipped. Reversed spell and passage inputs reproduce the complete ordered evidence set.
+  - command: .venv/bin/python -m unittest discover -s tooling/tests
+    exit_code: 0
+    result: passed
+    summary: 296 tests, 50 skipped.
+  - command: .venv/bin/python -m unittest discover -s tooling/reviewer/tests
+    exit_code: 0
+    result: passed
+    summary: 104 tests, 23 skipped.
+  - command: cd local-rag && .venv/bin/python -m unittest discover -s .
+    exit_code: 0
+    result: passed
+    summary: 17 tests passed.
+  - command: .venv/bin/python -m adnd1e_integrator --ruleset-id shadowdark validate
+    exit_code: 0
+    result: passed
+    summary: No graph findings on 5792 edges and 1191 active nodes.
+  - command: .venv/bin/python /tmp/check174rv.py
+    exit_code: 0
+    result: passed
+    summary: Retained seven sea wind paths and four desert paths in every applicable scope. Confirmed the exact
+      CS3 oar path and all 14 witnesses. Rejected 42 witness removals, substitutions and wrong-book mutations. Eight
+      negative controls rejected missing, substituted, stale, reordered, premature and endpoint-altered evidence,
+      a missing spell and a partial patch.
+  - command: .venv/bin/python /tmp/post173.py
+    exit_code: 0
+    result: passed
+    summary: Matched 13 release hashes to the approved projection, 13 backups to INT-20261226-015, checked degrees
+      and links and replayed 3555 removal paths across 19 earlier entries.
+  - command: .venv/bin/python /tmp/live174rv.py
+    exit_code: 0
+    result: passed
+    summary: Confirmed 644 indexed tests across 638 distinct assertion and passage pairs against the verified live
+      snapshot.
+implementation_files:
+- path: tooling/tests/test_shadowdark_remediation.py
+  checksum: sha256:270ef06507f4840423cfd43a1b1f425ae700e9d46a020011f84d81f566abcb3e
+release:
+  path: rulesets/shadowdark/manifests/INT-20261226-016.json
+  checksum: sha256:119b5dcd978d6725f945b622969bb2fcf4779c9ab9b8a8c3db48849d89e8e32b
+  role: INT-20261226-016
+implementation_commit: 61f351ccdaf3f8ea89c3c09d605fa28fefca3157
+handoff:
+  next_role: none
+  readiness: terminal
+  blocking_ids: []
+  reason: Independent implementation review complete under DEC-2026-0174.
+branch: rotation/shadowdark-supplement-residual-rules
+base_main: 7d0bbf729e1b48c32990ea6ce4edeff6c33b341b
+historical_test:
+  commit: cdf5b72f5281493b101ba2b205ddfa84a1a1fa78
+  path: tooling/tests/test_shadowdark_remediation.py
+  checksum: sha256:28d364c32799a1145be215dba00a9abb93c663e1f3cb7fa11fb33ed691d757e0
+  role: test_shadowdark_remediation

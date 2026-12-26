@@ -2825,6 +2825,10 @@ Admission, injected rollback and two identical rehearsals passed. Applied the tr
 
 [Implementation](rulesets/shadowdark/decision-implementations/IMP-DEC-2026-0174-r01.yaml) `sha256:a8844afae88b8d3c6216e978f85544064ad1101cc7953b18b9911d1168d16146` repairs the CS2 fixture and checks the eighth sea wind path. All suites passed and all 13 live and backup files match. The release is held for independent implementation review.
 
+### Entry 334 — 2026-12-26 — Reviewer verifies wind paths and supplement evidence
+
+[Independent implementation review](rulesets/shadowdark/decision-implementation-reviews/REV-IMP-DEC-2026-0174-r01-r01.yaml) `sha256:141bc1c4ca30cb8e035c51c8b02d4b7b1f34d27e8a8bf667509eb879be96b777` verifies both DEC-2026-0174 acceptance tests. Confirmed 339 evidence records and the eighth sea wind path. Verified 15 book combinations and rejected missing, substituted and mixed-book evidence. All three post-release suites passed. Rechecked 13 live hashes, 13 backups, 3,555 earlier removal cases and zero graph findings. The implementation review is terminal. Integrator resumes release checks under step 3.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
