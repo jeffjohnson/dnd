@@ -2807,6 +2807,12 @@ Preserved INT-20261226-015 and both queue files. Staged 72 ordinary and 552 pend
 
 Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
 
+### Entry 330 — 2026-12-26 — Reviewer approves corrected supplement dependencies
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0171-r02-r01.yaml) `sha256:a34f11b174e4180c30a11f1d2d448bf910a43c0cf37cd6e238b4f5dd59cf3d17` resolves all 11 corrections and 19 coverage findings. Verified 624 additions, 111 registrations, five activations and 14 secondary witnesses under DEC-2026-0171 through DEC-2026-0173. Reconciled 3,393 findings across 235 passages including 12 with no automated hits. The audit passed 634 removal tests. Independent replay verified all 638 distinct cases, including four additional facets of the combined slope and barricade findings. All 15 scopes passed 3,675 queries and 18,720 endpoint checks. Confirmed historical and proposed evidence and rejected nine malformed states.
+
+Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0171-r02-r01.yaml) `sha256:3c5731ee7e1bb5ee3173c474ee944018af7ba2b4b8be0c55c93a154199f9fd60` for guarded rehearsal, rollback proof and atomic release against INT-20261226-015.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
