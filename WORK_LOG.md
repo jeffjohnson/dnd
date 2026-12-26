@@ -2650,6 +2650,12 @@ Preserved INT-20261226-013 and both queue files. Staged 1,256 ordinary and nine 
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 303 — 2026-12-26 — Graph Review requires monster corrections
+
+[REV-GUP-MIG-DEC-2026-0166-r01-r01](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0166-r01-r01.yaml) `sha256:c52cf2dc755aa65ac76e8187672395e06b482b725dfba80d1e449c39d2df2f82` reviews GUP `sha256:076b03fc8be34b32101ef599c177dc102b5e791be130b22fc4a6de4d596b1aba` under DEC-2026-0166 on rotation/shadowdark-monster-coverage at Builder 253d6dc5787b577143a65da3a1e0438e7db23aa0.
+
+Compared 207 passages and both inventories. Reproduced four artifacts, 15 verifier checks, four replay hashes, 3,405 retrieval queries and 38,070 endpoint checks. Nine row corrections and the missing Bound termination block approval. The coverage check stopped at Invisible Stalker. Builder returns the source corrections through Analyst for replacement authority. No Approved bundle or canonical change.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
