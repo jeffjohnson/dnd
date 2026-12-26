@@ -49,3 +49,13 @@ class ItemMigration(unittest.TestCase):
         self.assertEqual(plan["rows"][3]["target_id"], "cbt_attack_roll")
         self.assertEqual(plan["rows"][2]["target_id"], "rule_check")
         self.assertEqual(plan["rows"][4]["target_id"], "item_weapon")
+
+    def test_javelin_categories_must_not_be_swapped(self):
+        inventory = json.loads((ROOT / self.doc["evidence"][2]["path"]).read_bytes())
+        units = inventory["units"]["shadowdark:SD:treasure:magic-items:memnons-blazing-javelin"]
+        for unit, correct, wrong in [(units[0],"item_magic_item","item_weapon"),
+                                    (units[2],"item_weapon","item_magic_item")]:
+            row = dict(edge_type="CLASSIFIED_AS", target_id=correct)
+            m.check_category(unit, row)
+            with self.assertRaisesRegex(ValueError, "Wrong category"):
+                m.check_category(unit, dict(row, target_id=wrong))

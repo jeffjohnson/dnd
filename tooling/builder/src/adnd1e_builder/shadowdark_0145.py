@@ -36,11 +36,15 @@ PIN = "sha256:a2e88e357e3b5c2eff29db8bf2ecff4ed930efba80315bf65c43e4c521f9632c"
 BASE = SD / "manifests/INT-20261225-007.json"
 ART = BOOKS / "sd/artifacts"
 LINEAGE = f"MIG-{KEY}"
-GID = f"GUP-{LINEAGE}-r01"
+GID_R01 = f"GUP-{LINEAGE}-r01"
+REV_ID = f"REV-{GID_R01}-r01"
+REV_PATH = ART / f"reviews/{REV_ID}.yaml"
+REV_PIN = "sha256:58feb1e2ea8c28118c38582cb986319265559fe5018e4dca5c5d4d5f72ba35a9"
+GID = f"GUP-{LINEAGE}-r02"
 GUP = ART / f"gup/{GID}.yaml"
 CSV = ART / f"gup/{GID}.edges.csv"
 REPORT = Path(f"build/reports/{GID}.validation.json")
-PROJ = ART / f"evidence/{KEY}/r01/projection.json"
+PROJ = ART / f"evidence/{KEY}/r02/projection.json"
 REFINEMENT_NOTE = "Include the Blazing Javelin for reciprocal set bonuses. Apply Qualities to bonus weapons."
 EDGE = str(SD / "canonical/edges_master.csv")
 NODES = str(SD / "canonical/nodes_master.csv")
@@ -53,6 +57,17 @@ def inputs():
     doc = yaml.safe_load((ROOT / DEC).read_bytes())
     pins = {x["path"]: x["checksum"] for x in doc["evidence"]}
     pins.update({str(DEC): PIN, str(IDENTITY_REDIRECTS): IDENTITY_REDIRECTS_PIN})
+    pins[str(REV_PATH)] = REV_PIN
+    prior = {
+        ART / f"gup/{GID_R01}.yaml": "75d8086a4aa622e1e2b0967b4c4c45a94bf221b409e78f5115b3f560d6868de7",
+        ART / f"gup/{GID_R01}.edges.csv": "9e2d0574c1da5dc729c1c28b27681ebcc8a5c4b464fa171b80ef5006338a44b4",
+        ART / f"evidence/{KEY}/r01/projection.json": "5236d380e428590f158bca23421ef9208f2ac19ca5f884e0b6db83152e54b77b",
+        Path(f"build/reports/{GID_R01}.validation.json"): "28012db50135ae0c3fd72ea8317ecce4ffb48026518aef29fd37e3f3a4fd8309",
+    }
+    pins.update({str(path):"sha256:"+checksum for path,checksum in prior.items()})
+    review = yaml.safe_load((ROOT / REV_PATH).read_bytes())
+    require(review["id"] == REV_ID and review["overall_disposition"] == "revision_required"
+            and review["reviewed_gup"]["id"] == GID_R01, "Wrong correction review")
     verify_constitution_1_12()
     for book, record in verify_historical_releases_1_12().items():
         pins[str(BOOKS / book / "jsonl/passages.jsonl")] = record["passages"]["checksum"]
@@ -165,8 +180,20 @@ LOCATORS = [
     [464,0,465,103,466,-14,-23,-25,-27,-28,-29,-30,-31,-32,0,-34,-33,-35],
     [468,0,467,104,470,-21,-26,469,-36,469,-37],
     [498,0,497,499,-11,500],
-    [461,0,460,102,462,-15,-22,-24,-38,463,-39],
+    [460,0,461,102,462,-15,-22,-24,-38,463,-39],
 ]
+
+
+def check_category(unit, row):
+    effect = unit["effect"]
+    if effect.startswith("Identity and magic item"):
+        target = "item_magic_item"
+    elif effect.endswith(" membership"):
+        target = "item_armor" if effect in {"Plate mail membership", "Leather armor membership"} else "item_weapon"
+    else:
+        return
+    require(row["edge_type"] == "CLASSIFIED_AS" and row["target_id"] == target,
+            ("Wrong category", unit["id"], target))
 
 
 def coverage(edges, links, inventory):
@@ -181,6 +208,7 @@ def coverage(edges, links, inventory):
                              basis=unit["effect"] + ". Local description or instruction without an independent procedure under DEC-2026-0145 Q3.")
                 continue
             row = edges[loc-2 if loc > 0 else 2071-loc-6]
+            check_category(unit, row)
             ref = aid(row)
             require(links[ref]["passage_id"] == pid, (pid,loc))
             entry.update(disposition="represented", references=[ref], basis=row["aspect"]+" "+row["condition"])
@@ -416,13 +444,16 @@ def project():
     paths = CanonicalPaths(ROOT, "shadowdark")
     graph, registry = CanonicalGraph.load(paths), Registry.load(paths.registry)
     ops = plan(doc, graph.edges, lookup)
+    previous = json.loads((ROOT / ART / f"evidence/{KEY}/r01/projection.json").read_bytes())
+    require(ops == previous["operations"], "Evidence correction changed graph operations")
     graph.edges = replay(graph.edges, ops)
     degrees = rebuild(graph, registry, doc)
     hashes, stats, audit, publication, ev_count, sem_summary, importer_summary, findings, removal_tests = stage(
         graph, registry, release, ops, doc, inv)
     require(audit["source_snapshot"] == inv["source_snapshot"], "Projected source drift")
+    require(hashes == previous["projected_files"], "Evidence correction changed graph projection")
     verify_inputs(ROOT, pins)
-    return dict(gup_id=GID,lineage_id=LINEAGE,revision=1,supersedes=None,authority=[KEY],
+    return dict(gup_id=GID,lineage_id=LINEAGE,revision=2,supersedes=GID_R01,authority=[KEY],
         decision_inputs=[dict(id=KEY,path=str(DEC),checksum=PIN)], inputs=pins,baseline=str(BASE),
         baseline_files=release,baseline_audit=snapshot,book_sources=sources,operations=ops,
         edge_csv_checksum=csv_fields(ops)["edge_csv_checksum"],affected_endpoints=degrees,
@@ -460,10 +491,11 @@ def outputs(projection, tests):
         source_id="sd-steward-intake",
         packet_id="cross-packet",
         constitution_version="1.12",
-        revision=1,
-        supersedes=None,
+        revision=2,
+        supersedes=GID_R01,
     )
     prov = dict(
+        review_id=REV_ID, review_path=str(REV_PATH), review_checksum=REV_PIN,
         builder_tool=TOOL_NAME,
         builder_version=TOOL_VERSION,
         test_result=tests,

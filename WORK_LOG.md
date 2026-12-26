@@ -1963,9 +1963,13 @@ Verified all 19 Decision evidence pins and the 13-file INT-20261225-007 baseline
 
 [Review r01](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0145-r01-r01.yaml) (58feb1e2ea8c28118c38582cb986319265559fe5018e4dca5c5d4d5f72ba35a9) verifies all 39 operations. The coverage swaps magic item and weapon membership on SD p. 306. Preserve the independent seal and regenerate the affected evidence.
 
+### Entry 196 — 2026-12-25 — Builder corrects the Javelin finding references
+
+[GUP-MIG-DEC-2026-0145-r02](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0145-r02.yaml) (sha256:5ed90b55133193cb408281f4ae7503a51df13d5d2a141263ee1554f02f68b495) consumes REV-GUP-MIG-DEC-2026-0145-r01-r01. Corrected sw080 to L460 (magic item) and sw082 to L461 (weapon). Added category checks and a negative test for both reversed references. Verified unchanged CSV, 39 operations and 13 projected file hashes. Three seeds reproduced the correction, the full suite passed, and all five focused tests passed.
+
 ## 4. Open Questions & Next Steps
 
-1. **Builder** correct sw080 and sw082 in GUP-MIG-DEC-2026-0145-r02.
+1. **Graph Reviewer** reconcile r02 against the original seal and unchanged source scope.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
