@@ -2402,6 +2402,16 @@ Preserved INT-20261226-006 and both queue files. Staged 263 ordinary additions, 
 
 Independent Graph Review requires a sealed source inventory and seventeen registered activation verifications.
 
+### Entry 264 — 2026-12-26 — Independent Graph Review approves Sea Hag through Rathgamnon
+
+Verified 24 source records, 193 scoped lines, 467 Analyst and 404 sealed findings. Reviewed 263 additions and 17 registered activations. The 266 removal paths cover 267 distinct assertions, including both steps of the Stumpy drag check. Verified 287 projected cases, 900 retrieval queries and 8,400 endpoint checks. Four focused tests and 18 bundle checks passed. Isolated activation replay matched all four projected hashes.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0158-r01-r01.yaml) `sha256:a546cf6c8716a9a1444e674426e2ef1039ad1ed00d45f39f024c71a80c905452`
+- [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0158-r01-r01.yaml) `sha256:bbb1379ff20fb8cadd11e727cd60d21093f8809de4abc205f948468c088a5f8f`
+- [Approved rows](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0158-r01-r01.edges.csv) `sha256:606b8708e59fbafabdf1dd40f3881e5267f70fd564b6ab3796435f3fb4138c94`
+
+Integrator may proceed under DEC-2026-0158 after verifying all pins against INT-20261226-006.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Sea Hag. Track the dragon lair rule after monsters.
