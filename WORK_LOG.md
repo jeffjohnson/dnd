@@ -2113,6 +2113,17 @@ On `rotation/shadowdark-core-armor-table` from `fbceae74a2acd1f0768f4d46f3ea8f3b
 
 [DEC-2026-0150](rulesets/shadowdark/escalations/decisions/DEC-2026-0150.yaml) `sha256:a7c042bbb7f2ea9df1488e30bba45652771ce641623d8a923216220658e8f4f5` authorizes 15 ordinary additions for slot costs, Dexterity, disadvantage, specific stealth and swimming effects and metal eligibility. Projected graph passed invariant checks at 2,186 assertions. Preserve 14 existing links. Analyst must verify and relay to Builder. SD-HAND-USE remains mandatory for the shared hand constraint after release.
 
+### Entry 221 — 2026-12-25 — Builder projects the Core armor release
+
+On `rotation/shadowdark-core-armor-table` at Architect predecessor `e7d6216c8c53f68cd45ea03c32f70d576339c277`, verified the Decision, Analyst inventory, four signed source releases and all 13 live INT-20261225-012 files. Projected 15 ordinary additions, 2,186 assertions, 783 nodes, 1,073 registry rows and 269 evidence records. All 29 scoped dependencies passed 870 endpoint checks and 225 unrestricted queries in 15 book scopes. Retained the separate SD-HAND-USE boundary. The full Builder suite passed with 39 skips in 972 tests. Four targeted tests passed. Three hash seeds reproduced identical components. Standard isolated integration matched all four graph and registry files.
+
+- [GUP-MIG-DEC-2026-0150-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0150-r01.yaml) `sha256:56664916d8391032ef917fc3a8c242798c7c3df723d1fff7656ebaad83c99cca`
+- [GUP-MIG-DEC-2026-0150-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0150-r01.edges.csv) `sha256:a81b25b46d0b5e84cede6f08e0406e41c16a8491b17b3ec58d13697c3eb60b38`
+- [GUP-MIG-DEC-2026-0150-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0150-r01.validation.json) `sha256:1452525b574150341fa4782f2dd11bc6b94797e9a53c2bf2f0f7bcfaa3d4fd17`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0150/r01/projection.json) `sha256:aa4b424ea37b07db2209cedb0950efbb02a107878c6f0af80605a279a6359b36`
+
+Independent Graph Review must reconcile the isolated inventory and verify the exact operations before integration.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the remaining 18 Core passages from INT-20261225-012 after verified fast-forward. Keep one active packet.
