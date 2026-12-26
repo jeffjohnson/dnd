@@ -2124,6 +2124,12 @@ On `rotation/shadowdark-core-armor-table` at Architect predecessor `e7d6216c8c53
 
 Independent Graph Review must reconcile the isolated inventory and verify the exact operations before integration.
 
+### Entry 222 — 2026-12-25 — Independent Graph Review approves Core armor
+
+Verified the isolated seal before inspecting the rotation at Builder commit `f7eff1315154e32915cb928eec949b253564971c`. Checked eight complete passages against four signed releases and replayed all four Builder outputs. [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0150-r01-r01.yaml) `sha256:5b850e43ea7f5e54bab1af1b8a7de3ad6eb25cf905772d7847f907c67a90c000` reconciles 29 blind and 37 Analyst findings on eight nonblank lines. The 29 removal tests, 225 unrestricted queries and 870 endpoint checks passed across 15 book combinations. All 2,186 projected assertions have unique citations. Shield occupancy remains assigned to SD-HAND-USE.
+
+[Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0150-r01-r01.yaml) `sha256:10cea7586cd70bd4d9f4345f0435c5fe71bea5c9535f778b2c7ccb1fc5a10908` passed all 18 checks. Integrator must verify INT-20261225-012, guard the 15 ordered additions, prove rollback and match both rehearsals before release.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the remaining 18 Core passages from INT-20261225-012 after verified fast-forward. Keep one active packet.
