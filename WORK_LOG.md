@@ -2714,6 +2714,10 @@ Independent Graph Review requires the sealed source inventory and verification o
 
 Compared all 3,382 findings across 135 passages. The projected mechanical check blocks at cr0205. [External evidence index](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0168-r01-r01.evidence/external.json) enumerates 64 findings using 59 prior assertions without selected local support. Replay and 4,230 endpoint checks passed. Builder receives the Review for correction through Analyst and successor authority. No Approved bundle.
 
+### Entry 313 — 2026-12-26 — Analyst escalates Core review and optionality
+
+Builder returned the [Core Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0168-r01-r01.yaml) from 43de7e7 to Analyst. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T12.18.08.210Z.yaml) `sha256:a5dd81466f9e174e36c5b4c9a79c1c7860ecd31b47994e456688d0ddf27f82f8` requests correction of the trap example, light page, treasure table dependency and external references. The four Gauntlet additions also require optional status per both passage metadata and rows 286, 1064 and 1065. No live changes.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
