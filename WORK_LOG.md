@@ -2317,6 +2317,10 @@ Integrator must recheck INT-20261226-003 and the approved pins, extend the relea
 
 [INT-20261226-004](rulesets/shadowdark/manifests/INT-20261226-004.json) `sha256:26ffb916471768e4716b2ccc309f90b2bf6707589698b7bb02b273d7d1154c4d` consumes DEC-2026-0155. Preserved 2,479 assertions and appended 83. Verified approval, reproduced all Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-004.validation.json) records 394 findings, 85 removal cases, 750 unrestricted queries and 2,880 endpoint checks. All 2,562 citations resolve uniquely. Post-release suites passed (tooling 221 run, 50 skipped, Reviewer 92 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Potion of Healing amounts at pp. 273, 275 and 277 conflict with p. 310. All four sources remain discoverable without a precedence ruling. Both queue files remain unchanged.
 
+### Entry 251 — 2026-12-26 — Analyst inventories Core monsters from Acolyte through Giant Crab
+
+On rotation/shadowdark-monsters-acolyte-crab from 7a086f84a04d4da8de5e380950ec7484e73d4306 verified INT-20261226-004, four signed releases and 21 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T06.47.47.132Z.yaml) `sha256:d0b638f143874baea19c065e1ca4dc72d53f7346ff3de2465906b12d86037307`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T06.47.47.132Z/scope.txt) `sha256:ef5880f7db4af49ea5fd29f265ff7cc39c9188ac704198e2602061651ac33419` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T06.47.47.132Z/analyst.json) `sha256:9c47e5551b356c00f82ee2d38c51b02171538045db3a611977d59bbacd32beb1` cover 104 nonblank lines, 192 findings and 0 linked assertions. The first ten SD-MONSTERS entries have registered identities at degree zero. Separate operative riders and special abilities from printed stat values.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first SD-MONSTERS group.
