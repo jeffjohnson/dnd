@@ -2602,6 +2602,10 @@ Integrator must verify INT-20261226-011 and all pins, guard the mixed operations
 
 On rotation/shadowdark-cumulative-coverage from 26dc02d3a1fb75bff665f4a5bc75fa81242567f7 verified INT-20261226-012, four signed releases and 11 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T10.20.42.879Z.yaml) `sha256:b2968c35ddff621afbf686fb07af226a904df0b30e6dfffccd1b54078f2773f5`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T10.20.42.879Z/scope.txt) `sha256:ed61223f40b507a999d63d21272bb562384a0a14b1a97dc325ca6d4004c3ce04` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T10.20.42.879Z/analyst.json) `sha256:600cbcc9caf46498b81442e89112803c881ac150887989dad68078666d1d8441` cover 68 nonblank lines, 188 findings and 22 linked assertions. [Cumulative screen](reports/shadowdark_cumulative_INT-20261226-012.json) `sha256:0806698dc2991c7741016b14cdc92a4bfb3c2d39daf158f89ae4d651ff23dbe5` covers 1,162 passages and 11,387 nonblank lines. The ledger contains 158 passage occurrences and 157 distinct IDs because Silver Mace was revisited. All 154 flagged IDs are included. Replayed 2,022 removal cases and 13,170 endpoint queries across 15 book scopes. All 34 remaining lexical matches occur in prior scopes. The 535 passages without local citations include nonmechanical content and still need semantic triage. The five current follow-ups are independent of lexical matches. Keep the Scrag rarity discrepancy explicit.
 
+### Entry 296 — 2026-12-26 — Architect rules on five cumulative follow-ups
+
+[DEC-2026-0165](rulesets/shadowdark/escalations/decisions/DEC-2026-0165.yaml) `sha256:243852641021559369e38e50b3f15b1757d79ce7bd5d48e6052d7ebfedcc2179` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T10.20.42.879Z.yaml). Authorize 108 additions. Keep the Scrag example and table discrepancy visible without assigning an individual restriction. Require exact historical degree reconciliation. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward run cumulative screening.
