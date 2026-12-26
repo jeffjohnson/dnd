@@ -2536,6 +2536,10 @@ Independent Graph Review requires a sealed source inventory and verification of 
 
 On rotation/shadowdark-cs2-dependencies from 3356ced906a68b49ebbc305332493dd2087b2e33 verified INT-20261226-010, four signed releases and 21 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T09.21.42.104Z.yaml) `sha256:a258d34bd679841e4c25b93db0e0dc3cb522eca9e7be20ee77c47b52182389de`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T09.21.42.104Z/scope.txt) `sha256:94dc531617fbd8d10985eacddcb867e1c18c341bb15012f1afc0ec2e3e79e1e4` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T09.21.42.104Z/analyst.json) `sha256:9fb22453730df9cb7be19c0640647d29c12118c243979892e4e7fc3055ff00e6` cover 212 nonblank lines, 399 findings and 50 linked assertions. Keep the class and creature called Ras-Godai distinct. Check all timing, vision, mount, terrain, wound and local adventure dependencies.
 
+### Entry 286 — 2026-12-26 — Architect rules on CS2 dependencies
+
+[DEC-2026-0163](rulesets/shadowdark/escalations/decisions/DEC-2026-0163.yaml) `sha256:8a0373c9a7e39edfbe77074c3be1df0d9dae600a7db8246329876f31a4cd0f84` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T09.21.42.104Z.yaml). Preserve 50 existing links. Authorize 231 additions, six registrations and eleven activations, differentiating mounted abilities, monster effects, NPCs and hazards. All 464 CS2 links verified in isolation. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS2.
