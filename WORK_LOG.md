@@ -2336,6 +2336,16 @@ Preserved INT-20261226-004 and both queue files. Staged 50 ordinary additions, t
 
 Independent Graph Review requires a sealed source inventory and ten registered activation verifications.
 
+### Entry 254 — 2026-12-26 — Graph Review approves Core monster abilities
+
+Approved 50 rows and ten ordered activations. Reconciled 192 Analyst and 203 sealed independent findings across 104 lines. Verified 60 removal cases through 50 distinct tests, four damage paths, 480 queries, 1,830 endpoint checks and all 18 bundle checks. Four focused tests passed. Isolated replay matched the projected hashes.
+
+- [REV-GUP-MIG-DEC-2026-0156-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0156-r01-r01.yaml) `sha256:53ebe63f6a2a58031f3139420fdf05f68189cf744c5eb136a0f623a779c6d33b`
+- [APPROVED-GUP-MIG-DEC-2026-0156-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0156-r01-r01.yaml) `sha256:9a88a56802c4db9cd489cda90f7bf9c978e8f6c6c6bd024c1afeb4d263b51c15`
+- [APPROVED-GUP-MIG-DEC-2026-0156-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0156-r01-r01.edges.csv) `sha256:0c09b18d34282d73eb3c9a5a0c605a9f7db19454ff56c8a5f841629bbf08cf8f`
+
+Integrator must verify both activation lists, guard dispatch and prove rehearsals and rollback before atomic release.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first SD-MONSTERS group.
