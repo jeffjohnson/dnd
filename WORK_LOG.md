@@ -2350,6 +2350,10 @@ Integrator must verify both activation lists, guard dispatch and prove rehearsal
 
 [INT-20261226-005](rulesets/shadowdark/manifests/INT-20261226-005.json) `sha256:3c4b299a80ec9513ab24ea580d215070626e832afc4bd330da9ae5662f1a8f09` consumes DEC-2026-0156. Preserved 2,562 assertions and appended 50. Activated ten previously registered monsters from Acolyte through Giant Crab. Verified approval, reproduced the four Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-005.validation.json) records 395 findings, 50 removal cases, 480 unrestricted queries and 1,830 endpoint checks. All 2,612 citations resolve uniquely. Post-release suites passed (tooling 225 run, 50 skipped, Reviewer 93 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Recorded ten passages and ten candidates. Four extra damage dice reach damage through the damage roll.
 
+### Entry 256 — 2026-12-26 — Analyst inventories Glabrezu through Flesh Golem
+
+On rotation/shadowdark-monsters-glabrezu-golem from 8891e0b26a8192d18d1a727fa057a35eb854081a verified INT-20261226-005, four signed releases and 26 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T07.09.30.674Z.yaml) `sha256:e6460990d3322f1e26b0d727b5c3bbd713e79e6cd3adc433cd61f447e823b3c9`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.09.30.674Z/scope.txt) `sha256:bcfbc1e43cabb85ba2bb58f3bf653f6ee7b0d96f90936748c5c7971b66db1a66` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.09.30.674Z/analyst.json) `sha256:981e3ab494c82e08e2e11b9c2e36f445b66b59f1eea98a6ee90b28936ffacb30` cover 172 nonblank lines, 378 findings and 0 linked assertions. Fourteen degree-zero identities and one active Efreeti. Preserve the lamp and brown bear references. Flag the separate dragon lair treasure procedure.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Glabrezu.
