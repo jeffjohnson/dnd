@@ -964,6 +964,23 @@ def validate_dec_0148_release_ops(registry, manifest: dict, review: dict) -> Non
         raise IntegrationError("DEC-2026-0148 requires item_house_ale to remain at registry degree 0")
 
 
+def validate_dec_0152_activation(registry, manifest, review):
+    """Permit only the reviewed summons of the existing degree-zero Grimlow."""
+    nid = "monster_grimlow"
+    ref = "aaaaaa3b0f4e3ff543f5d999cab725bad304b320529d69daeb04365a22890ff3"
+    current = [r.values for r in registry.rows if r.values["id"] == nid]
+    if current != [dict(id=nid, label="Grimlow", kind="monster", subtype="", degree="0", roles="")]:
+        raise IntegrationError("DEC-2026-0152 requires registered Grimlow at degree zero")
+    approved = manifest.get("registered_activations_verified")
+    if (not isinstance(approved, list) or len(approved) != 1 or not isinstance(approved[0], dict)
+            or approved != review.get("registered_activations_verified")
+            or any(approved[0].get(k) != current[0][k] for k in ("id", "label", "kind", "subtype"))
+            or approved[0].get("baseline_registry_degree") != 0
+            or approved[0].get("edges_depending_on_it") != [ref]
+            or manifest.get("operation_index", {}).get("additions", [])[61:62] != [dict(ref=ref, csv_row=62)]):
+        raise IntegrationError("DEC-2026-0152 activation or summon drift")
+
+
 def integrate(
     root: Path,
     ruleset_id: str,
@@ -998,6 +1015,11 @@ def integrate(
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0141"
                 or "DEC-2026-0141" in (manifest.get("authority") or [])):
             raise IntegrationError("DEC-2026-0141 requires the bounded activation runner")
+        if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0152-")
+                or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0152-")
+                or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0152"
+                or "DEC-2026-0152" in (manifest.get("authority") or [])):
+            raise IntegrationError("DEC-2026-0152 requires the bounded activation runner")
         if (bundle.bundle_id.startswith("APPROVED-GUP-MIG-DEC-2026-0148-")
                 or str(bundle.gup_id).startswith("GUP-MIG-DEC-2026-0148-")
                 or str(manifest.get("lineage_id")) == "MIG-DEC-2026-0148"
