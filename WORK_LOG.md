@@ -2733,6 +2733,14 @@ Consumed the r01 Review under DEC-2026-0168 and DEC-2026-0169. Corrected trap di
 
 Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
 
+### Entry 316 — 2026-12-26 — Graph Reviewer approves corrected Core migration
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0168-r02-r01.yaml) `sha256:f3e598d00e8ba77740bd7fc93255ef3dc17a6397b18d64726e76d6ba8ef1a81d` verifies DEC-2026-0168 and DEC-2026-0169. The successor resolves the specific search, level-based table selection and page attribution defects. All four Gauntlet rows are optional. Confirmed 82 additions, 16 registrations and 21 activations.
+
+Reconciled 3,382 findings across 135 passages including 14 with no automated matches. Passed 139 removal cases, 59 external checks and 4,230 endpoint checks in 15 book combinations. Verified 56 secondary supports and retained five contextual findings as mentions. The isolated bundle passed all 18 checks and reproduced four graph hashes.
+
+Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0168-r02-r01.yaml) `sha256:68f83d2800024b567399cd285d5cb1f99b7907f1440010dcb27dcc33407a57d8` against INT-20261226-014. Require ordered registration and activation checks, two identical rehearsals, failure and rollback proof and live verification.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
