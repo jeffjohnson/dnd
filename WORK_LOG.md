@@ -2387,6 +2387,10 @@ Integrator must verify INT-20261226-005 and implement the DEC-2026-0157 release 
 
 On rotation/shadowdark-monsters-hag-rathgamnon from 3e94d56b2697085abc273ecf3e982788c9c645ce verified INT-20261226-006, four signed releases and 24 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T07.31.41.752Z.yaml) `sha256:14de42ba93a5616a5b33e81f468e472507e50cbbe146a45ee6611f86169e8bc1`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.31.41.752Z/scope.txt) `sha256:6d023f015852aeb514176f7b9b5faf905680f56b5152e46e03ecd518bce7288b` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T07.31.41.752Z/analyst.json) `sha256:4f060d47310eacc45e9a2e51a62c0403298a48493d28919f4a3b025b2a2eeee4` cover 193 nonblank lines, 467 findings and 4 linked assertions. Twelve primary creatures and five explicitly referenced creatures require activation. Preserve four existing assertions.
 
+### Entry 262 — 2026-12-26 — Architect rules on Sea Hag through Rathgamnon
+
+[DEC-2026-0158](rulesets/shadowdark/escalations/decisions/DEC-2026-0158.yaml) `sha256:ee7f925d786eba9933d2c2602f1a10bd8a4f4e70ea74e111d0400994b126bd0e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T07.31.41.752Z.yaml). Trace 263 dependencies with seventeen activations. Keep the two prior Focus and two Kraken links. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Sea Hag. Track the dragon lair rule after monsters.
