@@ -2424,6 +2424,17 @@ On rotation/shadowdark-monsters-remorhaz-wyvern from 4f2841d33ee71e51335df276581
 
 [DEC-2026-0159](rulesets/shadowdark/escalations/decisions/DEC-2026-0159.yaml) `sha256:c59b2fead9bc40d607bfadfa6ea82bf6cc982c7e9d7bb4fff55eb4b7a44d3a7b` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T07.54.48.570Z.yaml). Trace 191 dependencies and twelve activations. Preserve four active monsters and the Whispers Focus link. Return to Analyst for Builder relay.
 
+### Entry 268 — 2026-12-26 — Builder stages Remorhaz through Wyvern
+
+Preserved INT-20261226-007 and both queue files. Staged 191 ordinary additions, twelve registered activations, 3,232 citations, 842 nodes, 1,078 registry rows and 269 rebound evidence records. Verified 810 unrestricted queries, 6,210 endpoint checks, distinct troll cautery and vampire rules and 210 removal cases. Verified four bounded activation hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0159-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0159-r01.yaml) `sha256:4d5e3b701a29847e31812a463e1592d395078317c338ab6f37078079eecd2007`
+- [GUP-MIG-DEC-2026-0159-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0159-r01.edges.csv) `sha256:1c471976b3d3ce1895c6f801e5bcc182b6b969b58f24f60140923b22e3606166`
+- [GUP-MIG-DEC-2026-0159-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0159-r01.validation.json) `sha256:296dab59adaedda7f29e6ed53cc1fb549a5168e674fd67ed6441d2a8b8215391`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0159/r01/projection.json) `sha256:95cdea11714d93098ba7ab2b8629f462ab96994f39f11bf11e0c29fe393f8b2b`
+
+Independent Graph Review requires a sealed source inventory and twelve registered activation verifications.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Remorhaz. Track the dragon lair rule after monsters.
