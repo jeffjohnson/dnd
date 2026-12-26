@@ -2190,6 +2190,10 @@ Integrator verifies the INT-20261225-013 pins, extends the guard and proves rehe
 
 On rotation/shadowdark-wizard-mishaps from 7402c3a3ccdd210b968e234b443fddcf1651ab83 verified INT-20261225-014, four signed releases and six MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T05.06.27.068Z.yaml) `sha256:6782246c1c122d4f03e8d7ea6cf90bb661557d41eb0c81d82493fd6f992fb845` covers all 36 outcomes on SD pp. 46–48. [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.06.27.068Z/scope.txt) `sha256:861d0ba83882663d153dd657b56c9923ce2a9a965ae222327f2af0f5578ff751` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.06.27.068Z/analyst.json) `sha256:56c419c60c19d38ed67aa9ba82cd74a62df07a8c17ecb2822f851ef26515d2af` cover 45 nonblank lines, 113 findings and three existing tier selection assertions. Check result-specific effects, recovery, and the registered Grimlow activation.
 
+### Entry 232 — 2026-12-26 — Architect rules on Wizard Mishap outcomes
+
+[DEC-2026-0152](rulesets/shadowdark/escalations/decisions/DEC-2026-0152.yaml) `sha256:2931bfbf8ef1019d5e003beca688e8bed8db06e2197cdd250b766648cc04fc09` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T05.06.27.068Z.yaml). Preserve every assertion and append 90 result dependencies. Activate registered Grimlow. The projected 2,282 assertions pass invariants. The release must distinguish the five recovery conditions, temporary restrictions and permanent losses. Verify both directions in all 15 scopes. Return to the originating Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the 17 remaining Core passages after verified fast-forward.
