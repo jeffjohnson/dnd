@@ -2435,6 +2435,14 @@ Preserved INT-20261226-007 and both queue files. Staged 191 ordinary additions, 
 
 Independent Graph Review requires a sealed source inventory and twelve registered activation verifications.
 
+### Entry 269 — 2026-12-26 — Independent Graph Review approves Remorhaz through Wyvern
+
+Reconciled 407 Analyst and 412 sealed blind findings. Verified 191 additions, Whispers Focus reuse and twelve registered activations. Passed 192 direct removal tests, 210 expected cases, 810 scoped queries, 6,210 endpoint checks, four focused tests, all 18 bundle checks and four replay hashes. Integrator must verify the unchanged INT-20261226-007 baseline and complete release safeguards.
+
+- [APPROVED-GUP-MIG-DEC-2026-0159-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0159-r01-r01.edges.csv) `sha256:1c471976b3d3ce1895c6f801e5bcc182b6b969b58f24f60140923b22e3606166`
+- [APPROVED-GUP-MIG-DEC-2026-0159-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0159-r01-r01.yaml) `sha256:fb5ba89a46b95d2b0729a0659b7ca1fe870ba1fd62747f3d2064a88b70c83579`
+- [REV-GUP-MIG-DEC-2026-0159-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0159-r01-r01.yaml) `sha256:cb3c1d8199211b99af9c5a04f4997ff9e2df63c831ad7b23ad0e31ff43caff5b`
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Remorhaz. Track the dragon lair rule after monsters.
