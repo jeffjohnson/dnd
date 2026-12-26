@@ -2765,6 +2765,10 @@ Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved
 
 On rotation/shadowdark-supplement-residual-rules from 7d0bbf729e1b48c32990ea6ce4edeff6c33b341b verified INT-20261226-015, four signed releases and 235 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T13.04.05.040Z.yaml) `sha256:da483c369f01fa03e992b77df4a1511ddccde54c6165de6318aed511b7eeea0d`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T13.04.05.040Z/scope.txt) `sha256:7fb54034a4d2a8f70fe5e5c3817e14aa0c9dcddf1d74dae9fb1348563de26fc9` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T13.04.05.040Z/analyst.json) `sha256:8a68e9c099021e0b80274990434eeddf8f05ecb93e1d6d117869c2fb642e14e1` cover 1155 nonblank lines, 1559 findings and 0 linked assertions. Include the location-specific orb durations, catfish encounter odds, ritual and boat rules. No live changes.
 
+### Entry 323 — 2026-12-26 — Architect rules on remaining Cursed Scroll dependencies
+
+[DEC-2026-0171](rulesets/shadowdark/escalations/decisions/DEC-2026-0171.yaml) `sha256:3db498d3806c5ca2676f516aeceadf55baf799318e053615fbcc51df1866a580` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T13.04.05.040Z.yaml). Keep localized exceptions distinct. Project 610 additions, 109 registrations, five activations, 5,778 exact citations and unchanged evidence payloads. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
