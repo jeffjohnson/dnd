@@ -2499,6 +2499,10 @@ Preserved INT-20261226-009 and both queue files. Staged 156 ordinary and 12 pend
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 279 — 2026-12-26 — Graph Reviewer returns CS1 dependencies to Builder
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0161-r01-r01.yaml) `sha256:c19573870fb1e8595d256ce7c8e182fc4fdd922bf38da9da1316b1bdd3a21b0c` requires revision. Preserve the sealed 406 findings. All 168 proposed rows passed structural review and isolated replay. Frog Rain, Mistletoe and Swarm still require direct visibility gates. Repair coverage links and the baseline registry count. Builder must obtain supplemental authority before changing the pinned plan. No Approved bundle.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
