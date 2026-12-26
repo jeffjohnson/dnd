@@ -2532,6 +2532,10 @@ Independent Graph Review requires a sealed source inventory and verification of 
 
 [INT-20261226-010](rulesets/shadowdark/manifests/INT-20261226-010.json) `sha256:d1da484be29feb7dc998879f1ebdc48712bd4bb5985294c1404a7a57359aa23e` consumes DEC-2026-0161 and DEC-2026-0162. Preserved 3,237 assertions and appended 171. Activated eight registered identities and registered four new identities. Verified approval, reproduced the four Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-010.validation.json) records 810 findings, 252 removal cases, 1,305 unrestricted queries and 7,470 endpoint checks. All 3,408 citations resolve uniquely. Post-release suites passed (tooling 250 run, 50 skipped, Reviewer 98 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Recorded 24 passages and 29 candidates. Preserve the Area 25 and Willowman follow-ups for cumulative checks.
 
+### Entry 285 — 2026-12-26 — Analyst inventories CS2 dependencies
+
+On rotation/shadowdark-cs2-dependencies from 3356ced906a68b49ebbc305332493dd2087b2e33 verified INT-20261226-010, four signed releases and 21 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T09.21.42.104Z.yaml) `sha256:a258d34bd679841e4c25b93db0e0dc3cb522eca9e7be20ee77c47b52182389de`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T09.21.42.104Z/scope.txt) `sha256:94dc531617fbd8d10985eacddcb867e1c18c341bb15012f1afc0ec2e3e79e1e4` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T09.21.42.104Z/analyst.json) `sha256:9fb22453730df9cb7be19c0640647d29c12118c243979892e4e7fc3055ff00e6` cover 212 nonblank lines, 399 findings and 50 linked assertions. Keep the class and creature called Ras-Godai distinct. Check all timing, vision, mount, terrain, wound and local adventure dependencies.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS2.
