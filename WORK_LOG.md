@@ -2639,6 +2639,17 @@ On rotation/shadowdark-monster-coverage from 2d9a8d8f8c64b84bb5747a640b040141ffe
 
 [DEC-2026-0166](rulesets/shadowdark/escalations/decisions/DEC-2026-0166.yaml) `sha256:259769261451fbac685368dda099185c93f84281d03d306f6183e0eeda90b3e1` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T10.48.33.625Z.yaml). Approve 1,265 rows with three named possessions and 150 existing identity activations. Limit linker changes to the nested Core Drow section and preserve all previous links. Return to Analyst for Builder relay.
 
+### Entry 302 — 2026-12-26 — Builder stages residual monster dependencies
+
+Preserved INT-20261226-013 and both queue files. Staged 1,256 ordinary and nine pending additions, 150 activations and three registrations. Verified 5,085 citations, 1,038 nodes, 1,095 registry rows, 269 rebound evidence records, 3,405 unrestricted queries and 38,070 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Five focused tests passed, including nested Drow evidence and fail-closed tests.
+
+- [GUP-MIG-DEC-2026-0166-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0166-r01.yaml) `sha256:076b03fc8be34b32101ef599c177dc102b5e791be130b22fc4a6de4d596b1aba`
+- [GUP-MIG-DEC-2026-0166-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0166-r01.edges.csv) `sha256:dc1970984d3e6b7b8a072deea0a3683bb0fdb16301bd518399ebe067f13e3e49`
+- [GUP-MIG-DEC-2026-0166-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0166-r01.validation.json) `sha256:01334cdb3d4079c8e9cb16f17988b35abb08ccbc5d70e1343284803a96896301`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0166/r01/projection.json) `sha256:0cda413d917e0a3c714960ae7a9e2a2061f3465f1bed113fa325c03fbc1841e6`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
