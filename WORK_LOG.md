@@ -2522,6 +2522,12 @@ Consumed r01 Review, corrected sight gates, context paths, evidence locators and
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 283 — 2026-12-26 — Graph Reviewer approves revised CS1 coverage
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0161-r02-r01.yaml) `sha256:eab78483193547a5fe306a5d74a21f3ffda336685ff980b45c28796d355e23ab` verifies the three visibility gates, corrected coverage and registry provenance. Reconciled 810 findings and passed 252 removal tests, 7,470 endpoint checks and 18 bundle checks. Isolated replay reproduced all four graph and registry hashes.
+
+[Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0161-r02-r01.yaml) `sha256:cd8af87e085196447c5292b757a478c44dbaaa0dd76ab9a75a7e925d79598483` hands Integrator 171 additions, eight activations and four registrations under both Decisions. Verify INT-20261226-009, rehearse twice and prove rollback before release.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
