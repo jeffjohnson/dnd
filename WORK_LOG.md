@@ -2155,6 +2155,10 @@ On `rotation/shadowdark-hand-use` at Architect predecessor `92ed9ecbc3e84bf8af9a
 
 Independent Graph Review must reconcile the isolated inventory and verify the exact operations before integration.
 
+### Entry 227 — 2026-12-25 — Graph Review returns Finesse evidence to Builder
+
+[Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0151-r01-r01.yaml) `sha256:8f6e99fec3436b2456cb2d7eef0ce4a4681a1c15a8b266101c14e55898e42c9f` requires revision of Builder `732abbd34d5bafffecc93edcf2e6a8aaf4edaa58` on `rotation/shadowdark-hand-use`. The seven CSV operations and Hand Use registration passed. In both coverage and removal expectations hu129 points to Dexterity and hu130 to Strength. SD p. 37 requires hu129 to use L80 and hu130 to use L31. Reconciled 352 findings with the correct references. All 118 removal tests, 3,630 endpoint checks and 810 queries passed on the projection. Builder must preserve the patch and publish GUP-MIG-DEC-2026-0151-r02 with this Review in provenance. No Approved bundle issued.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin SD-HAND-USE per DEC-2026-0150. Resume the 17 remaining Core passages afterward.
