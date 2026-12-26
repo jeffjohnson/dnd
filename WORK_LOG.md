@@ -2251,6 +2251,10 @@ Integrator must verify INT-20261226-001 and all artifact pins, extend the author
 
 [INT-20261226-002](rulesets/shadowdark/manifests/INT-20261226-002.json) `sha256:bbb5f6cfb542a8cd05796a74d85c2364fa12295aba288c311f81938b6d289b58` consumes DEC-2026-0153. Preserved 2,282 assertions and appended 14. Registered Conditions and Stat Damage. Verified approval, reproduced the four Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-002.validation.json) records 282 findings, 28 removal cases, 480 unrestricted queries and 1,350 endpoint checks. All 2,296 citations resolve uniquely. Post-release suites passed (tooling 212 run, 50 skipped, Reviewer 90 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Recorded five passages and seven candidates.
 
+### Entry 241 — 2026-12-26 — Analyst inventories remaining Core tables
+
+On rotation/shadowdark-core-remaining-tables from dd1b7f51f340d86f2cceacab3c003e3e52d9523e verified INT-20261226-002, four signed releases and 18 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T05.55.55.304Z.yaml) `sha256:863a01b7626271c8c12ef71ec4295e8379f5f5b9dc55146e370505a373116114`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.55.55.304Z/scope.txt) `sha256:0004d7f08c44ccc279b2267f40edec3780211cbfe2a384dc78645eae9b8f3082` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.55.55.304Z/analyst.json) `sha256:3138371993e0794f869faad68f6f4447ff8e5eb84ae3fe2ff1daedf94c76cee6` cover 172 nonblank lines, 310 findings and 11 linked assertions. Resolve the discrepancy between the Potion of Healing on pp. 272–273 and p. 310. The other two higher bands show different values too. Keep their follow-up separate.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resume the remaining 9 Core passages.
