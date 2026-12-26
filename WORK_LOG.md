@@ -2769,6 +2769,17 @@ On rotation/shadowdark-supplement-residual-rules from 7d0bbf729e1b48c32990ea6ce4
 
 [DEC-2026-0171](rulesets/shadowdark/escalations/decisions/DEC-2026-0171.yaml) `sha256:3db498d3806c5ca2676f516aeceadf55baf799318e053615fbcc51df1866a580` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T13.04.05.040Z.yaml). Keep localized exceptions distinct. Project 610 additions, 109 registrations, five activations, 5,778 exact citations and unchanged evidence payloads. Return to Analyst for Builder relay.
 
+### Entry 324 — 2026-12-26 — Builder stages remaining supplement dependencies
+
+Preserved INT-20261226-015 and both queue files. Staged 72 ordinary and 538 pending additions, 5 activations and 109 registrations. Verified 5,778 citations, 1,189 nodes, 1,220 registry rows, 325 rebound evidence records, 3,570 unrestricted queries and 18,300 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed, including tampered identities and incomplete activations.
+
+- [GUP-MIG-DEC-2026-0171-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0171-r01.yaml) `sha256:0af8dff5551636b74aa73864ae38f75f639ac9e7a6632d4234b2e7d1792afe42`
+- [GUP-MIG-DEC-2026-0171-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0171-r01.edges.csv) `sha256:d862d37af8d7736a0971f594a1b6dfb97e30d1efcf72b817ba79395b3e4a91d9`
+- [GUP-MIG-DEC-2026-0171-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0171-r01.validation.json) `sha256:87d8261e555904f881f79befe2c37a61a361b28c9c50de48907a41639e5a5dc0`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0171/r01/projection.json) `sha256:60790218a3f122994d3e5791414f25eaa331cc487dd9096752b1fba8e50261ea`
+
+Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
