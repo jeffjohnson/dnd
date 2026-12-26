@@ -2218,6 +2218,10 @@ Integrator must enforce both activation records before rehearsal and atomic rele
 
 [INT-20261226-001](rulesets/shadowdark/manifests/INT-20261226-001.json) `sha256:1249b3c95ab41b89804d1dc25d7f9d7d47d0f810901bdda8d08edd00965a3031` consumes DEC-2026-0152. Preserved 2,192 assertions and appended 90. Verified registered Grimlow before activation and rejected malformed activation metadata and generic dispatch. Verified approval, reproduced the four Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-001.validation.json) records 201 findings, 93 removal cases, 435 unrestricted queries and 2,910 endpoint checks. All 2,282 citations resolve uniquely. Post-release suites passed (tooling 208 run, 50 skipped, Reviewer 89 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Recorded three tables and ten candidates.
 
+### Entry 236 — 2026-12-26 — Analyst inventories Core gameplay
+
+On rotation/shadowdark-core-gameplay from 3e9b29ea97451f6ed109c47798f67802f94ae354 verified INT-20261226-001, four signed releases and 17 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T05.34.16.701Z.yaml) `sha256:5fe1424876b86c49df72ed454bf815f5cf58b0ea26a6e797c1af9cf4d8371a87` covers darkness, conditions, rest, Grinder Mode and Example of Play. [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.34.16.701Z/scope.txt) `sha256:e8d55479d83bb76e6902c15e217b87bb3d3b0ccf9ce3454bdefa588b217a7af0` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T05.34.16.701Z/analyst.json) `sha256:c4f14aa340825bf2c9cb95b54d6fd04038c2068c0b84c3cafd803e4687609225` cover 91 nonblank lines, 149 findings and 11 linked assertions. Resolve the boundary between examples and general rules, separate stat damage from HP and distinguish light loss from blindness.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resume the remaining 14 Core passages.
