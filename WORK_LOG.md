@@ -2303,6 +2303,16 @@ Preserved INT-20261226-003 and both queue files. Staged 83 ordinary additions, 2
 
 Independent Graph Review requires a sealed source inventory.
 
+### Entry 249 — 2026-12-26 — Graph Review approves higher treasure outcomes
+
+Approved the 83 ordinary additions under DEC-2026-0155 at Builder commit `efd286daee86324eecb7ce3707c8a9abf44b1424`. Reconciled 145 Analyst and 249 blind findings across 106 nonblank lines. All 85 distinct removal tests passed, covering 124 expectations. Verified 750 queries and 2,880 endpoint checks across 15 book combinations. Four focused tests and 18 bundle checks passed. The isolated application reproduced the four graph and registry hashes. Preserve each potion citation and the ordinary failed Wish rule.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0155-r01-r01.yaml) `sha256:7d4243a288ed746f516ba7ccd25443a66c2924a6a1a1320110e63a3af9df5e0c`
+- [Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0155-r01-r01.yaml) `sha256:e4fd696e62c7d844b1dc4b963c4d481bd5e1c46d7c3e3c68cfd73cb4d0d638b6`
+- [Approved rows](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0155-r01-r01.edges.csv) `sha256:132e8264a5478f0288b51bdf3e1e38f161b379c7698232a20b9f6411aac6290e`
+
+Integrator must recheck INT-20261226-003 and the approved pins, extend the release guard, rehearse twice and prove rollback before live integration.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward check higher treasure tables under DEC-2026-0154, then resume the monster queue.
