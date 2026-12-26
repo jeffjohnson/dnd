@@ -2511,6 +2511,17 @@ Consumed the r01 Review at 281105a. [Escalation](rulesets/shadowdark/escalations
 
 [DEC-2026-0162](rulesets/shadowdark/escalations/decisions/DEC-2026-0162.yaml) `sha256:cb38525ec2298e71d2b738ae6fcf4368f6461479885c0ab9bd4777e7addfc015` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T08.58.56.925Z.yaml). Retain the original 168 rows. Add three explicit sight gates before the pending additions. Require corrected finding references and local-first evidence. Preserve the source seal. Return to Builder for r02.
 
+### Entry 282 — 2026-12-26 — Builder revises CS1 coverage
+
+Consumed r01 Review, corrected sight gates, context paths, evidence locators and baseline metadata. Preserved INT-20261226-009 and both queue files. Staged 159 ordinary and 12 pending additions, eight activations and four registrations. Verified 3,408 citations, 855 nodes, 1,083 registry rows, 269 rebound evidence records, 1,305 unrestricted queries and 7,470 endpoint checks. Bounded replay reproduced four hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Five focused tests passed.
+
+- [GUP-MIG-DEC-2026-0161-r02.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0161-r02.yaml) `sha256:4441f7d340fe4d5e94e07d16e1d83b19e7dbc3273c52f8774380a449f8577b3f`
+- [GUP-MIG-DEC-2026-0161-r02.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0161-r02.edges.csv) `sha256:d65488ed4c581b7b126d6dcdf64cac5c9ab37cb3f4607191d5eec297cd06718a`
+- [GUP-MIG-DEC-2026-0161-r02.validation.json](build/reports/GUP-MIG-DEC-2026-0161-r02.validation.json) `sha256:b75876d668120ab714c9f76d21a94b23946b05cc2ae49409e8578c7f76e698c7`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0161/r02/projection.json) `sha256:d4c8691f488475d4295b127f923f3b2f62139bc06a8aa62f79dca23db2088e86`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
