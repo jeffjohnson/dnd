@@ -2144,6 +2144,17 @@ On `rotation/shadowdark-hand-use` from `7e1df3b8da279f9afc233a80cf86bd21ddb11496
 
 [DEC-2026-0151](rulesets/shadowdark/escalations/decisions/DEC-2026-0151.yaml) `sha256:bca96cbfa19d1d3605ec1381f3095e5ae4410409df776a857ef56a0c2242cd25` requires a single Hand Use combat node, five dependent additions, one ordinary addition and a condition-only correction to L1109. Graph invariants passed with 2,192 projected assertions. The hand use packet closes the shield occupancy question without making assumptions about anatomy or consuming an item. Retain the Black Lotus queue entry. Analyst verifies the pins before Builder proceeds.
 
+### Entry 226 — 2026-12-25 — Builder projects the hand use release
+
+On `rotation/shadowdark-hand-use` at Architect predecessor `92ed9ecbc3e84bf8af9ac6bff27a6d47f917b8b3`, verified the Decision, Analyst inventory, four signed source releases and all 13 live INT-20261225-013 files. Projected one CAS, one ordinary addition and five pending on Hand Use, 2,192 assertions, 784 nodes, 1,074 registry rows and 269 evidence records. All 118 scoped dependencies plus three supplement bridges passed 3,630 endpoint checks and 810 unrestricted queries in 15 book scopes. Other Black Lotus results remain in the CS2 queue. The full Builder suite passed with 39 skips in 972 tests. Five targeted tests passed. Three hash seeds reproduced identical components. Standard isolated integration matched all four graph and registry files.
+
+- [GUP-MIG-DEC-2026-0151-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0151-r01.yaml) `sha256:478e614a8265878a285541c392f726e037c7ba38de339832c6d52c78ea1a6301`
+- [GUP-MIG-DEC-2026-0151-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0151-r01.edges.csv) `sha256:4c1cb320212faf79a1bdfbabe2079612a9ab79ae7c4b66968099eb58c436743a`
+- [GUP-MIG-DEC-2026-0151-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0151-r01.validation.json) `sha256:21856960a93e39bb668f6bc425061d1dc96d34f3447a4587c39fd530bc5aca1f`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0151/r01/projection.json) `sha256:c24cd3e54a38df7466d21ec7ea77f62ba137feb16d098d03a59adefac02bba47`
+
+Independent Graph Review must reconcile the isolated inventory and verify the exact operations before integration.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin SD-HAND-USE per DEC-2026-0150. Resume the 17 remaining Core passages afterward.
