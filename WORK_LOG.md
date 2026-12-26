@@ -2569,6 +2569,10 @@ Integrator must verify DEC-2026-0163 and INT-20261226-010, guard eleven activati
 
 On rotation/shadowdark-cs3-dependencies from 7117cab48a7b409bc7fd2f963ffb178bbecbd40a verified INT-20261226-011, four signed releases and 16 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T09.51.29.022Z.yaml) `sha256:fd69b913f413fd263d7a068f20bf14f4cb3d920903c1969b0a2fc277fbf68796`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T09.51.29.022Z/scope.txt) `sha256:0e1b94e7971b0b688e8ed0b4aa874abc013a73ffe30dbd572e37f299041b5ef3` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T09.51.29.022Z/analyst.json) `sha256:a9f6a0507335761f3e8777c7138fee3b712009e29097f05c6e5c395e04c8f807` cover 148 nonblank lines, 246 findings and 70 linked assertions. Read all nine CS3 passages plus three Core loci under a fresh extended scope. The first nine-only inventory is not eligible for this scope. Separate monster and character Fate.
 
+### Entry 291 — 2026-12-26 — Architect rules on CS3 and linked Core lycanthropy
+
+[DEC-2026-0164](rulesets/shadowdark/escalations/decisions/DEC-2026-0164.yaml) `sha256:dff4b33e6eb0eb7b5e664e68f0a3647b1ebfd07eaabedabc4c73bafb5f7ab538` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T09.51.29.022Z.yaml). Require 73 additions with five monster activations and a shared Lycanthropy node. Preserve the different thresholds, damage exceptions, independent Core multiplier, and distinct Oracle spells. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS3.
