@@ -481,6 +481,104 @@ def validate_table_split_state(
     return "pre_split"
 
 
+# DEC-2026-0169. Corroborating Core text keeps its own source identity and never
+# replaces a selected citation. Each entry pins the original edge and local text.
+_CORE_SUPPORT = (
+    (4513, 'ac434fa9a01cab98a3cd380384748b97a0d4a5eb78274c0526af74b86865d3af', 'shadowdark:SD:characters:languages:common-languages-table', '4e69b7ec850d2ddeeaadba0e151993a4769089057c190b7ea6cc2a71be43c10d', (14,)),
+    (2475, 'ee3690c4d1e69b774f2fb4b7b66bf0f55000a349637a5c2aeafaf10b3ab8fd7f', 'shadowdark:SD:characters:rare-languages-table', 'a9c92c63b7cc50f15bf5d64c7c71f1fe4b97e3ad8341051ab99ad849be165161', (8,)),
+    (1092, 'fe057b4a8eada98b7337578471bbc8a741b48c0ab9383511e58b732d1a4b021b', 'shadowdark:SD:characters:level-advancement:experience-points', 'bb3bd929272f6ef91322d3cda968d84ca4b016c37eda8938fdefc273eab91051', (5,)),
+    (712, 'fdb4e16cef54d040f2136303d0f5cdade768014fe3ca2103630ae5c2c037e1df', 'shadowdark:SD:characters:level-advancement:experience-points', 'bb3bd929272f6ef91322d3cda968d84ca4b016c37eda8938fdefc273eab91051', (5,)),
+    (1189, 'ffb32d4c0a6ca5363009814f0824e790d63fa1f518b1f5ca920690fd0c740ff6', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (3,)),
+    (1190, '74531b1bd3ec325dd738199641d7f66ce6f0552d539ad3b8b5a95ff3f967cb89', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (3,)),
+    (1272, '76538d0258d815e65ff49701795583e73e6655963ba71f4dcb314ed51dd1e2cc', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (4,)),
+    (1273, '69b656abb4567c9259dda9e25772fea885a367dc68e08c03573ca6db46112ad6', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (4,)),
+    (1297, '1a0df517ed3462d019512dc554e56b9487c999bac442af8897ffc02ab926e194', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (5,)),
+    (1299, '22f0dc5fcdbb838b72ce9597d963bab12b9091b4f19c760b2769e6417c04f2e6', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (5,)),
+    (1369, '968299a716c7fbf9ca4a2feb49b2009acd9ec0fb2ce810c262ddd223830e97d6', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (6,)),
+    (1371, '09e0de89d771ac5a47736148d248b90b5cdd1060b0d3883fd02ad21e6609e9e8', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (6,)),
+    (1408, 'ff87a447586f87205b301afdb44c6e86d3d89ccfc0f389473909feb6fb240f7d', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (7,)),
+    (1409, '2a136ddbd9391eeed9d6c7802b16de0211d05e26a1124339123480ebe655769a', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (7,)),
+    (1447, '106d17d7aff8313bb7ba6ea4b674153fbfd691a4287cc6c71310198e868330cc', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (8,)),
+    (1448, 'f5e7c0e8ba59c388a89d4673c2a1ca284f2316178d6bb5213b13e89a65d69b5b', 'shadowdark:SD:magic:priest-spells-list:tier-1', '064c3fccdab210068459031d362e3f8182ed952937562f203fe9cd79cd847865', (8,)),
+    (1175, 'aac934cb505a6892d8d28191e7430ca5f75debc45a0fdf44dbaf9fb86d8f223f', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (3,)),
+    (1176, '908300d8bfe178f6cf8374953b3a40469dcbe42a0bd93addb3e77272bf9ca44d', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (3,)),
+    (1182, '4b9100f5d32012fbc8ab571da5c7ad4c44452bbf8a167e176cac7e1bbd14cc90', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (4,)),
+    (1184, 'db4b5a8f63d6c97fc9437f3c1888267638af64f42744eaba59e9b915b3dfdf8e', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (4,)),
+    (1240, 'd16d1de99c0888cb3da2e735c161bfb65965ab584668e51048f69f89890d4133', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (5,)),
+    (1241, 'a7e5dcc7e165c6b00a0246d640ffeef39e6645b1aa517a22d2bb3040f4acb82b', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (5,)),
+    (1339, 'e3ab2a053b53e804980b937c1eec5649cdb19051910fe7920d449f2828b0d96c', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (6,)),
+    (1340, '5adb4409c0d0df8c629ca0d5e1d9874af664f162042eee7dc830ba9a1d7b0e3e', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (6,)),
+    (1385, '3c14936c451aeb61ab2a326d624834f50d933e32678cac137be4e9859ba4701d', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (7,)),
+    (1386, '43c50f988104e62805a1b8f5a310abe1334254bd50b2aedc079ddfd77cbb4301', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (7,)),
+    (1480, '26c2e8de092ab57e5186b95af6349d331dfdd312fd9b326567c62e88dfc33efa', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (8,)),
+    (1481, '8f355eb6af9fdaf63c3244888dad627cabd91df00704cbadf9398e46a94f4ea5', 'shadowdark:SD:magic:priest-spells-list:tier-4', '154921514eee07df9f673df10200c0091ab074b8118a7a309ff6cdef4fa65374', (8,)),
+    (1212, 'c5cc5e7ba37998a77c2ee305497449017ac70fe65a8a3e2e3a09062d2ea607f0', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (3,)),
+    (1213, 'f4bdd04b378633aab9a49d0a3e7a8e30c9124fb4b94e28fea98de53659eec5b3', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (3,)),
+    (1217, 'ce07d00da61de8b98282329888f1f2b1e33625f71f36ca36f88cb9528d8b8ce7', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (4,)),
+    (1218, 'af3aaf9143f937efcb927008cb73c503bcc4a856150055da89e345d5a90c63bc', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (4,)),
+    (1263, '336614ed46a0bbdc0067eb653a4efcb4c2e20391e06289acc7b44d3a4e2fd88e', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (5,)),
+    (1264, '8bc2009f362f2367462a963d1a9137955f187d5cbd7ed92e7be726f6f4ab0a71', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (5,)),
+    (1286, '8a0afeb20ea93cb018cca3ce737564bda23f325ffac6b24a81131b47cb357496', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (6,)),
+    (1287, 'e876ce1784e77e1fb51581931e4d0467cdcd326c655dd8a331b857f8778fbb66', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (6,)),
+    (1343, 'db3a51fb061617922ff78676f3b7fce144acf823c176b0a18388e983cd12da94', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (7,)),
+    (1345, '37a87736c645932c913150d78b319245f282de9919e674c9aed33d2ed6ee8dbe', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (7,)),
+    (1364, 'd1a8de107ec0f6fdc4729bcc2e191ae493d77f500dea4739feae51b9f743d6da', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (8,)),
+    (1365, '60611d634dff4d3d6e426d5393eb2ab7ccc79fadaeb9cf5738d12cb105f3a887', 'shadowdark:SD:magic:priest-spells-list:tier-5', 'c664f170b48afcfa6c76458ef6816a6ab6616c814c8716af4780bc8f83dfeb43', (8,)),
+    (757, 'b9e44d6be105ee1c248b91f0c87ac44cd5dae40b60c9ebd8508ae7599e9c7352', 'shadowdark:SD:gameplay:making-checks:when-to-roll', 'fa641fa6153ddeb4a30de85456f702a5232ce35a9c90533068910fd926ca7078', (5,)),
+    (704, 'b66baa8c85ec089e770d055a95878737d4ea0f2681617e0d66328877deaa72a2', 'shadowdark:SD:gameplay:making-checks:when-to-roll', 'fa641fa6153ddeb4a30de85456f702a5232ce35a9c90533068910fd926ca7078', (11,)),
+    (789, '060a13748d23836b02e02837167892236ca825531d9a37b60bf141070116851d', 'shadowdark:SD:gameplay:making-checks:difficulty-class', '935ad975ab9e848af102e895c948028f4860255184b4579c7e169018d6d2047d', (3,)),
+    (789, '060a13748d23836b02e02837167892236ca825531d9a37b60bf141070116851d', 'shadowdark:SD:the-game-master:running-the-game:setting-dcs', '86071c6bed4103b6d327a93041b2e99703d68f443e4d5cd3ffe5ee9bd5ff64a1', (3, 7)),
+    (789, '060a13748d23836b02e02837167892236ca825531d9a37b60bf141070116851d', 'shadowdark:SD:the-game-master:running-the-game:rules-vs-rulings', '24290e9fc6c55b814e88dabfa0de8257e138bcc915e4e9ef1ff8a0608a9e28b8', (5,)),
+    (1105, '7c47b75a56a14a90e48a206df619d9797ff22313a8b0f117bcd2bb8891d25944', 'shadowdark:SD:gameplay:time:turns-and-rounds', '850272ecbd282c00f4f7767eabb91b00dda0820e316d52243e82c5d4fa5cf08f', (7,)),
+    (1106, 'f632f67b8b3305f707b6b6723e6e71037268b6d6314eda706f9fc83dcaf77342', 'shadowdark:SD:gameplay:turn-order:player-turn', 'a9ffbb1efe1f8792f906507464eb67df22ff4e91aa0d24e94d61a709de239d39', (4,)),
+    (1107, 'fd947623fe8a557ecbf868fa0af582f2cd0ae560000d52f52cd9e6e5933e6330', 'shadowdark:SD:gameplay:turn-order:player-turn', 'a9ffbb1efe1f8792f906507464eb67df22ff4e91aa0d24e94d61a709de239d39', (4,)),
+    (701, '73be9d90d267658536a699ae35696801755096a32ab1ce83a882747b10f08838', 'shadowdark:SD:gameplay:turn-order:player-turn', 'a9ffbb1efe1f8792f906507464eb67df22ff4e91aa0d24e94d61a709de239d39', (4,)),
+    (805, '8b8420890715c0bb5c5c6cb98df2d45363258f97a0ae8966babda9e400cba846', 'shadowdark:SD:the-game-master:random-encounters:treasure', 'b8801d380682ac3165b552a4feb5da707a0022b5df2fda4ab5078580e1ef44fd', (3,)),
+    (286, 'baa4c52a2f1c3b73fe2130dce505c020a5bb236e3dff711aecb30c3b6a038b06', 'shadowdark:SD:the-game-master:the-gauntlet:how-to-run-it', '033f3bfd7a5e18c6c3486053847c0a58ba0a643061634885b51e8529374f01f3', (9,)),
+    (1106, 'f632f67b8b3305f707b6b6723e6e71037268b6d6314eda706f9fc83dcaf77342', 'shadowdark:SD:monsters:monster-attributes:movement', 'cd432267e598e3767a41b8cf455f625e84b08253a0f4ba34e60fef446f7d003e', (3,)),
+    (1099, '4580dcb85a4aca3c329abbfe39af5436d7e89d4a61009057196673704654e677', 'shadowdark:SD:treasure:treasure-overview:treasure-tables', 'b3b203ff032e02c8cf1c45d059a6efca4e80d0aa55d5fc1ef01dd11bb1db43af', (3,)),
+    (1100, '0e1abab57efdb110eca326492eec8fb39cf6545044e63ed9fe9f654f54c5bce6', 'shadowdark:SD:treasure:treasure-overview:treasure-tables', 'b3b203ff032e02c8cf1c45d059a6efca4e80d0aa55d5fc1ef01dd11bb1db43af', (3,)),
+    (1101, 'd5a91690a3596e67516a58387ec45358ce82827df57e8f68bde030eb81903247', 'shadowdark:SD:treasure:treasure-overview:treasure-tables', 'b3b203ff032e02c8cf1c45d059a6efca4e80d0aa55d5fc1ef01dd11bb1db43af', (3,)),
+    (1102, '2c0cc2a4bb5400c3a58e8bb1046d7a3fcf70c25e523caea8fd5c604e20dcd8db', 'shadowdark:SD:treasure:treasure-overview:treasure-tables', 'b3b203ff032e02c8cf1c45d059a6efca4e80d0aa55d5fc1ef01dd11bb1db43af', (3,)),
+)
+_CORE_SUPPORT_KEYS = {(aid, pid) for _, aid, pid, _, _ in _CORE_SUPPORT}
+_CORE_PATCH = "913b16eb765c999a75eac059ef11a6ca4fa5345786de4b4e0789441d24e37fa4"
+
+
+def has_core_support(edges):
+    """Recognize the complete historical release and reject partial adoption."""
+    if len(edges) <= 5086:
+        return False
+    if hashlib.sha256(json.dumps(edges[5086:5168], sort_keys=True).encode()).hexdigest() != _CORE_PATCH:
+        raise ValueError("Partial or altered DEC-2026-0169 Core patch")
+    return True
+
+
+def _core_support(edges, passages):
+    by_id = {p["passage_id"]: p for p in passages}
+    for line, aid, pid, sha, lines in _CORE_SUPPORT:
+        row = edges[line-2]
+        p = by_id.get(pid)
+        if (not p or p["citation_code"] != "SD" or row["book"] != "SD"
+                or compute_assertion_id("shadowdark", row) != aid
+                or hashlib.sha256(p["text"].encode()).hexdigest() != sha
+                or not all(p["text"].splitlines()[i-1].strip() for i in lines)):
+            raise ValueError(f"Changed Core support for {pid} / {aid}")
+        tier = int(pid[-1]) if ":tier-" in pid else None
+        if tier is not None and row["target_id"] not in ("class_priest", f"rule_spell_tier_{tier}"):
+            raise ValueError(f"Wrong Priest class or tier at {pid}")
+        yield dict(ruleset_id="shadowdark", assertion_id=aid, book="SD",
+                   edge_type=row["edge_type"], source_node_id=row["source_id"], target_node_id=row["target_id"],
+                   primary=False, role="support", observed_tier=tier,
+                   list_class_id="class_priest" if tier else None,
+                   **{k: p[k] for k in ("source_id", "source_sha256", "passage_id",
+                                        "section", "page_start", "page_end", "is_optional")})
+
+
+def _is_core_support(record):
+    return (record["assertion_id"], record["passage_id"]) in _CORE_SUPPORT_KEYS
+
+
 def _snapshot(*, include_shared_duration=None, require_post_split=None, include_supplement_spell_lists=None):
     """Validate the graph and replay required source books before accepting evidence."""
     inputs = {}
@@ -555,6 +653,8 @@ def _snapshot(*, include_shared_duration=None, require_post_split=None, include_
         include_shared_duration=include_shared_duration,
         include_supplement_spell_lists=include_supplement_spell_lists,
     )
+    if has_core_support(edges):
+        records.extend(_core_support(edges, passages))
     if any(hashlib.sha256((ROOT / f).read_bytes()).hexdigest() != h for f, h in inputs.items()):
         raise ValueError("Inputs changed during validation")
     snapshot = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
@@ -703,6 +803,16 @@ def scoped_node_evidence(
             raise ValueError(f"Duplicate selected citation for assertion {aid}")
         links_by_aid[aid] = lnk
 
+    records = list(records)
+    extra = [r for r in records if _is_core_support(r)]
+    if has_core_support(edges):
+        expected = list(_core_support(edges, passages))
+        actual = [{k:v for k,v in r.items() if k not in ("snapshot_sha256","schema_version")} for r in extra]
+        if sorted(actual, key=lambda r: (r["assertion_id"], r["passage_id"])) != sorted(
+                expected, key=lambda r: (r["assertion_id"], r["passage_id"])):
+            raise ValueError("Missing or changed DEC-2026-0169 Core support")
+    elif extra:
+        raise ValueError("Premature Core support")
     evidence_by_aid = defaultdict(list)
     for r in records:
         if r.get("role") != "support":
@@ -722,7 +832,7 @@ def scoped_node_evidence(
             or r["source_sha256"] != p["source_sha256"]
         ):
             raise ValueError(f"Stale or mismatched evidence record for {r['assertion_id']} / {pid}")
-        if r.get("edge_type") == "FEEDS_INTO":
+        if r.get("edge_type") == "FEEDS_INTO" and not _is_core_support(r):
             if r.get("observed_tier") is not None or r.get("list_class_id") is not None:
                 raise ValueError(f"List/tier fields forbidden on duration evidence {r['assertion_id']}")
             if p.get("unit_type") != "spell" or not FOCUS_DURATION_RE.search(p["text"]):
@@ -731,7 +841,7 @@ def scoped_node_evidence(
 
     # Check completeness of any FEEDS_INTO duration evidence groups present.
     for aid, evs in evidence_by_aid.items():
-        if any(r["edge_type"] == "FEEDS_INTO" for r in evs):
+        if any(r["edge_type"] == "FEEDS_INTO" and not _is_core_support(r) for r in evs):
             if {r["book"] for r in evs} != SHARED_BOOKS or sum(bool(r["primary"]) for r in evs) != 1:
                 raise ValueError(f"Missing primary or secondary shared duration evidence for {aid}")
 
@@ -795,7 +905,7 @@ def scoped_node_evidence(
                 or ev["target_node_id"] != row["target_id"]
             ):
                 raise ValueError(f"Swapped or mismatched evidence endpoints for {aid}")
-            if ev["edge_type"] == "FEEDS_INTO":
+            if ev["edge_type"] == "FEEDS_INTO" and not _is_core_support(ev):
                 p = passages_by_id[ev["passage_id"]]
                 if norm_heading(p["section"]) != norm_heading(row["target_label"]):
                     raise ValueError(f"Swapped spell target in duration evidence for {aid}: {p['section']}")

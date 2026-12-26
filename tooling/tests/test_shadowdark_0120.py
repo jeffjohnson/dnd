@@ -576,8 +576,9 @@ class ReleasedDec0120Coverage(unittest.TestCase):
         self.assertGreaterEqual(len(graph.nodes), 757)
         self.assertGreaterEqual(len(Registry.load(paths.registry).rows), 1051)
         self.assertTrue((set(mig0120.NEW_NODES) | set(mig0120.ACTIVATE)) <= graph.node_ids)
-        _, evidence = retrieval.verified_snapshot()
-        self.assertEqual(len(evidence), 269 if retrieval.has_integrated_supplement_spell_lists() else 45)
+        snapshot_edges, evidence = retrieval.verified_snapshot()
+        expected = 269 if retrieval.has_integrated_supplement_spell_lists() else 45
+        self.assertEqual(len(evidence), expected + (56 if retrieval.has_core_support(snapshot_edges) else 0))
         nodes_map = {n["id"]: n for n in graph.nodes}
         for nid, deg in mig0120.EXPECTED_DEGREES.items():
             self.assertGreaterEqual(int(nodes_map[nid]["degree"]), deg, nid)

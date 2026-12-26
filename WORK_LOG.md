@@ -2722,6 +2722,17 @@ Builder returned the [Core Review](books/shadowdark/sd/artifacts/reviews/REV-GUP
 
 [DEC-2026-0169](rulesets/shadowdark/escalations/decisions/DEC-2026-0169.yaml) `sha256:dca89799407af6c14fa1aa68e150c8a7c600d6951cda740a1af5ab46ea5be0f6` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T12.18.08.210Z.yaml). The corrected 82 rows require 56 additional local witnesses. Separate illustrative context from operative support. Retain historical evidence and the exact sealed source scope. Return to Analyst for Builder relay.
 
+### Entry 315 — 2026-12-26 — Builder revises remaining Core dependencies
+
+Consumed the r01 Review under DEC-2026-0168 and DEC-2026-0169. Corrected trap discovery, table band selection, outcome page and Gauntlet optionality. Preserved INT-20261226-014 and both queue files. Staged 54 ordinary and 28 pending additions, 21 activations and 16 registrations. Verified 5,168 citations, 1,075 nodes, 1,111 registry rows, 269 rebound evidence records and 56 local supports, 1,980 unrestricted queries and 4,230 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Seven focused tests passed, including Drow family evidence and fail-closed tests.
+
+- [GUP-MIG-DEC-2026-0168-r02.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0168-r02.yaml) `sha256:d982d5ce750fa0c6dee05c4a553fe96c6cdbd26d2d3ee48ffb7b56805a01fb7b`
+- [GUP-MIG-DEC-2026-0168-r02.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0168-r02.edges.csv) `sha256:e5a3e44ba864a10e944da82bcff58e3d34bd9bc0810fee55a6e9d9a92a9ee4ef`
+- [GUP-MIG-DEC-2026-0168-r02.validation.json](build/reports/GUP-MIG-DEC-2026-0168-r02.validation.json) `sha256:fa230b8c387d15a90a9d41cca9f52b2d1585a40e1a79fcf7c0131d7c8d187e88`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0168/r02/projection.json) `sha256:f15bfe397ba3007358217666709c527b2dc93940ee30c28f50e4df0063a2af12`
+
+Independent Graph Review requires the sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
