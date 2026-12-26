@@ -2451,6 +2451,10 @@ Reconciled 407 Analyst and 412 sealed blind findings. Verified 191 additions, Wh
 
 On rotation/shadowdark-dragon-lair from e3da554018e0faf312281a28b5d9988bdc952f51 verified INT-20261226-008, four signed releases and 3 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T08.16.34.196Z.yaml) `sha256:bcde3c09bbe9d9f32ec19e4f816eb04d598e5412aba181a80d61eef91fea32a7`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.16.34.196Z/scope.txt) `sha256:44b912fa236c2cfc823febe6125b0ac3d32242f62c517121725a03329d078416` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.16.34.196Z/analyst.json) `sha256:becff6c6c221810f8a3b91ce456fb723fc59fe7dc4626c452040c19a3ff1d216` cover 3 nonblank lines, 8 findings and 0 linked assertions. Separate DEC-2026-0157 follow-up. The level multiplier and restricted item result range need shared family coverage.
 
+### Entry 272 — 2026-12-26 — Architect rules on dragon lair treasure
+
+[DEC-2026-0160](rulesets/shadowdark/escalations/decisions/DEC-2026-0160.yaml) `sha256:a109f5adf4eee3ab7f28ca3e7037b8e8894507a8fabb838d71bbb9414f78aac5` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T08.16.34.196Z.yaml). Five dependent additions on one shared Dragons registration. Preserve the existing quality rule and four table paths. No progress ledger change. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resolve the dragon lair rule under DEC-2026-0157 before CS1.
