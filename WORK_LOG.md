@@ -2105,6 +2105,10 @@ Approved ten ordinary additions without revisions or node changes. Both YAML sch
 
 [Validation](rulesets/shadowdark/reports/INT-20261225-012.validation.json) covers 48 findings, 29 removal tests, 255 queries including 105 for changed nodes, 750 endpoint checks and importer preflight. All post-release suites passed (tooling 194 run, 50 skipped, Reviewer 86 run, 23 skipped, local RAG 17 run, 0 skipped). The Integrator queue is clear. The repository scanner retains 37 historical lineage errors. The prior Fighter class component checksum warning contains 0149 in an unrelated hash. Decision checks use the full ID.
 
+### Entry 219 — 2026-12-25 — Analyst scopes Core armor
+
+On `rotation/shadowdark-core-armor-table` from `fbceae74a2acd1f0768f4d46f3ea8f3b2b713a8d` verified INT-20261225-012, four signed releases and eight MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T04.04.04.573Z.yaml) `sha256:cf18b294f0f2194cd82dbd3960b179dfadd606496f79ff9088aea42dac8cc2c0` asks Architect about direct slot, Dexterity and penalty dependencies. [Scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T04.04.04.573Z/scope.txt) `sha256:54d8c515df4c5c974734d1129b7ef9e7bb7aef557066c65f3758c69df24dd8cc` covers SD p. 36. [Inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T04.04.04.573Z/analyst.json) `sha256:91a4e718f6d1b748a4976643080781884707d58d69df82bb62bed9684cf546c3` records 37 findings on eight nonblank lines with 14 linked assertions. Track hand occupancy with the CS3 round shield and weapon modes in SD-HAND-USE.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** resume the remaining 18 Core passages from INT-20261225-012 after verified fast-forward. Keep one active packet.

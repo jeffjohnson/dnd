@@ -1,0 +1,187 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: ESC-2026-12-26T04.04.04.573Z
+status: pending
+raised_by: analyst
+raised_utc: '2026-12-26T04:04:04.590797Z'
+question: SD-CORE-ARMOR. Q1 Should explicit armor costs in slots and DEX inputs have direct dependencies even
+  where the default or base AC coincides? Q2 How should we distinguish disadvantage, inability to swim and
+  mithral exceptions from generic check rows? Q3 Does shield occupancy belong in a joint hand-use audit with
+  the CS3 round shield and weapon modes?
+originating_artifacts:
+  origin: SD-CORE-ARMOR
+  rotation_branch: rotation/shadowdark-core-armor-table
+  base_main_commit: fbceae74a2acd1f0768f4d46f3ea8f3b2b713a8d
+  integration_id: INT-20261225-012
+  integration_checksum: sha256:8a00cefeafb7d27b07c544cf4b28a9cdea8ad36610b22c5de4dcd5236b4c35ea
+  mechanical_coverage_1_0:
+    primary_passages:
+    - shadowdark:SD:characters:gear:armor-table
+    context:
+    - shadowdark:SD:characters:starting-gear-ac:armor-class
+    - shadowdark:SD:gameplay:rolling-the-dice:disadvantage
+    - shadowdark:SD:gameplay:crawling:movement
+    - shadowdark:SD:gameplay:stealth-and-surprise:hiding-and-sneaking
+    - shadowdark:CS3:gameplay:new-gear:armor-table
+    - shadowdark:SD:characters:gear
+    - shadowdark:SD:characters:gear:weapons-table
+    source_snapshot: c33778f34720df71600a434547235b4820bf0f0c63a4adfce2a5653447f11f10
+    snapshot: 029e6ca541dd565c48e631badf71afa22a3721cfa24d390cb051a22842ccd169
+    nonblank_lines: 8
+    candidate_lines: 7
+    findings: 37
+    citation_failures: 0
+  source_retrieval_1_0:
+    snapshot: 7265dcf418a005412024848df89bf4112edf4ea1681850d3cf0d91a231e99a92
+    text_sha256:
+      shadowdark:SD:characters:gear:armor-table: b82aee7eb28dc6e88a8b10b7054ff5c8b881d93605d8f24fd43961abebf94771
+      shadowdark:SD:characters:starting-gear-ac:armor-class: b022ff5ec4a3af501b5383c9ae4f2b8cf8f72a3f691fab0b0108420c111e3940
+      shadowdark:SD:gameplay:rolling-the-dice:disadvantage: 2fd0914ba0a7bae60d1d907447d3535731133c83a50d0f752826843da1c47310
+      shadowdark:SD:gameplay:crawling:movement: 55358727f6fcfb9db1532f3c7bff3d7f2dd8c512b5e5c552cf5d7d073a4e4292
+      shadowdark:SD:gameplay:stealth-and-surprise:hiding-and-sneaking: aa000147702bf4cb9b61fb751a6921c5adafbd54ec162e13f93e441eb696354a
+      shadowdark:CS3:gameplay:new-gear:armor-table: c703d1ce5b8d67c93265123c708c911f640fff8f1fbcfd6ac9ad29e6cde33b89
+      shadowdark:SD:characters:gear: 92699599a75d133d6c6d77909371befe8847dc61602cd784d542765985dee086
+      shadowdark:SD:characters:gear:weapons-table: 64597126d65fc7c4b1dfae0d1a942bc0f061e841bd772c7c475533afef3003c5
+smallest_relevant_source_excerpt:
+- 'Chainmail: Disadv on stealth, swim'
+- 'Plate mail: No swim, disadv stealth'
+- 'Mithral (metal armor only): No penalty stealth, swim'
+- 'Shield: Occupies one hand'
+local_graph_neighborhood:
+  canonical_lines:
+  - 351
+  - 352
+  - 353
+  - 414
+  - 415
+  - 471
+  - 472
+  - 509
+  - 510
+  - 511
+  - 512
+  - 572
+  - 573
+  - 1527
+  support:
+  - 27
+  - 32
+  - 561
+  - 736
+  - 1039
+  - 1108
+  - 2024
+  reason: L353 and L512 identify checks but lose the particular disadvantage procedure. L471 cannot identify
+    both affected procedures. L1527 cannot recover per-item costs. L27 does not say which armor retains Dexterity.
+    No hand occupancy node is registered.
+affected_canonical_ids:
+- abil_dexterity
+- cbt_armor_class
+- item_armor
+- item_chainmail
+- item_gear
+- item_leather_armor
+- item_mithral
+- item_plate_mail
+- item_shield
+- rule_check
+- rule_disadvantage
+- rule_gear_capacity
+- rule_hiding_and_sneaking
+- rule_swimming
+- tbl_armor
+evidence:
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T04.04.04.573Z/scope.txt
+  checksum: sha256:54d8c515df4c5c974734d1129b7ef9e7bb7aef557066c65f3758c69df24dd8cc
+  role: scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T04.04.04.573Z/analyst.json
+  checksum: sha256:91a4e718f6d1b748a4976643080781884707d58d69df82bb62bed9684cf546c3
+  role: analyst
+- path: rulesets/shadowdark/manifests/INT-20261225-012.json
+  checksum: sha256:8a00cefeafb7d27b07c544cf4b28a9cdea8ad36610b22c5de4dcd5236b4c35ea
+  role: INT-20261225-012
+- path: reports/shadowdark_dependency_queue.json
+  checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+  role: shadowdark_dependency_queue
+- path: reports/shadowdark_dependency_progress.jsonl
+  checksum: sha256:4e68b21851854ca6f4d11178298ba10d6582f2077eaa49cd08bc20668d2503f9
+  role: shadowdark_dependency_progress
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+  role: constitution
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:b80a4ac801861be07c4b82280b1de01284a07d4a0c1ff8d1d97b59bf64e3b759
+  role: ruleset
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: passages
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: passages
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: passages
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: passages
+- path: books/shadowdark/cs1/jsonl/edge_link_report.json
+  checksum: sha256:0e9b6198da007e5390da10861f82d9bb214a216941e919a8250bfe9271a2a489
+  role: edge_link_report
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:4e266a5c5efbe6cc098deafa8a85595937598ef75a3f4063526bbc588505a208
+  role: edge_passage_links
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:8f2c1c366bb9f0142294ec23a156e0526f0d32b4ebdda3867615e517fb9a48f8
+  role: edge_link_report
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:0c9bcdacf47fb6873080f5f035a9e19ab2e75a0e917aefe28abe8fdf4ae85475
+  role: edge_passage_links
+- path: books/shadowdark/cs3/jsonl/edge_link_report.json
+  checksum: sha256:db58e6d4bd322572199bcaaa260b828671aba04634ef0e8241998220baa1fb2b
+  role: edge_link_report
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:1b1e9e742ebcaff9a6430a8bde674d7fdaf67e08e19b0aa23fa2fdd2cf94dc9c
+  role: edge_passage_links
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:a6b2aa7da11a1fd87d76786d7ba2d052722eb2103c90058c59ff40e0dbcd66c6
+  role: edge_link_report
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:837e39f7f2164356835c85776242a6dabd239b58c3f2bdc2698653c25f17c0d6
+  role: edge_passage_links
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:4996d2f3a90474a94323fbd29adeb9ae72e3da7c044847b726210294957b3b56
+  role: edges_master
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:d03664dff277dced6dc5afe3f0b406a39c4c55b16a6152b9ad3a0152d58bd72f
+  role: graph
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:73aa697dd01d9a25c2c0ab6a3bbf1b4b07b3bab433981f7960287f661d3a4fe1
+  role: nodes_master
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:2ec171673a6e8629ae4280841a9f9c941ea5cb168e9083708723715c5874d67b
+  role: assertion_evidence
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:6450f53524ff4916edeb2cfa58e169138f0dac80766266605444467037b5b562
+  role: nodes
+options_considered:
+- A. Keep all existing rows. Add the four slot costs, two DEX inputs, two disadvantage links, six procedure
+  effects and metal armor eligibility. Track hand use separately.
+- B. Limit changes to the two disadvantage inputs. This leaves swimming prohibition unreachable.
+- C. Introduce a hand-use mechanic now, expanding the source boundary to CS3 and weapon modes.
+recommended_resolution: A. Isolate hand use as SD-HAND-USE immediately following this packet. Do not infer
+  a two-handed attack ban from occupancy. Keep the armor price figures and AC values in source text.
+expected_migration_impact: 15 ordinary additions to 2171 assertions. No registrations or removals. Recompute
+  degrees and rebind evidence.
+governance_impact: Resolve dependency grain under Constitution 1.12 sections 1 and 2. No changes to registry
+  membership, profiles or vocabulary.
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Resolve armor dependency grain and cross-book hand boundary.
