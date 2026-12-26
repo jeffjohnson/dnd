@@ -2488,6 +2488,17 @@ On rotation/shadowdark-cs1-dependencies from cbb9410d18fbc4121d4ec5be79ecc2f4e42
 
 [DEC-2026-0161](rulesets/shadowdark/escalations/decisions/DEC-2026-0161.yaml) `sha256:b6a60e59e661ba746d9668306904e96a87f115bbf24fefdd2807e88ccf30826e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T08.40.18.044Z.yaml). Authorize 156 ordinary and 12 pending additions, eight registered activations and four new identities. Verified graph invariants and all 352 CS1 links in isolation. Include SD p. 282 bonus paths and preserve the distinct transfer hazard. Track Area 25 and The Willowman in cumulative checks. Return to Analyst for Builder relay.
 
+### Entry 278 — 2026-12-26 — Builder stages CS1 dependencies
+
+Preserved INT-20261226-009 and both queue files. Staged 156 ordinary and 12 pending additions, eight activations and four registrations. Verified 3,405 citations, 855 nodes, 1,083 registry rows, 269 rebound evidence records, 1,290 unrestricted queries and 7,380 endpoint checks. Bounded replay reproduced four hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0161-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0161-r01.yaml) `sha256:22de067307594b8c58102e969b9230362292c4cf6530a922301a13265797712e`
+- [GUP-MIG-DEC-2026-0161-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0161-r01.edges.csv) `sha256:5411669030fbea848fa59a31389604890dcc6c26bbec63e6ba4141193588dbd9`
+- [GUP-MIG-DEC-2026-0161-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0161-r01.validation.json) `sha256:c3ee3b98747fec2d9c2faa6b7c2f3e0ea8dc3a4697421994c3a95b183e11fb1a`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0161/r01/projection.json) `sha256:47ed546b4d9312bc7c2c688dca5745f8d1508928d61ac3cfb5fef4f10f23b9a8`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
