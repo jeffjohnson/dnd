@@ -2788,6 +2788,10 @@ Independent Graph Review requires the sealed source inventory and verification o
 
 [DEC-2026-0172](rulesets/shadowdark/escalations/decisions/DEC-2026-0172.yaml) `sha256:697959418af90c6c34cce1086a5d5c95aac47d6177b22957710484a6a745e405` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T13.27.51.772Z.yaml). Apply all eleven exact revisions, append fourteen dependencies and fourteen local witnesses. Reconcile the unchanged sealed inventories against the corrected snapshot. Return to Analyst for Builder relay.
 
+### Entry 327 — 2026-12-26 — Builder escalates taxonomy mismatch
+
+Isolated graph export rejected abil_spellcasting under Shadowdark 1.3. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T13.31.51.755Z.yaml) `sha256:944c0159faec8e7ee3b98eb4791c5e61dc4977225ef2150a5520382bb1e8560d` requests the named Spellcasting procedure for eligibility. No r02 package published. Builder edits remain in progress.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.

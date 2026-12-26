@@ -1,0 +1,58 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: ESC-2026-12-26T13.31.51.755Z
+status: pending
+raised_by: builder
+raised_utc: '2026-12-26T13:31:51.755624Z'
+question: Row 611 requires an unsupported abil kind. Correct to the named Spellcasting procedure without inferring
+  a class feature?
+originating_artifacts:
+  integration_id: INT-20261226-015
+  manifest: rulesets/shadowdark/manifests/INT-20261226-015.json
+  checksum: sha256:bada97ec788e09b481cf986dc3985460fe42f021ce349c4eb34451cd58649cb8
+  branch: rotation/shadowdark-supplement-residual-rules
+  base_main_commit: 7d0bbf729e1b48c32990ea6ce4edeff6c33b341b
+  analyst_commit: 6d53123dab06c7969beaf5b650be9d4aa107c2ca
+  architect_commit: bf29ae581fc38fad11806d093eeb5b21969cadaf
+smallest_relevant_source_excerpt:
+- any spellcaster can wield
+affected_canonical_ids:
+- item_wand_of_moonbeam
+local_graph_neighborhood:
+  rows:
+  - 611
+  failure: validate_nodes rejected abil_spellcasting in isolated graph.save. No r02 artifacts published.
+options_considered:
+- A. rule_spellcasting, type rule, separate from check.
+- B. feature with class_feature imposes a class restriction not in the source.
+recommended_resolution: A. Preserve eligibility without inferring a successful check or specific class.
+expected_migration_impact: Change row 611 and its new registration only. Regenerate the release checksum and
+  activation digest.
+governance_impact: Existing 1.3 taxonomy. Keep previous 0172 exact diff and sequence.
+evidence:
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0172.yaml
+  checksum: sha256:697959418af90c6c34cce1086a5d5c95aac47d6177b22957710484a6a745e405
+  role: DEC-2026-0172
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0171.yaml
+  checksum: sha256:3db498d3806c5ca2676f516aeceadf55baf799318e053615fbcc51df1866a580
+  role: DEC-2026-0171
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0113.yaml
+  checksum: sha256:ded6e9bc0921e7a5f3fd5eaca785f68c1f21a471f034f0fb850d6c4bdf4990a0
+  role: DEC-2026-0113
+- path: tooling/common/shadowdark/taxonomy.py
+  checksum: sha256:3ef4bb9d3b3cf553cfbe2f8f2ac4b1604769274240098b5b776d2f75b921fdf6
+  role: taxonomy
+- path: rulesets/shadowdark/manifests/INT-20261226-015.json
+  checksum: sha256:bada97ec788e09b481cf986dc3985460fe42f021ce349c4eb34451cd58649cb8
+  role: INT-20261226-015
+handoff:
+  next_role: architect
+  readiness: ready
+  blocking_ids: []
+  reason: Require supplemental authority.
