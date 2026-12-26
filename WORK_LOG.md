@@ -2484,6 +2484,10 @@ Integrator must verify INT-20261226-008 and follow DEC-2026-0160 step 4 before r
 
 On rotation/shadowdark-cs1-dependencies from cbb9410d18fbc4121d4ec5be79ecc2f4e42f550f verified INT-20261226-009, four signed releases and 29 MCP passages. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T08.40.18.044Z.yaml) `sha256:047bcc446f74d6bf0f6d43ec409487b90df4867da30158156b712393a0390b1d`, [scope](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.40.18.044Z/scope.txt) `sha256:8188704b9c03073699fd9becdbbf73f9b8151445d3e7e7479194a8bafcca1bbb` and [inventory](books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T08.40.18.044Z/analyst.json) `sha256:c2df8eea9626ffab091a2bfea62562689502433e4d46d3cecb17079c9b7ae81f` cover 250 nonblank lines, 404 findings and 70 linked assertions. Trace classes, boons, mishaps, spells, monsters and local adventure mechanics. Preserve printed stat values in source.
 
+### Entry 277 — 2026-12-26 — Architect rules on CS1 dependencies
+
+[DEC-2026-0161](rulesets/shadowdark/escalations/decisions/DEC-2026-0161.yaml) `sha256:b6a60e59e661ba746d9668306904e96a87f115bbf24fefdd2807e88ccf30826e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T08.40.18.044Z.yaml). Authorize 156 ordinary and 12 pending additions, eight registered activations and four new identities. Verified graph invariants and all 352 CS1 links in isolation. Include SD p. 282 bonus paths and preserve the distinct transfer hazard. Track Area 25 and The Willowman in cumulative checks. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
