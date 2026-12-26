@@ -2660,6 +2660,10 @@ Compared 207 passages and both inventories. Reproduced four artifacts, 15 verifi
 
 Builder returned the [r01 Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0166-r01-r01.yaml) from fd7566f to Analyst. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T11.15.13.312Z.yaml) `sha256:82db0ec62207b2e25dc49a304fbb62ae2dea0626222c8a9b9a55568d9902f13a` requests replacement authority for nine corrections and Bound termination. Retain all 207 sources and both inventories. No live changes.
 
+### Entry 305 — 2026-12-26 — Architect rules on monster corrections
+
+[DEC-2026-0167](rulesets/shadowdark/escalations/decisions/DEC-2026-0167.yaml) `sha256:cbc1bd135bf82a9bf070d1c8906891f0b84822ac6d43fb9273c8bc3c5b86a87f` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T11.15.13.312Z.yaml). Preserve the 207 passages and original seal. Amend nine rows and add Bound at 1257. Require 5,086 unique citations and joint authority for r02. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
