@@ -2369,6 +2369,16 @@ Preserved INT-20261226-005 and both queue files. Staged 166 ordinary additions, 
 
 Independent Graph Review requires a sealed source inventory and fourteen registered activation verifications.
 
+### Entry 259 — 2026-12-26 — Graph Reviewer approves Glabrezu through Flesh Golem
+
+Reconciled 378 Analyst and 358 isolated findings across 172 lines. Verified 26 complete source records, 166 additions, fourteen ordered activations, 180 removal cases and 5,460 endpoint checks in 15 scopes. Four focused tests and 18 bundle checks passed. The bounded replay matched all four projected graph and registry hashes.
+
+- [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0157-r01-r01.yaml) `sha256:02a54ed26ff9dd3c81bd611f8519061349d442463b2175abfcdf5d5b4f8c59be`
+- [Approved](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0157-r01-r01.yaml) `sha256:9a7596eb3066f16e06181c0a048149c754a3abdafb0d0867e886d5c21b13527d`
+- [Edges](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0157-r01-r01.edges.csv) `sha256:523e63e62e08deee13c966d1807b33e43f0480bcc0254e2900d6b2f691a6fa1a`
+
+Integrator must verify INT-20261226-005 and implement the DEC-2026-0157 release guards before rehearsals and rollback proof.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Glabrezu.
