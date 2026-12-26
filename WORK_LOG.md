@@ -2792,6 +2792,10 @@ Independent Graph Review requires the sealed source inventory and verification o
 
 Isolated graph export rejected abil_spellcasting under Shadowdark 1.3. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T13.31.51.755Z.yaml) `sha256:944c0159faec8e7ee3b98eb4791c5e61dc4977225ef2150a5520382bb1e8560d` requests the named Spellcasting procedure for eligibility. No r02 package published. Builder edits remain in progress.
 
+### Entry 328 — 2026-12-26 — Architect rules on Spellcasting eligibility
+
+[DEC-2026-0173](rulesets/shadowdark/escalations/decisions/DEC-2026-0173.yaml) `sha256:8b12ca1ccdae4613cd6350318ac93d9087bfed252d13306e70f4fb9ec4ab41e5` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T13.31.51.755Z.yaml). Export taxonomy and invariants checked. Only the proposed row 611 and associated registration, references and checksums change. Return to Builder.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.
