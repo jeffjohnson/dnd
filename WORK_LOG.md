@@ -1977,9 +1977,13 @@ Verified all 19 Decision evidence pins and the 13-file INT-20261225-007 baseline
 
 Corrected the admission script to load the independent review before checking the seal. All 18 admission checks, injected rollback, two byte-identical rehearsals, live transaction and all 13 live and 13 backup hashes passed. Coverage reconciled 223 findings and 84 paths. All 420 unrestricted queries and 1,170 endpoint checks passed. Tooling ran 176 tests with 44 skips, Reviewer 82 with 23 skips and local RAG 17 without skips. No failures. The approval is consumed with zero related diagnostics. The unrelated repository lineage count remains 37.
 
+### Entry 199 — 2026-12-25 — Analyst inventories SD-MAGIC-ITEMS-03
+
+ESC-2026-12-26T01.03.00.566Z (a1c82e74dc2ddc566349f365aadddb95fafc1cfd9dbba5f90e6b72bcf4e2f10f) covers 8 primary and 5 contextual MCP passages. Verified all 40 primary nonblank lines, 74 findings and 45 linked assertions. The ring wrongly limits outgoing damage to melee, the shield curse omits the magical restriction, and the sphere lacks distinct control procedures. No live edits.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** start SD-MAGIC-ITEMS-03 from verified INT-20261225-008 on a fresh rotation.
+1. **Architect** rule on the pending Core magic items escalation.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
