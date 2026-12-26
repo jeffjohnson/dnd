@@ -2817,6 +2817,10 @@ Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved
 
 Admission, injected rollback and two identical rehearsals passed. Applied the transaction on the branch and verified 13 outputs and backups. The staged check for first level now includes the exact new graduation edge only on complete adoption. All 3,555 earlier removal cases passed. The broad suite found one incomplete CS2 fixture and three sea wind count failures. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T14.12.43.584Z.yaml) `sha256:78e4e51f90a7609636fb54fd55849500670567f5fa51d3451fabfe49b3469fb8` requests test-only compatibility repair. Main remains at 7d0bbf7.
 
+### Entry 332 — 2026-12-26 — Architect rules on test fixture and wind path compatibility
+
+[DEC-2026-0174](rulesets/shadowdark/escalations/decisions/DEC-2026-0174.yaml) `sha256:7e80dc8493fe5524fe0bc31ba8ce685a4707964c48d657b8a6046bdce8b74d8e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T14.12.43.584Z.yaml). Only the regression module changes. Retain signed release outputs and historical input hash. Return to Integrator for implementation and independent review.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward review remaining supplement passages.

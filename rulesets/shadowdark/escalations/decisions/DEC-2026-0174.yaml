@@ -1,0 +1,80 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: DEC-2026-0174
+status: approved
+decision_date: '2026-12-26'
+decision_authoring_contract_version: '1.1'
+escalation_id: ESC-2026-12-26T14.12.43.584Z
+question: Authorize exact compatibility fixes for four regression failures blocking merge of INT-20261226-016?
+ruling: A. Repair the single test file. Keep every production and release artifact byte-identical.
+rationale:
+- The new CS2 evidence requires its own source. Oars add a single CS3 wind path, independently of the original
+  seven. Keep all sail and desert tests.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-26T14.12.43.584Z.yaml
+  checksum: sha256:78e4e51f90a7609636fb54fd55849500670567f5fa51d3451fabfe49b3469fb8
+  role: escalation
+- path: rulesets/shadowdark/manifests/INT-20261226-016.json
+  checksum: sha256:119b5dcd978d6725f945b622969bb2fcf4779c9ab9b8a8c3db48849d89e8e32b
+  role: INT-20261226-016
+- path: rulesets/shadowdark/reports/INT-20261226-016.validation.json
+  checksum: sha256:38d891bbbb110ef4960179f08542517456c464fdbf46516016f5da0e0d96f8bb
+  role: INT-20261226-016.validation
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0173.yaml
+  checksum: sha256:8b12ca1ccdae4613cd6350318ac93d9087bfed252d13306e70f4fb9ec4ab41e5
+  role: DEC-2026-0173
+- path: tooling/common/shadowdark/retrieval.py
+  checksum: sha256:db78e0ad10b2990fcaab5fb3e74fb492782fe6e4222c623e44342affc326427b
+  role: retrieval
+escalation_return:
+  role: integrator
+  transport: manual
+  reason: Hold main at 7d0bbf7 until clean verification and independent review.
+migration_required: false
+migration_scope: Validation compatibility only. No graph, evidence, registry, packet or contract edits.
+constitution_version_impact: None.
+affected_contracts: []
+affected_profiles: []
+affected_registries: []
+changelog: Verify CS2 local support and oar navigation under the full patch.
+exact_diff:
+  tooling/tests/test_shadowdark_remediation.py: Include CS2 in the fixture for the full supplement release.
+    Check the single new oars path including both endpoints and identity. Keep the seven historical wind paths,
+    and reject partial evidence and mixed books.
+exact_diff_ownership:
+- path: tooling/tests/test_shadowdark_remediation.py
+  owner: integrator
+  sequence_step: 1
+acceptance_tests:
+- Test missing and substituted supplements, reversed evidence replay, complete wind paths and all 339 records.
+  Validate the historical projection with the exact pre-fix test from the INT-20261226-016 commit and the correction
+  against the reviewed implementation pin.
+- Pass all three post-release suites. Revalidate 13 live and backup files, all prior removal cases and zero
+  graph findings. Preserve the approved projection and both evidence releases.
+follow_up_owners:
+- integrator
+- reviewer
+sequence:
+- step: 1
+  owner: integrator
+  action: Repair verification consumers and publish implementation report.
+- step: 2
+  owner: reviewer
+  action: Independently review implementation and test both evidence families.
+- step: 3
+  owner: integrator
+  action: Recheck signed release, record progress and fast-forward only on clean acceptance.
+post_implementation_requirements:
+- No new transaction. Preserve exact release outputs and pinned historical before-image. Require independent
+  implementation approval on the correction before merge.
+handoff:
+  next_role: integrator
+  readiness: ready
+  blocking_ids: []
+  reason: Apply bounded compatibility changes and return implementation for independent review.
