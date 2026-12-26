@@ -2718,6 +2718,10 @@ Compared all 3,382 findings across 135 passages. The projected mechanical check 
 
 Builder returned the [Core Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0168-r01-r01.yaml) from 43de7e7 to Analyst. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T12.18.08.210Z.yaml) `sha256:a5dd81466f9e174e36c5b4c9a79c1c7860ecd31b47994e456688d0ddf27f82f8` requests correction of the trap example, light page, treasure table dependency and external references. The four Gauntlet additions also require optional status per both passage metadata and rows 286, 1064 and 1065. No live changes.
 
+### Entry 314 — 2026-12-26 — Architect rules on Core corroboration and procedure corrections
+
+[DEC-2026-0169](rulesets/shadowdark/escalations/decisions/DEC-2026-0169.yaml) `sha256:dca89799407af6c14fa1aa68e150c8a7c600d6951cda740a1af5ab46ea5be0f6` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T12.18.08.210Z.yaml). The corrected 82 rows require 56 additional local witnesses. Separate illustrative context from operative support. Retain historical evidence and the exact sealed source scope. Return to Analyst for Builder relay.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
