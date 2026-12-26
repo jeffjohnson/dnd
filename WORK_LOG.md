@@ -2507,6 +2507,10 @@ Independent Graph Review requires a sealed source inventory and verification of 
 
 Consumed the r01 Review at 281105a. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T08.58.56.925Z.yaml) `sha256:14cb641f87f49f69b37e8c24b6600bc538a7c205cbee02bd4e9a1b231347834f` requests authority for three new visibility gates. Retain all supported assertions. Correct the contextual paths, finding references and baseline registry count in r02. No live edits.
 
+### Entry 281 — 2026-12-26 — Architect rules on CS1 sight requirements
+
+[DEC-2026-0162](rulesets/shadowdark/escalations/decisions/DEC-2026-0162.yaml) `sha256:cb38525ec2298e71d2b738ae6fcf4368f6461479885c0ab9bd4777e7addfc015` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T08.58.56.925Z.yaml). Retain the original 168 rows. Add three explicit sight gates before the pending additions. Require corrected finding references and local-first evidence. Preserve the source seal. Return to Builder for r02.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
