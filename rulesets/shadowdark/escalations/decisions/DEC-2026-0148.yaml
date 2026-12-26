@@ -1,0 +1,912 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: DEC-2026-0148
+decision_date: '2026-12-25'
+decision_authoring_contract_version: '1.1'
+escalation_id: ESC-2026-12-26T01.54.30.515Z
+status: approved
+question: 'SD-CORE-CLASS-EFFECTS (first four remaining passages of SD-CORE-RULES-CLASSES-SPELLS-TABLES: Fighter,
+  Priest, Thief, Wizard). Q1: May we add the five explicit rule_advantage FEEDS_INTO edges (abil_grit, tbl_priest_talents,
+  abil_thievery, tbl_thief_talents, tbl_wizard_talents), retain existing two-step damage paths L4->L144 (Backstab)
+  and L86->L144 (Weapon Mastery) with no direct rule_damage shortcut, and add missing direct feature/subsystem edges
+  (abil_strength/abil_dexterity FEEDS_INTO abil_grit; abil_thievery MODIFIES rule_climbing, rule_hiding_and_sneaking,
+  rule_traps; abil_learning_spells FEEDS_INTO spell_wizard_spells), while confirming whether cbt_attack_roll GATES
+  abil_backstab and item_weapon FEEDS_INTO abil_weapon_mastery are desired or omitted? Q2: May we add class_fighter,
+  class_priest, class_thief, and class_wizard CONSTRAINS item_weapon (aspect ''permitted weapons'', governs/read)
+  to match existing class_* CONSTRAINS item_armor (L153, L168, L194, L211) and sys_class CONSTRAINS item_weapon
+  (L2035), while keeping per-class weapon/armor lists in prose and relying on L572 (item_shield CLASSIFIED_AS item_armor)
+  for shields? Q3: How should zero-slot class gear exemptions (Priest starting holy symbol on p. 20 line 15; Thief
+  secreted tools of the trade on p. 22 line 13) be modeled—Option 3A (no new nodes: class_priest and abil_thievery
+  EXCLUDED_FROM rule_gear_capacity) or Option 3B (register new nodes item_holy_symbol and item_thieves_tools with
+  GATES + EXCLUDED_FROM rule_gear_capacity)? Q4: For Priest starting languages (p. 20 line 11: Celestial, Diabolic,
+  or Primordial), should we adopt Option 4A (add class_priest GATES lang_celestial, lang_diabolic, lang_primordial,
+  activating registered degree-0 node lang_celestial per CS1/CS2 class language precedents while preserving L171
+  sys_language) or Option 4B (keep L171 sys_language only, zero activations), and confirm preserving uniform Talent
+  Table Row 12 choice handling and untouched L1687 initiative edge?'
+ruling: Adopt expanded 1A, 2A, 3B and 4A. Authorize one atomic class migration containing 22 ordinary additions
+  followed by four pending additions. Preserve all baseline rows.
+rulings:
+  Q1: Add all five advantage inputs and all six proposed feature links. Grit uses the chosen stat only. Thievery
+    affects associated checks, never requiring a roll for automatic trap discovery or granting universal trap avoidance.
+    Preserve L198. Learning Spells grants permanent access on success, consumes the scroll on either outcome and
+    stays outside known spell counts. Include the qualifying Backstab hit and chosen weapon type for Weapon Mastery.
+    Also record the chosen armor input for the Fighter AC talent. Retain both L4 and L86 damage paths through L144
+    without shortcuts.
+  Q2: All four class entries constrain weapon permission. Fighter permits every weapon. The three restricted lists
+    remain in source. Preserve the class armor constraints, shield category at L572 and general L2035. No per-weapon
+    proficiency or inferred shield grant.
+  Q3: Use two equipment identities. The starting holy symbol and secreted tools occupy no slots. Class and feature
+    grant the respective equipment but are not the excluded objects. Limit exemptions to the supplied objects. Do
+    not infer an exemption for unrelated loot or generic tools. No Basic Gear table classification. Treat the tools
+    as one kit, without inferring its contents.
+  Q4: Preserve L171 and add three alternative gates for the one chosen priest language. Activate Celestial once,
+    reuse Diabolic and Primordial, and never grant all three. No expansion of wizard language categories. Preserve
+    all four final talent choices at the existing table grain and leave L1687 unchanged. Add the distinct explicit
+    duplicate initiative reroll exception to normal stacking. Do not apply that exception to other talents.
+rationale:
+- The item receiving the slot exemption must be recoverable from the graph. A class or ability endpoint would misstate
+  what is excluded. The holy symbol also has independent consumers in Turn Undead and Rebuke Unholy.
+- Weapon Mastery and the armor talent depend on equipment selection. Backstab needs a successful hit against an
+  unaware target. Damage rolls alone cannot express those prerequisites.
+- An explicit language choice matters for impact analysis. Celestial already exists in the registry. Its activation
+  must be distinct from registration.
+follow_up:
+  owner: analyst
+  after: successful integration
+  scope:
+  - shadowdark:SD:magic:spells:turn-undead
+  - shadowdark:SD:magic:spells:rebuke-unholy
+  reason: Audit the explicit holy symbol presentation requirements as the next separate packet. Verify item_holy_symbol
+    GATES each spell against its own passage. Neither spell passage is primary authority for this release.
+  text_sha256:
+    shadowdark:SD:magic:spells:turn-undead: d8a847813b7c57a7b588570e924637e51604a2d36763a5d0fe7cf76e5916a8de
+    shadowdark:SD:magic:spells:rebuke-unholy: 0b86380ab099b4775de39244845dfb1c1f489db454c894f4b965e66f24b68cd0
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-26T01.54.30.515Z.yaml
+  checksum: sha256:91382504570803424217b2d79aa8f32d84f75864fddf1aaf0ac5b0dbfb197276
+  role: analyst_escalation
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T01.54.30.515Z/scope.txt
+  checksum: sha256:57237c4e5341af8230e85b836864f7ad6f73c0fc819c56a5aa23b5b6364cf439
+  role: scope
+- path: books/shadowdark/sd/artifacts/evidence/ESC-2026-12-26T01.54.30.515Z/analyst.json
+  checksum: sha256:2a41568d901ac8bc3dcb0ec9c3e2342042d39740999fe63088d081c0c83a7de7
+  role: analyst
+- path: rulesets/shadowdark/manifests/INT-20261225-010.json
+  checksum: sha256:6eb05ad3e02731f63feb0ca55dad6e6735cd5bacad3bd317ab90497df6d48bb3
+  role: INT-20261225-010
+- path: reports/shadowdark_dependency_queue.json
+  checksum: sha256:82cf4bc7caf091a54fd842fc9ee78cf41f875ef6ecf3a81ea8f5a886083a3136
+  role: shadowdark_dependency_queue
+- path: reports/shadowdark_dependency_progress.jsonl
+  checksum: sha256:e517a6808a96ee7cedf79764e0763e28431c48645df84e39fdfd00e713bf5251
+  role: shadowdark_dependency_progress
+- path: rulesets/shadowdark/governance/constitution.md
+  checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+  role: constitution
+- path: rulesets/shadowdark/ruleset.yaml
+  checksum: sha256:b80a4ac801861be07c4b82280b1de01284a07d4a0c1ff8d1d97b59bf64e3b759
+  role: ruleset
+- path: books/shadowdark/sd/jsonl/passages.jsonl
+  checksum: sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096
+  role: passages_sd
+- path: books/shadowdark/cs1/jsonl/passages.jsonl
+  checksum: sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751
+  role: passages_cs1
+- path: books/shadowdark/cs2/jsonl/passages.jsonl
+  checksum: sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e
+  role: passages_cs2
+- path: books/shadowdark/cs3/jsonl/passages.jsonl
+  checksum: sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47
+  role: passages_cs3
+- path: books/shadowdark/cs1/jsonl/edge_link_report.json
+  checksum: sha256:4981a89c78035c25c8c8839e0146a9a1b36d4085d98e6f7109fe81e1932d2d2e
+  role: edge_link_report
+- path: books/shadowdark/cs1/jsonl/edge_passage_links.jsonl
+  checksum: sha256:4e266a5c5efbe6cc098deafa8a85595937598ef75a3f4063526bbc588505a208
+  role: edge_passage_links
+- path: books/shadowdark/cs2/jsonl/edge_link_report.json
+  checksum: sha256:80c80de1bee65ed0791bec6dd3a9d47d4004b395f62c6f105dba10391801855c
+  role: edge_link_report
+- path: books/shadowdark/cs2/jsonl/edge_passage_links.jsonl
+  checksum: sha256:0c9bcdacf47fb6873080f5f035a9e19ab2e75a0e917aefe28abe8fdf4ae85475
+  role: edge_passage_links
+- path: books/shadowdark/cs3/jsonl/edge_link_report.json
+  checksum: sha256:ccf42b1e4570d591ac3d3e6b132be75e3ec1598adcbcb5cbf275a71c544249b6
+  role: edge_link_report
+- path: books/shadowdark/cs3/jsonl/edge_passage_links.jsonl
+  checksum: sha256:1b1e9e742ebcaff9a6430a8bde674d7fdaf67e08e19b0aa23fa2fdd2cf94dc9c
+  role: edge_passage_links
+- path: books/shadowdark/sd/jsonl/edge_link_report.json
+  checksum: sha256:86797bdaed621375b652abf7679fd28c418ca86b48cfc63fec3c1033abed8e0c
+  role: edge_link_report
+- path: books/shadowdark/sd/jsonl/edge_passage_links.jsonl
+  checksum: sha256:f9a391fb03468223d93461ca7824ca219221c2cfcfc7217c2b8672f57b8f589f
+  role: edge_passage_links
+- path: rulesets/shadowdark/canonical/edges_master.csv
+  checksum: sha256:2c7fe03398fd7c7013f7bf17198baba2ed5cf81727788b8cf6124cc8bb7e6e8f
+  role: edges_master
+- path: rulesets/shadowdark/canonical/graph.json
+  checksum: sha256:d42c724a5a79ad6d4102c242512cca6116dacab8373f85471566dc8cff6294f2
+  role: graph
+- path: rulesets/shadowdark/canonical/nodes_master.csv
+  checksum: sha256:e160e87bb85ae65c7bda6ba1822ffd96413c4f5877fdc52865b2fa97d43a76ae
+  role: nodes_master
+- path: rulesets/shadowdark/cross-book/assertion_evidence.jsonl
+  checksum: sha256:233cde06b11cf1a5c9627a451328a10155c3784e0f570e046941a9e5d46236ce
+  role: assertion_evidence
+- path: rulesets/shadowdark/registries/nodes.csv
+  checksum: sha256:bcc0a02cf040c148c26950a4c90fa289a80303ac75decb6007359abc5d525aa5
+  role: nodes
+prior_constitution_checksum: sha256:995b86bdc92ae0ffb36c543fb79f5672d07e27f4420bab780b1639ce9d10a6c8
+constitution_version_impact: None. Preserve 1.12.
+affected_profiles: []
+affected_contracts: []
+affected_registries:
+- rulesets/shadowdark/registries/nodes.csv
+baseline:
+  integration_id: INT-20261225-010
+  manifest: rulesets/shadowdark/manifests/INT-20261225-010.json
+  checksum: sha256:6eb05ad3e02731f63feb0ca55dad6e6735cd5bacad3bd317ab90497df6d48bb3
+  branch: rotation/shadowdark-core-class-effects
+  base_main_commit: bd487c1037ae28214e379ba839ce674abe9a2f79
+  analyst_commit: c1c85748cc7c6821c6af564bcebe0b9947eaec27
+migration_required: true
+migration_scope: GUP-MIG-DEC-2026-0148-r01. Sole authority DEC-2026-0148. CSV decision_migration, no operation_model.
+  Rows 1 through 22 ordinary including Celestial. Rows 23 through 26 pending on two registrations. Preserve that
+  append order. No standalone or partial integration.
+canonical_migration:
+  additions:
+  - csv_row: 1
+    assertion_id: 9617f0e524ff8febfa8d7d2d731280d6f76ce258d9e8b59eaf103fd8cf7a91e7
+    target_passage_id: shadowdark:SD:characters:fighter-class
+    source_line: 15
+    row:
+      source_id: rule_advantage
+      source_label: Advantage
+      edge_type: FEEDS_INTO
+      target_id: abil_grit
+      target_label: Grit
+      aspect: opposing force advantage
+      condition: on checks of the chosen stat to overcome an opposing force
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '18'
+      section: FIGHTER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 2
+    assertion_id: 339f147a5d0cf91231ca43e4d891ad438c9b7ec8641ba90de1b917155faf368c
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 29
+    row:
+      source_id: rule_advantage
+      source_label: Advantage
+      edge_type: FEEDS_INTO
+      target_id: tbl_priest_talents
+      target_label: Priest Talents Table
+      aspect: chosen spell advantage
+      condition: when casting the selected known spell
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '20'
+      section: PRIEST TALENTS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 3
+    assertion_id: f57f8f9fc76829a3505b1d1120c6f2b987221f3e189701bf4be1bf469201f1c8
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 15
+    row:
+      source_id: rule_advantage
+      source_label: Advantage
+      edge_type: FEEDS_INTO
+      target_id: abil_thievery
+      target_label: Thievery
+      aspect: trained task advantage
+      condition: on checks associated with a trained thieving task
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 4
+    assertion_id: cb454e254ff255e2246762023933a077f997cf99ac2c350ef37b74c0e8ba5ff8
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 27
+    row:
+      source_id: rule_advantage
+      source_label: Advantage
+      edge_type: FEEDS_INTO
+      target_id: tbl_thief_talents
+      target_label: Thief Talents Table
+      aspect: initiative advantage
+      condition: on initiative rolls with the initiative talent
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '22'
+      section: THIEF TALENTS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 5
+    assertion_id: 5f49bb7a88964bbd89104612660b9abc20be75d06b300ea5ed4b611f81c01e4f
+    target_passage_id: shadowdark:SD:characters:wizard-class
+    source_line: 48
+    row:
+      source_id: rule_advantage
+      source_label: Advantage
+      edge_type: FEEDS_INTO
+      target_id: tbl_wizard_talents
+      target_label: Wizard Talents Table
+      aspect: chosen spell advantage
+      condition: when casting the selected known spell
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '25'
+      section: WIZARD TALENTS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 6
+    assertion_id: dcff33d349db5a58e2372bac591899bb4cdc19fe92b32c0e806a0c303c0cb633
+    target_passage_id: shadowdark:SD:characters:fighter-class
+    source_line: 15
+    row:
+      source_id: abil_strength
+      source_label: Strength
+      edge_type: FEEDS_INTO
+      target_id: abil_grit
+      target_label: Grit
+      aspect: chosen stat
+      condition: when Strength is chosen to overcome an opposing force
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '18'
+      section: FIGHTER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 7
+    assertion_id: 1265b747a65f8da33a560130d364037308252e6c1350878eb02c951b400882e7
+    target_passage_id: shadowdark:SD:characters:fighter-class
+    source_line: 15
+    row:
+      source_id: abil_dexterity
+      source_label: Dexterity
+      edge_type: FEEDS_INTO
+      target_id: abil_grit
+      target_label: Grit
+      aspect: chosen stat
+      condition: when Dexterity is chosen to overcome an opposing force
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '18'
+      section: FIGHTER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 8
+    assertion_id: 77c35f2da5f9a8d6e81671c582bef97b2e194ee16a3c12a84b60afa842044a7c
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 17
+    row:
+      source_id: abil_thievery
+      source_label: Thievery
+      edge_type: MODIFIES
+      target_id: rule_climbing
+      target_label: Climbing
+      aspect: trained check advantage
+      condition: on associated climbing checks
+      polarity: improves
+      polarity_basis: read
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 9
+    assertion_id: b66fb191e500a5da70a79eca6e78c286b7614a7c01cd0be1b2f802b7774cdc96
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 18
+    row:
+      source_id: abil_thievery
+      source_label: Thievery
+      edge_type: MODIFIES
+      target_id: rule_hiding_and_sneaking
+      target_label: Hiding and Sneaking
+      aspect: trained check advantage
+      condition: on checks for sneaking or hiding
+      polarity: improves
+      polarity_basis: read
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 10
+    assertion_id: a4fc2b3c44907e7a7a39cb9079d5e4f02922ca3f6c759aa9ae8f0c5278af2a55
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 20
+    row:
+      source_id: abil_thievery
+      source_label: Thievery
+      edge_type: MODIFIES
+      target_id: rule_traps
+      target_label: Traps
+      aspect: trained check advantage
+      condition: on associated checks to find or disable traps when a check is required
+      polarity: improves
+      polarity_basis: read
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 11
+    assertion_id: 647572498bdf6c90c08a91741681e319f46050cbb6e617662127925393444997
+    target_passage_id: shadowdark:SD:characters:wizard-class
+    source_line: 13
+    row:
+      source_id: abil_learning_spells
+      source_label: Learning Spells
+      edge_type: FEEDS_INTO
+      target_id: spell_wizard_spells
+      target_label: Wizard Spells
+      aspect: permanent spell access
+      condition: after studying a wizard scroll and passing the Intelligence check
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '24'
+      section: WIZARD CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 12
+    assertion_id: 7fd136e4b48cdefe4fddb98b66ce38818c5a6ed23302c1303ece4723cdcf9336
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 11
+    row:
+      source_id: cbt_attack_roll
+      source_label: Attack Roll
+      edge_type: GATES
+      target_id: abil_backstab
+      target_label: Backstab
+      aspect: qualifying hit
+      condition: on a hit against a creature unaware of the attack
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 13
+    assertion_id: 6ecc41a56e412fd7fa73fef68dde3b896b9afd8ac69428709f7f6f6e099bf623
+    target_passage_id: shadowdark:SD:characters:fighter-class
+    source_line: 13
+    row:
+      source_id: item_weapon
+      source_label: Weapons
+      edge_type: FEEDS_INTO
+      target_id: abil_weapon_mastery
+      target_label: Weapon Mastery
+      aspect: weapon type selection
+      condition: for the chosen weapon type
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '18'
+      section: FIGHTER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 14
+    assertion_id: d753befec3bd7acecdf6b7e775c282fcdf99ab6899e99de0f4a92a004e08f0ae
+    target_passage_id: shadowdark:SD:characters:fighter-class
+    source_line: 24
+    row:
+      source_id: item_armor
+      source_label: Armor
+      edge_type: FEEDS_INTO
+      target_id: tbl_fighter_talents
+      target_label: Fighter Talents Table
+      aspect: armor type selection
+      condition: for the armor class talent with the chosen armor
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '18'
+      section: FIGHTER TALENTS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 15
+    assertion_id: c4360063e999cc8d69ca60edace2a1d7778cb18a4235c46754f09900c6831d1b
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 27
+    row:
+      source_id: tbl_thief_talents
+      source_label: Thief Talents Table
+      edge_type: OVERRIDES
+      target_id: rule_talent_roll
+      target_label: Talent Roll
+      aspect: duplicate reroll
+      condition: reroll a duplicate initiative advantage talent instead of stacking it
+      polarity: neutral
+      polarity_basis: derived
+      book: SD
+      page: '22'
+      section: THIEF TALENTS TABLE
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: explicit_replacement
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 16
+    assertion_id: 22ab9d45c3b602cdf098d9000da5a8c981c7fbc4d420d04e634eb6a47023edbf
+    target_passage_id: shadowdark:SD:characters:fighter-class
+    source_line: 5
+    row:
+      source_id: class_fighter
+      source_label: Fighter
+      edge_type: CONSTRAINS
+      target_id: item_weapon
+      target_label: Weapons
+      aspect: permitted weapons
+      condition: ''
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '18'
+      section: FIGHTER CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 17
+    assertion_id: f28886e771d540094d340054a2b7ad61be8690055bc8d06b244ffdf574f966ad
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 5
+    row:
+      source_id: class_priest
+      source_label: Priest
+      edge_type: CONSTRAINS
+      target_id: item_weapon
+      target_label: Weapons
+      aspect: permitted weapons
+      condition: ''
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '20'
+      section: PRIEST CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 18
+    assertion_id: 0844f064e5d92d91fdd9a754a8f6b993fff23d7177538d5e3de4f4425bf69f9a
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 5
+    row:
+      source_id: class_thief
+      source_label: Thief
+      edge_type: CONSTRAINS
+      target_id: item_weapon
+      target_label: Weapons
+      aspect: permitted weapons
+      condition: ''
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 19
+    assertion_id: 9738ae52fc9cecdff7ee8605e589f2a91433f9cc7248a18718080d2e82353011
+    target_passage_id: shadowdark:SD:characters:wizard-class
+    source_line: 5
+    row:
+      source_id: class_wizard
+      source_label: Wizard
+      edge_type: CONSTRAINS
+      target_id: item_weapon
+      target_label: Weapons
+      aspect: permitted weapons
+      condition: ''
+      polarity: governs
+      polarity_basis: read
+      book: SD
+      page: '24'
+      section: WIZARD CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 20
+    assertion_id: 0b205bfffeafaff9e9d9307a3d84bccef828dad0e3748e199ae1c38a9e5cb182
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 11
+    row:
+      source_id: class_priest
+      source_label: Priest
+      edge_type: GATES
+      target_id: lang_celestial
+      target_label: Celestial
+      aspect: known language
+      condition: when chosen as the priest starting language
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '20'
+      section: PRIEST CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 21
+    assertion_id: 3b49bc719416b756e313abbef0b63dfd7ca9346fbd4f16bd83dea550ffb3e196
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 11
+    row:
+      source_id: class_priest
+      source_label: Priest
+      edge_type: GATES
+      target_id: lang_diabolic
+      target_label: Diabolic
+      aspect: known language
+      condition: when chosen as the priest starting language
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '20'
+      section: PRIEST CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 22
+    assertion_id: c4fdc62220d3ecd8ab4f1baf3aeb5a3da025d149423faacd97225bc587eb1b7b
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 11
+    row:
+      source_id: class_priest
+      source_label: Priest
+      edge_type: GATES
+      target_id: lang_primordial
+      target_label: Primordial
+      aspect: known language
+      condition: when chosen as the priest starting language
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '20'
+      section: PRIEST CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 23
+    assertion_id: 9241716cfbae36c82ef8d3a68617ac3e92e3e47e8dbbfe31dd456e3f9e473e38
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 15
+    row:
+      source_id: class_priest
+      source_label: Priest
+      edge_type: GATES
+      target_id: item_holy_symbol
+      target_label: Holy Symbol
+      aspect: class equipment
+      condition: for the starting holy symbol of the chosen deity
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '20'
+      section: PRIEST CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 24
+    assertion_id: b920aca883d070d3908435be1d9e15bd425db3ffb257cb74e1a6c5f9ec13f36e
+    target_passage_id: shadowdark:SD:characters:priest-class
+    source_line: 15
+    row:
+      source_id: item_holy_symbol
+      source_label: Holy Symbol
+      edge_type: EXCLUDED_FROM
+      target_id: rule_gear_capacity
+      target_label: Gear Capacity
+      aspect: slot occupancy
+      condition: for the starting holy symbol of the chosen deity
+      polarity: negates
+      polarity_basis: derived
+      book: SD
+      page: '20'
+      section: PRIEST CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 25
+    assertion_id: 5c73a3c40dbd3373f10c1c327796b714a9062b5462e854236dfdf35168624466
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 13
+    row:
+      source_id: abil_thievery
+      source_label: Thievery
+      edge_type: GATES
+      target_id: item_thieves_tools
+      target_label: Thieves’ Tools
+      aspect: class equipment
+      condition: for the tools of the trade secreted on the thief
+      polarity: enables
+      polarity_basis: derived
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  - csv_row: 26
+    assertion_id: 3da92146d94135d33527a5e70d9e6fd12def27203369348e709d5548337447d2
+    target_passage_id: shadowdark:SD:characters:thief-class
+    source_line: 13
+    row:
+      source_id: item_thieves_tools
+      source_label: Thieves’ Tools
+      edge_type: EXCLUDED_FROM
+      target_id: rule_gear_capacity
+      target_label: Gear Capacity
+      aspect: slot occupancy
+      condition: for the tools of the trade secreted on the thief
+      polarity: negates
+      polarity_basis: derived
+      book: SD
+      page: '22'
+      section: THIEF CLASS
+      evidence: explicit_rule
+      pass: '1'
+      status: core
+      supersession_basis: ''
+      general_rule_id: ''
+      review_flag: ''
+  updates: []
+  removals: []
+  registrations:
+  - id: item_holy_symbol
+    label: Holy Symbol
+    kind: item
+    subtype: ''
+    edges_depending_on_it:
+    - 9241716cfbae36c82ef8d3a68617ac3e92e3e47e8dbbfe31dd456e3f9e473e38
+    - b920aca883d070d3908435be1d9e15bd425db3ffb257cb74e1a6c5f9ec13f36e
+  - id: item_thieves_tools
+    label: Thieves’ Tools
+    kind: item
+    subtype: ''
+    edges_depending_on_it:
+    - 5c73a3c40dbd3373f10c1c327796b714a9062b5462e854236dfdf35168624466
+    - 3da92146d94135d33527a5e70d9e6fd12def27203369348e709d5548337447d2
+  registered_activations:
+  - id: lang_celestial
+    label: Celestial
+    kind: lang
+    degree: '0'
+    roles: ''
+    subtype: ''
+    baseline_registry_degree: 0
+    edges_depending_on_it:
+    - 0b205bfffeafaff9e9d9307a3d84bccef828dad0e3748e199ae1c38a9e5cb182
+  expected_registry_degree_changes:
+    abil_backstab: 1
+    abil_dexterity: 1
+    abil_grit: 3
+    abil_learning_spells: 1
+    abil_strength: 1
+    abil_thievery: 5
+    abil_weapon_mastery: 1
+    cbt_attack_roll: 1
+    class_fighter: 1
+    class_priest: 5
+    class_thief: 1
+    class_wizard: 1
+    item_armor: 1
+    item_holy_symbol: 2
+    item_thieves_tools: 2
+    item_weapon: 5
+    lang_celestial: 1
+    lang_diabolic: 1
+    lang_primordial: 1
+    rule_advantage: 5
+    rule_climbing: 1
+    rule_gear_capacity: 2
+    rule_hiding_and_sneaking: 1
+    rule_talent_roll: 1
+    rule_traps: 1
+    spell_wizard_spells: 1
+    tbl_fighter_talents: 1
+    tbl_priest_talents: 1
+    tbl_thief_talents: 2
+    tbl_wizard_talents: 1
+  expected_edges_checksum: sha256:8f66a2f08c9ca105e1e830c4be3fbee708fe3dbb17f3e5db12f6afda85880968
+  counts:
+    assertions: 2161
+    canonical_nodes: 783
+    registry_rows: 1073
+    evidence_records: 269
+    registrations: 2
+    registered_activations: 1
+    ordinary_additions: 22
+    pending_additions: 4
+mechanical_coverage:
+  primary_passages:
+  - shadowdark:SD:characters:fighter-class
+  - shadowdark:SD:characters:priest-class
+  - shadowdark:SD:characters:thief-class
+  - shadowdark:SD:characters:wizard-class
+  context:
+  - shadowdark:SD:characters:deities
+  - shadowdark:SD:characters:rare-languages-table
+  - shadowdark:SD:characters:level-advancement:talent-roll
+  - shadowdark:SD:magic:casting-spells
+  - shadowdark:SD:magic:scrolls-and-wands:scrolls
+  - shadowdark:SD:gameplay:rolling-the-dice:advantage
+  - shadowdark:SD:gameplay:stealth-and-surprise:hiding-and-sneaking
+  - shadowdark:SD:gameplay:stealth-and-surprise:surprise
+  - shadowdark:SD:the-game-master:traps
+  - shadowdark:SD:treasure:magic-item-attributes:random-magic-item:random-magic-item-type-table
+  source_snapshot: 3acfe9d0aa4d4814b1ec3fad25d19bd60ceda803ef5d2d181c87655c534b7d0d
+  snapshot: 6707a82c9d8508bc274728830e2a862849917c91da99459f7721a82c4dcb29aa
+  nonblank_lines: 106
+  candidate_lines: 61
+  findings: 79
+  citation_failures: 0
+  contract: contracts/MECHANICAL_COVERAGE.md
+  blind_reader_required: true
+acceptance_tests:
+- Verify all 24 Analyst pins and 13 baseline files. Reconcile 79 Analyst findings and fresh isolated blind findings
+  across all 106 nonblank lines. Check 69 preserved and 26 added direct dependencies including the two L144 paths.
+  Test the limitations in Q1 through Q4 and account for duplicate handling separately from the initiative benefit.
+- Require exact Decision order, 2135 prior rows unchanged, 2161 unique citations, no shared or entity fallbacks,
+  269 snapshot-only evidence rebindings. Test all 30 endpoints across 15 scopes including disabled Core, 450 unrestricted
+  queries and 780 added endpoint checks.
+- Validate all GUP schemas, deterministic replay, four signed source exports and staged importer. Require real verify_bundle
+  with both registrations and registered_activations_verified in Review and approval. Reject partials, wrong dependent
+  refs, wrong labels, duplicate Celestial, missing or extra activations and stale nonzero degrees. Require two new
+  registry rows and three new canonical nodes.
+- Use bounded activation handling following DEC-2026-0141 combined with the standard registration partition of DEC-2026-0142.
+  Builder proves isolated application with exact approved identities in temporary storage only. Integrator must
+  reproduce four matching canonical and registry hashes and the entire 13-file projection, inject and prove rollback,
+  rehearse twice byte-identically and release atomically. Preserve all historical guards. Advance only the four
+  completed class passages in the progress ledger after success.
+exact_diff:
+  tooling/reviewer/tests/test_november6_audit_regressions.py: Extend release-aware partial-state and degree tests
+    for the entire class package.
+  tooling/integrator/src/adnd1e_integrator/integrate.py: Reject unguarded standalone dispatch. Allow only the exact
+    reviewed two registrations and one verified activation in the bounded release, leaving generic and prior behavior
+    intact.
+exact_diff_ownership:
+- path: tooling/integrator/src/adnd1e_integrator/integrate.py
+  owner: integrator
+  sequence_step: 4
+- path: tooling/reviewer/tests/test_november6_audit_regressions.py
+  owner: integrator
+  sequence_step: 4
+changelog: Trace Core class features, permissions, equipment and language choices.
+follow_up_owners:
+- analyst
+- builder
+- reviewer
+- integrator
+sequence:
+- step: 1
+  owner: analyst
+  action: Verify and relay.
+- step: 2
+  owner: builder
+  action: Materialize the ordered patch and prove its projection.
+- step: 3
+  owner: reviewer
+  action: Reconcile a fresh seal and verify all operations.
+- step: 4
+  owner: integrator
+  action: Guard, rehearse and release atomically.
+escalation_return:
+  role: analyst
+  transport: manual
+  reason: Resume the four-class scope.
+handoff:
+  next_role: analyst
+  readiness: ready
+  blocking_ids: []
+  reason: Relay to Builder after pin verification.
