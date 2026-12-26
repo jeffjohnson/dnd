@@ -1955,9 +1955,13 @@ ESC-2026-12-26T00.25.18.361Z (714256cba9126073dc15f5ec68e36c0ac4aa96117f6512e1b5
 
 [DEC-2026-0145](rulesets/shadowdark/escalations/decisions/DEC-2026-0145.yaml) (a2e88e357e3b5c2eff29db8bf2ecff4ed930efba80315bf65c43e4c521f9632c) authorizes five replacements and 34 additions. Each enhancement requires both companions. Preserve the L144 damage path and read weapon bonus semantics from Qualities. Invariant checks passed with 2,105 unique citations and no live edits.
 
+### Entry 194 — 2026-12-25 — Builder publishes SD-MAGIC-ITEMS-02
+
+Verified all 19 Decision evidence pins and the 13-file INT-20261225-007 baseline. [GUP-MIG-DEC-2026-0145-r01](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0145-r01.yaml) (sha256:75d8086a4aa622e1e2b0967b4c4c45a94bf221b409e78f5115b3f560d6868de7) contains five updates and 34 additions. All four isolated application hashes match the projection. Verified 2,105 citations, 269 evidence rows, 420 unrestricted queries, 1,170 endpoint checks, and identical projection bytes with three hash seeds. Builder suite ran 972 tests with 39 skipped and no failures. Four specific controls passed. No live changes.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** verify DEC-2026-0145 and return the packet to Builder.
+1. **Graph Reviewer** review DEC-2026-0145 with the independently sealed inventory.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
