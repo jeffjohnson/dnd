@@ -2573,6 +2573,17 @@ On rotation/shadowdark-cs3-dependencies from 7117cab48a7b409bc7fd2f963ffb178bbec
 
 [DEC-2026-0164](rulesets/shadowdark/escalations/decisions/DEC-2026-0164.yaml) `sha256:dff4b33e6eb0eb7b5e664e68f0a3647b1ebfd07eaabedabc4c73bafb5f7ab538` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T09.51.29.022Z.yaml). Require 73 additions with five monster activations and a shared Lycanthropy node. Preserve the different thresholds, damage exceptions, independent Core multiplier, and distinct Oracle spells. Return to Analyst for Builder relay.
 
+### Entry 292 — 2026-12-26 — Builder stages CS3 and linked Core dependencies
+
+Preserved INT-20261226-011 and both queue files. Staged 69 ordinary and four pending additions, five activations and one registration. Verified 3,712 citations, 878 nodes, 1,090 registry rows, 269 rebound evidence records, 1,050 unrestricted queries and 4,500 endpoint checks. Bounded replay reproduced four hashes. Verified all 15 distinct book combinations. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0164-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0164-r01.yaml) `sha256:86e9d4a0799ff4c85c82173a72121c70096c55866e30573f2449ac46e24ae3dc`
+- [GUP-MIG-DEC-2026-0164-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0164-r01.edges.csv) `sha256:0cc6564e5e06220eadb4529f5ff222597863774c08e41d6d303f477683722f80`
+- [GUP-MIG-DEC-2026-0164-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0164-r01.validation.json) `sha256:a66f759964cb411a14848b63a6942aae38225f07bda0e2a537c70818e47883de`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0164/r01/projection.json) `sha256:efbe0914566711cf07748185a2d8473b056188016c2751805ba955dc634fb142`
+
+Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS3.
