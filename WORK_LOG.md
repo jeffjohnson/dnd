@@ -1967,9 +1967,13 @@ Verified all 19 Decision evidence pins and the 13-file INT-20261225-007 baseline
 
 [GUP-MIG-DEC-2026-0145-r02](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0145-r02.yaml) (sha256:5ed90b55133193cb408281f4ae7503a51df13d5d2a141263ee1554f02f68b495) consumes REV-GUP-MIG-DEC-2026-0145-r01-r01. Corrected sw080 to L460 (magic item) and sw082 to L461 (weapon). Added category checks and a negative test for both reversed references. Verified unchanged CSV, 39 operations and 13 projected file hashes. Three seeds reproduced the correction, the full suite passed, and all five focused tests passed.
 
+### Entry 197 — 2026-12-25 — Graph Reviewer approves the corrected migration
+
+[Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0145-r02-r01.yaml) (1a09a50f3bed1a65bbf6ee9f1188e86b20cea72d0470c24ff715f7201c459381) preserves the 39 reviewed operations. Verified both corrected Javelin references. Reconciled 223 findings across 43 lines. The scoped links contain 41 original assertions and 75 projected assertions. All 84 removal cases, 420 queries, 1,170 endpoint checks and 18 bundle checks passed. Isolated application matched all four canonical and registry hashes.
+
 ## 4. Open Questions & Next Steps
 
-1. **Graph Reviewer** reconcile r02 against the original seal and unchanged source scope.
+1. **Integrator** verify the approved r02 bundle and complete DEC-2026-0145 step 4.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
