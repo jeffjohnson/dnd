@@ -52,3 +52,14 @@ class TestHandUse(unittest.TestCase):
         self.spec["additions"][0]["source_line"] = 2
         with self.assertRaises(ValueError):
             self.plan()
+
+    def test_finesse_input_ownership(self):
+        import csv
+        with (ROOT / m.EDGE).open() as src:
+            rows = list(csv.DictReader(src))
+        for finding, correct, wrong in [("hu129", 80, 31), ("hu130", 31, 80)]:
+            unit = {"id": finding, "lines": [21]}
+            self.assertEqual(m.LOCATORS[2][int(finding[2:]) - 47], correct)
+            m.check_finesse(unit, rows[correct - 2])
+            with self.assertRaisesRegex(ValueError, "Finesse input mismatch"):
+                m.check_finesse(unit, rows[wrong - 2])

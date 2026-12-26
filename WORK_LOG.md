@@ -2159,6 +2159,17 @@ Independent Graph Review must reconcile the isolated inventory and verify the ex
 
 [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0151-r01-r01.yaml) `sha256:8f6e99fec3436b2456cb2d7eef0ce4a4681a1c15a8b266101c14e55898e42c9f` requires revision of Builder `732abbd34d5bafffecc93edcf2e6a8aaf4edaa58` on `rotation/shadowdark-hand-use`. The seven CSV operations and Hand Use registration passed. In both coverage and removal expectations hu129 points to Dexterity and hu130 to Strength. SD p. 37 requires hu129 to use L80 and hu130 to use L31. Reconciled 352 findings with the correct references. All 118 removal tests, 3,630 endpoint checks and 810 queries passed on the projection. Builder must preserve the patch and publish GUP-MIG-DEC-2026-0151-r02 with this Review in provenance. No Approved bundle issued.
 
+### Entry 228 — 2026-12-25 — Builder corrects Finesse evidence in r02
+
+Consumed [REV-GUP-MIG-DEC-2026-0151-r01-r01](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0151-r01-r01.yaml) at `96d0efbcc72bc911bba18257b4272c4b2fec67b7`. Corrected hu129 (Strength, L80) and hu130 (Dexterity, L31) in the coverage and removal evidence. Only those two findings and tests changed. Enforced matching stat inputs and rejected both negative controls. The CSV, registration, 13 projected hashes and degree changes match r01. The Builder suite passed (972 tests, 39 skipped), six targeted tests passed, three hash seeds produced identical outputs and the isolated Integrator reproduced all four graph and registry files.
+
+- [GUP-MIG-DEC-2026-0151-r02.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0151-r02.yaml) `sha256:e63a3a03cf6653d48765ff98dd58abe2023a28dee89d33cf0da42ec8f024409d`
+- [GUP-MIG-DEC-2026-0151-r02.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0151-r02.edges.csv) `sha256:4c1cb320212faf79a1bdfbabe2079612a9ab79ae7c4b66968099eb58c436743a`
+- [GUP-MIG-DEC-2026-0151-r02.validation.json](build/reports/GUP-MIG-DEC-2026-0151-r02.validation.json) `sha256:625d8f8a4a192a178299d726d46fb32e27a8e8e33a715419a4ecdf17003c18d8`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0151/r02/projection.json) `sha256:52d58d372fba9bc52ca03e663cdc96ae6188d6da588636b0ca4b3d60199c5756`
+
+Independent Graph Review rechecks the unchanged source scope against r02.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin SD-HAND-USE per DEC-2026-0150. Resume the 17 remaining Core passages afterward.

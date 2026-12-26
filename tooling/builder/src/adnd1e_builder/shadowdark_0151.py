@@ -38,11 +38,14 @@ PIN = "sha256:bca96cbfa19d1d3605ec1381f3095e5ae4410409df776a857ef56a0c2242cd25"
 BASE = SD / "manifests/INT-20261225-013.json"
 ART = BOOKS / "sd/artifacts"
 LINEAGE = f"MIG-{KEY}"
-GID = f"GUP-{LINEAGE}-r01"
+PRIOR = f"GUP-{LINEAGE}-r01"
+REV_ID = f"REV-{PRIOR}-r01"
+REV_PATH = ART / f"reviews/{REV_ID}.yaml"
+GID = f"GUP-{LINEAGE}-r02"
 GUP = ART / f"gup/{GID}.yaml"
 CSV = ART / f"gup/{GID}.edges.csv"
 REPORT = Path(f"build/reports/{GID}.validation.json")
-PROJ = ART / f"evidence/{KEY}/r01/projection.json"
+PROJ = ART / f"evidence/{KEY}/r02/projection.json"
 REFINEMENT_NOTE = "Only the dual-wielding bonus is in scope for Black Lotus. Keep the remaining talent results queued for CS2."
 EDGE = str(SD / "canonical/edges_master.csv")
 NODES = str(SD / "canonical/nodes_master.csv")
@@ -55,6 +58,13 @@ def inputs():
     doc = yaml.safe_load((ROOT / DEC).read_bytes())
     pins = {x["path"]: x["checksum"] for x in doc["evidence"]}
     pins.update({str(DEC): PIN, str(IDENTITY_REDIRECTS): IDENTITY_REDIRECTS_PIN})
+    pins.update({
+        str(REV_PATH): "sha256:8f6e99fec3436b2456cb2d7eef0ce4a4681a1c15a8b266101c14e55898e42c9f",
+        str(ART / f"gup/{PRIOR}.yaml"): "sha256:478e614a8265878a285541c392f726e037c7ba38de339832c6d52c78ea1a6301",
+        str(ART / f"gup/{PRIOR}.edges.csv"): "sha256:4c1cb320212faf79a1bdfbabe2079612a9ab79ae7c4b66968099eb58c436743a",
+        f"build/reports/{PRIOR}.validation.json": "sha256:21856960a93e39bb668f6bc425061d1dc96d34f3447a4587c39fd530bc5aca1f",
+        str(ART / f"evidence/{KEY}/r01/projection.json"): "sha256:c24cd3e54a38df7466d21ec7ea77f62ba137feb16d098d03a59adefac02bba47",
+    })
     verify_constitution_1_12()
     for book, record in verify_historical_releases_1_12().items():
         pins[str(BOOKS / book / "jsonl/passages.jsonl")] = record["passages"]["checksum"]
@@ -173,9 +183,17 @@ def rebuild(graph, registry, doc):
 LOCATORS = [
     [0, 1527, 0, 414, 0, 2173, 415, 2177, 351, 0, 2174, 352, 2178, 353, 2179, 2181, 2184, 509, 0, 2175, 511, 510, 2185, 512, 2180, 2182, 572, 0, 2176, 573, 2189, 2187, 0, 472, 471, 2183, 2186],
     [0, 1614, 0, 560, 0, 561, 563, 2190, 562],
-    [0, 1699, 0, 1722, 0, 1723, 1990, 1724, 2024, 1729, 0, 1730, 1991, 1731, 0, 1732, 1992, 1734, 1733, 1735, 0, 1736, 1993, 1994, 1737, 1738, 1739, 0, 1740, 1995, 1741, 2025, 1742, 0, 1743, 1996, 1744, 2026, 1749, 0, 1750, 1997, 1998, 1751, 1752, 0, 1753, 1999, 1754, 1755, 0, 1756, 2000, 1757, 0, 1758, 2001, 1772, 0, 1773, 2002, 1774, 1775, 0, 1776, 2003, 1782, 0, 1783, 2004, 2005, 1784, 1785, 0, 1786, 2006, 1787, 1792, 0, 1793, 2007, 1794, 31, 80, 843, 898, 82, 1067, 2191, 1108, 2192, 1109, 1699, 2023],
+    [0, 1699, 0, 1722, 0, 1723, 1990, 1724, 2024, 1729, 0, 1730, 1991, 1731, 0, 1732, 1992, 1734, 1733, 1735, 0, 1736, 1993, 1994, 1737, 1738, 1739, 0, 1740, 1995, 1741, 2025, 1742, 0, 1743, 1996, 1744, 2026, 1749, 0, 1750, 1997, 1998, 1751, 1752, 0, 1753, 1999, 1754, 1755, 0, 1756, 2000, 1757, 0, 1758, 2001, 1772, 0, 1773, 2002, 1774, 1775, 0, 1776, 2003, 1782, 0, 1783, 2004, 2005, 1784, 1785, 0, 1786, 2006, 1787, 1792, 0, 1793, 2007, 1794, 80, 31, 843, 898, 82, 1067, 2191, 1108, 2192, 1109, 1699, 2023],
     [0, 0, 0, 1530, 0, 0, 0, 0, 0, 1531, 2188, 2193, 1533, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1532, 0, 0, 0, 0, 0, 0],
 ]
+
+
+def check_finesse(unit, row):
+    expected = {"hu129": "abil_strength", "hu130": "abil_dexterity"}.get(unit["id"])
+    if expected:
+        require(row["source_id"] == expected and row["target_id"] == "rule_finesse"
+                and row["edge_type"] == "FEEDS_INTO" and unit["lines"] == [21],
+                ("Finesse input mismatch", unit["id"], row))
 
 
 def coverage(edges, links, inventory):
@@ -195,6 +213,7 @@ def coverage(edges, links, inventory):
                 entry.update(disposition="excluded", exclusion_reason=reason, basis=basis)
                 continue
             row = edges[line-2]
+            check_finesse(unit, row)
             ref = aid(row)
             require(links[ref]["passage_id"] == pid, (pid,line))
             entry.update(disposition="represented", references=[ref], basis=row["aspect"]+" "+row["condition"])
@@ -417,9 +436,16 @@ def project():
     degrees = rebuild(graph, registry, doc)
     hashes, stats, audit, publication, ev_count, sem_summary, importer_summary, findings, removal_tests = stage(
         graph, registry, release, ops, doc, inv)
+    prior = json.loads((ROOT / ART / f"evidence/{KEY}/r01/projection.json").read_bytes())
+    require(ops == prior["operations"] and hashes == prior["projected_files"]
+            and degrees == prior["affected_endpoints"], "Evidence correction changed migration")
+    for key, current in [("mechanical_coverage", findings), ("expected_removal_tests", removal_tests)]:
+        changed = [entry.get("id") or entry["analyst_finding_ids"][0]
+                   for entry, previous in zip(current, prior[key], strict=True) if entry != previous]
+        require(changed == ["hu129", "hu130"], (key, changed))
     require(audit["source_snapshot"] == inv["source_snapshot"], "Projected source drift")
     verify_inputs(ROOT, pins)
-    return dict(gup_id=GID,lineage_id=LINEAGE,revision=1,supersedes=None,authority=[KEY],
+    return dict(gup_id=GID,lineage_id=LINEAGE,revision=2,supersedes=PRIOR,authority=[KEY],
         decision_inputs=[dict(id=KEY,path=str(DEC),checksum=PIN)], inputs=pins,baseline=str(BASE),
         baseline_files=release,baseline_audit=snapshot,book_sources=sources,operations=ops,
         edge_csv_checksum=csv_fields(ops)["edge_csv_checksum"],affected_endpoints=degrees,
@@ -457,10 +483,11 @@ def outputs(projection, tests):
         source_id="sd-steward-intake",
         packet_id="cross-packet",
         constitution_version="1.12",
-        revision=1,
-        supersedes=None,
+        revision=2,
+        supersedes=PRIOR,
     )
     prov = dict(
+        review_id=REV_ID,
         builder_tool=TOOL_NAME,
         builder_version=TOOL_VERSION,
         test_result=tests,
