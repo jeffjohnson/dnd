@@ -1947,9 +1947,13 @@ The [Approved bundle](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DE
 
 All 18 bundle checks passed. Injected failure restored the complete baseline. Two identical rehearsals preceded the atomic application. All 13 live and backup hashes matched. Coverage passed 123 findings and 55 paths. All 240 queries and 360 endpoint checks passed. Tooling ran 171 tests with 44 skips, Reviewer 81 with 23 skips, and local RAG 17 with no skips. No failures. The approval is consumed with no related diagnostics. Repository-wide lineage errors remain at 37. The original queue stays pinned and the progress file records completion separately.
 
+### Entry 192 — 2026-12-25 — Analyst escalates SD-MAGIC-ITEMS-02
+
+ESC-2026-12-26T00.25.18.361Z (714256cba9126073dc15f5ec68e36c0ac4aa96117f6512e1b5f861a09e1badad) covers nine queued passages plus the directly linked Blazing Javelin. MCP matched the local export for all ten and the contextual Qualities rule. Coverage includes 43 nonblank lines, 90 findings and 42 linked assertions. L400 limits any knockdown check to Strength and L469 consumes generic gear. Qualities confirms that weapon bonuses also affect damage. INT-20261225-007 remained unchanged.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** starts SD-MAGIC-ITEMS-02 after the verified merge of INT-20261225-007.
+1. **Architect** resolve the pending Core equipment corrections.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
