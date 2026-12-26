@@ -144,7 +144,13 @@ class TestShadowdarkEdgeLinks(unittest.TestCase):
         self.assertFalse(any(r["source_node_id"] == "item_round_shield" for r in self.links))
         with EDGES_CSV.open(encoding="utf-8") as f:
             rows = [r for r in csv.DictReader(f) if r["source_id"] == "item_round_shield"]
-        self.assertEqual(len(rows), 4)
+        self.assertCountEqual(
+            [r["target_id"] for r in rows],
+            ["item_armor", "rule_gear_capacity", "rule_sundering", "cbt_armor_class", "cbt_hand_use"],
+        )
+        grip, = [r for r in rows if r["target_id"] == "cbt_hand_use"]
+        self.assertEqual((grip["edge_type"], grip["page"], grip["section"]),
+                         ("CONSTRAINS", "20", "ARMOR TABLE"))
         self.assertTrue(all((r["book"], r["status"]) == ("CS3", "optional") for r in rows))
         category, = [r for r in rows if r["target_id"] == "item_armor"]
         self.assertEqual((category["page"], category["section"]), ("20", "ARMOR TABLE"))

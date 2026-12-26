@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — [INT-20261225-013](rulesets/shadowdark/manifests/INT-20261225-013.json) contains **2,186 assertions**, **783 nodes**, **1,073 registry rows** and **269 evidence records**. All citations resolve uniquely. [Progress](reports/shadowdark_dependency_progress.jsonl) records 32 flagged passages plus the linked Javelin. 122 flagged passages and 162 candidates remain including 17 in the Core packet. SD-HAND-USE is next. Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
+- **Shadowdark** — [INT-20261225-014](rulesets/shadowdark/manifests/INT-20261225-014.json) contains **2,192 assertions**, **784 nodes**, **1,074 registry rows** and **269 evidence records**. All citations resolve uniquely. [Progress](reports/shadowdark_dependency_progress.jsonl) records 32 flagged passages plus the linked Javelin. 122 flagged passages and 162 candidates remain including 17 in the Core packet. SD-HAND-USE is integrated (Entry 230). Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
 
 ---
 
@@ -2180,9 +2180,15 @@ Verified Builder `5799b0ccaf592a4afcb2a1b8f6933b1e41c61fc4` on `rotation/shadowd
 
 Integrator verifies the INT-20261225-013 pins, extends the guard and proves rehearsals and rollback before release.
 
+### Entry 230 — 2026-12-26 — Integrator releases Hand Use
+
+[INT-20261225-014](rulesets/shadowdark/manifests/INT-20261225-014.json) `sha256:13d559a73b1c6c7c6ab912f020c46de333823bae9f6c4be3bd7b1c1d8ee9db61` completes DEC-2026-0151. Verified 18 approval checks, reproduced all four Builder outputs, proved rollback, matched two isolated rehearsals, applied one atomic transaction and verified all 13 live and 13 backup files. The first isolated rehearsal exposed an obsolete four-link Round Shield assertion. The global citation regression now requires all five targets, exact CS3 hand-use citation and optional visibility. Restarted admission and rollback before the successful runs. One standard registration connects the two shields, Two-Handed, Versatile and Black Lotus. One ordinary addition supplies the weapon prerequisite. L1109 now states the actual grip condition.
+
+[Validation](rulesets/shadowdark/reports/INT-20261225-014.validation.json) records 352 findings and 118 removal cases. Passed 810 unrestricted queries, 3,630 endpoint checks, 2,192 unique citations and post-release tests (tooling 204 run, 50 skipped, Reviewer 88 run, 23 skipped, local RAG 17 run, 0 skipped). The Integrator queue is clear. The scanner retains 37 historical errors. The 122 flagged passages remain queued, including unrelated Black Lotus results in CS2.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** after verified fast-forward begin SD-HAND-USE per DEC-2026-0150. Resume the 17 remaining Core passages afterward.
+1. **Analyst** resume the 17 remaining Core passages after verified fast-forward.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
