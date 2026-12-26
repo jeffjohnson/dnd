@@ -2584,6 +2584,16 @@ Preserved INT-20261226-011 and both queue files. Staged 69 ordinary and four pen
 
 Independent Graph Review requires a sealed source inventory and verification of both registrations and activations.
 
+### Entry 293 — 2026-12-26 — Graph Reviewer approves CS3 and linked Core dependencies
+
+Verified DEC-2026-0164 and Builder commit `52d964e2c3032a4af629b9fece37ce27d963e24b`. Approved 69 ordinary and four pending rows, five registered activations and one Lycanthropy registration. Reconciled 246 Analyst and 268 sealed findings over 148 lines across nine CS3 and three Core passages. Passed 139 mechanical removal tests, 1,050 retrieval queries and 4,500 endpoint checks across 15 book combinations. Verified 3,712 citations, four focused tests, 18 bundle checks and four isolated replay hashes.
+
+- [APPROVED-GUP-MIG-DEC-2026-0164-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0164-r01-r01.edges.csv) `sha256:0cc6564e5e06220eadb4529f5ff222597863774c08e41d6d303f477683722f80`
+- [APPROVED-GUP-MIG-DEC-2026-0164-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0164-r01-r01.yaml) `sha256:b58a935aaa912d93378d9e0e2e67f258dcde9063ef6061131f90f2c95dae69e6`
+- [REV-GUP-MIG-DEC-2026-0164-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0164-r01-r01.yaml) `sha256:dd0a5a761dd1b5566dafbe94d3aa9a6801d55f9d4f83f6e59740306146611aeb`
+
+Integrator must verify INT-20261226-011 and all pins, guard the mixed operations, rehearse twice, prove rollback and verify committed coverage before fast-forward.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward start CS3.
