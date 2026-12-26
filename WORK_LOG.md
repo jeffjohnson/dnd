@@ -2503,6 +2503,10 @@ Independent Graph Review requires a sealed source inventory and verification of 
 
 [Review](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0161-r01-r01.yaml) `sha256:c19573870fb1e8595d256ce7c8e182fc4fdd922bf38da9da1316b1bdd3a21b0c` requires revision. Preserve the sealed 406 findings. All 168 proposed rows passed structural review and isolated replay. Frog Rain, Mistletoe and Swarm still require direct visibility gates. Repair coverage links and the baseline registry count. Builder must obtain supplemental authority before changing the pinned plan. No Approved bundle.
 
+### Entry 280 — 2026-12-26 — Builder escalates the CS1 visibility correction
+
+Consumed the r01 Review at 281105a. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T08.58.56.925Z.yaml) `sha256:14cb641f87f49f69b37e8c24b6600bc538a7c205cbee02bd4e9a1b231347834f` requests authority for three new visibility gates. Retain all supported assertions. Correct the contextual paths, finding references and baseline registry count in r02. No live edits.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward begin the first CS1 group.
