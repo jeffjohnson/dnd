@@ -2237,6 +2237,16 @@ Preserved INT-20261226-001 and both immutable Analyst inputs. Projected six ordi
 
 Independent Graph Review requires a sealed source inventory and both registration decisions in both Review and Approved.
 
+### Entry 239 — 2026-12-26 — Independent Graph Review approves Core gameplay
+
+Verified the seal and 17 complete source reads. Reconciled 282 findings across 91 nonblank lines. All 28 removal tests and 1,350 endpoint checks passed. Verified 480 retrievals across 15 book combinations. Four focused tests and 18 bundle checks passed. The isolated standard application reproduced all four expected graph and registry hashes after 14 additions and two registrations.
+
+- [REV-GUP-MIG-DEC-2026-0153-r01-r01.yaml](books/shadowdark/sd/artifacts/reviews/REV-GUP-MIG-DEC-2026-0153-r01-r01.yaml) `sha256:94490c6da41d9b5c0a450698ba36b63f6ffd69f4a4f2c3fd3b311defd6545428`
+- [APPROVED-GUP-MIG-DEC-2026-0153-r01-r01.yaml](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0153-r01-r01.yaml) `sha256:0732d27093845ab99f6a03f5f5b048306a12efd2ff4a0a9c197c2be4951accdd`
+- [APPROVED-GUP-MIG-DEC-2026-0153-r01-r01.edges.csv](books/shadowdark/sd/artifacts/approved/APPROVED-GUP-MIG-DEC-2026-0153-r01-r01.edges.csv) `sha256:52b95bec53c2306bf638e25b99506102c4564715772b14fc59b8b46cdefc1003`
+
+Integrator must verify INT-20261226-001 and all artifact pins, extend the authorized guard, repeat coverage, demonstrate rollback and two identical rehearsals before atomic integration.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward resume the remaining 14 Core passages.
