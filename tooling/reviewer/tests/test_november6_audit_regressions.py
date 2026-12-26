@@ -1031,11 +1031,36 @@ TABLE_ROWS = [x["row"] for x in TABLE_SPEC["additions"]]
 TABLE_NODES = {x["id"]: x for x in TABLE_SPEC["registrations"]}
 
 
+def _higher_spec():
+    import yaml
+    raw = (ROOT / "rulesets/shadowdark/escalations/decisions/DEC-2026-0155.yaml").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != "4a7a27e6b644dca7bbe67e7b3c8ba150cc7b13d00bf8831d338e68de44831b13":
+        raise ValueError("Changed DEC-2026-0155")
+    return yaml.safe_load(raw)["canonical_migration"]
+
+
+HIGHER_SPEC = _higher_spec()
+HIGHER_ROWS = [x["row"] for x in HIGHER_SPEC["additions"]]
+
+
+def _higher_complete(edges, authority):
+    if "DEC-2026-0155" not in (authority or ()) and not any(r in HIGHER_ROWS for r in edges):
+        return False
+    if (not {"DEC-2026-0154", "DEC-2026-0155"} <= set(authority or ())
+            or edges[2479:2562] != HIGHER_ROWS
+            or any(r in HIGHER_ROWS for r in edges[:2479] + edges[2562:])):
+        raise ValueError("Partial DEC-2026-0155 higher treasure")
+    return True
+
+
 def _table_delta(edges, key):
-    """Historical degrees change only for the complete pinned suffix."""
-    if edges[2296:2479] == TABLE_ROWS:
-        return TABLE_SPEC["expected_registry_degree_changes"].get(key, 0)
-    return 0
+    """Only count complete, ordered table releases in historical degree checks."""
+    if edges[2296:2479] != TABLE_ROWS:
+        return 0
+    delta = TABLE_SPEC["expected_registry_degree_changes"].get(key, 0)
+    if edges[2479:2562] == HIGHER_ROWS:
+        delta += HIGHER_SPEC["expected_registry_degree_changes"].get(key, 0)
+    return delta
 
 
 def _tables_complete(nodes, edges, authority):
@@ -1188,10 +1213,26 @@ def _expected_counts_for_graph(nodes_map, edges, *, authority=None):
         expected_counts = (787, 2296)
     if expected_counts == (787, 2296) and _tables_complete(nodes_map, edges, authority):
         expected_counts = (789, 2479)
+    if expected_counts == (789, 2479) and _higher_complete(edges, authority):
+        expected_counts = (789, 2562)
     return expected_counts
 
 
 class TestNovember6AuditRegressions(unittest.TestCase):
+    def test_higher_partial_states(self):
+        prior = [{}] * 2479
+        after = prior + HIGHER_ROWS
+        keys = {"DEC-2026-0154", "DEC-2026-0155"}
+        self.assertFalse(_higher_complete(prior, keys - {"DEC-2026-0155"}))
+        self.assertTrue(_higher_complete(after, keys))
+        for i in range(2479, 2562):
+            with self.subTest(index=i), self.assertRaisesRegex(ValueError, "Partial DEC-2026-0155"):
+                _higher_complete(after[:i] + after[i+1:], keys)
+        for graph, auth in [(after, keys - {"DEC-2026-0155"}), (after + HIGHER_ROWS[:1], keys),
+                            (prior + HIGHER_ROWS[::-1], keys), (prior, keys)]:
+            with self.assertRaisesRegex(ValueError, "Partial DEC-2026-0155"):
+                _higher_complete(graph, auth)
+
     def test_table_partial_states(self):
         nodes = {k: dict(v, degree=3) for k,v in TABLE_NODES.items()}
         prior = [{}] * 2296
@@ -1333,7 +1374,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
             _core_class_effects_complete(post_nodes, base_edges, auth - {"DEC-2026-0149"})
 
         if "DEC-2026-0149" in self.release_authority:
-            self.assertEqual(self.expected_counts, (789, 2479) if self.tables else (787, 2296) if self.gameplay else (785, 2282) if self.mishaps else (784, 2192) if self.hand_use else (783, 2186) if self.armor_table else (783, 2171))
+            self.assertEqual(self.expected_counts, (789, 2562) if self.higher else (789, 2479) if self.tables else (787, 2296) if self.gameplay else (785, 2282) if self.mishaps else (784, 2192) if self.hand_use else (783, 2186) if self.armor_table else (783, 2171))
             self.assertEqual(self.nodes_map["item_holy_symbol"]["degree"] - _table_delta(self.edges, "item_holy_symbol"), 4)
             self.assertEqual(self.nodes_map["spell_rebuke_unholy"]["degree"], 15)
             self.assertEqual(self.nodes_map["spell_turn_undead"]["degree"], 14)
@@ -1376,7 +1417,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
                 _core_class_effects_complete(bad_nodes, bad_edges, bad_auth)
 
         if "DEC-2026-0148" in self.release_authority:
-            self.assertEqual(self.expected_counts, (789, 2479) if self.tables else (787, 2296) if self.gameplay else (785, 2282) if self.mishaps else (784, 2192) if self.hand_use else (783, 2186) if self.armor_table else (783, 2171) if self.holy_symbol_presentation else (783, 2161))
+            self.assertEqual(self.expected_counts, (789, 2562) if self.higher else (789, 2479) if self.tables else (787, 2296) if self.gameplay else (785, 2282) if self.mishaps else (784, 2192) if self.hand_use else (783, 2186) if self.armor_table else (783, 2171) if self.holy_symbol_presentation else (783, 2161))
             self.assertEqual(self.nodes_map["item_holy_symbol"]["degree"] - _table_delta(self.edges, "item_holy_symbol"), 4 if self.holy_symbol_presentation else 2)
             self.assertEqual(self.nodes_map["item_thieves_tools"]["label"], "Thieves\u2019 Tools")
             self.assertEqual(self.nodes_map["item_thieves_tools"]["degree"], 2)
@@ -1481,6 +1522,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         cls.edges = cls.graph["edges"]
         cls.release_authority, cls.latest_manifest = _integrated_shadowdark_authority(ROOT)
         cls.tables = _tables_complete(cls.nodes_map, cls.edges, cls.release_authority)
+        cls.higher = _higher_complete(cls.edges, cls.release_authority)
         cls.gameplay = _gameplay_complete(cls.nodes_map, cls.edges, cls.release_authority)
         cls.mishaps = _mishaps_complete(cls.nodes_map, cls.edges, cls.release_authority)
         cls.hand_use = _hand_use_complete(cls.nodes_map, cls.edges, cls.release_authority)
@@ -1968,7 +2010,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0139_tavern_drinks_joint_release_and_partial_guard(self):
         """Recognize complete DEC-2026-0139 state, preserve prior identities, and reject partial removals/additions/activations."""
-        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479)):
+        if self.expected_counts not in ((765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479), (789, 2562)):
             self.skipTest("Requires DEC-2026-0137/0138 baseline or DEC-2026-0139+ release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0150"} - {"DEC-2026-0139", "DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142", "DEC-2026-0148", "DEC-2026-0149"}
@@ -2033,7 +2075,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         ))
 
         if "DEC-2026-0139" in self.release_authority:
-            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479)))
+            self.assertIn(self.expected_counts, ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479), (789, 2562)))
             expected_gear_deg = 26 - int(self.magic_02) + 2 * int(self.mishaps) if "DEC-2026-0142" in self.release_authority else 13
             self.assertEqual(self.nodes_map["item_gear"]["degree"] - _table_delta(self.edges, "item_gear"), expected_gear_deg)
             self.assertEqual(self.nodes_map["item_clear_spirits"]["degree"], 1)
@@ -2087,7 +2129,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0140_packet_003_joint_release_and_partial_guard(self):
         """Recognize complete INT-20261225-003 baseline vs exact DEC-2026-0140 release and reject all partial states."""
-        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479)):
+        if self.expected_counts not in ((767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479), (789, 2562)):
             self.skipTest("Requires DEC-2026-0139 baseline or DEC-2026-0140+ release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0150"} - {"DEC-2026-0140", "DEC-2026-0141", "DEC-2026-0142", "DEC-2026-0148", "DEC-2026-0149"}
@@ -2177,7 +2219,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0141_magic_items_activation_and_partial_guard(self):
         """Accept only complete INT-20261225-004 baseline or complete DEC-2026-0141 release; reject partial/overbroad states."""
-        if self.expected_counts not in ((767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479)):
+        if self.expected_counts not in ((767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479), (789, 2562)):
             self.skipTest("Requires DEC-2026-0140 baseline or DEC-2026-0141+ release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0150"} - {"DEC-2026-0141", "DEC-2026-0142", "DEC-2026-0148", "DEC-2026-0149"}
@@ -2258,7 +2300,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
 
     def test_dec_0142_basic_gear_caltrops_and_partial_guard(self):
         """Accept only complete INT-20261225-005 baseline or complete DEC-2026-0142 release; reject all partial states."""
-        if self.expected_counts not in ((769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479)):
+        if self.expected_counts not in ((769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479), (789, 2562)):
             self.skipTest("Requires DEC-2026-0141 baseline or DEC-2026-0142 release")
 
         prior_auth = set(self.release_authority) - {"DEC-2026-0150"} - {"DEC-2026-0142"} - MAGIC_01_AUTH - {"DEC-2026-0145", "DEC-2026-0146", "DEC-2026-0147", "DEC-2026-0148", "DEC-2026-0149"}
@@ -2299,7 +2341,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         if "DEC-2026-0142" in self.release_authority:
             self.assertEqual(
                 self.expected_counts,
-                (789, 2479) if self.tables else (787, 2296) if self.gameplay else (785, 2282) if self.mishaps else (784, 2192) if self.hand_use else (783, 2186) if self.armor_table else (783, 2171) if self.holy_symbol_presentation else (783, 2161) if self.core_class_effects else (780, 2135 if self.priest_effects else 2121 if self.magic_03 else 2105 if self.magic_02 else 2071 if MAGIC_01_AUTH <= self.release_authority else 2059),
+                (789, 2562) if self.higher else (789, 2479) if self.tables else (787, 2296) if self.gameplay else (785, 2282) if self.mishaps else (784, 2192) if self.hand_use else (783, 2186) if self.armor_table else (783, 2171) if self.holy_symbol_presentation else (783, 2161) if self.core_class_effects else (780, 2135 if self.priest_effects else 2121 if self.magic_03 else 2105 if self.magic_02 else 2071 if MAGIC_01_AUTH <= self.release_authority else 2059),
             )
             self.assertEqual(self.nodes_map["item_gear"]["degree"] - _table_delta(self.edges, "item_gear"), 26 - int(self.magic_02) + 2 * int(self.mishaps))
             self.assertEqual(self.nodes_map["item_weapon"]["degree"] - _table_delta(self.edges, "item_weapon"), 55 if self.hand_use else 54 if self.core_class_effects else 49 if self.priest_effects else 47 if self.magic_02 else 45 if MAGIC_01_AUTH <= self.release_authority else 44)
@@ -2412,7 +2454,7 @@ class TestNovember6AuditRegressions(unittest.TestCase):
         } & DEC_0122_REWARD_KEYS
         self.assertIn(len(present), (0, 5), f"Unexpected partial DEC-2026-0122 state: {len(present)}/5")
         if len(present) == 5:
-            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479)))
+            self.assertIn(self.expected_counts, ((762, 1950), (762, 1967), (764, 1992), (764, 1991), (764, 1998), (765, 2036), (767, 2031), (767, 2034), (769, 2037), (780, 2059), (780, 2071), (780, 2105), (780, 2121), (780, 2135), (783, 2161), (783, 2171), (783, 2186), (784, 2192), (785, 2282), (787, 2296), (789, 2479), (789, 2562)))
             self.assertIn("tbl_sea_wind", self.nodes_map)
             for e in self.edges:
                 key = (e["source_id"], e["edge_type"], e["target_id"], e.get("aspect", ""), e.get("condition", ""))

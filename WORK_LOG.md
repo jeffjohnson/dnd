@@ -7,7 +7,7 @@
 - **Strategy shift:** Build **JSONL text passages first** (don't wait for all rulesets/graphs to finish). Link existing Shadowdark edges to passages; use JSONL as cleaner input for future books (`RC`, `5e`, `shadowdome`, `WRPG`).
 - **Accepted architecture ([ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md)):** Deterministic pre-split + fail-closed validation; AI only for ambiguous boundary IDs; **800-token** soft combine ceiling; **no cross-section token overlap** (`parent`/`prev`/`next` IDs); required `page_start`/`page_end` (inherited from `prev_passage_id` when unmarked); required `is_optional` boolean; page-free `context_header` & `passage_id`; outputs under `books/<ruleset>/<book>/jsonl/`; converters under `tooling/common/<ruleset>/jsonl/`.
 - **Done so far:** Accepted [ADR-0001](adr/ADR-0001-jsonl-first-passage-ingestion.md), published the cross-ruleset standard, generated & full-replay-validated Passage JSONL for **Shadowdark (`SD` + `CS1`–`CS3`: 1,162 passages)** AND **Basic D&D Rules Cyclopedia (`RC`, 21 completed packets pp. 2–61: 352 passages, SHA-256 `f68a5ea7…`)**. Shadowdark migration `DEC-2026-0111` was approved and integrated on 2026-12-16 under [INT-20261216-001](rulesets/shadowdark/manifests/INT-20261216-001.json). Entry 029 verifies the committed result.
-- **Shadowdark** — [INT-20261226-003](rulesets/shadowdark/manifests/INT-20261226-003.json) contains **2,479 assertions**, **789 nodes**, **1,078 registry rows** and **269 evidence records**. All citations resolve uniquely. [Progress](reports/shadowdark_dependency_progress.jsonl) records 49 flagged passages plus the linked Javelin. 105 flagged passages and 129 candidates remain across monsters and supplements. Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
+- **Shadowdark** — [INT-20261226-004](rulesets/shadowdark/manifests/INT-20261226-004.json) contains **2,562 assertions**, **789 nodes**, **1,078 registry rows** and **269 evidence records**. All citations resolve uniquely. [Progress](reports/shadowdark_dependency_progress.jsonl) records 49 flagged passages plus the linked Javelin. 105 flagged passages and 129 candidates remain across monsters and supplements. Rules Cyclopedia r02 awaits complete XML (Entry 031); **D&D 5e (`dnd5e`)** follows Shadowdark follow-ups.
 
 ---
 
@@ -2313,9 +2313,13 @@ Approved the 83 ordinary additions under DEC-2026-0155 at Builder commit `efd286
 
 Integrator must recheck INT-20261226-003 and the approved pins, extend the release guard, rehearse twice and prove rollback before live integration.
 
+### Entry 250 — 2026-12-26 — Integrator releases higher treasure tables
+
+[INT-20261226-004](rulesets/shadowdark/manifests/INT-20261226-004.json) `sha256:26ffb916471768e4716b2ccc309f90b2bf6707589698b7bb02b273d7d1154c4d` consumes DEC-2026-0155. Preserved 2,479 assertions and appended 83. Verified approval, reproduced all Builder outputs, proved rollback, ran two identical rehearsals and applied one atomic transaction. Rechecked all 13 live and 13 backup files. The [validation report](rulesets/shadowdark/reports/INT-20261226-004.validation.json) records 394 findings, 85 removal cases, 750 unrestricted queries and 2,880 endpoint checks. All 2,562 citations resolve uniquely. Post-release suites passed (tooling 221 run, 50 skipped, Reviewer 92 run, 23 skipped, local RAG 17 run, 0 skipped). Integrator queue cleared. Repository scan retains the 37 historical lineage errors. Potion of Healing amounts at pp. 273, 275 and 277 conflict with p. 310. All four sources remain discoverable without a precedence ruling. Both queue files remain unchanged.
+
 ## 4. Open Questions & Next Steps
 
-1. **Analyst** after verified fast-forward check higher treasure tables under DEC-2026-0154, then resume the monster queue.
+1. **Analyst** after verified fast-forward begin the first SD-MONSTERS group.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
-   - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
+   - `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
