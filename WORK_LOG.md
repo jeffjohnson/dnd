@@ -1951,9 +1951,13 @@ All 18 bundle checks passed. Injected failure restored the complete baseline. Tw
 
 ESC-2026-12-26T00.25.18.361Z (714256cba9126073dc15f5ec68e36c0ac4aa96117f6512e1b5f861a09e1badad) covers nine queued passages plus the directly linked Blazing Javelin. MCP matched the local export for all ten and the contextual Qualities rule. Coverage includes 43 nonblank lines, 90 findings and 42 linked assertions. L400 limits any knockdown check to Strength and L469 consumes generic gear. Qualities confirms that weapon bonuses also affect damage. INT-20261225-007 remained unchanged.
 
+### Entry 193 — 2026-12-25 — Architect rules on the ten linked magic items
+
+[DEC-2026-0145](rulesets/shadowdark/escalations/decisions/DEC-2026-0145.yaml) (a2e88e357e3b5c2eff29db8bf2ecff4ed930efba80315bf65c43e4c521f9632c) authorizes five replacements and 34 additions. Each enhancement requires both companions. Preserve the L144 damage path and read weapon bonus semantics from Qualities. Invariant checks passed with 2,105 unique citations and no live edits.
+
 ## 4. Open Questions & Next Steps
 
-1. **Architect** resolve the pending Core equipment corrections.
+1. **Analyst** verify DEC-2026-0145 and return the packet to Builder.
 2. **Queued Shadowdark follow-ups (tracked in [shadowdark_dependency_queue.json](reports/shadowdark_dependency_queue.json), preserving historical [shadowdark_dependency_screen.json](reports/shadowdark_dependency_screen.json), one rotation at a time):**
    - `SD-MAGIC-ITEMS-02` (`pp. 299–309`, `9` items), `SD-MAGIC-ITEMS-03` (`pp. 310–315`, `8` items), `SD-CORE-RULES-CLASSES-SPELLS-TABLES` (`25`), `SD-MONSTERS` (`55`, sub-batched), `CS1` (`24`), `CS2` (`17`), `CS3` (`9`), plus cumulative checks over `468` cue-only and `540` unflagged passages.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion; optional fresh local LadybugDB rebuild from `INT-20261225-007`.
