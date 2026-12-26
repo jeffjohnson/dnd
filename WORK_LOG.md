@@ -2391,6 +2391,17 @@ On rotation/shadowdark-monsters-hag-rathgamnon from 3e94d56b2697085abc273ecf3e98
 
 [DEC-2026-0158](rulesets/shadowdark/escalations/decisions/DEC-2026-0158.yaml) `sha256:ee7f925d786eba9933d2c2602f1a10bd8a4f4e70ea74e111d0400994b126bd0e` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T07.31.41.752Z.yaml). Trace 263 dependencies with seventeen activations. Keep the two prior Focus and two Kraken links. Return to Analyst for Builder relay.
 
+### Entry 263 — 2026-12-26 — Builder stages Sea Hag through Rathgamnon
+
+Preserved INT-20261226-006 and both queue files. Staged 263 ordinary additions, seventeen registered activations, 3,041 citations, 830 nodes, 1,078 registry rows and 269 rebound evidence records. Verified 900 unrestricted queries, 8,400 endpoint checks, damage and True Name paths and 287 removal cases. Verified four bounded activation hashes. Three seeds matched publication. Builder suite 972 run, 39 skipped, no failures. Four focused tests passed.
+
+- [GUP-MIG-DEC-2026-0158-r01.yaml](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0158-r01.yaml) `sha256:f5081d79ea9c8f23f870672f5819fed31b8d2e8ec2f1056baf24e7d349d45df4`
+- [GUP-MIG-DEC-2026-0158-r01.edges.csv](books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0158-r01.edges.csv) `sha256:606b8708e59fbafabdf1dd40f3881e5267f70fd564b6ab3796435f3fb4138c94`
+- [GUP-MIG-DEC-2026-0158-r01.validation.json](build/reports/GUP-MIG-DEC-2026-0158-r01.validation.json) `sha256:6fd95b712033c4ff6c8e4e3c516ba5560ec3cdf207ca42c7720587c10bd55abb`
+- [projection.json](books/shadowdark/sd/artifacts/evidence/DEC-2026-0158/r01/projection.json) `sha256:def4dbcdd58750d813510503c1d9187ce16fbf4895a4da9403a79bc5b58921f8`
+
+Independent Graph Review requires a sealed source inventory and seventeen registered activation verifications.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward continue SD-MONSTERS with Sea Hag. Track the dragon lair rule after monsters.
