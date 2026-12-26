@@ -1,0 +1,87 @@
+schema_version: '1.0'
+ruleset_id: shadowdark
+book_id: sd
+source_id: sd-steward-intake
+packet_id: cross-packet
+constitution_version: '1.12'
+revision: 1
+supersedes: null
+id: DEC-2026-0170
+status: approved
+decision_date: '2026-12-26'
+decision_authoring_contract_version: '1.1'
+escalation_id: ESC-2026-12-26T12.45.57.867Z
+question: Authorize exact compatibility fixes for two legacy checks blocking merge of INT-20261226-015?
+ruling: A. Repair the two consumers on the paused rotation. Preserve all release artifacts and pinned Builder
+  code. No new transaction or graph mutation.
+rationale:
+- The 56 additional supports are independent of the original spell evidence. The Core supplement uses canonical
+  order and authenticated line numbers while the spell builder is order independent.
+- Review both sets and all negative controls before admitting the branch.
+evidence:
+- path: rulesets/shadowdark/escalations/decided/ESC-2026-12-26T12.45.57.867Z.yaml
+  checksum: sha256:e7980390939d5d9f747ec7e56741fe868b5074d6f0e30dc6843410f5eb0c997f
+  role: escalation
+- path: rulesets/shadowdark/manifests/INT-20261226-015.json
+  checksum: sha256:bada97ec788e09b481cf986dc3985460fe42f021ce349c4eb34451cd58649cb8
+  role: INT-20261226-015
+- path: rulesets/shadowdark/reports/INT-20261226-015.validation.json
+  checksum: sha256:38cc947c5e1e83089e15777d1305dd5ac8d39beb7f05b64d9e2704998bd74eeb
+  role: INT-20261226-015.validation
+- path: rulesets/shadowdark/escalations/decisions/DEC-2026-0169.yaml
+  checksum: sha256:dca89799407af6c14fa1aa68e150c8a7c600d6951cda740a1af5ab46ea5be0f6
+  role: DEC-2026-0169
+- path: tooling/common/shadowdark/retrieval.py
+  checksum: sha256:d478d57b1ebb98f2e7396c7ac559216ce05c654341115ca2b64afe2287cf80d0
+  role: retrieval
+escalation_return:
+  role: integrator
+  transport: manual
+  reason: Hold main at 30da66f until clean verification and independent review.
+migration_required: false
+migration_scope: Validation compatibility only. No graph, evidence, registry, packet or contract edits.
+constitution_version_impact: None.
+affected_contracts: []
+affected_profiles: []
+affected_registries: []
+changelog: Verify spell and Core evidence together on INT-20261226-015.
+exact_diff:
+  tooling/integrator/src/adnd1e_integrator/release_focus_0116.py: Keep exact historical spell counts, shared
+    tiers and four Focus witnesses. Independently verify the full Core set where active. Use all evidence for
+    traversal.
+  tooling/tests/test_shadowdark_remediation.py: Compare complete replay under reversed spell inputs and reversed
+    passage order. Verify all local supports with exact canonical line order. Retain prior negative tests and
+    add negative controls for missing and substituted Core support.
+exact_diff_ownership:
+- path: tooling/integrator/src/adnd1e_integrator/release_focus_0116.py
+  owner: integrator
+  sequence_step: 1
+- path: tooling/tests/test_shadowdark_remediation.py
+  owner: integrator
+  sequence_step: 1
+acceptance_tests:
+- Run focused Focus coverage and shared evidence tests, including corruption cases, with all 325 records and
+  the complete historical spell subset.
+- Pass all three post-release suites. Revalidate 13 live and backup files, all prior removal cases and zero
+  graph findings. Preserve the approved projection and both evidence releases.
+follow_up_owners:
+- integrator
+- reviewer
+sequence:
+- step: 1
+  owner: integrator
+  action: Repair verification consumers and publish implementation report.
+- step: 2
+  owner: reviewer
+  action: Independently review implementation and test both evidence families.
+- step: 3
+  owner: integrator
+  action: Recheck signed release, record progress and fast-forward only on clean acceptance.
+post_implementation_requirements:
+- Independent approval and clean verification before merging. Retain INT-20261226-015 with both identical rehearsals
+  and rollback proof. No changes to graph inputs or release outputs.
+handoff:
+  next_role: integrator
+  readiness: ready
+  blocking_ids: []
+  reason: Apply bounded compatibility changes and return implementation for independent review.

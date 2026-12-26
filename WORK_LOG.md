@@ -2745,6 +2745,10 @@ Integrator receives the [Approved bundle](books/shadowdark/sd/artifacts/approved
 
 [INT-20261226-015](rulesets/shadowdark/manifests/INT-20261226-015.json) passed its atomic transaction, rollback injection, paired rehearsals, 13 live and backup checks, coverage and importer preflight. General tooling ran 285 tests with 50 skips, one failure and one error. [Escalation](rulesets/shadowdark/escalations/pending/ESC-2026-12-26T12.45.57.867Z.yaml) `sha256:e7980390939d5d9f747ec7e56741fe868b5074d6f0e30dc6843410f5eb0c997f` records two consumers assuming only spell evidence. Keep main unchanged pending independent implementation review and validation.
 
+### Entry 318 — 2026-12-26 — Architect rules on Core evidence verification compatibility
+
+[DEC-2026-0170](rulesets/shadowdark/escalations/decisions/DEC-2026-0170.yaml) `sha256:baf18f075836dbd6d476136cfa8ca586933df83b777053bc9629ebc2bb3cb216` resolves [the escalation](rulesets/shadowdark/escalations/decided/ESC-2026-12-26T12.45.57.867Z.yaml). Verify both historical spell records and the new 56 source witnesses. Leave all approved inputs and release outputs unchanged. Return to Integrator for implementation and independent review.
+
 ## 4. Open Questions & Next Steps
 
 1. **Analyst** after verified fast-forward triage residual dependencies from the cumulative screen.
