@@ -1,4 +1,4 @@
-"""Regression tests for DEC-2026-0143 + DEC-2026-0144 (Constitution 1.12, SD-MAGIC-ITEMS-01, 12 ordinary additions)."""
+"""Regression tests for DEC-2026-0143 + DEC-2026-0144 r02 (Constitution 1.12, SD-MAGIC-ITEMS-01, 12 ordinary additions, exact 4-book provenance)."""
 from copy import deepcopy
 import json
 import os
@@ -6,6 +6,8 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 for rel in ("tooling/common", "tooling/builder/src", "tooling/integrator/src"):
@@ -17,7 +19,7 @@ from adnd1e_builder import shadowdark_0143 as m
 from adnd1e_integrator import invariants, vocabulary
 from adnd1e_integrator.canonical import CanonicalGraph, CanonicalPaths
 from adnd1e_integrator.integrate import IntegrationError
-from artifact_io import digest
+from artifact_io import digest, verify_inputs
 
 
 class Shadowdark0143Tests(unittest.TestCase):
@@ -31,7 +33,14 @@ class Shadowdark0143Tests(unittest.TestCase):
         if digest((ROOT / m.EDGE).read_bytes()) != json.loads((ROOT / m.BASE).read_bytes())["release"]["data"][m.EDGE]:
             self.skipTest("Bounded projection requires INT-20261225-006 baseline")
         proj = m.project()
+        self.assertEqual(proj["gup_id"], "GUP-MIG-DEC-2026-0143-r02")
+        self.assertEqual(proj["revision"], 2)
+        self.assertEqual(proj["supersedes"], "GUP-MIG-DEC-2026-0143-r01")
         self.assertEqual(proj["authority"], ["DEC-2026-0143", "DEC-2026-0144"])
+        self.assertEqual(proj["review_input"]["id"], m.REV_ID)
+        self.assertEqual(proj["review_input"]["checksum"], m.REV_PIN)
+        self.assertEqual(proj["edge_csv_checksum"], m.R01_CSV_SHA)
+        self.assertEqual(proj["book_sources"], m.EXPECTED_BOOK_SOURCES)
         self.assertEqual(proj["projected_assertions"], 2071)
         self.assertEqual(proj["preserved_assertions"], 2059)
         self.assertEqual(proj["updates_count"], 0)
@@ -78,12 +87,84 @@ class Shadowdark0143Tests(unittest.TestCase):
         m.verify_bundle_outputs(files, proj, fake_tests)
         self.assertEqual(m.validate_outputs(ROOT, files), [])
 
+        # Confirm exact four book export descriptors across ALL THREE artifacts and preserved r01 CSV bytes
+        by_rel = {f.path.relative_to(ROOT): f.content for f in files}
+        proj_doc = json.loads(by_rel[m.PROJ])
+        rep_doc = json.loads(by_rel[m.REPORT])
+        gup_doc = yaml.safe_load(by_rel[m.GUP])
+        self.assertEqual(proj_doc["book_sources"], m.EXPECTED_BOOK_SOURCES)
+        self.assertEqual(rep_doc["input_provenance"]["book_sources"], m.EXPECTED_BOOK_SOURCES)
+        self.assertEqual(gup_doc["provenance"]["book_sources"], m.EXPECTED_BOOK_SOURCES)
+        self.assertEqual(by_rel[m.CSV], (ROOT / m.ART / f"gup/{m.GID_R01}.edges.csv").read_bytes())
+        self.assertEqual(gup_doc["operation_index_checksum"], m.R01_OI_SHA)
+        verify_inputs(ROOT, m.R01_PINS)
+
         if (ROOT / m.REPORT).exists():
             real_tests = json.loads((ROOT / m.REPORT).read_bytes())["test_result"]
             pub_files = m.outputs(proj, real_tests)
             m.verify_bundle_outputs(pub_files, proj, real_tests)
             for out in pub_files:
                 self.assertEqual((ROOT / out.path.relative_to(ROOT)).read_bytes(), out.content)
+
+    def test_book_sources_exact_pins_and_negative_controls(self):
+        if digest((ROOT / m.EDGE).read_bytes()) != json.loads((ROOT / m.BASE).read_bytes())["release"]["data"][m.EDGE]:
+            self.skipTest("Book source provenance checks require INT-20261225-006 baseline")
+        _, _, pins, _, _, _, _ = m.inputs()
+        sources, all_passages, _, _, _ = m.validate_exports(pins)
+        self.assertEqual(sources, m.EXPECTED_BOOK_SOURCES)
+        self.assertEqual(len(all_passages), 1162)
+        m.validate_book_sources(sources, pins)
+
+        # 1. Reject missing book descriptor
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(sources[:-1], pins)
+
+        # 2. Reject duplicate book descriptors (both fixed-length 4 and length 5)
+        with self.assertRaises(ValueError):
+            m.validate_book_sources([sources[0], deepcopy(sources[0]), sources[1], sources[2]], pins)
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(sources + [deepcopy(sources[0])], pins)
+
+        # 3. Reject stale checksum in descriptor and stale pin mismatch
+        stale = deepcopy(sources)
+        stale[0]["checksum"] = "sha256:" + "0" * 64
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(stale, pins)
+        stale_pins = dict(pins)
+        stale_pins[sources[0]["path"]] = "sha256:" + "f" * 64
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(sources, stale_pins)
+
+        # 4. Reject full-passage entries (all 1162 passages, 4 passages, or descriptor polluted with passage text)
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(all_passages, pins)
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(all_passages[:4], pins)
+        polluted = deepcopy(sources)
+        polluted[0]["text"] = all_passages[0]["text"]
+        with self.assertRaises(ValueError):
+            m.validate_book_sources(polluted, pins)
+
+        # 5. outputs() refuses bad book_sources before emitting any of the 3 artifacts
+        proj = m.project()
+        fake_tests = dict(ran=True, passed=True, tests=972, failures=0, errors=0, skipped=39)
+        bad_proj = dict(proj, book_sources=all_passages)
+        with self.assertRaises(ValueError):
+            m.outputs(bad_proj, fake_tests)
+
+        # 6. verify_bundle_outputs() independently checks all three artifacts' book_sources lists
+        good_files = m.outputs(proj, fake_tests)
+        for target_rel, mutator in (
+            (m.PROJ, lambda raw: json.dumps(dict(json.loads(raw), book_sources=sources[:-1])).encode("utf-8")),
+            (m.REPORT, lambda raw: json.dumps({**json.loads(raw), "input_provenance": {**json.loads(raw)["input_provenance"], "book_sources": stale}}).encode("utf-8")),
+            (m.GUP, lambda raw: yaml.safe_dump({**yaml.safe_load(raw), "provenance": {**yaml.safe_load(raw)["provenance"], "book_sources": all_passages[:4]}}, sort_keys=False).encode("utf-8")),
+        ):
+            tampered = [
+                m.Output(f.path, mutator(f.content), f.schemas) if f.path.relative_to(ROOT) == target_rel else f
+                for f in good_files
+            ]
+            with self.assertRaises(ValueError):
+                m.verify_bundle_outputs(tampered, proj, fake_tests)
 
     def test_negative_controls_reject_original_neutral_gates_and_tampered_csv(self):
         if digest((ROOT / m.EDGE).read_bytes()) != json.loads((ROOT / m.BASE).read_bytes())["release"]["data"][m.EDGE]:
@@ -135,7 +216,7 @@ class Shadowdark0143Tests(unittest.TestCase):
 
     def test_hash_seed_invariance(self):
         if not (ROOT / m.REPORT).exists():
-            self.skipTest("Published r01 bundle required for multi-seed invariance check")
+            self.skipTest("Published r02 bundle required for multi-seed invariance check")
         if digest((ROOT / m.EDGE).read_bytes()) != json.loads((ROOT / m.BASE).read_bytes())["release"]["data"][m.EDGE]:
             self.skipTest("Bounded projection requires INT-20261225-006 baseline")
         env_base = dict(os.environ)

@@ -1,12 +1,13 @@
-"""Build the single CSV-backed SD-MAGIC-ITEMS-01 migration plan authorized by DEC-2026-0143 + DEC-2026-0144.
+"""Build the single CSV-backed SD-MAGIC-ITEMS-01 migration plan authorized by DEC-2026-0143 + DEC-2026-0144 (r02).
 
-Generates and publishes five create-only artifacts under joint authority `[DEC-2026-0143, DEC-2026-0144]`
-against `INT-20261225-006` under Constitution 1.12:
-- `books/shadowdark/sd/artifacts/evidence/DEC-2026-0143/r01/analyst.normalized.json` (lossless role/units form)
-- `books/shadowdark/sd/artifacts/evidence/DEC-2026-0143/r01/projection.json`
-- `books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0143-r01.edges.csv` (12 ordered ordinary additions)
-- `build/reports/GUP-MIG-DEC-2026-0143-r01.validation.json`
-- `books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0143-r01.yaml`
+Generates and publishes four create-only revision-2 artifacts under joint authority `[DEC-2026-0143, DEC-2026-0144]`
+consuming `REV-GUP-MIG-DEC-2026-0143-r01-r01` (`BOOK_SOURCE_PROVENANCE`) against `INT-20261225-006` under
+Constitution 1.12, while preserving all five immutable `r01` artifacts untouched (including the lossless
+normalized Analyst inventory `books/shadowdark/sd/artifacts/evidence/DEC-2026-0143/r01/analyst.normalized.json`):
+- `books/shadowdark/sd/artifacts/evidence/DEC-2026-0143/r02/projection.json`
+- `books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0143-r02.edges.csv` (exact preserved 12 ordinary additions)
+- `build/reports/GUP-MIG-DEC-2026-0143-r02.validation.json`
+- `books/shadowdark/sd/artifacts/gup/GUP-MIG-DEC-2026-0143-r02.yaml`
 
 Operations (Options 1A + 2A + amended 3A + DEC-2026-0144 Option A1, 0 updates, 0 deletions, 0 registrations):
 - CSV rows 1-2: `rule_resting GATES item_wand_of_unlife` and `rule_resting GATES item_wand_of_warding`
@@ -24,8 +25,9 @@ Projects `2,071` assertions (`edges_master.csv` `sha256:fbcee8352c6fb9a03ed2639c
 `780` canonical nodes, `1,071` registry rows (`16` affected endpoints), `269` snapshot-rebound evidence records,
 `1,481` SD links (`2,071/2,071` uniquely selected citations, `12` new `exact_page_section`, `0` shared/entity
 fallbacks, `0` defects/warnings), `240` unrestricted queries (`16` endpoints x `15` book scopes), `360` new
-endpoint checks, both damage paths (`L642` and `L689` -> `L164`), staged `local-rag` projection (`2,071`/`780`/`269`),
-and isolated standard `adnd1e_integrator.integrate()` matching all 4 canonical/registry files byte-for-byte.
+endpoint checks, both damage paths (`L642` and `L689` -> `L144`), staged `local-rag` projection (`2,071`/`780`/`269`),
+exact four-book `book_sources` provenance across all three artifacts, and isolated standard
+`adnd1e_integrator.integrate()` matching all 4 canonical/registry files byte-for-byte.
 """
 import argparse
 import csv
@@ -67,13 +69,62 @@ PIN_SUPP = "sha256:2f6e92e69645709e39d617b00455fe6bbef80f84f9d04259e2e85282b56ce
 BASE = SD / "manifests/INT-20261225-006.json"
 ART = BOOKS / "sd/artifacts"
 
-GID = f"GUP-MIG-{KEY}-r01"
+REV_ID = f"REV-GUP-MIG-{KEY}-r01-r01"
+REV_PATH = ART / f"reviews/{REV_ID}.yaml"
+REV_PIN = "sha256:3bf207817e1d5c887c1de8161d1e73de212ca3d0f7b16b296b41f97faf847947"
+
+GID_R01 = f"GUP-MIG-{KEY}-r01"
 LINEAGE = f"MIG-{KEY}"
+NORM_INV = ART / f"evidence/{KEY}/r01/analyst.normalized.json"
+NORM_INV_PIN = "sha256:ef5b7fcd323a00ee6ab0c2e6f83bed92a8bdb0cfa6976dcc17f130bbf1f18760"
+R01_CSV_SHA = "sha256:2113494cbc4ecbd98ee18700668ca36b0d880d63f37762316b87aa3a263063da"
+R01_OI_SHA = "sha256:268cad9dca8a942897de343b1c3ef437c2ef72ad922196ddd8754c7a7471ce19"
+R01_PINS = {
+    str(ART / f"gup/{GID_R01}.yaml"): "sha256:dde0a3394cf82744a636697b193c171a04d67ca5489339eac0ac7e051a15f348",
+    str(ART / f"gup/{GID_R01}.edges.csv"): R01_CSV_SHA,
+    str(Path(f"build/reports/{GID_R01}.validation.json")): "sha256:f1bdf9e131845b6392dcd025187bab0ec489c03a8e525d2564f492a45c4abd11",
+    str(ART / f"evidence/{KEY}/r01/projection.json"): "sha256:214164ec9be06bf996c773a91fbbc984dc9b0ca9be5f195dd5e9056f656c7eed",
+    str(NORM_INV): NORM_INV_PIN,
+}
+
+EXPECTED_BOOK_SOURCES = [
+    dict(
+        path="books/shadowdark/sd/jsonl/passages.jsonl",
+        checksum="sha256:f2381c28b067cdff4cc4a4bc7db21c6383acfa018100527225c7449fafdfe096",
+        book_id="sd",
+        source_id="sd-steward-intake",
+        passages=733,
+    ),
+    dict(
+        path="books/shadowdark/cs1/jsonl/passages.jsonl",
+        checksum="sha256:0387a5951792878bc3fe8f9954a3856a99e5ef21933e923f16853dab51c19751",
+        book_id="cs1",
+        source_id="cs1-steward-intake",
+        passages=162,
+    ),
+    dict(
+        path="books/shadowdark/cs2/jsonl/passages.jsonl",
+        checksum="sha256:88e42ec9d613892328a63ec8a3ba9e3c360610c630ec5fd6679f765e5b6e775e",
+        book_id="cs2",
+        source_id="cs2-steward-intake",
+        passages=127,
+    ),
+    dict(
+        path="books/shadowdark/cs3/jsonl/passages.jsonl",
+        checksum="sha256:097eb19390d60478820bf40230305b95b940546b775d2556f82175de879a8b47",
+        book_id="cs3",
+        source_id="cs3-steward-intake",
+        passages=140,
+    ),
+]
+BOOK_SOURCE_KEYS = frozenset({"path", "checksum", "book_id", "source_id", "passages"})
+FORBIDDEN_PASSAGE_KEYS = frozenset({"passage_id", "text", "section", "page_start", "page_end", "citation_code", "ruleset_id", "unit_type"})
+
+GID = f"GUP-MIG-{KEY}-r02"
 GUP = ART / f"gup/{GID}.yaml"
 CSV = GUP.with_suffix(".edges.csv")
 REPORT = Path(f"build/reports/{GID}.validation.json")
-NORM_INV = ART / f"evidence/{KEY}/r01/analyst.normalized.json"
-PROJ = ART / f"evidence/{KEY}/r01/projection.json"
+PROJ = ART / f"evidence/{KEY}/r02/projection.json"
 
 EDGE = str(SD / "canonical/edges_master.csv")
 NODES = str(SD / "canonical/nodes_master.csv")
@@ -251,12 +302,38 @@ def normalize_analyst_inventory(flat_inv, scope_pids=SCOPED_PIDS):
     return normalized
 
 
+def validate_book_sources(book_sources, expected_pins=None, *, expected_descriptors=EXPECTED_BOOK_SOURCES):
+    """Validate that book_sources holds the exact four book export descriptors (no missing, duplicate, stale, or passage entries)."""
+    require(isinstance(book_sources, list), "book_sources must be a list")
+    require(len(book_sources) == len(expected_descriptors), f"Expected {len(expected_descriptors)} book_sources, got {len(book_sources)}")
+    seen_books, seen_paths = set(), set()
+    for idx, entry in enumerate(book_sources):
+        require(isinstance(entry, dict), f"book_sources[{idx}] must be a mapping")
+        keys = set(entry)
+        require(not (keys & FORBIDDEN_PASSAGE_KEYS), f"Full-passage entry forbidden in book_sources[{idx}]: {sorted(keys & FORBIDDEN_PASSAGE_KEYS)}")
+        require(keys == BOOK_SOURCE_KEYS, f"Unexpected book_sources[{idx}] keys: {sorted(keys)}")
+        bid, bpath = entry["book_id"], entry["path"]
+        require(bid not in seen_books, f"Duplicate book_id in book_sources: {bid}")
+        require(bpath not in seen_paths, f"Duplicate path in book_sources: {bpath}")
+        seen_books.add(bid)
+        seen_paths.add(bpath)
+        if expected_pins is not None:
+            require(
+                bpath in expected_pins and entry["checksum"] == expected_pins[bpath],
+                f"Stale or unpinned book_sources checksum for {bpath}: {entry['checksum']}",
+            )
+    require(book_sources == expected_descriptors, ("book_sources descriptors drift", book_sources, expected_descriptors))
+    return book_sources
+
+
 def inputs():
-    """Verify DEC-2026-0143, DEC-2026-0144, INT-20261225-006, Constitution 1.12, prior 1.11 pins, 4 signed releases, and coverage pins."""
+    """Verify DEC-2026-0143, DEC-2026-0144, REV-0143-r01-r01, r01 immutability, INT-20261225-006, Constitution 1.12, prior 1.11 pins, 4 signed releases, and coverage pins."""
     require(digest((ROOT / DEC).read_bytes()) == PIN, "DEC-2026-0143 drift")
     require(digest((ROOT / DEC_SUPP).read_bytes()) == PIN_SUPP, "DEC-2026-0144 drift")
+    require(digest((ROOT / REV_PATH).read_bytes()) == REV_PIN, "REV-GUP-MIG-DEC-2026-0143-r01-r01 drift")
     doc = yaml.safe_load((ROOT / DEC).read_bytes())
     supp = yaml.safe_load((ROOT / DEC_SUPP).read_bytes())
+    rev = yaml.safe_load((ROOT / REV_PATH).read_bytes())
     require(
         doc["id"] == KEY
         and doc["status"] == "approved"
@@ -268,8 +345,17 @@ def inputs():
         and supp["constitution_version"] == "1.12"
         and supp["escalation_id"] == "ESC-2026-12-25T23.08.37.688Z"
         and supp["joint_authority"] == [KEY, KEY_SUPP]
-        and supp["canonical_migration"]["expected_edges_checksum"] == EXPECTED_EDGES_SHA,
-        "DEC-2026-0143 / DEC-2026-0144 metadata drift",
+        and supp["canonical_migration"]["expected_edges_checksum"] == EXPECTED_EDGES_SHA
+        and rev["id"] == REV_ID
+        and rev["overall_disposition"] == "revision_required"
+        and rev["reviewed_gup"]["id"] == GID_R01
+        and rev["reviewed_gup"]["operation_index_checksum"] == R01_OI_SHA
+        and rev["required_builder_revision"]["supersedes"] == GID_R01
+        and rev["required_builder_revision"]["review_id"] == REV_ID
+        and len(rev["findings"]) == 1
+        and rev["findings"][0]["code"] == "BOOK_SOURCE_PROVENANCE"
+        and rev["findings"][0]["expected_book_sources"] == EXPECTED_BOOK_SOURCES,
+        "DEC-2026-0143 / DEC-2026-0144 / REV-0143-r01-r01 metadata drift",
     )
 
     # Verify current 1.12 governance pins AND prior 1.11 governance pins at Analyst commit
@@ -296,9 +382,11 @@ def inputs():
     pins = {
         str(DEC): PIN,
         str(DEC_SUPP): PIN_SUPP,
+        str(REV_PATH): REV_PIN,
         str(IDENTITY_REDIRECTS): IDENTITY_REDIRECTS_PIN,
         str(QUEUE_PATH): QUEUE_PIN,
         str(HIST_SCREEN_PATH): HIST_SCREEN_PIN,
+        **R01_PINS,
     }
     for d in (doc, supp):
         for item in d["evidence"]:
@@ -323,6 +411,11 @@ def inputs():
     require(mc == supp["mechanical_coverage"], "mechanical_coverage mismatch between 0143 and 0144")
     flat_inv = json.loads((ROOT / mc["analyst_inventory"]).read_bytes())
     norm_inv = normalize_analyst_inventory(flat_inv, SCOPED_PIDS)
+    require(
+        digest(json_bytes(norm_inv)) == NORM_INV_PIN
+        and (ROOT / NORM_INV).read_bytes() == json_bytes(norm_inv),
+        "Preserved immutable r01 normalized Analyst inventory drift",
+    )
     scope = [l.strip() for l in (ROOT / mc["scope_file"]).read_text(encoding="utf-8").splitlines() if l.strip()]
     require(scope == list(SCOPED_PIDS), "Scope file drift")
 
@@ -736,12 +829,12 @@ def verify_semantics_and_unrestricted_retrieval(supp, edges, links_list, evidenc
             not any(e["source_id"] == sword_or_hammer and e["target_id"] == "rule_damage" for e in edges),
             ("Forbidden direct rule_damage shortcut", sword_or_hammer),
         )
-    # Prove L642 and L689 both connect through L164 cbt_damage_roll FEEDS_INTO rule_damage
+    # Prove L642 and L689 both connect through L144 cbt_damage_roll FEEDS_INTO rule_damage
     require(
         any(e["source_id"] == "item_thrice_blessed_sword" and e["edge_type"] == "MODIFIES" and e["target_id"] == "cbt_damage_roll" and e["aspect"] == "damage multiplier" for e in edges)
         and any(e["source_id"] == "item_warhammer_of_the_dwarf_lords" and e["edge_type"] == "MODIFIES" and e["target_id"] == "cbt_damage_roll" and e["aspect"] == "damage multiplier" for e in edges)
         and any(e["source_id"] == "cbt_damage_roll" and e["edge_type"] == "FEEDS_INTO" and e["target_id"] == "rule_damage" for e in edges),
-        "Damage two-step paths L642/L689 -> L164 missing",
+        "Damage two-step paths L642/L689 -> L144 missing",
     )
 
     # Staff of Ord retains functional FEEDS_INTO item_wand, NOT CLASSIFIED_AS item_wand
@@ -963,11 +1056,15 @@ def csv_fields(ops):
 
 def project():
     doc, supp, pins, release, flat_inv, norm_inv, snapshot = inputs()
-    _, sources, lookup, _, _ = validate_exports(pins)
+    sources, _, lookup, _, _ = validate_exports(pins)
+    validate_book_sources(sources, pins)
     paths = CanonicalPaths(ROOT, "shadowdark")
     graph, registry = CanonicalGraph.load(paths), Registry.load(paths.registry)
     baseline = graph.edges
     ops = plan(doc, supp, baseline, registry, lookup)
+    fields = csv_fields(ops)
+    require(fields["edge_csv_checksum"] == R01_CSV_SHA, ("r02 CSV drifted from r01", fields["edge_csv_checksum"]))
+    require(fields["operation_index_checksum"] == R01_OI_SHA, ("r02 operation index drifted from r01", fields["operation_index_checksum"]))
     graph.edges = replay(baseline, ops, ops["index"], ops["rows"])
     degrees = rebuild(graph, registry, supp)
     (
@@ -978,10 +1075,14 @@ def project():
     require(audit["source_snapshot"] == flat_inv["source_snapshot"], "Projected source drift")
     verify_inputs(ROOT, pins)
     norm_bytes = json_bytes(norm_inv)
+    require(digest(norm_bytes) == NORM_INV_PIN, "Normalized Analyst inventory checksum drift")
     return dict(
         gup_id=GID,
         lineage_id=LINEAGE,
+        revision=2,
+        supersedes=GID_R01,
         authority=[KEY, KEY_SUPP],
+        review_input=dict(id=REV_ID, path=str(REV_PATH), checksum=REV_PIN),
         decision_inputs=[
             dict(id=KEY, path=str(DEC), checksum=PIN),
             dict(id=KEY_SUPP, path=str(DEC_SUPP), checksum=PIN_SUPP),
@@ -992,7 +1093,7 @@ def project():
         baseline_audit=snapshot,
         book_sources=sources,
         operations=ops,
-        edge_csv_checksum=digest(_rows_csv(ops["rows"]).encode("utf-8")),
+        edge_csv_checksum=fields["edge_csv_checksum"],
         affected_endpoints=degrees,
         projected_assertions=2071,
         preserved_assertions=2059,
@@ -1010,7 +1111,7 @@ def project():
         staged_importer_counts=importer_summary,
         candidate_review=audit,
         analyst_evidence=doc["mechanical_coverage"],
-        normalized_analyst_inventory=dict(path=str(NORM_INV), checksum=digest(norm_bytes)),
+        normalized_analyst_inventory=dict(path=str(NORM_INV), checksum=NORM_INV_PIN),
         normalized_analyst_inventory_doc=norm_inv,
         scope_adjustment_note=REFINEMENT_NOTE,
         mechanical_coverage=findings,
@@ -1025,7 +1126,7 @@ def outputs(projection, tests):
         "Builder suite failed",
     )
     ops, pins = projection["operations"], projection["inputs"]
-    norm_bytes = json_bytes(projection["normalized_analyst_inventory_doc"])
+    validate_book_sources(projection["book_sources"], pins)
     proj_clean = {k: v for k, v in projection.items() if k != "normalized_analyst_inventory_doc"}
     evidence = json_bytes(proj_clean)
     proj_ref = dict(path=str(PROJ), checksum=digest(evidence))
@@ -1036,13 +1137,16 @@ def outputs(projection, tests):
         source_id="sd-steward-intake",
         packet_id="cross-packet",
         constitution_version="1.12",
-        revision=1,
-        supersedes=None,
+        revision=2,
+        supersedes=GID_R01,
     )
     prov = dict(
         builder_tool=TOOL_NAME,
         builder_version=TOOL_VERSION,
         test_result=tests,
+        review_id=REV_ID,
+        review_path=str(REV_PATH),
+        review_checksum=REV_PIN,
         decision_inputs=projection["decision_inputs"],
         integrated_baseline=str(BASE),
         integrated_baseline_checksum=pins[str(BASE)],
@@ -1106,18 +1210,19 @@ def outputs(projection, tests):
             readiness="ready",
             blocking_ids=[],
             reason=(
-                "Review GUP-MIG-DEC-2026-0143-r01 under joint authority [DEC-2026-0143, DEC-2026-0144] and "
-                "Constitution 1.12 (12 ordered ordinary additions on existing active nodes, 0 registrations/updates/"
-                "deletions; rows 1-2 enables/derived per DEC-2026-0144 Option A1) after fresh isolated blind "
-                "reading of the 7 SD-MAGIC-ITEMS-01 passages (31 nonblank lines, 39 Analyst findings preserved "
-                "flat + lossless role/units normalized form). Verify 240 unrestricted queries, 360 endpoint checks, "
-                "both damage paths through L144, verify_bundle, and isolated standard Integrator apply."
+                "Review GUP-MIG-DEC-2026-0143-r02 under joint authority [DEC-2026-0143, DEC-2026-0144] and "
+                "Constitution 1.12, superseding immutable GUP-MIG-DEC-2026-0143-r01 and consuming "
+                "REV-GUP-MIG-DEC-2026-0143-r01-r01 (BOOK_SOURCE_PROVENANCE resolved: exact four book export "
+                "descriptors bound in GUP provenance.book_sources, validation input_provenance.book_sources, "
+                "and projection book_sources). Preserves all 12 approved ordinary additions, exact CSV bytes, "
+                "operation_index_checksum, projected release hashes, preserved flat + lossless normalized "
+                "Analyst inventory, 240 unrestricted queries, 360 endpoint checks, both damage paths through "
+                "L144, verify_bundle, and isolated standard Integrator apply."
             ),
         ),
     )
     gup.update(fields)
     return [
-        Output(ROOT / NORM_INV, norm_bytes),
         Output(ROOT / PROJ, evidence),
         Output(ROOT / CSV, _rows_csv(ops["rows"]).encode("utf-8")),
         Output(ROOT / REPORT, report),
@@ -1216,32 +1321,53 @@ def verify_integrator_e2e(gup_bytes, csv_bytes, report_bytes, projection, *, ove
 
 
 def verify_bundle_outputs(files, projection, tests):
-    require(len(files) == 5, "Expected 5 bundle components")
+    require(len(files) == 4, "Expected 4 create-only r02 bundle components")
     data = {f.path.relative_to(ROOT): f.content for f in files}
-    require(set(data) == {NORM_INV, PROJ, CSV, REPORT, GUP}, "Component paths mismatch")
+    require(set(data) == {PROJ, CSV, REPORT, GUP}, "Component paths mismatch")
+    verify_inputs(ROOT, R01_PINS)
+    proj_doc = json.loads(data[PROJ])
+    rep_doc = json.loads(data[REPORT])
     gup = yaml.safe_load(data[GUP])
     require(
         gup["id"] == GID
         and gup["lineage_id"] == LINEAGE
         and gup["constitution_version"] == "1.12"
-        and gup["revision"] == 1
-        and gup["supersedes"] is None
+        and gup["revision"] == 2
+        and gup["supersedes"] == GID_R01
         and gup["authority"] == [KEY, KEY_SUPP]
+        and gup["provenance"]["review_id"] == REV_ID
+        and gup["provenance"]["review_path"] == str(REV_PATH)
+        and gup["provenance"]["review_checksum"] == REV_PIN
+        and gup["operation_index_checksum"] == R01_OI_SHA
         and "operation_model" not in gup
         and not gup["operation_index"]["updates"]
         and len(gup["operation_index"]["additions"]) == 12
         and not gup["operation_index"]["pending_additions"]
         and not gup["node_changes"]["additions_proposed"]
         and not gup["node_changes"]["activate_registered"],
-        "GUP shape drift",
+        "GUP r02 shape drift",
     )
-    require(digest(data[CSV]) == projection["edge_csv_checksum"], "CSV checksum mismatch")
+    for label, bs in (
+        ("projection.book_sources", proj_doc.get("book_sources")),
+        ("validation.input_provenance.book_sources", rep_doc.get("input_provenance", {}).get("book_sources")),
+        ("gup.provenance.book_sources", gup.get("provenance", {}).get("book_sources")),
+    ):
+        validate_book_sources(bs, projection["inputs"])
+        require(bs == EXPECTED_BOOK_SOURCES, (label, bs))
+    require(digest(data[CSV]) == R01_CSV_SHA == projection["edge_csv_checksum"], "CSV checksum mismatch")
     verdict, batch, actual_hashes = verify_integrator_e2e(data[GUP], data[CSV], data[REPORT], projection)
     require(
         all(c.passed for c in verdict.checks) and not verdict.blocking_failures,
         [(c.name, c.detail) for c in verdict.checks if not c.passed],
     )
-    require(batch is not None and len(batch.added) == 12 and not batch.updated and not batch.registrations, "Isolated integrate() summary drift")
+    require(
+        batch is not None
+        and len(batch.added) == 12
+        and not batch.updated
+        and not batch.registrations
+        and not batch.polarity_corrections,
+        "Isolated integrate() summary drift",
+    )
     for rel, sha in actual_hashes.items():
         require(sha == projection["projected_files"][rel], ("Isolated standard apply hash mismatch", rel, sha, projection["projected_files"][rel]))
     for f in outputs(projection, tests):
