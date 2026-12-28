@@ -73,12 +73,13 @@ This layer does not revalidate original Markdown or grant release approval.
 
 For a client supporting MCP stdio, install local-rag/requirements.txt in
 local-rag/.venv using the setup in README.md. Example client settings below
-use absolute paths for this checkout. Only enable for permitted agents.
+use placeholders. Substitute the absolute path to your checkout. For Codex see
+[workstation setup](../RESUME.md). Only enable for permitted agents.
 
 ```toml
 [mcp_servers.shadowdark_source]
-command = "/home/jeff/Projects/dnd/local-rag/.venv/bin/python"
-args = ["-B", "/home/jeff/Projects/dnd/local-rag/source_mcp.py"]
+command = "/absolute/path/to/dnd/local-rag/.venv/bin/python"
+args = ["-B", "/absolute/path/to/dnd/local-rag/source_mcp.py"]
 ```
 
 The client launches one persistent process. It exposes source_status,
@@ -104,8 +105,8 @@ Configure a separate MCP session with the bundle and its printed SHA-256
 
 ```toml
 [mcp_servers.blind_source]
-command = "/home/jeff/Projects/dnd/local-rag/.venv/bin/python"
-args = ["-B", "/home/jeff/Projects/dnd/local-rag/blind_source_mcp.py", "/path/to/new-bundle.json", "BUNDLE_SHA256"]
+command = "/absolute/path/to/dnd/local-rag/.venv/bin/python"
+args = ["-B", "/absolute/path/to/dnd/local-rag/blind_source_mcp.py", "/path/to/new-bundle.json", "BUNDLE_SHA256"]
 ```
 
 The reader receives only the coverage contract, exact scope and the restricted

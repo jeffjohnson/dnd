@@ -2,6 +2,12 @@
 
 A repository-first, multi-agent pipeline for building mechanical relationship graphs from tabletop role-playing game literature.
 
+## Workstation setup
+
+Run `./bootstrap-mcp` to build and test local source retrieval and register the
+Shadowdark and BECMI servers with Codex. See [Resume on another workstation](RESUME.md)
+for prerequisites, the current handoff and branch transfer instructions.
+
 ## Roles
 
 The Architect governs shared contracts and ruleset-specific ontology. Six other roles operate two workflows.

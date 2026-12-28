@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Set up and verify the repository's source MCP servers on a POSIX workstation."""
+import argparse
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+
+ROOT = Path(__file__).resolve().parent
+RAG = ROOT / "local-rag"
+PYTHON = RAG / ".venv/bin/python"
+SERVERS = {
+    "shadowdark_source": ("source_mcp.py", "test_source_rag.ServerTests.test_stdio"),
+    "becmi_source": ("rc_source_mcp.py", "test_rc_source.RCSourceTests.test_stdio"),
+}
+
+
+def run(*args, capture=False):
+    return subprocess.run(args, cwd=RAG, check=True, text=True,
+                          stdout=subprocess.PIPE if capture else None).stdout
+
+
+def install(folder, requirements):
+    env = folder / ".venv"
+    python = env / "bin/python"
+    if not env.exists():
+        run("uv", "venv", "--python", "3.14", env)
+    if not python.is_file() or not (env / "pyvenv.cfg").is_file():
+        sys.exit(f"Invalid virtual environment at {env}. Move it aside and retry.")
+    run("uv", "pip", "install", "--python", python, "-r", requirements)
+
+
+def configured():
+    return {s["name"]: s for s in json.loads(run("codex", "mcp", "list", "--json", capture=True))}
+
+
+def matches(entry, script):
+    transport = entry["transport"]
+    return (entry["enabled"] and transport["type"] == "stdio"
+            and transport["command"] == str(PYTHON)
+            and transport["args"] == ["-B", str(RAG / script)])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--replace", action="store_true",
+                        help="Repoint conflicting Codex registrations to this checkout")
+    parser.add_argument("--no-register", action="store_true",
+                        help="Build and test without reading or changing Codex settings")
+    args = parser.parse_args()
+    required = ["uv", "xmllint"] + ([] if args.no_register else ["codex"])
+    missing = [tool for tool in required if not shutil.which(tool)]
+    if missing:
+        sys.exit("Missing prerequisites: " + ", ".join(missing))
+    current = {} if args.no_register else configured()
+    for name, (script, _) in SERVERS.items():
+        if name in current and not matches(current[name], script) and not args.replace:
+            sys.exit(f"{name} already configured differently. Inspect with codex mcp get {name}. "
+                     "Use --replace to switch to this checkout.")
+    install(ROOT, ROOT / "tooling/common/ingestion/requirements.txt")
+    install(RAG, RAG / "requirements.txt")
+    # Read the same pinned release constants used by the running server.
+    revision, pin, path = json.loads(run(PYTHON, "-B", "-c",
+        "from rc_source import REV, APPROVAL, DATABASE; import json; "
+        "print(json.dumps([REV, APPROVAL, str(DATABASE)]))", capture=True))
+    action = "verify" if Path(path).exists() else "build"
+    run(PYTHON, "-B", "rc_database.py", action, revision, "--checksum", pin)
+    if not Path(path).is_file():
+        sys.exit("RC database missing after verification")
+    run(PYTHON, "-B", "-m", "unittest", *(test for _, test in SERVERS.values()))
+    if args.no_register:
+        return
+    for name, (script, _) in SERVERS.items():
+        if name not in current or not matches(current[name], script):
+            run("codex", "mcp", "add", name, "--", PYTHON, "-B", RAG / script)
+    actual = configured()
+    for name, (script, _) in SERVERS.items():
+        if name not in actual or not matches(actual[name], script):
+            sys.exit(f"Registration verification failed for {name}")
+        print(f"{name} enabled and tested")
+    print("Open a new Codex session in this checkout to load the servers.")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except subprocess.CalledProcessError as exc:
+        sys.exit(f"{exc.cmd[0]} failed with exit code {exc.returncode}")

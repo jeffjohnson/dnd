@@ -2,6 +2,14 @@
 
 This repository builds ruleset-specific mechanical relationship graphs.
 
+## Workstation continuity
+
+When resuming on another machine, use [RESUME.md](RESUME.md) for setup and
+handoff discovery. Verify current repository artifacts and session context
+under the startup rules below. End user-facing messages or consecutive message
+bundles with a local timestamp on its own line using `date "+%F %T"`. Label UTC
+if only UTC is available.
+
 ## Current Owner Scope: Basic D&D Rules Cyclopedia
 
 Owner instruction on 2026-10-22 explicitly authorized beginning work on

@@ -2866,3 +2866,14 @@ Imported only the approved release into local-rag/databases/basicdnd-rc-r04.lbug
 ### Entry 340 — 2026-12-28 — BECMI source MCP
 
 Registered [becmi_source](local-rag/README.md#becmi-source-mcp) alongside shadowdark_source in local Codex. The read-only stdio server verifies approved RC r04 against the LadybugDB source database and exposes search, corrected passage windows, context, release status and separate client metadata. Snapshot ce65ef2d865ed3990f8d0a61083195ab8e6a3f9af2e23950fc2a68c9edcd9a27 covers 2,217 passages including 299 optional passages. All 22 local-rag tests passed including a live stdio client exercising all five tools. Existing source links are preserved, including the absent explicit parent of magical Wish. No graph packet started.
+
+### Entry 341 — 2026-12-28 — Portable source retrieval and workstation handoff
+
+Added [bootstrap-mcp](bootstrap-mcp) and [workstation instructions](RESUME.md).
+Tested a clean archive of 9d85410 plus the bootstrap in a directory containing
+a space with fresh environments and a separate temporary Codex profile. Both
+live stdio tests passed. A second run offline verified the database and left its
+digest and the profile configuration digest unchanged. All 46 ingestion and
+22 local retrieval tests passed there. No graph or release changes. The next
+RC task when authorized is Analyst reconciliation against prior integrations
+before selecting one JSONL packet.
