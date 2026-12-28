@@ -1,11 +1,11 @@
 """Shadowdark source tools. Local stdio only, no file or SQL arguments."""
 import asyncio
-import socket
 from typing import Literal
 
 from mcp.server.fastmcp import FastMCP
 from mcp.types import ToolAnnotations
 
+from mcp_loop import support_restricted_loop
 from source_rag import Sources, encode
 
 server = FastMCP("shadowdark-source", log_level="WARNING")
@@ -40,21 +40,6 @@ async def source_get(passage_id: str, start: int = 0, length: int = 2400) -> str
 async def source_context(passage_id: str, limit: int = 8, cursor: str | None = None) -> str:
     """List parent, previous, next and child passage references. Follow next_cursor until null."""
     return encode(sources.context(passage_id, limit, cursor))
-
-
-def support_restricted_loop():
-    """Bound selector sleeps if the sandbox blocks asyncio's thread wakeup socket."""
-    try:
-        a, b = socket.socketpair()
-        with a, b:
-            a.send(b"x")
-    except PermissionError:
-        loop = asyncio.get_running_loop()
-
-        def tick():
-            loop.call_later(0.05, tick)
-
-        tick()
 
 
 async def main():

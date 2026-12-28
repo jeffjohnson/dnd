@@ -88,3 +88,56 @@ From this directory, with the verified database present and requirements install
 The runner compares LadybugDB, fresh Markdown reads and cached Markdown in separate processes. It prints JSON timing and token counts and checks excerpt and citation parity. The first run may need network access to cache the o200k_base tokenizer. Use `--contexts /tmp/sd-contexts` to save the actual book excerpts locally for isolated answer checks. Keep these files outside version control. See the [first benchmark report](../reports/SHADOWDARK_RETRIEVAL_BENCHMARK.md) for scope and limitations.
 
 The current eight-question suite adds a [Luck Token dependency audit](../reports/SHADOWDARK_LUCK_BENCHMARK.md). It measures direct graph coverage separately from graph traversal supplemented by passage text search. The original seven-question report remains available for comparison.
+
+## Rules Cyclopedia r04
+
+This separate local database holds approved source passages, client metadata,
+page citations, hierarchy, reading order and change references. It has no
+mechanical rules edges. Use corrected passage text for rules. Look up print
+history separately through CHANGE or the stored metadata JSON.
+
+Run from the repository root with the ingestion and local-rag virtual environments installed.
+
+```sh
+pin=sha256:70f3e7f43fadd4239fc9643490e948eb283934e826d494b186c58d52a70e2598
+local-rag/.venv/bin/python local-rag/rc_database.py build r04 --checksum "$pin"
+local-rag/.venv/bin/python local-rag/rc_database.py verify r04 --checksum "$pin"
+local-rag/.venv/bin/python local-rag/benchmark_rc.py r04 --checksum "$pin" --repeats 10
+```
+
+Skip build if `local-rag/databases/basicdnd-rc-r04.lbug` already exists.
+The importer refuses to overwrite it. Each command checks the Validator
+record, replays the release and requires root RC.xml to match the registered
+snapshot. The benchmark checks every stored property and relationship before
+timing the searches. See the [comparison report](../reports/RC_RETRIEVAL_BENCHMARK_r04.md).
+
+### BECMI source MCP
+
+After building the r04 database, register the local read-only stdio server once from the repository root.
+
+```sh
+codex mcp add becmi_source -- "$PWD/local-rag/.venv/bin/python" -B "$PWD/local-rag/rc_source_mcp.py"
+codex mcp get becmi_source
+```
+
+Open a new Codex session. The client launches the process. No network listener is required.
+Startup checks the pinned approval and both JSONL files against the stored LadybugDB records.
+The server uses the shared in-memory SQLite FTS5 index for token searches, a literal scan
+for substrings, and the read-only database for client metadata. Restart after any file change.
+A new revision needs explicit pin updates and its own database.
+
+- `source_status` returns the snapshot, release pins and count.
+- `source_search` accepts an empty query to enumerate passages. Try
+  `{"section":"Wish","tradition":"magical","level":9}` or
+  `{"query":"saving throw","mode":"phrase","optional":false}`.
+  Use `erratum` to filter by reference ID. Repeat filters with each next_cursor.
+  Pages are explicit lists, including discontinuous spans. Optional filtering applies to
+  whole passages in search. Context and ID reads can still return optional passages.
+- `source_get` returns corrected evidence. Follow next_start until null.
+- `source_context` lists existing parent, child and adjacent links. Heading paths
+  may contain headings with no separate parent record.
+- `source_metadata` returns original readings and rationales for client display.
+  Use full=true to read the complete companion JSON in character windows. Keep
+  historical readings separate from graph extraction.
+
+This general source server is outside the isolated blind reader workflow.

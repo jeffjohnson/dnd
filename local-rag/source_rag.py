@@ -82,6 +82,9 @@ class Sources:
                 require(key not in self.rows, f"Duplicate {key}")
                 self.rows[key] = row
                 self.ids.append(key)
+        self._index()
+
+    def _index(self):
         for key, row in self.rows.items():
             for field in ("parent_passage_id", "prev_passage_id", "next_passage_id"):
                 link = row[field]

@@ -183,6 +183,7 @@ TABLES = {
 class Plan:
     rows: dict
     pins: dict
+    tables: dict | None = None
 
 
 def project(nodes, edges, books, passages, links, evidence, pins):
@@ -251,7 +252,7 @@ def project(nodes, edges, books, passages, links, evidence, pins):
 
 def write_graph(path, plan):
     with ladybug.Database(path, **OPTIONS) as db, ladybug.Connection(db) as conn:
-        for name, table in TABLES.items():
+        for name, table in (plan.tables or TABLES).items():
             conn.execute(table.ddl(name))
             props = table.columns[2:] if table.endpoints else table.columns
             values = ", ".join(f"`{k}`: row.`{k}`" for k in props)
@@ -272,7 +273,7 @@ def verify(path, plan):
     """Compare every stored property and relationship, including multiplicities."""
     require(path.is_file(), f"Database does not exist: {path}")
     with ladybug.Database(path, read_only=True, **OPTIONS) as db, ladybug.Connection(db) as conn:
-        for name, table in TABLES.items():
+        for name, table in (plan.tables or TABLES).items():
             if table.endpoints:
                 left, right = table.endpoints
                 pattern = f"(a:{left})-[r:{name}]->(b:{right})"

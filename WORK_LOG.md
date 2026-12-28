@@ -2848,3 +2848,21 @@ Saved the [three-tier graph generation design reference](reports/GRAPH_GENERATIO
 1. **Shadowdark** dependency queue closed for the four approved sources. The coverage report distinguishes screening from independent review. SHADOWDOME and WRPG remain outside this release pending source review.
 2. **Source differences** remain visible without inferred precedence. Check CS1 pp. 51 and 61 for the river odds, CS2 pp. 28–29 for scrag rarity and CS3 pp. 39 and 58 for jelly orb duration. Preserve the distinct Core potion entries on pp. 273, 275, 277 and 310.
 3. **Next major ruleset priority (after Shadowdark follow-ups):** **D&D 5e (`dnd5e`)**; wait for complete Rules Cyclopedia XML before resuming RC conversion.
+
+### Entry 338 — 2026-12-28 — Ingestor submits Rules Cyclopedia XML r02
+
+Generated the [r02 conversion report](books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r02/conversion.json) for basicdnd / rc / rc-steward-intake from the corrected RC.xml and matching bookset.xsd. Preserved the partial Markdown r01 and its changes_requested review. The registered source snapshot matches the supplied root XML. [Bookset instructions](tooling/common/ingestion/README.md#bookset-xml-and-client-metadata) describe the client metadata join.
+
+The candidate contains 2,214 passages and 2,214 metadata records. All 795 correction uses resolve to 510 definitions across 514 passages. Coverage includes all supplied text. Eighteen empty map elements and the blank hex grid have no readable text. Chapter 5 and Druid-exclusive spells inherit optionality. Full candidate replay passed. No graph or MCP release was made.
+
+Next owner is an independent Validator. Check the report against sha256:feed50ef51aaef0807a39bb4a30055aa22f08a043054a908b8cf31a37983ccbb, review the eight earlier findings, XML fidelity, optionality, joins, print metadata and coverage, and record a disposition before downstream use.
+
+### Entry 339 — 2026-12-28 — RC XML r04 approved and retrieval tested
+
+Independent Validator requested changes to r02 for alignment and table ownership, optionality, captions, list structure and record-sheet boundaries. r03 corrected these except for lists inside table cells. r04 preserved all seven such lists including nested items. [Approval](books/basicdnd/rc/jsonl/validations/rc-steward-intake/r04.json) sha256:70f3e7f43fadd4239fc9643490e948eb283934e826d494b186c58d52a70e2598 covers [r04](books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r04/conversion.json) sha256:f5a82b53bd62b0d64674e174086718d008c75880f31f0fac0b1a690e455c10c1. Earlier submissions and reviews remain intact.
+
+Imported only the approved release into local-rag/databases/basicdnd-rc-r04.lbug and verified complete readback. All 23 cases matched across five retrieval modes. See [comparison and limitations](reports/RC_RETRIEVAL_BENCHMARK_r04.md). Passed 46 ingestion and passage tests, 17 existing local retrieval tests and three RC database tests. No MCP publication, graph packet or canonical graph change. The approved r04 release is available for the next Analyst handoff.
+
+### Entry 340 — 2026-12-28 — BECMI source MCP
+
+Registered [becmi_source](local-rag/README.md#becmi-source-mcp) alongside shadowdark_source in local Codex. The read-only stdio server verifies approved RC r04 against the LadybugDB source database and exposes search, corrected passage windows, context, release status and separate client metadata. Snapshot ce65ef2d865ed3990f8d0a61083195ab8e6a3f9af2e23950fc2a68c9edcd9a27 covers 2,217 passages including 299 optional passages. All 22 local-rag tests passed including a live stdio client exercising all five tools. Existing source links are preserved, including the absent explicit parent of magical Wish. No graph packet started.

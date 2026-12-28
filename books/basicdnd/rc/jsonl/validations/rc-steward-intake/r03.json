@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0",
+  "constitution_version": "1.0",
+  "ruleset_id": "basicdnd",
+  "book_id": "rc",
+  "source_id": "rc-steward-intake",
+  "revision": 3,
+  "producer": {
+    "actor": "codex",
+    "session_sha256": "sha256:df9771dfec74ccc2f91a0014ad5dceff25a716110fe76da0e0ceab53ee044568"
+  },
+  "structure": {
+    "path": "books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r03/structure.json",
+    "checksum": "sha256:2eaf0156a7a10392fec7249020beb7a5bdd3dfbcdbbee5d1e76bbf95ad14efac"
+  },
+  "passages": {
+    "path": "books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r03/passages.jsonl",
+    "checksum": "sha256:e1f2118e9a7c298dfb5583da4184b41702f39988a9aed900bb15c4b7e62c77f6"
+  },
+  "coverage": "whole_book",
+  "counts": {
+    "files": 1,
+    "blocks": 5655,
+    "excluded_spans": 170,
+    "passages": 2217,
+    "by_type": {
+      "class": 9,
+      "feature": 166,
+      "front_matter": 3,
+      "glossary": 18,
+      "item": 326,
+      "monster": 314,
+      "optional_rule": 2,
+      "rule": 972,
+      "spell": 201,
+      "table": 206
+    },
+    "page_start": 1,
+    "page_end": 304,
+    "optional": 299
+  },
+  "conversion": {
+    "path": "books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r03/conversion.json",
+    "checksum": "sha256:bc439ee7f45f1852c2e47f65db282bf90632dbbe9e8e5e5467c8ae224361f91b"
+  },
+  "command": "ingest.py check books/basicdnd/rc/jsonl/candidates/rc-steward-intake/r03/conversion.json --checksum sha256:bc439ee7f45f1852c2e47f65db282bf90632dbbe9e8e5e5467c8ae224361f91b",
+  "replay_errors": [],
+  "validator": {
+    "actor": "rc-validator",
+    "session_sha256": "sha256:90828a25c130b194c935896d1c38a6c1831451261e4f4d25e74d63d1a23b06c8"
+  },
+  "review": {
+    "conversion_checksum": "sha256:bc439ee7f45f1852c2e47f65db282bf90632dbbe9e8e5e5467c8ae224361f91b",
+    "disposition": "changes_requested",
+    "evidence": "Pinned ingest.py check reproduced both JSONL files without error. Independently traversed RC.xml via ElementTree against every structure locator, checking text fragment order, attributes, page bounds, source and text hashes, and the 510 print definitions and 795 uses. All 5,655 blocks, 2,217 passages and 170 exclusions reconcile, with 285 pages of text and 19 pages of image placeholders. Reviewed changed boundaries, captions, optionality and table owners against r02. The alignment, Thief table, floating table ownership, optionality, mixed captions and record sheet findings are resolved. The Quick Battle Ratings example now preserves its nested list, but two of the 78 nested lists occur inside table cells and still lose their nesting.",
+    "checks": {
+      "coverage": "passed",
+      "boundaries": "passed",
+      "source_fidelity": "passed",
+      "pages_and_citations": "passed",
+      "optionality": "passed",
+      "identities_and_links": "passed",
+      "tables_and_lists": "failed",
+      "prior_findings": "failed"
+    },
+    "findings": [
+      {
+        "locator": "RC.xml B1818 /set/book/*[90]/*[16], B5604 /set/book/*[432]/*[14], B5605 /set/book/*[432]/*[15]",
+        "expected": "Preserve item boundaries and nested levels for all seven lists inside table cells while keeping the enclosing table intact.",
+        "observed": "The td inline whitespace normalizer flattens the rendered lists into one line with indistinguishable hyphens. In the Short Bibliography on p. 294 the five discontinued boxed sets and six AD&D settings appear as peers of their parent labels. The water movement and monster conversion tables also lose list line boundaries."
+      }
+    ]
+  }
+}

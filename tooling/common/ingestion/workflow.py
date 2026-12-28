@@ -195,7 +195,8 @@ class Job:
         doc = dict(schema_version="1.0", constitution_version=str(rules["constitution_version"]),
                    **identity, revision=self.revision, predecessor=self.history(), producer=producer,
                    coverage=coverage, source_dir=source_dir, format="xml" if xsd else "markdown",
-                   adapter="section-xml" if xsd else f"{self.ruleset}-markdown", adapter_version=VERSION,
+                   adapter=("bookset-xml" if proposal.metadata else "section-xml") if xsd else f"{self.ruleset}-markdown",
+                   adapter_version="1.1" if proposal.metadata else VERSION,
                    passage_schema_version="1.0", inputs=inputs,
                    schema_file=pin(schema, self.read(schema)) if schema else None,
                    adopt=pin(existing, self.read(existing)) if adopt else None,
@@ -205,7 +206,7 @@ class Job:
         verify_inputs(self.root, inputs)
         return doc, proposal
 
-    def reproduce(self, doc):
+    def reproduce(self, doc, *, with_metadata=False):
         validate("document-structure", doc)
         schema = doc["schema_file"]
         expected, source = self.plan(doc["producer"], doc["source_dir"], doc["coverage"],
@@ -225,7 +226,7 @@ class Job:
                                       structured=True,
                                       source_dir=None if schema else self.safe(self.home/doc["source_dir"]))
             require(not errors, f"Passage validation: {errors[:4]}")
-        return data, rows
+        return (data, rows, source.metadata) if with_metadata else (data, rows)
 
     def report(self, structure, data, rows):
         doc = decode(structure)
@@ -253,11 +254,13 @@ class Job:
 
     def build(self, doc, producer):
         require(doc["producer"] == producer, "Only the planning actor and session can submit this candidate")
-        data, rows = self.reproduce(doc)
+        data, rows, metadata = self.reproduce(doc, with_metadata=True)
         structure = json_bytes(doc)
         report = self.report(structure, data, rows)
         paths = [self.safe(self.candidate/f) for f in ("structure.json","passages.jsonl","conversion.json")]
         outputs = [Output(p, b) for p,b in zip(paths, (structure, data, json_bytes(report)), strict=True)]
+        if metadata is not None:
+            outputs.insert(-1, Output(self.safe(self.candidate/"passage_metadata.jsonl"), metadata))
         expected = dict(doc["inputs"])
         if doc["predecessor"]:
             expected[doc["predecessor"]["path"]] = doc["predecessor"]["checksum"]
@@ -273,7 +276,9 @@ def render(doc, proposal):
     for i, s in enumerate(doc["sections"]):
         blocks = proposal.selected(s)
         text = proposal.text(blocks)
-        if proposal.converter:
+        if proposal.metadata is not None:
+            bold = proposal.paths[ids[i]]
+        elif proposal.converter:
             bold = proposal.converter.extract_bold_terms(text, s["unit_type"])
         else:
             bold = list(dict.fromkeys(re.findall(r"^\*\*([^*]+?)[.:]\*\*", text, re.M)))

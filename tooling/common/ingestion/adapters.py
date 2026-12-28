@@ -25,6 +25,7 @@ class Proposal:
     sections: list = field(default_factory=list)
     blocks: dict = field(default_factory=dict)
     converter: object = None
+    metadata: bytes | None = None
     paths: dict = field(default_factory=dict)
 
     def add(self, path, name, blocks):
@@ -251,6 +252,10 @@ def xml(files, xsd, identity):
             check = subprocess.run(["xmllint", "--nonet", "--noout", "--schema", "source.xsd", "source.xml"],
                                    cwd=tmp, capture_output=True, text=True, timeout=60)
             require(check.returncode == 0, f"{file.name}: XSD validation failed: {check.stderr[:500]}")
+            if ns == "urn:bookset" and doc.tag == q+"set":
+                from .bookset import propose
+                require(len(files) == 1, "Bookset adapter expects a single XML document")
+                return propose(doc, file, identity)
             require(doc.tag == q+"book" and not doc.attrib and len(doc) and not (doc.text or "").strip(),
                     "Expected a book containing sections")
             blocks = []

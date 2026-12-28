@@ -75,3 +75,42 @@ Repeat `--primary` and optionally `--context` in reading order. Use a new packet
 - Put new sources under `books/<ruleset>/<book>/source/<source-id>/` and pass `--source-dir source/<source-id>`. Files sort by filename. Use zero-padded prefixes for multi-file works. Existing packet directories support flat files or `PKT-*/source.md` with packet metadata.
 - Markdown supports RC, Shadowdark Core and CS1–CS3. Pandoc identifies document structure. The ruleset adapter supplies exact text and page markers. Grid tables preserve their original internal newlines. For old packets without source identity, only a unique registered default qualifies. Historical CRLF hashes must match after restoring those line endings. The manifest pins actual bytes.
 - For XML, supply `--xsd book.xsd` beside the flat XML files. See [the section example](examples/book.xml) and [standalone schema](examples/book.xsd). Use UTF-8 and the XSD namespace. A book contains ordered sections with unique slug IDs, titles and explicit or inherited optionality. Each content section supplies a passage unit type, starting page and optional end page. Plain text paragraphs and Markdown tables precede child sections. Container headings remain in the heading path. External schema dependencies, DTDs, mixed content and unrecognized structures are rejected. Other XML layouts require an adapter.
+
+## Bookset XML and client metadata
+
+The XML reader also accepts one self-contained `urn:bookset` set with one book
+and an optional final print-reference registry. Keep XML and its standalone XSD
+under the registered book source. The regular plan, build and check commands
+apply. The XML edition uses `bookset-xml`. The generic renderer handles structured
+spells, stat blocks, families, tables, lists and print references. Add an editorial
+profile like `basicdnd/jsonl/bookset.py` for book-specific hierarchy, boundaries,
+word breaks and optionality. Test those decisions for each new source.
+
+Each revision includes two files with identical ordered passage IDs.
+
+- Use `passages.jsonl` for retrieval and graph extraction. Its text contains the
+  corrected reading. No print registry, rationale or historical alternatives are
+  appended to the text.
+- Use `passage_metadata.jsonl` for optional client display. Join by passage ID
+  within the same revision and verify the SHA-256 of the UTF-8 passage text.
+  Neither XML nor a second database lookup is needed to display changes.
+  Each record includes publication, unit, optionality, page list, block attributes,
+  and spell or monster fields when applicable. Pages list the actual source spans,
+  including inherited group spans, which can be discontinuous.
+- For each `blocks[].changes[]`, resolve `id` in the same record's `errata`
+  dictionary. The use holds the corrected element text, field and zero-based
+  preorder position within the block. The dictionary holds the cited original
+  text and rationale. An empty original means an addition. An original may
+  cover multiple corrected elements or passages. Group by ID for display and
+  retain all uses. Avoid treating it as a one-to-one reversible patch.
+- The manifest's file provenance includes the metadata file digest. Build
+  publishes the companion before the conversion report. Check and release
+  verification regenerate both files and compare the bytes.
+
+For the RC whole-book candidate the planning command is
+
+```sh
+python tooling/common/ingest.py plan --ruleset basicdnd --book rc \
+  --source rc-steward-intake --source-dir source/rc-steward-intake \
+  --xsd bookset.xsd --coverage whole_book --revision 4 --actor codex
+```

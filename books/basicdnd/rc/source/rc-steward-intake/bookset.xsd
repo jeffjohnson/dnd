@@ -1,0 +1,666 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:bookset" xmlns="urn:bookset" xmlns:bk="urn:bookset" elementFormDefault="qualified" attributeFormDefault="unqualified">
+	<xs:attributeGroup name="CommonAnnotAttrs">
+		<xs:attribute name="ref" type="xs:IDREFS"/>
+		<xs:attribute name="id" type="xs:ID" use="optional"/>
+		<xs:attribute name="role" type="xs:string" use="optional"/>
+		<xs:attribute name="note" type="xs:string" use="optional"/>
+		<xs:attribute name="lang" type="xs:language" use="optional"/>
+	</xs:attributeGroup>
+	
+	<xs:attributeGroup name="CatalogAttrs">
+		<xs:attribute name="productFamily" type="xs:string"/>
+		<xs:attribute name="productLine" type="xs:string" use="optional"/>
+		<xs:attribute name="group" type="xs:string" use="optional"/>
+		<xs:attribute name="series" type="xs:string" use="optional"/>
+		<xs:attribute name="seriesId" type="xs:string" use="optional"/>
+		<xs:attribute name="numberLabel" type="xs:string" use="optional"/>
+		<xs:attribute name="author" type="xs:string" use="optional"/>
+		<xs:attribute name="publisher" type="xs:string" use="optional"/>
+		<xs:attribute name="title" type="xs:string" use="optional"/>
+		<xs:attribute name="year" type="xs:gYear" use="optional"/>
+		<xs:attribute name="edition" type="xs:string" use="optional"/>
+		<xs:attribute name="printing" type="xs:string" use="optional"/>
+		<xs:attribute name="isbn" type="xs:string" use="optional"/>
+	</xs:attributeGroup>
+	
+	<xs:attributeGroup name="SectionLayoutAttrs">
+		<xs:attribute name="page" type="xs:positiveInteger" use="optional"/>
+		<xs:attribute name="columns" type="xs:positiveInteger" use="optional"/>
+	</xs:attributeGroup>
+	
+	<xs:attributeGroup name="PageSpanAttrs">
+		<xs:attribute name="startPage" type="xs:positiveInteger" use="optional"/>
+		<xs:attribute name="endPage" type="xs:positiveInteger" use="optional"/>
+	</xs:attributeGroup>
+
+	<xs:simpleType name="overflowEnum">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="none"/>
+			<xs:enumeration value="toNext"/>
+			<xs:enumeration value="fromPrev"/>
+			<xs:enumeration value="toPage"/>
+			<xs:enumeration value="fromPage"/>
+		</xs:restriction>
+	</xs:simpleType>
+
+	<xs:attributeGroup name="OverflowAttrs">
+		<xs:attribute name="overflow" type="overflowEnum" use="optional" default="none"/>
+		<xs:attribute name="toPage" type="xs:positiveInteger" use="optional"/>
+		<xs:attribute name="fromPage" type="xs:positiveInteger" use="optional"/>
+	</xs:attributeGroup>
+	
+	<xs:simpleType name="thScopeEnum">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="row"/>
+			<xs:enumeration value="col"/>
+			<xs:enumeration value="rowgroup"/>
+			<xs:enumeration value="colgroup"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="spellTypeEnum">
+		<xs:restriction base="xs:string">
+			<xs:enumeration value="clerical"/>
+			<xs:enumeration value="druidic"/>
+			<xs:enumeration value="magical"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:simpleType name="spellLevelType">
+		<xs:restriction base="xs:positiveInteger">
+			<xs:minInclusive value="1"/>
+			<xs:maxInclusive value="9"/>
+		</xs:restriction>
+	</xs:simpleType>
+	
+	<xs:complexType name="breakType">
+		<xs:attribute name="type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="column"/>
+					<xs:enumeration value="page"/>
+					<xs:enumeration value="line"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="boxType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="p" type="pType"/>
+				<xs:element name="ul" type="listType"/>
+				<xs:element name="ol" type="listType"/>
+				<xs:element name="table" type="tableType"/>
+				<xs:element name="break" type="breakType"/>
+				<xs:element ref="caption"/>
+				<xs:element ref="h1"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+			</xs:choice>
+		</xs:sequence>
+		<xs:attribute name="type" use="required">
+			<xs:simpleType>
+				<xs:restriction base="xs:string">
+					<xs:enumeration value="inset"/>
+					<xs:enumeration value="sidebar"/>
+				</xs:restriction>
+			</xs:simpleType>
+		</xs:attribute>
+		<xs:attribute name="colspan" type="xs:positiveInteger" use="optional" default="1"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+		<xs:attributeGroup ref="SectionLayoutAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="inlineText" mixed="true">
+		<xs:choice minOccurs="0" maxOccurs="unbounded">
+			<xs:element name="b" type="inlineText"/>
+			<xs:element name="i" type="inlineText"/>
+			<xs:element name="break" type="breakType"/>
+		</xs:choice>
+	</xs:complexType>
+	
+	<xs:complexType name="titleType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attributeGroup ref="CommonAnnotAttrs"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	
+	<xs:complexType name="headingType">
+		<xs:complexContent>
+			<xs:extension base="inlineText">
+				<xs:attributeGroup ref="CommonAnnotAttrs"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="pType">
+		<xs:complexContent>
+			<xs:extension base="inlineText">
+				<xs:attributeGroup ref="OverflowAttrs"/>
+				<xs:attributeGroup ref="CommonAnnotAttrs"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="listType">
+		<xs:sequence>
+			<xs:element name="li" type="liType" minOccurs="1" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attribute name="type" type="xs:string" use="optional"/>
+		<xs:attribute name="prefix" type="xs:string" use="optional"/>
+        <xs:attribute name="start" type="xs:positiveInteger" use="optional"/>
+		<xs:attributeGroup ref="OverflowAttrs"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="liType" mixed="true">
+		<xs:choice minOccurs="0" maxOccurs="unbounded">
+			<xs:element name="p" type="pType"/>
+			<xs:element name="b" type="inlineText"/>
+			<xs:element name="i" type="inlineText"/>
+			<xs:element name="break" type="breakType"/>
+			<xs:element name="ol" type="listType"/>
+			<xs:element name="ul" type="listType"/>
+		</xs:choice>
+		<xs:attribute name="value" type="xs:positiveInteger" use="optional"/>
+		<xs:attribute name="prefix" type="xs:string" use="optional"/>
+		<xs:attributeGroup ref="OverflowAttrs"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="tableType">
+		<xs:sequence>
+			<xs:element name="caption" type="inlineText" minOccurs="0"/>
+			<xs:element name="thead" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="tr" minOccurs="1" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:sequence>
+									<xs:element name="th" type="thType" minOccurs="1" maxOccurs="unbounded"/>
+								</xs:sequence>
+								<xs:attributeGroup ref="CommonAnnotAttrs"/>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+					<xs:attributeGroup ref="CommonAnnotAttrs"/>
+					<xs:attributeGroup ref="OverflowAttrs"/>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="tbody" minOccurs="1">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="tr" minOccurs="1" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:choice minOccurs="1" maxOccurs="unbounded">
+									<xs:element name="th" type="thType"/>
+									<xs:element name="td" type="tdType"/>
+								</xs:choice>
+								<xs:attributeGroup ref="CommonAnnotAttrs"/>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+					<xs:attributeGroup ref="CommonAnnotAttrs"/>
+					<xs:attributeGroup ref="OverflowAttrs"/>
+				</xs:complexType>
+			</xs:element>
+			<xs:element name="tfoot" minOccurs="0">
+				<xs:complexType>
+					<xs:sequence>
+						<xs:element name="tr" minOccurs="1" maxOccurs="unbounded">
+							<xs:complexType>
+								<xs:choice minOccurs="1" maxOccurs="unbounded">
+									<xs:element name="th" type="thType"/>
+									<xs:element name="td" type="tdType"/>
+								</xs:choice>
+								<xs:attributeGroup ref="CommonAnnotAttrs"/>
+							</xs:complexType>
+						</xs:element>
+					</xs:sequence>
+					<xs:attributeGroup ref="CommonAnnotAttrs"/>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+		<xs:attribute name="colspan" type="xs:positiveInteger" use="optional" default="1"/>
+		<xs:attributeGroup ref="OverflowAttrs"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="thType">
+		<xs:complexContent>
+			<xs:extension base="inlineText">
+				<xs:attribute name="scope" type="thScopeEnum" use="optional"/>
+				<xs:attribute name="colspan" type="xs:positiveInteger" use="optional"/>
+				<xs:attribute name="rowspan" type="xs:positiveInteger" use="optional"/>
+				<xs:attributeGroup ref="CommonAnnotAttrs"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="tdType" mixed="true">
+		<xs:choice minOccurs="0" maxOccurs="unbounded">
+			<xs:element name="b" type="inlineText"/>
+			<xs:element name="i" type="inlineText"/>
+			<xs:element name="break" type="breakType"/>
+			<xs:element name="table" type="tableType"/>
+			<xs:element name="ul" type="listType"/>
+			<xs:element name="ol" type="listType"/>
+		</xs:choice>
+		<xs:attribute name="colspan" type="xs:positiveInteger" use="optional"/>
+		<xs:attribute name="rowspan" type="xs:positiveInteger" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="sectionType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="image"/>
+				<xs:element name="section" type="sectionType"/>
+				<xs:element name="p" type="pType"/>
+				<xs:element name="ul" type="listType"/>
+				<xs:element name="ol" type="listType"/>
+				<xs:element name="table" type="tableType"/>
+				<xs:element name="toc" type="tocType"/>
+				<xs:element ref="h1"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+				<xs:element name="break" type="breakType"/>
+				<xs:element name="box" type="boxType"/>
+				<xs:element name="spell" type="spellType"/>
+				<xs:element name="monsterGroup" type="monsterGroupType"/>
+				<xs:element ref="monster"/>
+				<xs:element name="monsterReference" type="monsterReferenceType"/>
+			</xs:choice>
+		</xs:sequence>
+		<xs:attribute name="title" type="xs:string" use="optional"/>
+		<xs:attribute name="chapter" type="xs:string" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+		<xs:attributeGroup ref="SectionLayoutAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="tocEntryType" mixed="true">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="b" type="inlineText"/>
+				<xs:element name="i" type="inlineText"/>
+				<xs:element name="break" type="breakType"/>
+			</xs:choice>
+			<xs:element name="entry" type="tocEntryType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attribute name="level" type="xs:positiveInteger" use="required"/>
+		<xs:attribute name="page" type="xs:positiveInteger" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="tocType">
+		<xs:sequence>
+			<xs:choice minOccurs="1" maxOccurs="unbounded">
+				<xs:element name="entry" type="tocEntryType"/>
+				<xs:element name="break" type="breakType"/>
+			</xs:choice>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="indexRefType">
+		<xs:attribute name="targetId" type="xs:IDREF" use="optional"/>
+		<xs:attribute name="href" type="xs:anyURI" use="optional"/>
+		<xs:attribute name="page" type="xs:string" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="indexTermType">
+		<xs:sequence>
+			<xs:element name="term" type="xs:string"/>
+			<xs:element name="ref" type="indexRefType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="subterm" type="indexTermType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="indexType">
+		<xs:sequence>
+			<xs:element name="entry" type="indexTermType" minOccurs="1" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="chapterType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="title" type="titleType"/>
+				<xs:element ref="h1"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+			</xs:choice>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="section" type="sectionType"/>
+			</xs:choice>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="printRefsType">
+		<xs:sequence>
+			<xs:element name="ref" maxOccurs="unbounded">
+				<xs:complexType>
+					<xs:sequence>
+						<!-- Empty text indicates an addition with no printed counterpart. -->
+						<xs:element name="text" type="xs:string"/>
+						<xs:element name="rationale" type="xs:string"/>
+					</xs:sequence>
+					<xs:attribute name="id" type="xs:ID" use="required"/>
+				</xs:complexType>
+			</xs:element>
+		</xs:sequence>
+	</xs:complexType>
+
+	<xs:complexType name="referencedTextType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="ref" type="xs:IDREFS"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+
+	<xs:complexType name="bookType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="title" type="titleType"/>
+				<xs:element ref="h1"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+			</xs:choice>
+			<xs:element name="toc" type="tocType" minOccurs="0"/>
+			<xs:element name="chapter" type="chapterType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="section" type="sectionType"/>
+				<xs:element ref="monster"/>
+				<xs:element ref="monsterGroup"/>
+				<xs:element ref="monsterReference"/>
+			</xs:choice>
+			<xs:element name="index" type="indexType" minOccurs="0"/>
+			<xs:element name="refs" type="printRefsType" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+		<xs:attributeGroup ref="CatalogAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="assetCommon">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="title" type="titleType"/>
+				<xs:element ref="h1"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+			</xs:choice>
+			<xs:element name="caption" type="inlineText" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="href" type="xs:anyURI" use="required"/>
+		<xs:attribute name="mediaType" type="xs:string" use="optional"/>
+		<xs:attribute name="dpi" type="xs:positiveInteger" use="optional"/>
+		<xs:attribute name="width" type="xs:decimal" use="optional"/>
+		<xs:attribute name="height" type="xs:decimal" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+		<xs:attributeGroup ref="CatalogAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="handoutType">
+		<xs:complexContent>
+			<xs:extension base="assetCommon"/>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="mapType">
+		<xs:complexContent>
+			<xs:extension base="assetCommon">
+				<xs:attribute name="scale" type="xs:string" use="optional"/>
+				<xs:attribute name="grid" type="xs:boolean" use="optional"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="chitType">
+		<xs:complexContent>
+			<xs:extension base="assetCommon">
+				<xs:attribute name="count" type="xs:positiveInteger" use="optional"/>
+				<xs:attribute name="dieCut" type="xs:boolean" use="optional"/>
+			</xs:extension>
+		</xs:complexContent>
+	</xs:complexType>
+	
+	<xs:complexType name="setType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="title" type="titleType"/>
+				<xs:element ref="h1"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+			</xs:choice>
+			<xs:element name="book" type="bookType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="handout" type="handoutType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="map" type="mapType" minOccurs="0" maxOccurs="unbounded"/>
+			<xs:element name="chit" type="chitType" minOccurs="0" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+		<xs:attributeGroup ref="CatalogAttrs"/>
+	</xs:complexType>
+	
+	<xs:complexType name="spellType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="break" type="breakType" />
+				<xs:element name="name" type="referencedTextType" />
+				<xs:element name="range" type="xs:string" />
+				<xs:element name="duration" type="pType" />
+				<xs:element name="effect" type="pType"/>
+				<xs:element name="description" type="spellDescriptionType"/>
+			</xs:choice>
+		</xs:sequence>
+
+		<xs:attribute name="type" type="spellTypeEnum" use="required"/>
+		<xs:attribute name="level" type="spellLevelType" use="required"/>
+		<xs:attribute name="reversible" type="xs:boolean" use="optional"/>
+		<xs:attributeGroup ref="OverflowAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="descriptionType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="image"/>
+				<xs:element name="p" type="pType"/>
+				<xs:element name="ul" type="listType"/>
+				<xs:element name="ol" type="listType"/>
+				<xs:element name="table" type="tableType"/>
+				<xs:element ref="h2"/>
+				<xs:element ref="h3"/>
+				<xs:element ref="h4"/>
+				<xs:element ref="h5"/>
+				<xs:element ref="h6"/>
+				<xs:element name="break" type="breakType"/>
+				<xs:element name="box" type="boxType"/>
+			</xs:choice>
+		</xs:sequence>
+	</xs:complexType>
+	
+	<xs:complexType name="monsterGroupType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="break" type="breakType"/>
+				<xs:element name="p" type="pType"/>
+				<xs:element name="ul" type="listType"/>
+				<xs:element name="ol" type="listType"/>
+				<xs:element name="table" type="tableType"/>
+				<xs:element ref="monster"/>
+			</xs:choice>
+			<xs:element name="description" type="descriptionType" minOccurs="0"/>
+		</xs:sequence>
+		<xs:attribute name="name" type="xs:string" use="required"/>
+		<xs:attributeGroup ref="PageSpanAttrs"/>
+		<xs:attributeGroup ref="OverflowAttrs"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+		<xs:attributeGroup ref="SectionLayoutAttrs"/>
+	</xs:complexType>
+
+    <xs:element name="monster">
+        <xs:complexType>
+            <xs:sequence>
+				<xs:element name="name" type="referencedTextType"/>
+                <xs:element name="armorClass" type="xs:string"/>
+                <xs:element name="hitDice" type="referencedTextType"/>
+                <xs:element name="move" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="xs:string">
+                                <xs:attribute name="type" type="xs:string" default="ground"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="attacks" maxOccurs="unbounded">
+                    <xs:complexType>
+                        <xs:simpleContent>
+                            <xs:extension base="xs:string">
+                                <xs:attribute name="type" type="xs:string" default="primary"/>
+                                <xs:attribute name="ref" type="xs:IDREFS"/>
+                            </xs:extension>
+                        </xs:simpleContent>
+                    </xs:complexType>
+                </xs:element>
+                <xs:element name="breathCone" type="breathWeaponType" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="breathLine" type="breathWeaponType" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="breathCloud" type="breathWeaponType" minOccurs="0" maxOccurs="unbounded"/>
+                <xs:element name="damage" type="referencedTextType"/>
+                <xs:element name="numberAppearing" type="referencedTextType"/>
+                <xs:element name="saveAs" type="referencedTextType"/>
+                <xs:element name="morale" type="xs:string"/>
+                <xs:element name="treasureType" type="referencedTextType"/>
+                <xs:element name="intelligence" type="referencedTextType" minOccurs="0"/>
+				<xs:element name="alignment" type="xs:string"/>
+				<xs:element name="xpValue" type="referencedTextType" minOccurs="0"/>
+				<xs:element name="xpValueWithSpells" type="xs:string" minOccurs="0"/>
+				<xs:element name="xpByHitDice" type="xpByHitDiceType" minOccurs="0"/>
+				<xs:element name="monsterType" type="referencedTextType" minOccurs="0"/>
+				<xs:element name="frequency" type="xs:string" minOccurs="0"/>
+				<xs:element name="terrain" type="xs:string" minOccurs="0"/>
+				<xs:element name="description" type="descriptionType" minOccurs="0"/>
+            </xs:sequence>
+				<xs:attribute name="name" type="xs:string" use="optional"/>
+				<xs:attribute name="page" type="xs:positiveInteger" use="optional"/>
+				<xs:attributeGroup ref="PageSpanAttrs"/>
+		</xs:complexType>
+		<xs:unique name="uniqueMoveType">
+			<xs:selector xpath="bk:move"/>
+			<xs:field xpath="@type"/>
+		</xs:unique>
+		<xs:unique name="uniqueAttacksType">
+			<xs:selector xpath="bk:attacks"/>
+			<xs:field xpath="@type"/>
+		</xs:unique>
+    </xs:element>
+
+	<xs:complexType name="monsterReferenceType">
+		<xs:sequence>
+			<xs:element name="name" type="xs:string"/>
+			<xs:element name="ref" type="xs:string"/>
+		</xs:sequence>
+		<xs:attribute name="page" type="xs:positiveInteger" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="monsterStatsType">
+		<xs:sequence>
+			<xs:element name="stat" type="monsterStatType" minOccurs="1" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="monsterStatType" mixed="true">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="b" type="inlineText"/>
+				<xs:element name="i" type="inlineText"/>
+				<xs:element name="break" type="breakType"/>
+			</xs:choice>
+		</xs:sequence>
+		<xs:attribute name="key" type="xs:string" use="required"/>
+		<xs:attribute name="label" type="xs:string" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="xpByHitDiceType">
+		<xs:sequence>
+			<xs:element name="xp" type="xpByHitDiceEntryType" minOccurs="1" maxOccurs="unbounded"/>
+		</xs:sequence>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<xs:complexType name="xpByHitDiceEntryType">
+		<xs:attribute name="hitDice" type="xs:string" use="required"/>
+		<xs:attribute name="value" type="xs:string" use="required"/>
+		<xs:attribute name="raw" type="xs:string" use="optional"/>
+		<xs:attributeGroup ref="CommonAnnotAttrs"/>
+	</xs:complexType>
+
+	<!-- A dragon-style breath weapon. Element name encodes the shape (cone/line/cloud);
+	     the optional type attribute gives the damage type (Cold, Fire, Acid, etc.);
+	     element content holds the area dimensions (e.g. "80' × 30'"), where known. -->
+	<xs:complexType name="breathWeaponType">
+		<xs:simpleContent>
+			<xs:extension base="xs:string">
+				<xs:attribute name="type" type="xs:string" use="optional"/>
+				<xs:attributeGroup ref="CommonAnnotAttrs"/>
+			</xs:extension>
+		</xs:simpleContent>
+	</xs:complexType>
+	
+	<xs:complexType name="spellDescriptionType">
+		<xs:sequence>
+			<xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:element name="break" type="breakType" />
+				<xs:element name="p" type="pType"/>
+				<xs:element name="table" type="tableType"/>
+			</xs:choice>
+		</xs:sequence>
+		<xs:attributeGroup ref="OverflowAttrs"/>
+	</xs:complexType>
+
+	<xs:element name="book" type="bookType"/>
+	<xs:element name="set" type="setType"/>
+	<xs:element name="section" type="sectionType"/>
+	<xs:element name="ul" type="listType"/>
+	<xs:element name="ol" type="listType"/>
+	<xs:element name="spell" type="spellType"/>
+	<xs:element name="monsterGroup" type="monsterGroupType"/>
+	<xs:element name="monsterReference" type="monsterReferenceType"/>
+	<xs:element name="h1" type="headingType"/>
+	<xs:element name="h2" type="headingType"/>
+	<xs:element name="h3" type="headingType"/>
+	<xs:element name="h4" type="headingType"/>
+	<xs:element name="h5" type="headingType"/>
+	<xs:element name="h6" type="headingType"/>
+	<xs:element name="caption" type="headingType"/>
+</xs:schema>
